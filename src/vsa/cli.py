@@ -3416,7 +3416,8 @@ def _cmd_taal(args) -> int:
             filled += 1
             would = "zou invullen" if args.dry_run else "ingevuld"
             print(f"{path_label(file_path)}: {would} `{result.melding}`")
-    print(f"taal: {len(files)} bestand(en), {filled} ingevuld, {errors} probleem(en)")
+    kop = "zou ingevuld worden" if args.dry_run else "ingevuld"
+    print(f"taal: {len(files)} bestand(en), {filled} {kop}, {errors} probleem(en)")
     return 1 if errors else 0
 
 
