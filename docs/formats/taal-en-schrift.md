@@ -47,11 +47,12 @@ Gebruik het woord «transliteratie» (kort: «translit»), niet «hulptekst».
 
 ## Namen
 
-Een deel van de bestaande namen gebruikt een taalcode waar een schrift bedoeld
-is. De namen in de kolom «Nu» werken totdat ze vervangen zijn. Voer geen
-nieuwe namen van die soort in.
+Een deel van de oude namen gebruikt een taalcode waar een schrift bedoeld is.
+VSA-tooling kent de namen uit de kolom «Wordt»; die uit de kolom «Oud» werken
+voorlopig nog, tot de bibliotheek is omgezet. Voer geen nieuwe namen van die
+soort in.
 
-| Waar                              | Nu                  | Wordt                | Betekent                             |
+| Waar                              | Oud                 | Wordt                | Betekent                             |
 | --------------------------------- | ------------------- | -------------------- | ------------------------------------ |
 | `--translit-modus`                | `nls`               | `latn`               | transliteratie in Latijns schrift    |
 | `--translit-modus`                | `ksl`               | `cyrl`               | transliteratie in Cyrillisch schrift |
@@ -63,19 +64,21 @@ nieuwe namen van die soort in.
 De code `ksl` blijft de taalcode voor Kerkslavisch, ook in mapnamen zoals
 `hemelum-ksl`.
 
+## Taal invullen en controleren
+
+`vsa taal <pad>` vult een ontbrekende `taal` in de frontmatter in, uit de
+gezongen tekst en de `@taal`-aanduidingen; zie [vsa taal](../reference/cli/taal.md).
+Conversies naar `.vsa`/`.mvsa` doen dat vanzelf. Een aanduiding die het schrift
+tegenspreekt (bijvoorbeeld `@taal nl` boven Cyrillisch schrift) is een fout.
+
 ## Nog niet afgedwongen
 
-De volgende regels gelden als afspraak, maar het programma controleert ze nog
-niet:
-
-- een bron zonder `taal` is een fout; conversies en `fix` vullen de taal zo veel
-  mogelijk zelf in;
-- een aanduiding die het schrift tegenspreekt (bijvoorbeeld `@taal nl` boven
-  Cyrillische tekst) is een fout;
-- in `.vsa` houdt de transliteratie nog geen rekening met `@taal`; alleen in
-  `.mvsa` krijgt een passage in een andere taal al geen transliteratie;
-- `--lyrics-lang` en de keuze van de woordenlijst volgen eerst de aangegeven
-  taal en pas daarna het schrift.
+- `vsa validate` en `mvsa validate` keuren een ontbrekende `taal` nog niet af;
+  gebruik daarvoor `vsa taal --check`;
+- de `fix` van de bibliotheek roept `vsa taal` nog niet aan;
+- in `.vsa` houdt de getoonde transliteratie nog geen rekening met `@taal`;
+  alleen in `.mvsa` krijgt een passage in een andere taal al geen
+  transliteratie.
 
 ## Schrijven in docs, code en berichten
 

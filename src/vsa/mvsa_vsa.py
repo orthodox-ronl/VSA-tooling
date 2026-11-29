@@ -700,7 +700,11 @@ def convert_mvsa_to_vsa_text(
         if key not in ordered:
             ordered[key] = val
 
-    return f"---\n{_dump_vsa_frontmatter(ordered)}---\n\n{body}\n"
+    from .taal import voeg_taal_toe
+
+    return voeg_taal_toe(
+        f"---\n{_dump_vsa_frontmatter(ordered)}---\n\n{body}\n", ".vsa"
+    )
 
 
 def convert_mvsa_to_vsa(

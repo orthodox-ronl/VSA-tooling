@@ -7,29 +7,34 @@ Begrippen en namen: [taal en schrift](taal-en-schrift.md).
 
 ## Identiteit
 
-| Veld     | Waarde                                                               |
-| -------- | -------------------------------------------------------------------- |
-| Extensie | o.a. `.translit-ksl.svg` / `.translit-nls.svg` (consumer-naamgeving) |
-| Rol      | Afgeleid schermproduct (bibliotheek publiceert per leaf)             |
-| Sibling  | naast de notatiebron, bijv. `lied.vsa.translit-ksl.svg`              |
-| Wanneer  | Tweede schrift zichtbaar moet zijn naast of i.p.v. standaard-SVG     |
+| Veld     | Waarde                                                                |
+| -------- | --------------------------------------------------------------------- |
+| Extensie | `.translit-latn.svg` / `.translit-cyrl.svg` / `.translit.svg` (beide) |
+| Rol      | Afgeleid schermproduct (bibliotheek publiceert per leaf)              |
+| Sibling  | naast de notatiebron, bijv. `lied.vsa.translit-cyrl.svg`              |
+| Wanneer  | Tweede schrift zichtbaar moet zijn naast of i.p.v. standaard-SVG      |
 
 ## Canoniciteit
 
 Canoniek = zelfde muziek/layout-intentie als het SVG-pad van de bron, plus
 zichtbare translit-laag volgens `--translit` / `--translit-modus`
-(`nls` / `ksl`). C1–C4:
+(`latn` / `cyrl`). C1–C4:
 [contract-index §C\*](contract-index.md#canoniciteit-en-conversiegates-c).
 
 ## Inhoud en metadata
 
-Geen eigen frontmatter. Richting filtert welke passages lyric 2 mogen
-krijgen (`nls` = ksl→Latijn; `ksl` = nl→Cyrillisch). Een passage in een
-andere taal (`@taal ro`, `el`, …) krijgt geen transliteratie.
+Geen eigen frontmatter. Het gevraagde schrift filtert welke passages lyric 2
+krijgen: `latn` zet Kerkslavisch in Latijns schrift, `cyrl` zet Nederlands in
+Cyrillisch schrift. Een passage in een andere taal (`@taal ro`, `el`, …) krijgt
+geen transliteratie.
+
+De oude namen `nls` (nu `latn`) en `ksl` (nu `cyrl`) werken voorlopig nog en
+geven dan ook de oude bestandsnaam; zie [taal en schrift](taal-en-schrift.md#namen).
 
 Welke varianten een bron nodig heeft, bepaalt
-`vsa.transliterate.translit_modi_for_source`: alleen de gezongen tekst telt,
-niet de stemregels, frontmatter of commentaar.
+`vsa.transliterate.translit_schriften_for_source`: alleen de gezongen tekst
+telt, niet de stemregels, frontmatter of commentaar. (`translit_modi_for_source`
+geeft hetzelfde in de oude namen.)
 
 ## Syllabificatie
 

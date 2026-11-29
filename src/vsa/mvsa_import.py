@@ -393,7 +393,9 @@ def import_score_path(
     if out.suffix.lower() != ".mvsa":
         out = out.with_suffix(".mvsa")
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(text, encoding="utf-8", newline="\n")
+    from .taal import voeg_taal_toe
+
+    out.write_text(voeg_taal_toe(text, ".mvsa"), encoding="utf-8", newline="\n")
 
 
 def read_musicxml_file(path: Path) -> str:

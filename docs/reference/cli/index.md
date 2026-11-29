@@ -77,6 +77,7 @@ echo %ERRORLEVEL%
 | [`format`](format.md)                            | Strofe-layout in `.vsa` (`*`/`/`/newline; regels of flow; `--dry-run` / `--wrap`).                            |
 | [`kuiser`](kuiser.md)                            | Authoring-opkuis `.vsa` (V1–V8: FM, zoektekst, syllabify, validate).                                          |
 | [`text`](text.md)                                | Platte gezongen tekst uit `.vsa` / `.mvsa` / MusicXML / `.mscz` (zoekindex).                                  |
+| [`taal`](taal.md)                                | Vul/controleer YAML-`taal` in `.vsa` / `.mvsa`.                                                               |
 | [`zoektekst`](zoektekst.md)                      | Vul/controleer YAML-`zoektekst` in canonieke `.vsa` / `.mvsa` (editorzoeken).                                 |
 | [`mxl`](musicxml.md)                             | Exporteer `.vsa` naar MusicXML (`.mxl`/`.musicxml`); `PATH [-o]`; alias `musicxml`; optioneel `--syllabify`.  |
 | [`products`](products.md)                        | Standaardproducten + `*.products-meta.json` (geen partituur-PDF); ook `mvsa`/`mscz products`.                 |

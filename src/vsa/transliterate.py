@@ -16,7 +16,12 @@ from typing import Literal
 Direction = Literal["ksl_to_latin", "nl_to_cyrillic"]
 Scheme = Literal["parochie"]
 # SVG/CLI-filter: nls = alleen ksl→Latijn; ksl = alleen nl→Cyrillisch; both = beide.
-TranslitModus = Literal["nls", "ksl", "both"]
+TranslitModus = Literal["latn", "cyrl", "both"]
+
+
+# Naam → schrift van de transliteratie. ``nls``/``ksl`` zijn de oude namen en
+# verdwijnen later (docs/formats/taal-en-schrift.md).
+_MODUS_NAMEN = {"latn": "latn", "cyrl": "cyrl", "nls": "latn", "ksl": "cyrl"}
 
 
 def normalize_translit_modus(modus: str | None) -> TranslitModus:
@@ -26,10 +31,10 @@ def normalize_translit_modus(modus: str | None) -> TranslitModus:
     low = str(modus).strip().lower()
     if not low or low == "both":
         return "both"
-    if low in ("nls", "ksl"):
-        return low  # type: ignore[return-value]
+    if low in _MODUS_NAMEN:
+        return _MODUS_NAMEN[low]  # type: ignore[return-value]
     raise ValueError(
-        f"onbekende translit-modus {modus!r}; verwacht nls, ksl of both"
+        f"onbekende translit-modus {modus!r}; verwacht latn, cyrl of both"
     )
 
 
@@ -42,7 +47,7 @@ def modus_allows_direction(
     m = normalize_translit_modus(modus)
     if m == "both":
         return True
-    if m == "nls":
+    if m == "latn":
         return direction == "ksl_to_latin"
     return direction == "nl_to_cyrillic"
 
@@ -290,6 +295,11 @@ def translit_modi_for_source(path: Path | str) -> tuple[str, ...]:
     if any(c.isalpha() and not _is_cyrillic_char(c) for c in text):
         modi.append("ksl")
     return tuple(modi)
+
+
+def translit_schriften_for_source(path: Path | str) -> tuple[str, ...]:
+    """Zoals :func:`translit_modi_for_source`, met schriftnamen ``latn``/``cyrl``."""
+    return tuple(normalize_translit_modus(m) for m in translit_modi_for_source(path))
 
 
 def _case_like(src: str, mapped: str) -> str:
