@@ -97,8 +97,8 @@
             
   
   <strong>Preview</strong>
-   — branch <code>development</code>
-  , gebouwd 2026-11-28 22:35 CET.
+   — branch <code>taal-schrift-stap-3</code>
+  , gebouwd 2026-11-29 21:07 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -1393,6 +1393,17 @@
     <span class="md-ellipsis">
       
         Namen
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#taal-invullen-en-controleren" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Taal invullen en controleren
       
     </span>
   </a>
@@ -4331,6 +4342,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../reference/cli/taal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    vsa taal — taal in de frontmatter
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../reference/cli/format/" class="md-nav__link">
         
   
@@ -5545,6 +5584,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#taal-invullen-en-controleren" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Taal invullen en controleren
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#nog-niet-afgedwongen" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5675,14 +5725,15 @@ schrijfwijzen staan in
 <a href="../../plans/transliteraties-keuzes/">transliteraties-keuzes</a>.</p>
 <p>Gebruik het woord «transliteratie» (kort: «translit»), niet «hulptekst».</p>
 <h2 id="namen">Namen<a class="headerlink" href="#namen" title="Permanent link">&para;</a></h2>
-<p>Een deel van de bestaande namen gebruikt een taalcode waar een schrift bedoeld
-is. De namen in de kolom «Nu» werken totdat ze vervangen zijn. Voer geen
-nieuwe namen van die soort in.</p>
+<p>Een deel van de oude namen gebruikt een taalcode waar een schrift bedoeld is.
+VSA-tooling kent de namen uit de kolom «Wordt»; die uit de kolom «Oud» werken
+voorlopig nog, tot de bibliotheek is omgezet. Voer geen nieuwe namen van die
+soort in.</p>
 <table>
 <thead>
 <tr>
 <th>Waar</th>
-<th>Nu</th>
+<th>Oud</th>
 <th>Wordt</th>
 <th>Betekent</th>
 </tr>
@@ -5728,18 +5779,19 @@ nieuwe namen van die soort in.</p>
 </table>
 <p>De code <code>ksl</code> blijft de taalcode voor Kerkslavisch, ook in mapnamen zoals
 <code>hemelum-ksl</code>.</p>
+<h2 id="taal-invullen-en-controleren">Taal invullen en controleren<a class="headerlink" href="#taal-invullen-en-controleren" title="Permanent link">&para;</a></h2>
+<p><code>vsa taal &lt;pad&gt;</code> vult een ontbrekende <code>taal</code> in de frontmatter in, uit de
+gezongen tekst en de <code>@taal</code>-aanduidingen; zie <a href="../../reference/cli/taal/">vsa taal</a>.
+Conversies naar <code>.vsa</code>/<code>.mvsa</code> doen dat vanzelf. Een aanduiding die het schrift
+tegenspreekt (bijvoorbeeld <code>@taal nl</code> boven Cyrillisch schrift) is een fout.</p>
 <h2 id="nog-niet-afgedwongen">Nog niet afgedwongen<a class="headerlink" href="#nog-niet-afgedwongen" title="Permanent link">&para;</a></h2>
-<p>De volgende regels gelden als afspraak, maar het programma controleert ze nog
-niet:</p>
 <ul>
-<li>een bron zonder <code>taal</code> is een fout; conversies en <code>fix</code> vullen de taal zo veel
-  mogelijk zelf in;</li>
-<li>een aanduiding die het schrift tegenspreekt (bijvoorbeeld <code>@taal nl</code> boven
-  Cyrillische tekst) is een fout;</li>
-<li>in <code>.vsa</code> houdt de transliteratie nog geen rekening met <code>@taal</code>; alleen in
-  <code>.mvsa</code> krijgt een passage in een andere taal al geen transliteratie;</li>
-<li><code>--lyrics-lang</code> en de keuze van de woordenlijst volgen eerst de aangegeven
-  taal en pas daarna het schrift.</li>
+<li><code>vsa validate</code> en <code>mvsa validate</code> keuren een ontbrekende <code>taal</code> nog niet af;
+  gebruik daarvoor <code>vsa taal --check</code>;</li>
+<li>de <code>fix</code> van de bibliotheek roept <code>vsa taal</code> nog niet aan;</li>
+<li>in <code>.vsa</code> houdt de getoonde transliteratie nog geen rekening met <code>@taal</code>;
+  alleen in <code>.mvsa</code> krijgt een passage in een andere taal al geen
+  transliteratie.</li>
 </ul>
 <h2 id="schrijven-in-docs-code-en-berichten">Schrijven in docs, code en berichten<a class="headerlink" href="#schrijven-in-docs-code-en-berichten" title="Permanent link">&para;</a></h2>
 <ul>
@@ -5785,7 +5837,7 @@ niet:</p>
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-11-28
+        Bijgewerkt: 2026-11-29
         
       </p>
       

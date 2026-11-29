@@ -97,8 +97,8 @@
             
   
   <strong>Preview</strong>
-   — branch <code>development</code>
-  , gebouwd 2026-11-28 22:35 CET.
+   — branch <code>taal-schrift-stap-3</code>
+  , gebouwd 2026-11-29 21:07 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -4397,6 +4397,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../reference/cli/taal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    vsa taal — taal in de frontmatter
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../reference/cli/format/" class="md-nav__link">
         
   
@@ -5739,7 +5767,7 @@ Begrippen en namen: <a href="../taal-en-schrift/">taal en schrift</a>.</p>
 <tbody>
 <tr>
 <td>Extensie</td>
-<td>o.a. <code>.translit-ksl.svg</code> / <code>.translit-nls.svg</code> (consumer-naamgeving)</td>
+<td><code>.translit-latn.svg</code> / <code>.translit-cyrl.svg</code> / <code>.translit.svg</code> (beide)</td>
 </tr>
 <tr>
 <td>Rol</td>
@@ -5747,7 +5775,7 @@ Begrippen en namen: <a href="../taal-en-schrift/">taal en schrift</a>.</p>
 </tr>
 <tr>
 <td>Sibling</td>
-<td>naast de notatiebron, bijv. <code>lied.vsa.translit-ksl.svg</code></td>
+<td>naast de notatiebron, bijv. <code>lied.vsa.translit-cyrl.svg</code></td>
 </tr>
 <tr>
 <td>Wanneer</td>
@@ -5758,15 +5786,19 @@ Begrippen en namen: <a href="../taal-en-schrift/">taal en schrift</a>.</p>
 <h2 id="canoniciteit">Canoniciteit<a class="headerlink" href="#canoniciteit" title="Permanent link">&para;</a></h2>
 <p>Canoniek = zelfde muziek/layout-intentie als het SVG-pad van de bron, plus
 zichtbare translit-laag volgens <code>--translit</code> / <code>--translit-modus</code>
-(<code>nls</code> / <code>ksl</code>). C1–C4:
+(<code>latn</code> / <code>cyrl</code>). C1–C4:
 <a href="../contract-index/#canoniciteit-en-conversiegates-c">contract-index §C*</a>.</p>
 <h2 id="inhoud-en-metadata">Inhoud en metadata<a class="headerlink" href="#inhoud-en-metadata" title="Permanent link">&para;</a></h2>
-<p>Geen eigen frontmatter. Richting filtert welke passages lyric 2 mogen
-krijgen (<code>nls</code> = ksl→Latijn; <code>ksl</code> = nl→Cyrillisch). Een passage in een
-andere taal (<code>@taal ro</code>, <code>el</code>, …) krijgt geen transliteratie.</p>
+<p>Geen eigen frontmatter. Het gevraagde schrift filtert welke passages lyric 2
+krijgen: <code>latn</code> zet Kerkslavisch in Latijns schrift, <code>cyrl</code> zet Nederlands in
+Cyrillisch schrift. Een passage in een andere taal (<code>@taal ro</code>, <code>el</code>, …) krijgt
+geen transliteratie.</p>
+<p>De oude namen <code>nls</code> (nu <code>latn</code>) en <code>ksl</code> (nu <code>cyrl</code>) werken voorlopig nog en
+geven dan ook de oude bestandsnaam; zie <a href="../taal-en-schrift/#namen">taal en schrift</a>.</p>
 <p>Welke varianten een bron nodig heeft, bepaalt
-<code>vsa.transliterate.translit_modi_for_source</code>: alleen de gezongen tekst telt,
-niet de stemregels, frontmatter of commentaar.</p>
+<code>vsa.transliterate.translit_schriften_for_source</code>: alleen de gezongen tekst
+telt, niet de stemregels, frontmatter of commentaar. (<code>translit_modi_for_source</code>
+geeft hetzelfde in de oude namen.)</p>
 <h2 id="syllabificatie">Syllabificatie<a class="headerlink" href="#syllabificatie" title="Permanent link">&para;</a></h2>
 <p><strong>Zichtbare deling behouden</strong> in de translit-weergave (niet strippen zoals
 <code>.lyrics.txt</code>). Hub: <a href="../syllabificatie/">syllabificatie</a>.</p>
@@ -5831,7 +5863,7 @@ Zie man-pagina <code>mvsa</code> en bibliotheek <code>scripts\products.cmd</code
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-11-28
+        Bijgewerkt: 2026-11-29
         
       </p>
       
