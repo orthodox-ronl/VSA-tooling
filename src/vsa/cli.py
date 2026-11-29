@@ -64,18 +64,21 @@ def _add_translit_args(
         "--translit",
         action="store_true",
         help=(
-            "Tweede lyric-laag (number=2): ksl→Latijn / nl→Cyrillisch "
+            "Tweede lyric-laag (number=2): transliteratie in het andere schrift "
             "(filter met --translit-modus)."
         ),
     )
     parser.add_argument(
         "--translit-modus",
-        choices=("nls", "ksl"),
+        choices=("latn", "cyrl", "nls", "ksl"),
+        metavar="{latn,cyrl}",
         default=None,
         dest="translit_modus",
         help=(
-            "Filter hulpregel: nls = alleen ksl→Latijn; ksl = alleen "
-            "nl→Cyrillisch. Zonder deze vlag (met --translit): beide. "
+            "Schrift van de transliteratie: latn = Latijns schrift (bij "
+            "Kerkslavisch), cyrl = Cyrillisch schrift (bij Nederlands). "
+            "Zonder deze vlag (met --translit): beide. De oude namen nls en "
+            "ksl werken voorlopig nog. "
             "Alleen --translit-modus impliceert --translit."
         ),
     )
@@ -86,8 +89,8 @@ def _add_translit_args(
             dest="translit_as_parts",
             help=(
                 "Alleen bij .mvsa: Coria-extra parts (volume 0). "
-                "Auto-translit: Soprano (nls)/(ksl); parallelle L/L1: "
-                "labels via @taal. Impliceert --translit. Alleen playback."
+                "Auto-translit: Soprano (nl, cyrl) of (ksl, latn); "
+                "parallelle L/L1: labels via @taal. Impliceert --translit. Alleen playback."
             ),
         )
 
@@ -1294,6 +1297,33 @@ def _build_parser():
 
     _add_c3_text(text_cmd)
 
+    taal_cmd = subparsers.add_parser(
+        "taal",
+        help="Vul of controleer YAML-taal in .vsa / .mvsa.",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog=(
+            "Default: vul een ontbrekende taal in-place in.\n"
+            "--check = geen schrijven; exit 1 bij ontbrekende taal.\n"
+            "Een aanduiding die het schrift tegenspreekt is altijd een fout.\n"
+            "Mappen met de naam input worden bij een map-argument overgeslagen.\n"
+            "\n"
+            "voorbeelden:\n"
+            "  vsa taal content-source\\catalogus --dry-run\n"
+            "  vsa taal lied.mvsa --check\n"
+            "\n"
+            "Contract: docs/formats/taal-en-schrift.md"
+        ),
+    )
+    taal_cmd.add_argument(
+        "paths", nargs="+", help=".vsa / .mvsa-bestand, map (recursief), of catalogus-id."
+    )
+    taal_cmd.add_argument(
+        "--check", action="store_true", help="Alleen controleren (geen schrijven)."
+    )
+    taal_cmd.add_argument(
+        "--dry-run", action="store_true", help="Toon wat ingevuld zou worden."
+    )
+
     zoektekst_cmd = subparsers.add_parser(
         "zoektekst",
         help=(
@@ -1545,6 +1575,9 @@ def _run(args):
 
     if args.command == "mscz":
         return _cmd_vsa_mscz_product(args)
+
+    if args.command == "taal":
+        return _cmd_taal(args)
 
     if args.command == "zoektekst":
         return _cmd_zoektekst(args)
@@ -3340,6 +3373,51 @@ def _cmd_mvsa_validate(args) -> int:
     if not had_messages:
         print("OK")
     return 0
+
+
+def _cmd_taal(args) -> int:
+    from .taal import verwerk_taal
+
+    files = _collect_paths_unique(
+        [str(p) for p in args.paths], suffixes=(".vsa", ".mvsa")
+    )
+    if files is None:
+        return 1
+    # content-source/input is invoer van anderen: niet vanzelf aanpassen.
+    roots = [Path(p).resolve() for p in args.paths if Path(p).is_dir()]
+    files = [
+        f
+        for f in files
+        if not any(
+            root in f.resolve().parents
+            and "input" in f.resolve().relative_to(root).parts[:-1]
+            for root in roots
+        )
+    ]
+    if not files:
+        emit_cli_error(
+            "Geen .vsa / .mvsa gevonden.",
+            hint="Geef een .vsa/.mvsa-bestand, map, of catalogus-id.",
+        )
+        return 1
+
+    errors = 0
+    filled = 0
+    for file_path in files:
+        result = verwerk_taal(file_path, check=args.check, dry_run=args.dry_run)
+        if result.status in ("fout", "ontbreekt"):
+            errors += 1
+            emit_cli_error(
+                result.melding,
+                path=file_path,
+                hint="Zie docs/formats/taal-en-schrift.md; invullen: vsa taal <pad>",
+            )
+        elif result.status == "ingevuld":
+            filled += 1
+            would = "zou invullen" if args.dry_run else "ingevuld"
+            print(f"{path_label(file_path)}: {would} `{result.melding}`")
+    print(f"taal: {len(files)} bestand(en), {filled} ingevuld, {errors} probleem(en)")
+    return 1 if errors else 0
 
 
 def _cmd_zoektekst(args) -> int:

@@ -84,6 +84,10 @@ def _assign_svg_products(products: dict[str, Path], written: list[Path]) -> None
     if name.endswith(".translit-nls.svg") or ".translit-nls.svg" in name:
         products["svg-translit-nls"] = path
         return
+    for schrift in ("latn", "cyrl"):
+        if f".translit-{schrift}.svg" in name:
+            products[f"svg-translit-{schrift}"] = path
+            return
     # Hybride both: ``lied.mvsa.translit.svg`` (niet ``.translit-nls.svg``).
     if name.endswith(".translit.svg") or ".translit.svg" in name:
         products["svg-translit-beide"] = path

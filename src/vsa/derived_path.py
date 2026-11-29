@@ -21,17 +21,16 @@ def derived_output_path(source: Path, doel_suffix: str) -> Path:
 def translit_svg_doel_suffix(translit_modus: str | None) -> str:
     """Doel-suffix voor translit-SVG-siblings (§5a).
 
-    ``nls`` → ``.translit-nls.svg``; ``ksl`` → ``.translit-ksl.svg``;
-    ``both`` / leeg → ``.translit.svg`` (beide hulprichtingen in één bestand).
+    ``latn`` → ``.translit-latn.svg``; ``cyrl`` → ``.translit-cyrl.svg``;
+    ``both`` / leeg → ``.translit.svg`` (beide transliteraties in één bestand).
+    De oude namen ``nls``/``ksl`` houden voorlopig hun oude bestandsnaam.
     """
     from .transliterate import normalize_translit_modus
 
     modus = normalize_translit_modus(translit_modus)
-    if modus == "nls":
-        return ".translit-nls.svg"
-    if modus == "ksl":
-        return ".translit-ksl.svg"
-    return ".translit.svg"
+    if modus == "both":
+        return ".translit.svg"
+    return f".translit-{str(translit_modus).strip().lower()}.svg"
 
 
 def derived_svg_output_path(

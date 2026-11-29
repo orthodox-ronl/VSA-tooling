@@ -194,3 +194,13 @@ def test_mxl_mscz_default_out_appends_brontype(
     )
     assert mxl_main(["mscz", str(src)]) == 0
     assert captured["out"] == tmp_path / "lied.mxl.mscz"
+
+
+def test_translit_schriftnamen_en_oude_namen() -> None:
+    from vsa.derived_path import translit_svg_doel_suffix
+    from vsa.transliterate import normalize_translit_modus
+
+    assert translit_svg_doel_suffix("latn") == ".translit-latn.svg"
+    assert translit_svg_doel_suffix("cyrl") == ".translit-cyrl.svg"
+    assert normalize_translit_modus("nls") == "latn"
+    assert normalize_translit_modus("ksl") == "cyrl"

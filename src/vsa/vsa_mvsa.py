@@ -1512,6 +1512,10 @@ def convert_vsa_to_mvsa(
         with_sections=emit_sections_enabled(formula),
         final_id=str(formula.get("final") or "laatste"),
     )
+    if include_frontmatter:
+        from .taal import voeg_taal_toe
+
+        text = voeg_taal_toe(text, ".mvsa")
 
     if out_path is not None:
         # Atomisch schrijven: bestaande ``.vsa.mvsa`` (met template:) blijft

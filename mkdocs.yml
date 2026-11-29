@@ -204,6 +204,7 @@ nav:
       - reference/cli/markdown.md
       - reference/cli/pdf.md
       - reference/cli/syllabify.md
+      - reference/cli/taal.md
       - reference/cli/format.md
       - reference/cli/kuiser.md
       - reference/cli/musicxml.md

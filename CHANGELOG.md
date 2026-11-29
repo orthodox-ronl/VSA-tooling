@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Nieuw:** `vsa taal` vult of controleert `taal` in de frontmatter; conversies naar `.vsa`/`.mvsa` vullen een ontbrekende taal zelf in.
+- **Nieuw:** transliteratie heet naar het schrift: `--translit-modus latn|cyrl` (bestanden `.translit-latn.svg` / `.translit-cyrl.svg`). De oude namen `nls`/`ksl` werken voorlopig nog.
+- **Gewijzigd:** in Coria-oefenbestanden heten gemaakte transliteratiepartijen `(nl, cyrl)` of `(ksl, latn)`.
 - **Docs:** normpagina [taal en schrift](docs/formats/taal-en-schrift.md) en agentregel.
 
 - **Fix (products-meta):** `write_meta(merge=True)` gooide de andere product-keys weg als de bestaande sidecar nog schema 2 was (alleen schema 3 werd samengevoegd); nu worden schema 2 en 3 samengevoegd en schema 2 zo opgewaardeerd. Gaf in de bibliotheek `meta-missing` na `fix`.
