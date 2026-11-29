@@ -83,6 +83,29 @@ def beginnoten_uit_musicxml(path: Path) -> list[Beginnoot] | None:
     return uit
 
 
+_GESLACHT = {"major": "majeur", "minor": "mineur"}
+
+
+def toonsoort_uit_musicxml(path: Path) -> str | None:
+    """Bijv. ``F majeur``: de majeurtoon van de voortekens (zoals do)."""
+    fifths = ET.parse(path).getroot().findtext("part/measure/attributes/key/fifths")
+    if fifths is None or not -7 <= int(fifths) <= 7:
+        return None
+    return f"{notennaam(*_TONICA[int(fifths) + 7])} majeur"
+
+
+def toonsoort_uit_vsa(path: Path) -> str | None:
+    """Uit ``do`` en ``mode`` in de frontmatter; ``None`` bij een andere mode."""
+    meta, _body, _offset = parse_vsa_frontmatter_with_body_offset(
+        path.read_text(encoding="utf-8-sig")
+    )
+    geslacht = _GESLACHT.get(str(meta.get("mode", "major")))
+    if geslacht is None:
+        return None
+    do = parse_pitch_string(str(meta.get("do", "F4")))
+    return f"{notennaam(do.step, int(do.alter))} {geslacht}"
+
+
 def beginnoot_uit_vsa(path: Path) -> list[Beginnoot] | None:
     """Eerste noot van de melodie (stem leeg); ``None`` zonder noten."""
     tekst = path.read_text(encoding="utf-8-sig")

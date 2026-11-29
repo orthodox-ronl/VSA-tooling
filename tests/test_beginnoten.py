@@ -4,6 +4,8 @@ from vsa.beginnoten import (
     beginnoten_uit_musicxml,
     laddergraad,
     notennaam,
+    toonsoort_uit_musicxml,
+    toonsoort_uit_vsa,
 )
 
 
@@ -56,3 +58,14 @@ def test_melodie_uit_vsa(tmp_path):
     pad = tmp_path / "a.vsa"
     pad.write_text("---\ndo: Eb4\n---\n\\==ligt{Heer}\n", encoding="utf-8")
     assert beginnoot_uit_vsa(pad) == [Beginnoot("", "Es", "do")]
+
+
+def test_toonsoort(tmp_path):
+    xml = tmp_path / "a.from-ir.musicxml"
+    xml.write_text(_stuk(-3, _noot(1, "G", 4), _noot(1, "E", 3, -1)), encoding="utf-8")
+    assert toonsoort_uit_musicxml(xml) == "Es majeur"
+    vsa = tmp_path / "a.vsa"
+    vsa.write_text("---\ndo: D4\nmode: minor\n---\nHeer\n", encoding="utf-8")
+    assert toonsoort_uit_vsa(vsa) == "D mineur"
+    vsa.write_text("---\ndo: F4\n---\nHeer\n", encoding="utf-8")
+    assert toonsoort_uit_vsa(vsa) == "F majeur"
