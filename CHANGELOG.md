@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Opruimen (migratie stap 10):** losse hulpbestanden uit de repo-root verwijderd (`_fix_tests2.py`, `README-step102.md`, `README-step65-addendum.md`, `.tmp-bron-specs/`); de inhoud was historisch en staat in `docs/history/`.
 - **Nieuw:** `vsa taal` vult of controleert `taal` in de frontmatter; conversies naar `.vsa`/`.mvsa` vullen een ontbrekende taal zelf in.
 - **Nieuw:** transliteratie heet naar het schrift: `--translit-modus latn|cyrl` (bestanden `.translit-latn.svg` / `.translit-cyrl.svg`). De oude namen `nls`/`ksl` werken voorlopig nog.
 - **Gewijzigd:** in Coria-oefenbestanden heten gemaakte transliteratiepartijen `(nl, cyrl)` of `(ksl, latn)`.
