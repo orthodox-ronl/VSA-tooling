@@ -27,6 +27,7 @@ from .syllable_dict_check import (
 from .validation_runner import validate_file
 from .yaml_frontmatter import strip_yaml_frontmatter
 from .zoektekst import (
+    FlowList,
     LiteralZoektekst,
     _ZoektekstDumper,
     expected_zoektekst,
@@ -310,6 +311,9 @@ def _apply_v1_v2(
     taal = old_fm.get("taal")
     if isinstance(taal, str) and taal.strip():
         new_fm["taal"] = taal.strip()
+    elif isinstance(taal, list) and taal:
+        # Meertalig (``[nl, ksl]``): lijst behouden, niet terugzetten op ``nl``.
+        new_fm["taal"] = FlowList(str(t).strip() for t in taal)
     else:
         new_fm["taal"] = "nl"
 

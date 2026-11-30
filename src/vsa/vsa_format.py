@@ -12,6 +12,7 @@ from .vsa_stanzas import (
     fold_indent_continuations,
     strip_html_comments,
 )
+from .vsa_comments import TAAL_DIRECTIVE_LINE_RE
 from .yaml_frontmatter import strip_yaml_frontmatter
 
 Boundary = Literal["star", "slash", "newline"]
@@ -105,12 +106,47 @@ def format_vsa_body(
     """Alleen body (geen YAML)."""
     _validate_combo(boundary, layout)
     _validate_wrap(wrap)
+    segments = _split_at_taal_lines(body)
+    if len(segments) > 1:
+        # ``@taal xx`` blijft op een eigen regel; elk stuk apart opmaken.
+        out: list[str] = []
+        for index, (directive, chunk) in enumerate(segments):
+            if directive:
+                out.append(directive + "\n")
+            if not extract_phrases(chunk):
+                continue
+            formatted = format_vsa_body(
+                chunk, boundary=boundary, layout=layout, wrap=wrap
+            ).rstrip("\n")
+            # De scheider tussen twee stukken hoort bij de frase ervoor.
+            marker = extract_phrases(chunk)[-1].marker_after
+            if marker is None and any(
+                extract_phrases(later) for _, later in segments[index + 1 :]
+            ):
+                marker = "*"
+            if marker:
+                mapped = _map_marker(marker, boundary)
+                if mapped:
+                    formatted = f"{formatted} {mapped}"
+            out.append(formatted + "\n")
+        return "".join(out)
     phrases = extract_phrases(body)
     if not phrases:
         return body if body.endswith("\n") or not body else body + "\n"
     return _emit_phrases(
         phrases, boundary=boundary, layout=layout, wrap=wrap
     )
+
+
+def _split_at_taal_lines(body: str) -> list[tuple[str, str]]:
+    """``(@taal-regel of "", tekst erna)`` in bronvolgorde."""
+    segments: list[tuple[str, list[str]]] = [("", [])]
+    for line in body.splitlines(keepends=True):
+        if TAAL_DIRECTIVE_LINE_RE.match(line):
+            segments.append((line.strip(), []))
+        else:
+            segments[-1][1].append(line)
+    return [(directive, "".join(lines)) for directive, lines in segments]
 
 
 def extract_phrases(body: str) -> list[_Phrase]:

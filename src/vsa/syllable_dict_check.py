@@ -145,9 +145,6 @@ def format_clickable_location(
     return f"{display}:{loc_line}:{loc_col}:"
 
 
-_TAAL_LINE_RE = re.compile(r"^\s*@taal\s+([A-Za-z]{2,4})\s*$")
-
-
 def bare_sung_text(
     document: Document,
     *,
@@ -156,7 +153,7 @@ def bare_sung_text(
     """Alleen gezongen lyrics uit de VSA-AST (geen directives/metadata).
 
     ``marks`` (optioneel, wordt gevuld): ``(offset in de uitvoer, taalcode)`` voor elke
-    ``@taal xx``-regel in de lyrics (``None`` = ``auto``/terug naar schrift).
+    taalwissel door ``@taal xx`` (``None`` = ``auto``/terug naar schrift).
 
     Neemt ``TextNode``- en ``ScopeNode``-tekst; maatstrepen/control tokens
     worden spaties. Soft ``-`` / hard ``=`` blijven staan.
@@ -234,32 +231,21 @@ def bare_sung_text(
             _word_break()
         prev_kind = TextNode
 
+    current_taal: str | None = None
+
+    def _mark_taal(node) -> None:
+        nonlocal current_taal
+        if marks is None or node.taal == current_taal:
+            return
+        current_taal = node.taal
+        _word_break()
+        marks.append((sum(len(c) for c in chunks), current_taal))
+
     for node in getattr(document, "nodes", []):
+        if isinstance(node, (TextNode, ScopeNode)):
+            _mark_taal(node)
         if isinstance(node, TextNode):
-            raw_text = node.text or ""
-            if marks is None or "@taal" not in raw_text:
-                _text_node(raw_text)
-                continue
-            # ``@taal xx``-regels splitsen de tekst; per stuk de gewone verwerking.
-            buf: list[str] = []
-            for raw_line in raw_text.splitlines(keepends=True):
-                m = _TAAL_LINE_RE.match(raw_line)
-                if m is None:
-                    buf.append(raw_line)
-                    continue
-                if buf:
-                    _text_node("".join(buf))
-                    buf = []
-                _word_break()
-                code = m.group(1).lower()
-                marks.append(
-                    (
-                        sum(len(c) for c in chunks),
-                        None if code == "auto" else code,
-                    )
-                )
-            if buf:
-                _text_node("".join(buf))
+            _text_node(node.text or "")
         elif isinstance(node, ScopeNode):
             _emit_lyric(node.text or "")
             prev_kind = ScopeNode

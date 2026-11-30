@@ -15,6 +15,7 @@ import yaml
 from .mvsa_vsa import _soort_toon_from_source_name
 from .yaml_frontmatter import strip_yaml_frontmatter
 from .zoektekst import (
+    FlowList,
     LiteralZoektekst,
     _ZoektekstDumper,
     expected_zoektekst,
@@ -219,7 +220,13 @@ def _fm_title(fm: dict[str, Any]) -> str | None:
     return None
 
 
-def _resolve_taal(at: dict[str, Any], fm: dict[str, Any], body: str) -> str:
+def _resolve_taal(
+    at: dict[str, Any], fm: dict[str, Any], body: str
+) -> str | list[str]:
+    listed = fm.get("taal")
+    if isinstance(listed, list) and listed:
+        # Meertalig (``[nl, ksl]``): lijst behouden.
+        return FlowList(str(t).strip() for t in listed)
     if isinstance(at.get("taal"), str) and at["taal"].strip():
         return at["taal"].strip()
     val = fm.get("taal")

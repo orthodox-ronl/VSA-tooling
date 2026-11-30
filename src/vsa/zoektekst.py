@@ -41,6 +41,18 @@ def _represent_literal(
 
 _ZoektekstDumper.add_representer(LiteralZoektekst, _represent_literal)
 
+
+class FlowList(list):
+    """Lijst die als ``[a, b]`` op één regel in de frontmatter komt."""
+
+
+_ZoektekstDumper.add_representer(
+    FlowList,
+    lambda dumper, data: dumper.represent_sequence(
+        "tag:yaml.org,2002:seq", data, flow_style=True
+    ),
+)
+
 # Back-compat alias (oude imports/tests).
 FoldedZoektekst = LiteralZoektekst
 

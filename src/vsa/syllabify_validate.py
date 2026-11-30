@@ -49,6 +49,9 @@ def find_missing_syllable_hyphens(
     for node in getattr(document, "nodes", []):
         if not isinstance(node, TextNode):
             continue
+        # ``@taal ro`` e.d.: geen woordenlijst, dus niet controleren.
+        if node.taal not in (None, "nl", "ksl"):
+            continue
         text = _filtered_lyrics_text(node.text or "").strip()
         if not text:
             continue

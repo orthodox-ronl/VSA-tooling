@@ -8,7 +8,11 @@ from .ast import (
 )
 from .bracket_directive import split_pitch_transition_body
 from .errors import VSASyntaxError
-from .vsa_comments import semantic_offset_to_source, strip_vsa_html_comments_with_offset_map
+from .vsa_comments import (
+    semantic_offset_to_source,
+    strip_taal_directives,
+    strip_vsa_html_comments_with_offset_map,
+)
 
 
 BRACKET_DIRECTIVE_END = ":]"
@@ -65,12 +69,24 @@ class Parser:
         # HTML comments inside VSA notation are source-only annotations.
         # They are ignored for parsing and all derived artifacts.
         stripped, offset_map = strip_vsa_html_comments_with_offset_map(text)
+        # ``@taal xx``-regels zijn geen gezongen tekst; de taal komt op de nodes.
+        stripped, offset_map, self._taal_marks = strip_taal_directives(
+            stripped, offset_map
+        )
         self.text = stripped
         self._offset_map = offset_map
         self.pos = 0
 
     def _source_offset(self, stripped_pos: int) -> int:
         return semantic_offset_to_source(self._offset_map, stripped_pos)
+
+    def _taal_at(self, stripped_pos: int) -> str | None:
+        taal = None
+        for mark_pos, code in self._taal_marks:
+            if mark_pos > stripped_pos:
+                break
+            taal = code
+        return taal
 
     def parse(self) -> Document:
         nodes = []
@@ -90,7 +106,11 @@ class Parser:
     def _parse_text(self) -> TextNode:
         start = self.pos
 
+        mark_positions = {mark_pos for mark_pos, _ in self._taal_marks}
+
         while self.pos < len(self.text):
+            if self.pos > start and self.pos in mark_positions:
+                break
             if self.text[self.pos] in "{[":
                 break
             if self.text[self.pos] == "}":
@@ -101,6 +121,7 @@ class Parser:
             self.text[start:self.pos],
             start=self._source_offset(start),
             end=self._source_offset(self.pos),
+            taal=self._taal_at(start),
         )
 
     def _parse_bracket_directive(self) -> PitchMarkerNode | PitchTransitionNode:
@@ -189,6 +210,7 @@ class Parser:
             length_modifier=length_modifier,
             start=self._source_offset(start),
             end=self._source_offset(self.pos),
+            taal=self._taal_at(start),
         )
 
     def _split_scope_content(self, content: str, start: int):

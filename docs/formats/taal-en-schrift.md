@@ -74,9 +74,8 @@ tegenspreekt (bijvoorbeeld `@taal nl` boven Cyrillisch schrift) is een fout.
 
 - `vsa validate` en `mvsa validate` keuren een ontbrekende `taal` nog niet af;
   gebruik daarvoor `vsa taal --check`;
-- in `.vsa` houdt de getoonde transliteratie nog geen rekening met `@taal`;
-  alleen in `.mvsa` krijgt een passage in een andere taal al geen
-  transliteratie.
+- `vsa mvsa` (omzetten van `.vsa` naar `.mvsa`) neemt `@taal`-regels nog niet
+  over; zet ze daarna zelf in de `.mvsa`.
 
 ## Schrijven in docs, code en berichten
 
