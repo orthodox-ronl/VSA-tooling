@@ -75,7 +75,6 @@ tegenspreekt (bijvoorbeeld `@taal nl` boven Cyrillisch schrift) is een fout.
 
 - `vsa validate` en `mvsa validate` keuren een ontbrekende `taal` nog niet af;
   gebruik daarvoor `vsa taal --check`;
-- de `fix` van de bibliotheek roept `vsa taal` nog niet aan;
 - in `.vsa` houdt de getoonde transliteratie nog geen rekening met `@taal`;
   alleen in `.mvsa` krijgt een passage in een andere taal al geen
   transliteratie.
