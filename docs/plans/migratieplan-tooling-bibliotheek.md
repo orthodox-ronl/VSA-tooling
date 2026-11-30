@@ -239,6 +239,23 @@ Eén vingerafdruk per product, berekend door `vsa.products_meta`:
    (b) Wie hoogt de recept-versie op: voorstel is de PR die de export wijzigt,
    met een regel in `CHANGELOG.md`.
 
+#### MuseScore in CI (besluit 2026-11-30, migratie-chat)
+
+- **Besluit:** de workflow "Producten in CI" (bibliotheek) is de enige
+  producent van alle producten die MuseScore nodig hebben (svg's en de
+  mxl van `.mscz`). Eenmalig is de hele catalogus opnieuw gemaakt
+  (bibliotheek PR #120, Linux-MuseScore 4.7.x).
+- **Lettertype:** de partituren gebruiken Source Sans 3; de CI installeert
+  dat (bibliotheek PR #124), anders kiest MuseScore op Linux een ander
+  lettertype en komen lyrics te dicht opeen. Gecontroleerd op een proefstuk.
+- **Nog te doen (na het hernoemen van de translit-bestanden):** lokaal
+  `fix` slaat MuseScore-stappen over (CI maakt ze) en `check` meldt ze niet
+  als lokale fout; criterium "tweede `fix`-run schoon" blijft gelden.
+  Een PR van de CI start de vereiste check niet vanzelf (GITHUB_TOKEN);
+  daar komt een oplossing voor.
+- **Open:** lyricsafstand blijft in MuseScore-uitvoer soms krap
+  (bijv. maat 2-3 van onder-uwe-hoede); apart bekijken.
+
 ### 7. Syllaben
 
 - Uitvoerder: Sonnet 5.5.
