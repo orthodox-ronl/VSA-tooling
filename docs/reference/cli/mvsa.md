@@ -150,7 +150,7 @@ TTY kun je overige dictionary-findings meteen corrigeren.
 | `--require-zoektekst`         | Nee       | Eis YAML-`zoektekst` gelijk aan body (catalogus); zie [zoektekst](zoektekst.md). | Uit     | —             |
 | `--config`                    | Nee       | Pad naar `vsa.toml` (o.a. `[syllabificatie] dictionary`).                        | auto    | —             |
 | `--syllable-dictionary`       | Nee       | Pad naar `syllable_dictionary.nl.txt` of `.ksl.txt` (overschrijft auto/toml).    | auto    | —             |
-| `--lyrics-lang {auto,nl,ksl}` | Nee       | `auto` = per woord Latijn→`nl` / Cyrillisch→`ksl`; of forceer één taal.          | `auto`  | —             |
+| `--lyrics-lang {auto,nl,ksl}` | Nee       | `auto` = per woord Latijns schrift→`nl` / Cyrillisch schrift→`ksl`; of forceer één taal.          | `auto`  | —             |
 | `-h`, `--help`                | Nee       | Toon hulp voor dit subcommando.                                                  | —       | —             |
 
 ### Output
@@ -1020,7 +1020,7 @@ resten (zelfde als `vsa syllabify`).
 | `--no-align`                  | Nee       | Sla kolomuitlijning na herschrijven over.                      | Uit             | —                       |
 | `--config`                    | Nee       | Pad naar `vsa.toml`.                                           | auto            | —                       |
 | `--syllable-dictionary`       | Nee       | Pad naar `syllable_dictionary.nl.txt` of `.ksl.txt`.           | auto            | —                       |
-| `--lyrics-lang {auto,nl,ksl}` | Nee       | `auto` = per woord Latijn→`nl` / Cyrillisch→`ksl`; of forceer. | `auto`          | —                       |
+| `--lyrics-lang {auto,nl,ksl}` | Nee       | `auto` = per woord Latijns schrift→`nl` / Cyrillisch schrift→`ksl`; of forceer. | `auto`          | —                       |
 
 ### Voorbeelden
 
