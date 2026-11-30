@@ -147,6 +147,39 @@ def strip_vsa_html_comments_with_offset_map(text: str) -> tuple[str, list[int]]:
     return "".join(out), offset_map
 
 
+# ``@taal xx`` op een eigen regel: taal van de tekst erna (geen gezongen tekst).
+TAAL_DIRECTIVE_LINE_RE = re.compile(
+    r"^[ \t]*@taal[ \t]+([A-Za-z]{2,4})[ \t]*(?:\r\n|\n|\r|(?![\s\S]))",
+    re.MULTILINE,
+)
+
+
+def strip_taal_directives(
+    text: str, offset_map: list[int]
+) -> tuple[str, list[int], list[tuple[int, str | None]]]:
+    """Haal ``@taal xx``-regels (incl. regeleinde) uit de tekst.
+
+    Geeft de nieuwe tekst, de bijbehorende offset-map en per directive
+    ``(positie in de nieuwe tekst, taalcode)``; ``auto`` wordt ``None``.
+    """
+    out: list[str] = []
+    new_map: list[int] = []
+    marks: list[tuple[int, str | None]] = []
+    cursor = 0
+    length = 0
+    for match in TAAL_DIRECTIVE_LINE_RE.finditer(text):
+        chunk = text[cursor : match.start()]
+        out.append(chunk)
+        new_map.extend(offset_map[cursor : match.start()])
+        length += len(chunk)
+        code = match.group(1).lower()
+        marks.append((length, None if code == "auto" else code))
+        cursor = match.end()
+    out.append(text[cursor:])
+    new_map.extend(offset_map[cursor:])
+    return "".join(out), new_map, marks
+
+
 def semantic_offset_to_source(offset_map: list[int], semantic_offset: int) -> int:
     """Map a character offset in stripped text to the original source offset."""
     if not offset_map:

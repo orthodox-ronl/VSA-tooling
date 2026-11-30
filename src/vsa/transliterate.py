@@ -246,17 +246,32 @@ def taal_allows_translit(taal: str | None) -> bool:
     return taal is None or taal.strip().lower() in _TRANSLIT_TALEN
 
 
+def _without_other_taal_passages(source: str) -> str:
+    """VSA-bron zonder de regels die onder een niet-translitereerbare ``@taal`` vallen."""
+    from .vsa_comments import TAAL_DIRECTIVE_LINE_RE
+
+    kept: list[str] = []
+    allowed = True
+    for line in source.splitlines(keepends=True):
+        match = TAAL_DIRECTIVE_LINE_RE.match(line)
+        if match is not None:
+            allowed = taal_allows_translit(match.group(1))
+        elif allowed:
+            kept.append(line)
+    return "".join(kept)
+
+
 def _lyric_text_for_translit(path: Path) -> str:
     """Alleen de gezongen tekst die voor transliteratie in aanmerking komt.
 
-    Geen stemregels, frontmatter of commentaar. In ``.mvsa`` tellen passages
-    in een taal zonder transliteratieregels niet mee.
+    Geen stemregels, frontmatter of commentaar. Passages in een taal zonder
+    transliteratieregels (``@taal ro`` e.d.) tellen niet mee.
     """
     source = path.read_text(encoding="utf-8")
     if path.suffix.lower() == ".vsa":
         from .text_export import plain_text_from_vsa
 
-        return plain_text_from_vsa(source)
+        return plain_text_from_vsa(_without_other_taal_passages(source))
 
     from .mvsa_parse import parse_mvsa
     from .mvsa_validate import is_lyrics_stem

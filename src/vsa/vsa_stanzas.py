@@ -14,6 +14,7 @@ from .musicxml_renderer import _PUNCT_ONLY_RE
 from .parser import Parser
 from .pitch_resolver import PitchResolver
 from .yaml_frontmatter import parse_vsa_frontmatter_with_body_offset
+from .vsa_comments import TAAL_DIRECTIVE_LINE_RE
 
 # Frasescheiders: losse tokens buiten scopes (EHMs in `{…}` blijven scopes).
 # `*` / `/` = frasescheiding; `**` / `//` = sterke scheiding vóór laatste.
@@ -466,6 +467,8 @@ def _is_music_body_line(raw: str, *, in_comment: bool) -> bool:
         return False
     s = raw.strip()
     if not s or s.startswith("#"):
+        return False
+    if TAAL_DIRECTIVE_LINE_RE.match(raw):
         return False
     if "<!--" in s:
         return False
