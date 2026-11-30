@@ -37,6 +37,8 @@ def test_satb_met_graad_en_naam(tmp_path):
     assert [n.stem for n in noten] == ["S", "A", "T", "B"]
     assert [n.graad for n in noten] == ["mi", "do", "so", "do"]
     assert [n.naam for n in noten] == ["A", "F", "C", "F"]
+    # do-octaaf = F4 t/m E5
+    assert [n.octaaf for n in noten] == [0, 0, -1, -1]
 
 
 def test_andere_opbouw_geeft_none(tmp_path):
