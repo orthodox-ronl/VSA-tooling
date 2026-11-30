@@ -225,8 +225,16 @@ Eén vingerafdruk per product, berekend door `vsa.products_meta`:
    eist schema 3. Een eenmalig commando schrijft de `invoer` voor producten
    die nu `ok` zijn en laat verouderde staan. De bibliotheek schakelt naar
    `streng` zodra de straten-graaf klaar is.
-7. **PDF's.** Zelfde functie met een lokale sidecar (PDF's staan niet in git);
-   niet in deze stap.
+7. **PDF's.** Besluit (2026-11-30, migratie-chat): voorlopig geen sidecar voor
+   `index.md.pdf`. Redenen: PDF's worden alleen lokaal en in CI gebouwd en staan
+   niet in git; CI bouwt ze altijd vers; lokaal klopt de bestandstijd zolang
+   niemand de afhankelijkheden buiten `fix` om wijzigt. Er is dus geen
+   waargenomen fout om op te lossen, en het bouwen gebeurt op vele plekken in
+   `index_md_pdf.py` (voorzien, tekstblad, blad, translit, varianten,
+   watermerk) zodat een inhoud-hash daar veel regels raakt zonder dat ik het
+   zonder Chromium kan proberen. Heropenen als `check` na een `git pull` of op
+   een tweede computer ten onrechte `stale-pdf` meldt. `plan.py --vergelijk`
+   laat zien of plan en check bij de PDF's uit elkaar lopen.
 8. **Open vragen.** (a) Welke producten hangen werkelijk van het template af?
    (b) Wie hoogt de recept-versie op: voorstel is de PR die de export wijzigt,
    met een regel in `CHANGELOG.md`.
