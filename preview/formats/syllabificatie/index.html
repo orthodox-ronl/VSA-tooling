@@ -97,8 +97,8 @@
             
   
   <strong>Preview</strong>
-   — branch <code>development</code>
-  , gebouwd 2026-11-30 13:56 CET.
+   — branch <code>docs-taal-schrift</code>
+  , gebouwd 2026-11-30 14:43 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -5875,11 +5875,11 @@ een regel die met <code>+</code> begint. Die lijst is de norm voor gezongen body
 <tbody>
 <tr>
 <td>Talen</td>
-<td><code>nl</code> (Latijn) en <code>ksl</code> (Cyrillisch); CLI <code>--lyrics-lang {auto,nl,ksl}</code></td>
+<td><code>nl</code> (Nederlands, Latijns schrift) en <code>ksl</code> (Kerkslavisch, Cyrillisch schrift); CLI <code>--lyrics-lang {auto,nl,ksl}</code></td>
 </tr>
 <tr>
 <td>Default <code>auto</code></td>
-<td><strong>Per woord:</strong> Latijn → <code>syllable_dictionary.nl.txt</code>, Cyrillisch → <code>.ksl.txt</code>. Beide schriften in één bron worden nagelopen.</td>
+<td><strong>Per woord:</strong> Latijns schrift → <code>syllable_dictionary.nl.txt</code>, Cyrillisch schrift → <code>.ksl.txt</code>. Beide schriften in één bron worden nagelopen.</td>
 </tr>
 <tr>
 <td>Force CLI</td>
@@ -5944,9 +5944,9 @@ een regel die met <code>+</code> begint. Die lijst is de norm voor gezongen body
 </tbody>
 </table>
 <p><strong><code>--lyrics-lang auto</code> (default):</strong> validate/syllabify lopen <strong>alle</strong>
-lyric-woorden na. Elk woord met Cyrillisch gebruikt
-<code>syllable_dictionary.ksl.txt</code>; elk Latijns woord
-<code>syllable_dictionary.nl.txt</code>. Nooit: “één Cyrillisch teken → heel bestand
+lyric-woorden na. Elk woord in Cyrillisch schrift gebruikt
+<code>syllable_dictionary.ksl.txt</code>; elk woord in Latijns schrift
+<code>syllable_dictionary.nl.txt</code>. Nooit: “één teken in Cyrillisch schrift → heel bestand
 alleen ksl”.</p>
 <p><strong>Force:</strong> <code>--lyrics-lang nl</code> of <code>ksl</code> behandelt tijdelijk alleen dat
 schrift (sessie). Overgeslagen lyrics → één melding
@@ -6007,7 +6007,7 @@ terug, en melden <code>VSA-SYLLABIFY-APPLIED</code> / <code>MVSA-SYLLABIFY-APPLI
 </tr>
 <tr>
 <td><code>VSA-SYLLABLE-TAAL-MISMATCH</code></td>
-<td>Frontmatter <code>taal</code> dekt niet alle schriften in de lyrics (bijv. <code>taal: nl</code> + Cyrillisch in body)</td>
+<td>Frontmatter <code>taal</code> dekt niet alle schriften in de lyrics (bijv. <code>taal: nl</code> + Cyrillisch schrift in body)</td>
 <td><strong>warning</strong></td>
 </tr>
 </tbody>
@@ -6258,7 +6258,7 @@ geven dan te weinig recite-noten — gebruik validate-waarschuwing
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-11-27
+        Bijgewerkt: 2026-11-30
         
       </p>
       
