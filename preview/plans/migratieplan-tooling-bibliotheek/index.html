@@ -97,8 +97,8 @@
             
   
   <strong>Preview</strong>
-   — branch <code>development</code>
-  , gebouwd 2026-11-29 22:39 CET.
+   — branch <code>plan-pdf-besluit</code>
+  , gebouwd 2026-11-30 09:29 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -6120,8 +6120,16 @@ bibliotheek schakelt de sporen om naar deze ene functie en naar <code>streng</co
    eist schema 3. Een eenmalig commando schrijft de <code>invoer</code> voor producten
    die nu <code>ok</code> zijn en laat verouderde staan. De bibliotheek schakelt naar
    <code>streng</code> zodra de straten-graaf klaar is.</li>
-<li><strong>PDF's.</strong> Zelfde functie met een lokale sidecar (PDF's staan niet in git);
-   niet in deze stap.</li>
+<li><strong>PDF's.</strong> Besluit (2026-11-30, migratie-chat): voorlopig geen sidecar voor
+   <code>index.md.pdf</code>. Redenen: PDF's worden alleen lokaal en in CI gebouwd en staan
+   niet in git; CI bouwt ze altijd vers; lokaal klopt de bestandstijd zolang
+   niemand de afhankelijkheden buiten <code>fix</code> om wijzigt. Er is dus geen
+   waargenomen fout om op te lossen, en het bouwen gebeurt op vele plekken in
+   <code>index_md_pdf.py</code> (voorzien, tekstblad, blad, translit, varianten,
+   watermerk) zodat een inhoud-hash daar veel regels raakt zonder dat ik het
+   zonder Chromium kan proberen. Heropenen als <code>check</code> na een <code>git pull</code> of op
+   een tweede computer ten onrechte <code>stale-pdf</code> meldt. <code>plan.py --vergelijk</code>
+   laat zien of plan en check bij de PDF's uit elkaar lopen.</li>
 <li><strong>Open vragen.</strong> (a) Welke producten hangen werkelijk van het template af?
    (b) Wie hoogt de recept-versie op: voorstel is de PR die de export wijzigt,
    met een regel in <code>CHANGELOG.md</code>.</li>
@@ -6235,7 +6243,7 @@ alleen een smoke-test die bewijst dat de tooling-API is aangeroepen.</p>
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-11-28
+        Bijgewerkt: 2026-11-30
         
       </p>
       
