@@ -70,7 +70,7 @@ def _assign_svg_products(products: dict[str, Path], written: list[Path]) -> None
     """Tall product-SVG: key ``svg``, of translit-siblings ``svg-translit-*``.
 
     Geen bladreeks ``svg-N`` hier — dat is print-SVG. Translit-bestanden
-    (``*.translit-ksl.svg`` / ``*.translit-nls.svg`` / ``*.translit.svg``)
+    (``*.translit-latn.svg`` / ``*.translit-cyrl.svg`` / ``*.translit.svg``)
     krijgen eigen keys zodat ze de canonieke scherm-``svg`` niet overschrijven.
     """
     if not written:
@@ -78,17 +78,11 @@ def _assign_svg_products(products: dict[str, Path], written: list[Path]) -> None
         return
     path = written[0]
     name = path.name.lower()
-    if name.endswith(".translit-ksl.svg") or ".translit-ksl.svg" in name:
-        products["svg-translit-ksl"] = path
-        return
-    if name.endswith(".translit-nls.svg") or ".translit-nls.svg" in name:
-        products["svg-translit-nls"] = path
-        return
     for schrift in ("latn", "cyrl"):
         if f".translit-{schrift}.svg" in name:
             products[f"svg-translit-{schrift}"] = path
             return
-    # Hybride both: ``lied.mvsa.translit.svg`` (niet ``.translit-nls.svg``).
+    # Hybride both: ``lied.mvsa.translit.svg`` (niet ``.translit-latn.svg``).
     if name.endswith(".translit.svg") or ".translit.svg" in name:
         products["svg-translit-beide"] = path
         return

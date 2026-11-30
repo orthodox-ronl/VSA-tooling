@@ -23,11 +23,11 @@ _SVG_PAGE_INDEX_RE = re.compile(r"-(\d+)\.svg$", re.IGNORECASE)
 
 
 def _musescore_page_svgs(dest: Path) -> list[Path]:
-    """Alleen ``{stem}-1.svg`` / ``{stem}-2.svg`` …, niet ``{stem}-nls.svg``.
+    """Alleen ``{stem}-1.svg`` / ``{stem}-2.svg`` …, niet ``{stem}-latn.svg``.
 
     Nodig omdat ``lied.mvsa.translit.svg`` als stem ``….translit`` heeft;
     een brede glob ``….translit-*.svg`` zou anders
-    ``….translit-nls.svg`` / ``….translit-ksl.svg`` wissen of meenemen.
+    ``….translit-latn.svg`` / ``….translit-cyrl.svg`` wissen of meenemen.
     """
     dest = Path(dest)
     prefix = f"{dest.stem}-"
@@ -207,7 +207,7 @@ def convert_with_musescore(
     with musescore_exclusive():
         _unlink_with_retry(dest)
         # MuseScore SVG: wis oude pagina-bestanden (stem-1.svg, …) — niet
-        # translit-nls/ksl-siblings van een ``….translit.svg``-doel.
+        # translit-latn/cyrl-siblings van een ``….translit.svg``-doel.
         if dest.suffix.lower() == ".svg":
             for stale in _musescore_page_svgs(dest):
                 _unlink_with_retry(stale)

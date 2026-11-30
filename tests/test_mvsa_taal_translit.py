@@ -45,7 +45,7 @@ def test_gemengd_hulptekst_respects_taal() -> None:
 def test_gemengd_translit_modus_nls_only_ksl_to_latin() -> None:
     """Ксл→Nls: Latijn onder Ksl; Nederlandse passage zonder hulpregel."""
     xml = export_mvsa_to_musicxml(
-        GEMENGD, layout="playback", translit=True, translit_modus="nls"
+        GEMENGD, layout="playback", translit=True, translit_modus="latn"
     )
     assert "<text>Heer</text>" in xml
     assert "<text>Хиир</text>" not in xml
@@ -58,7 +58,7 @@ def test_gemengd_translit_modus_nls_only_ksl_to_latin() -> None:
 def test_gemengd_translit_modus_ksl_only_nl_to_cyrillic() -> None:
     """Nls→Ксл: Cyrillisch onder NL; kerkslavische passage zonder hulpregel."""
     xml = export_mvsa_to_musicxml(
-        GEMENGD, layout="playback", translit=True, translit_modus="ksl"
+        GEMENGD, layout="playback", translit=True, translit_modus="cyrl"
     )
     assert "<text>Heer</text>" in xml
     assert "<text>Хиир</text>" in xml
@@ -88,7 +88,7 @@ T: c4   |
 B: f3   |
 """
     nls = export_mvsa_to_musicxml(
-        text, layout="playback", translit=True, translit_modus="nls"
+        text, layout="playback", translit=True, translit_modus="latn"
     )
     assert "<text>Heer</text>" in nls
     assert "<text>Хиир</text>" not in nls
@@ -96,7 +96,7 @@ B: f3   |
     assert "<text>Gos</text>" in nls
 
     ksl = export_mvsa_to_musicxml(
-        text, layout="playback", translit=True, translit_modus="ksl"
+        text, layout="playback", translit=True, translit_modus="cyrl"
     )
     assert "<text>Heer</text>" in ksl
     assert "<text>Хиир</text>" in ksl

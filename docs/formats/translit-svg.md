@@ -28,13 +28,12 @@ krijgen: `latn` zet Kerkslavisch in Latijns schrift, `cyrl` zet Nederlands in
 Cyrillisch schrift. Een passage in een andere taal (`@taal ro`, `el`, …) krijgt
 geen transliteratie.
 
-De oude namen `nls` (nu `latn`) en `ksl` (nu `cyrl`) werken voorlopig nog en
-geven dan ook de oude bestandsnaam; zie [taal en schrift](taal-en-schrift.md#namen).
+De vroegere namen `nls` en `ksl` voor deze richtingen bestaan niet meer; zie
+[taal en schrift](taal-en-schrift.md#namen).
 
 Welke varianten een bron nodig heeft, bepaalt
 `vsa.transliterate.translit_schriften_for_source`: alleen de gezongen tekst
-telt, niet de stemregels, frontmatter of commentaar. (`translit_modi_for_source`
-geeft hetzelfde in de oude namen.)
+telt, niet de stemregels, frontmatter of commentaar.
 
 ## Syllabificatie
 

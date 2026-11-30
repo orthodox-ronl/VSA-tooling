@@ -41,7 +41,7 @@ def test_svg_renderer_translit_keeps_soft_hyphens():
     document = Parser("ge-wo-ne tekst").parse()
 
     texts = _svg_text_contents(
-        SVGRenderer(translit=True, translit_modus="nls").render_document(document)
+        SVGRenderer(translit=True, translit_modus="latn").render_document(document)
     )
 
     assert any("ge-wo-ne" in t for t in texts)

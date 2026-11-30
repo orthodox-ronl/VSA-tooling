@@ -15,13 +15,8 @@ from typing import Literal
 
 Direction = Literal["ksl_to_latin", "nl_to_cyrillic"]
 Scheme = Literal["parochie"]
-# SVG/CLI-filter: nls = alleen ksl→Latijn; ksl = alleen nl→Cyrillisch; both = beide.
+# SVG/CLI-filter naar het schrift van de transliteratie; both = beide.
 TranslitModus = Literal["latn", "cyrl", "both"]
-
-
-# Naam → schrift van de transliteratie. ``nls``/``ksl`` zijn de oude namen en
-# verdwijnen later (docs/formats/taal-en-schrift.md).
-_MODUS_NAMEN = {"latn": "latn", "cyrl": "cyrl", "nls": "latn", "ksl": "cyrl"}
 
 
 def normalize_translit_modus(modus: str | None) -> TranslitModus:
@@ -31,8 +26,8 @@ def normalize_translit_modus(modus: str | None) -> TranslitModus:
     low = str(modus).strip().lower()
     if not low or low == "both":
         return "both"
-    if low in _MODUS_NAMEN:
-        return _MODUS_NAMEN[low]  # type: ignore[return-value]
+    if low in ("latn", "cyrl"):
+        return low  # type: ignore[return-value]
     raise ValueError(
         f"onbekende translit-modus {modus!r}; verwacht latn, cyrl of both"
     )
@@ -280,10 +275,10 @@ def _lyric_text_for_translit(path: Path) -> str:
     return " ".join(parts)
 
 
-def translit_modi_for_source(path: Path | str) -> tuple[str, ...]:
-    """Welke transliteraties een ``.vsa``/``.mvsa`` nodig heeft: ``nls``, ``ksl``.
+def translit_schriften_for_source(path: Path | str) -> tuple[str, ...]:
+    """Welke transliteraties een ``.vsa``/``.mvsa`` nodig heeft: ``latn``, ``cyrl``.
 
-    Cyrillische gezongen tekst → ``nls``; Latijnse gezongen tekst → ``ksl``.
+    Gezongen tekst in Cyrillisch schrift → ``latn``; in Latijns schrift → ``cyrl``.
     """
     p = Path(path)
     if p.suffix.lower() not in {".vsa", ".mvsa"}:
@@ -291,15 +286,10 @@ def translit_modi_for_source(path: Path | str) -> tuple[str, ...]:
     text = _lyric_text_for_translit(p)
     modi: list[str] = []
     if has_cyrillic(text):
-        modi.append("nls")
+        modi.append("latn")
     if any(c.isalpha() and not _is_cyrillic_char(c) for c in text):
-        modi.append("ksl")
+        modi.append("cyrl")
     return tuple(modi)
-
-
-def translit_schriften_for_source(path: Path | str) -> tuple[str, ...]:
-    """Zoals :func:`translit_modi_for_source`, met schriftnamen ``latn``/``cyrl``."""
-    return tuple(normalize_translit_modus(m) for m in translit_modi_for_source(path))
 
 
 def _case_like(src: str, mapped: str) -> str:

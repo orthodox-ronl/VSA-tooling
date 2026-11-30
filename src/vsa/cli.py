@@ -70,15 +70,13 @@ def _add_translit_args(
     )
     parser.add_argument(
         "--translit-modus",
-        choices=("latn", "cyrl", "nls", "ksl"),
-        metavar="{latn,cyrl}",
+        choices=("latn", "cyrl"),
         default=None,
         dest="translit_modus",
         help=(
             "Schrift van de transliteratie: latn = Latijns schrift (bij "
             "Kerkslavisch), cyrl = Cyrillisch schrift (bij Nederlands). "
-            "Zonder deze vlag (met --translit): beide. De oude namen nls en "
-            "ksl werken voorlopig nog. "
+            "Zonder deze vlag (met --translit): beide. "
             "Alleen --translit-modus impliceert --translit."
         ),
     )
@@ -1630,7 +1628,7 @@ def _add_lyrics_lang_arg(parser) -> None:
         choices=("auto", "nl", "ksl"),
         default="auto",
         help=(
-            "Woordenlijst: auto = per woord Latijn→nl / Cyrillisch→ksl; "
+            "Woordenlijst: auto = per woord Latijns schrift→nl / Cyrillisch schrift→ksl; "
             "of forceer alleen nl / ksl. Default: auto."
         ),
     )

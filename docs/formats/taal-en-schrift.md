@@ -48,9 +48,8 @@ Gebruik het woord «transliteratie» (kort: «translit»), niet «hulptekst».
 ## Namen
 
 Een deel van de oude namen gebruikt een taalcode waar een schrift bedoeld is.
-VSA-tooling kent de namen uit de kolom «Wordt»; die uit de kolom «Oud» werken
-voorlopig nog, tot de bibliotheek is omgezet. Voer geen nieuwe namen van die
-soort in.
+VSA-tooling en de bibliotheek kennen alleen de namen uit de kolom «Wordt»; die
+uit de kolom «Oud» zijn vervallen. Voer geen nieuwe namen van die soort in.
 
 | Waar                              | Oud                 | Wordt                | Betekent                             |
 | --------------------------------- | ------------------- | -------------------- | ------------------------------------ |

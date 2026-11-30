@@ -22,7 +22,7 @@ def _max_text_x(svg: str) -> float:
 
 def test_scope_translit_nls_adds_latin_under_cyrillic() -> None:
     doc = Parser(r"{\Свя}").parse()
-    svg = SVGRenderer(translit=True, translit_modus="nls").render_document(doc)
+    svg = SVGRenderer(translit=True, translit_modus="latn").render_document(doc)
     assert "vsa-translit-text" in svg
     assert "Svja" in svg
     assert "Свя" in svg
@@ -30,14 +30,14 @@ def test_scope_translit_nls_adds_latin_under_cyrillic() -> None:
 
 def test_scope_translit_ksl_modus_skips_cyrillic_source() -> None:
     doc = Parser(r"{\Свя}").parse()
-    svg = SVGRenderer(translit=True, translit_modus="ksl").render_document(doc)
+    svg = SVGRenderer(translit=True, translit_modus="cyrl").render_document(doc)
     assert "vsa-translit-text" not in svg
     assert "Svja" not in svg
 
 
 def test_free_text_translit_ksl() -> None:
     doc = Parser("Heer").parse()
-    svg = SVGRenderer(translit=True, translit_modus="ksl").render_document(doc)
+    svg = SVGRenderer(translit=True, translit_modus="cyrl").render_document(doc)
     assert "vsa-translit-text" in svg
     assert "Хиир" in svg
     assert "Heer" in svg
@@ -57,7 +57,7 @@ def test_translit_ksl_viewbox_fits_wider_cyrillic() -> None:
         "vrijwillig gekruisigd aanschouwen"
     )
     doc = Parser(src).parse()
-    svg = SVGRenderer(translit=True, translit_modus="ksl").render_document(doc)
+    svg = SVGRenderer(translit=True, translit_modus="cyrl").render_document(doc)
     assert "vsa-translit-text" in svg
     # Ruime marge: glyph-tippen kunnen iets voorbij text-x reiken, maar
     # de oude bug had max-x ~50px voorbij viewBox.
@@ -72,7 +72,7 @@ def test_translit_ksl_wraps_earlier_than_plain() -> None:
     )
     doc = Parser(src).parse()
     plain = SVGRenderer().render_document(doc)
-    translit = SVGRenderer(translit=True, translit_modus="ksl").render_document(doc)
+    translit = SVGRenderer(translit=True, translit_modus="cyrl").render_document(doc)
     plain_lines = len(re.findall(r'data-vsa-line="', plain))
     translit_lines = len(re.findall(r'data-vsa-line="', translit))
     assert translit_lines >= plain_lines

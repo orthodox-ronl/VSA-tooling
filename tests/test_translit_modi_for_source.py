@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 
 from vsa.mvsa_musicxml import export_mvsa_to_musicxml
-from vsa.transliterate import render_syllable, translit_modi_for_source
+from vsa.transliterate import render_syllable, translit_schriften_for_source
 
 _HEAD = '@title "t"\n@do F4\n@mode major\n'
 
@@ -17,12 +17,12 @@ def _system(lyric: str) -> str:
 @pytest.mark.parametrize(
     ("body", "expected"),
     [
-        (_system("Гос-по_-ди_"), ("nls",)),
-        (_system("Va-der_"), ("ksl",)),
+        (_system("Гос-по_-ди_"), ("latn",)),
+        (_system("Va-der_"), ("cyrl",)),
         ("@taal ro\n" + _system("Doam-ne_"), ()),
         (
             _system("Гос-по_-ди_") + "@taal ro\n" + _system("Doam-ne_"),
-            ("nls",),
+            ("latn",),
         ),
     ],
 )
@@ -30,7 +30,7 @@ def test_mvsa_modi_uit_gezongen_tekst(tmp_path, body, expected):
     """Stemregels (S/A/T/B) en andere talen tellen niet mee."""
     path = tmp_path / "lied.mvsa"
     path.write_text(_HEAD + body, encoding="utf-8")
-    assert translit_modi_for_source(path) == expected
+    assert translit_schriften_for_source(path) == expected
 
 
 def test_vsa_commentaar_telt_niet_mee(tmp_path):
@@ -39,7 +39,7 @@ def test_vsa_commentaar_telt_niet_mee(tmp_path):
         "---\ntaal: ksl\n---\n\n<!-- Wij verheerlijken U -->\n[:] {Гос_}{по_} [:]\n",
         encoding="utf-8",
     )
-    assert translit_modi_for_source(path) == ("nls",)
+    assert translit_schriften_for_source(path) == ("latn",)
 
 
 def test_roemeens_krijgt_geen_transliteratie():
