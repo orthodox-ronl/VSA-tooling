@@ -34,6 +34,7 @@ class Beginnoot:
     stem: str  # S, A, T of B; leeg bij alleen een melodie
     naam: str  # Nederlandse notennaam, bijv. "A", "Es", "Fis"
     graad: str  # laddergraad t.o.v. do, bijv. "mi", "bti", "#fa"
+    octaaf: int = 0  # 0 = in het do-octaaf (do t/m ti), 1 erboven, -1 eronder
 
 
 def notennaam(step: str, alter: int) -> str:
@@ -53,8 +54,22 @@ def laddergraad(step: str, alter: int, do_step: str, do_alter: int) -> str:
     return voor + _GRADEN[trap]
 
 
-def _noot(stem: str, step: str, alter: int, do: tuple[str, int]) -> Beginnoot:
-    return Beginnoot(stem, notennaam(step, alter), laddergraad(step, alter, *do))
+def octaaf_tov_do(step: str, octave: int, do_step: str, do_octave: int) -> int:
+    """Aantal octaven boven (+) of onder (-) het octaaf van do tot en met ti."""
+    noot = octave * 7 + _LETTERS.index(step)
+    return (noot - do_octave * 7 - _LETTERS.index(do_step)) // 7
+
+
+def _noot(
+    stem: str, step: str, alter: int, octave: int, do: tuple[str, int, int]
+) -> Beginnoot:
+    do_step, do_alter, do_octave = do
+    return Beginnoot(
+        stem,
+        notennaam(step, alter),
+        laddergraad(step, alter, do_step, do_alter),
+        octaaf_tov_do(step, octave, do_step, do_octave),
+    )
 
 
 def beginnoten_uit_musicxml(path: Path) -> list[Beginnoot] | None:
@@ -64,7 +79,8 @@ def beginnoten_uit_musicxml(path: Path) -> list[Beginnoot] | None:
     fifths = root.findtext("part/measure/attributes/key/fifths")
     if len(delen) != 2 or fifths is None or not -7 <= int(fifths) <= 7:
         return None
-    do = _TONICA[int(fifths) + 7]
+    # Do uit de voortekens, in het octaaf vanaf de centrale C.
+    do = (*_TONICA[int(fifths) + 7], 4)
     uit: list[Beginnoot] = []
     for stem, deel, voice in _STEMMEN:
         pitch = next(
@@ -79,7 +95,9 @@ def beginnoten_uit_musicxml(path: Path) -> list[Beginnoot] | None:
         if pitch is None:
             return None
         alter = int(float(pitch.findtext("alter") or 0))
-        uit.append(_noot(stem, pitch.findtext("step") or "", alter, do))
+        step = pitch.findtext("step") or ""
+        octave = int(pitch.findtext("octave") or 4)
+        uit.append(_noot(stem, step, alter, octave, do))
     return uit
 
 
@@ -115,4 +133,12 @@ def beginnoot_uit_vsa(path: Path) -> list[Beginnoot] | None:
         return None
     # Zelfde standaard-do als PitchResolver.from_metadata.
     do = parse_pitch_string(str(meta.get("do", "F4")))
-    return [_noot("", noot.pitch.step, int(noot.pitch.alter), (do.step, int(do.alter)))]
+    return [
+        _noot(
+            "",
+            noot.pitch.step,
+            int(noot.pitch.alter),
+            int(noot.pitch.octave),
+            (do.step, int(do.alter), int(do.octave)),
+        )
+    ]
