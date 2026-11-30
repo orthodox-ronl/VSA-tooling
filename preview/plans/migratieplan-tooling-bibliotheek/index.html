@@ -97,8 +97,8 @@
             
   
   <strong>Preview</strong>
-   — branch <code>development</code>
-  , gebouwd 2026-11-30 10:34 CET.
+   — branch <code>docs-mig</code>
+  , gebouwd 2026-11-30 13:55 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -5464,6 +5464,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#musescore-in-ci-besluit-2026-11-30-migratie-chat" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        MuseScore in CI (besluit 2026-11-30, migratie-chat)
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -5794,6 +5805,17 @@
     <span class="md-ellipsis">
       
         Ontwerp versheid (2026-11-28; tooling-deel gebouwd)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#musescore-in-ci-besluit-2026-11-30-migratie-chat" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        MuseScore in CI (besluit 2026-11-30, migratie-chat)
       
     </span>
   </a>
@@ -6134,6 +6156,23 @@ bibliotheek schakelt de sporen om naar deze ene functie en naar <code>streng</co
    (b) Wie hoogt de recept-versie op: voorstel is de PR die de export wijzigt,
    met een regel in <code>CHANGELOG.md</code>.</li>
 </ol>
+<h4 id="musescore-in-ci-besluit-2026-11-30-migratie-chat">MuseScore in CI (besluit 2026-11-30, migratie-chat)<a class="headerlink" href="#musescore-in-ci-besluit-2026-11-30-migratie-chat" title="Permanent link">&para;</a></h4>
+<ul>
+<li><strong>Besluit:</strong> de workflow "Producten in CI" (bibliotheek) is de enige
+  producent van alle producten die MuseScore nodig hebben (svg's en de
+  mxl van <code>.mscz</code>). Eenmalig is de hele catalogus opnieuw gemaakt
+  (bibliotheek PR #120, Linux-MuseScore 4.7.x).</li>
+<li><strong>Lettertype:</strong> de partituren gebruiken Source Sans 3; de CI installeert
+  dat (bibliotheek PR #124), anders kiest MuseScore op Linux een ander
+  lettertype en komen lyrics te dicht opeen. Gecontroleerd op een proefstuk.</li>
+<li><strong>Nog te doen (na het hernoemen van de translit-bestanden):</strong> lokaal
+  <code>fix</code> slaat MuseScore-stappen over (CI maakt ze) en <code>check</code> meldt ze niet
+  als lokale fout; criterium "tweede <code>fix</code>-run schoon" blijft gelden.
+  Een PR van de CI start de vereiste check niet vanzelf (GITHUB_TOKEN);
+  daar komt een oplossing voor.</li>
+<li><strong>Open:</strong> lyricsafstand blijft in MuseScore-uitvoer soms krap
+  (bijv. maat 2-3 van onder-uwe-hoede); apart bekijken.</li>
+</ul>
 <h3 id="7-syllaben">7. Syllaben<a class="headerlink" href="#7-syllaben" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Uitvoerder: Sonnet 5.5.</li>
