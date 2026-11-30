@@ -508,8 +508,8 @@ zet. De keys zijn dezelfde **lyrics-identifiers** als op de lyrics-regels
 
 | Waarde (richting) | Effect bij `--translit`                                      |
 | ----------------- | ------------------------------------------------------------- |
-| `ksl`             | Hulptekst = Latijn (uit kerkslavische bronletters)            |
-| `nl`              | Hulptekst = Cyrillisch (uit Nederlandse bronletters)          |
+| `ksl`             | Transliteratie in Latijns schrift (bron: Kerkslavisch)          |
+| `nl`              | Transliteratie in Cyrillisch schrift (bron: Nederlands)          |
 | `auto`            | Per lettergreep detecteren (default als je `@taal` weglaat)   |
 | andere taalcode (`ro`, `el`, …) | **Geen** transliteratie voor deze passage (er zijn geen regels voor) |
 | vrij label op een eigen lyrics-id (`Lap=aap`) | Alleen Coria-naam; richting blijft auto/detect |

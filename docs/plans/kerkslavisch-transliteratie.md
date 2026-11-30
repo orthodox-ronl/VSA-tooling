@@ -29,8 +29,8 @@ Twee richtingen zijn kernvereiste:
 
 | Richting             | Bronschrift                         | Hulptekst                         | Voor wie                                                          |
 | -------------------- | ----------------------------------- | --------------------------------- | ----------------------------------------------------------------- |
-| **ksl → Latijn**     | Kerkslavisch (Cyrillisch)           | Latijnse weergave                 | Nederlandstalige zangers; herkenbaar voor Russischtalige lezers   |
-| **nl → Cyrillisch**  | Nederlands (Latijn)                 | Cyrillische weergave              | Koorleden uit het (voormalig) oostblok op een Nederlands blad     |
+| **ksl → Latijns schrift**     | Kerkslavisch (Cyrillisch)           | Latijns schrift                 | Nederlandstalige zangers; herkenbaar voor Russischtalige lezers   |
+| **nl → Cyrillisch schrift**  | Nederlands (Latijn)                 | Cyrillisch schrift              | Koorleden uit het (voormalig) oostblok op een Nederlands blad     |
 
 Die hulptekst komt in de exportketens **zonder** een tweede echte melodiestem:
 
@@ -74,8 +74,8 @@ handmatige notatiebron.
 
 ```mermaid
 flowchart LR
-  kslBron["ksl-bron"] --> toLat["on-the-fly naar Latijn"]
-  nlBron["nl-bron"] --> toCyr["on-the-fly naar Cyrillisch"]
+  kslBron["ksl-bron"] --> toLat["on-the-fly naar Latijns schrift"]
+  nlBron["nl-bron"] --> toCyr["on-the-fly naar Cyrillisch schrift"]
   toLat --> blad["blad: lyric number 2"]
   toCyr --> blad
   toLat --> coria["Coria: optionele dubbelpart"]
@@ -95,7 +95,7 @@ het bronbestand.
 **NL versus kerkslavisch** met andere lettergreepdeling = **aparte**
 [uitvoeringsvormen](@bron) (`-nl` / `-ksl`). Die zijn **geen** tweede lyric-laag
 van elkaar. Parallelle hulptekst (L2 / lyric number 2) hoort bij de **actieve
-bronpassage**: Latijn bij kerkslavische passages, Cyrillisch bij Nederlandse
+bronpassage**: Latijns schrift bij Kerkslavische passages, Cyrillisch schrift bij Nederlandse
 passages.
 
 ---
@@ -112,7 +112,7 @@ te vinden.
 | -------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | **Input**      | Lettergreep-/token-reeks uit de lyrics-laag (hyphenatie behouden) plus richting of brontaal. Geen vrije proza-zin als primaire API. |
 | **Output**     | Even lange tokenreeks. Streven naar 1:1 lettergreep-mapping. Bij split-mismatch: expliciete fout of warning.                        |
-| **Richtingen** | `ksl_to_latin` (Cyrillisch → Latijn) en `nl_to_cyrillic` (Latijn NL → Cyrillisch).                                                  |
+| **Richtingen** | `ksl_to_latin` (Cyrillisch → Latijns schrift) en `nl_to_cyrillic` (Nederlands: Latijns → Cyrillisch schrift).                                                  |
 | **Schema**     | Standaard `parochie` (parochiepraktijk). Wetenschappelijke ISO-schema’s zijn bewust later.                                          |
 
 ### Kwaliteitsdoel
@@ -127,9 +127,9 @@ meezingen wel.
 
 Twee kleine fixture-sets:
 
-1. Kerkslavisch → Latijn: woorden plus korte litanie- of hymnepassages met
+1. Kerkslavisch → Latijns schrift: woorden plus korte litanie- of hymnepassages met
    expected Latin.
-2. Nederlands → Cyrillisch: woorden plus korte passage met expected Cyrillisch.
+2. Nederlands → Cyrillisch schrift: woorden plus korte passage met expected Cyrillisch schrift.
 
 Spot-check door een Nederlandstalige lezer én een Cyrillisch-geletterde lezer
 vóórdat het schema «vast» heet voor MVP.
@@ -163,7 +163,7 @@ inspectie.
 
 | Pad             | Formaat                | Mechanisme                                                                                                                                   | Gebruik                                          |
 | --------------- | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| Blad / print    | `.mscz` (via MusicXML) | Zelfde noten; lyric number 1 = brontekst, number 2 = hulptekst (Latijn bij ksl-bron, Cyrillisch bij nl-bron)                                 | Zingen van papier / partituur in MuseScore       |
+| Blad / print    | `.mscz` (via MusicXML) | Zelfde noten; lyric number 1 = brontekst, number 2 = hulptekst (Latijns schrift bij ksl-bron, Cyrillisch schrift bij nl-bron)                                 | Zingen van papier / partituur in MuseScore       |
 | Coria / oefenen | `.mxl`                 | Extra part(s) per stem × lyrics-laag; namen `{stemidentifier} ({@taal-label})`, bv. `Soprano (ksl)` of `Sop (aap)`; geen echte stemmen       | Solo/mute in de speler; niet beide hard tegelijk |
 
 **Samenvatting voor niet-programmeurs:** op het **blad** staan twee tekstregels
@@ -257,8 +257,8 @@ hulptekst; kerkslavische passages krijgen Latijnse hulptekst. Daarvoor is
 
 **Optie A.** De converter past **per actieve taal** de richting toe:
 
-- actief `ksl` → hulptekst Latijn (`ksl_to_latin`);
-- actief `nl` → hulptekst Cyrillisch (`nl_to_cyrillic`).
+- actief `ksl` → hulptekst in Latijns schrift (`ksl_to_latin`);
+- actief `nl` → hulptekst in Cyrillisch schrift (`nl_to_cyrillic`).
 
 Lyric number 1 blijft de originele brontekst van die passage.
 
@@ -285,10 +285,10 @@ Markering lost dat verschil niet op.
 
 ### Fase 1 (MVP)
 
-- Unit-tests op **beide** corpusrichtingen (ksl→Latijn en nl→Cyrillisch).
+- Unit-tests op **beide** corpusrichtingen (ksl→Latijns schrift en nl→Cyrillisch schrift).
 - Eén kerkslavisch voorbeeld → MusicXML/MSCZ met lyric 1 = ksl, lyric 2 =
-  Latijn; opent bruikbaar in MuseScore 4.
-- Eén Nederlands voorbeeld → lyric 1 = nl, lyric 2 = Cyrillisch.
+  Latijns schrift; opent bruikbaar in MuseScore 4.
+- Eén Nederlands voorbeeld → lyric 1 = nl, lyric 2 = Cyrillisch schrift.
 - Coria-bestand(en) met keuze-parts; default geen dubbel geluid.
 
 ### Fase 2

@@ -96,8 +96,8 @@ een regel die met `+` begint. Die lijst is de norm voor gezongen body-tekst
 
 | Afspraak       | Inhoud                                                                                                                                                                      |
 | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Talen          | `nl` (Latijn) en `ksl` (Cyrillisch); CLI `--lyrics-lang {auto,nl,ksl}`                                                                                                       |
-| Default `auto` | **Per woord:** Latijn → `syllable_dictionary.nl.txt`, Cyrillisch → `.ksl.txt`. Beide schriften in één bron worden nagelopen.                                                |
+| Talen          | `nl` (Nederlands, Latijns schrift) en `ksl` (Kerkslavisch, Cyrillisch schrift); CLI `--lyrics-lang {auto,nl,ksl}`                                                                                                       |
+| Default `auto` | **Per woord:** Latijns schrift → `syllable_dictionary.nl.txt`, Cyrillisch schrift → `.ksl.txt`. Beide schriften in één bron worden nagelopen.                                                |
 | Force CLI      | `--lyrics-lang nl` of `ksl`: alleen dat schrift; andere taal overslaan + `VSA-SYLLABLE-LANG-SKIPPED`                                                                         |
 | Frontmatter    | `taal: nl` · `ksl` · of `[nl, ksl]` = welke talen in **dit** bestand horen; mismatch → `VSA-SYLLABLE-TAAL-MISMATCH` (warning). Geen sessie-uitschakelaar.                   |
 | `@taal xx`     | **Kiest welke woordenlijst** voor een passage geldt (geen taalkundige claim: `Kyrie eleison` in Latijns schrift mag gewoon in de `nl`-lijst). Voor codes **zonder woordenlijst** (`ro`, `el`, `ka`, …): `@taal ro` op een eigen regel geldt voor alles daarna tot de volgende `@taal`; `@taal auto` = terug naar herkenning op schrift. In `.mvsa` is het de bestaande sticky `@taal` (vóór de `L:`-regel), in `.vsa` een regel in de tekst. Woorden in zo'n taal worden **niet gecontroleerd** en **niet door syllabify aangepast**. Alleen `nl`/`ksl` hebben een lijst; Latijns schrift is anders niet van Nederlands te onderscheiden. Een code is 2–3 kleine letters. |
@@ -115,9 +115,9 @@ een regel die met `+` begint. Die lijst is de norm voor gezongen body-tekst
 | Onderhoud      | Wijziging in de content-repo, of interactief op TTY (schrijft naar het actieve pad)                                                                                         |
 
 **`--lyrics-lang auto` (default):** validate/syllabify lopen **alle**
-lyric-woorden na. Elk woord met Cyrillisch gebruikt
-`syllable_dictionary.ksl.txt`; elk Latijns woord
-`syllable_dictionary.nl.txt`. Nooit: “één Cyrillisch teken → heel bestand
+lyric-woorden na. Elk woord in Cyrillisch schrift gebruikt
+`syllable_dictionary.ksl.txt`; elk woord in Latijns schrift
+`syllable_dictionary.nl.txt`. Nooit: “één teken in Cyrillisch schrift → heel bestand
 alleen ksl”.
 
 **Force:** `--lyrics-lang nl` of `ksl` behandelt tijdelijk alleen dat
@@ -167,7 +167,7 @@ terug, en melden `VSA-SYLLABIFY-APPLIED` / `MVSA-SYLLABIFY-APPLIED`.
 | `VSA-SYLLABLE-DICT-MISMATCH`   | Lemma staat in de lijst, bronvorm wijkt af (bijv. `eeuwig` i.p.v. `eeu-wig`)                    | **error** (`.vsa`); op `.mvsa` voorlopig **warning** |
 | `VSA-SYLLABLE-DICT-UNKNOWN`    | Lemma ontbreekt, én het woord heeft soft `-`/`=` óf Pyphen ziet breuken                         | **error** (`.vsa`); op `.mvsa` voorlopig **warning** |
 | `VSA-SYLLABLE-LANG-SKIPPED`    | CLI forceerde `nl`/`ksl` terwijl de bron ook lyrics van de andere taal heeft                    | **warning**                                          |
-| `VSA-SYLLABLE-TAAL-MISMATCH`   | Frontmatter `taal` dekt niet alle schriften in de lyrics (bijv. `taal: nl` + Cyrillisch in body) | **warning**                                          |
+| `VSA-SYLLABLE-TAAL-MISMATCH`   | Frontmatter `taal` dekt niet alle schriften in de lyrics (bijv. `taal: nl` + Cyrillisch schrift in body) | **warning**                                          |
 
 Op een **TTY** kun je findings meteen afhandelen. Bij batch verschijnt
 `--- <catalogus-id> ---` per stuk. Elke vraag toont eerst een klikbare
