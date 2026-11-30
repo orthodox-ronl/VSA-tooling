@@ -23,14 +23,13 @@ def translit_svg_doel_suffix(translit_modus: str | None) -> str:
 
     ``latn`` → ``.translit-latn.svg``; ``cyrl`` → ``.translit-cyrl.svg``;
     ``both`` / leeg → ``.translit.svg`` (beide transliteraties in één bestand).
-    De oude namen ``nls``/``ksl`` houden voorlopig hun oude bestandsnaam.
     """
     from .transliterate import normalize_translit_modus
 
     modus = normalize_translit_modus(translit_modus)
     if modus == "both":
         return ".translit.svg"
-    return f".translit-{str(translit_modus).strip().lower()}.svg"
+    return f".translit-{modus}.svg"
 
 
 def derived_svg_output_path(

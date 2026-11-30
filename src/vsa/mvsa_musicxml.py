@@ -403,7 +403,7 @@ def _apply_translit_to_notes(
     """Voeg lyric number 2 toe; skip als number 2 al bestaat (handmatige L1).
 
     *direction*: sticky ``@taal``-richting, of ``None`` = auto per lettergreep.
-    *translit_modus*: ``nls`` / ``ksl`` / ``both`` (default) — filtert welke
+    *translit_modus*: ``latn`` / ``cyrl`` / ``both`` (default) — filtert welke
     omzettingsrichting lyric 2 mag worden (vorm A / ``--translit-modus``).
     """
     from .transliterate import (

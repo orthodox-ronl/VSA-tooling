@@ -76,7 +76,7 @@ def export_mvsa_to_mscz(
     Post-process follows *layout* (default ``partituur``). *bibliotheek_id*
     is preferred over path sniffing for the colofon (``partituur`` only).
     *translit*: tweede lyric-laag in het tussen-MXL (blad «tweede couplet»).
-    *translit_modus*: ``nls`` / ``ksl`` / ``both`` — filter welke
+    *translit_modus*: ``latn`` / ``cyrl`` / ``both`` — filter welke
     omzettingsrichting in lyric 2 komt (door naar MusicXML-tussenbestand).
     Style-overrides (systeem-/stafafstand, pagina-marges, lyric-clearance,
     fonts, measureSpacing): not valid with layout ``plain``.
@@ -251,7 +251,7 @@ def export_mvsa_to_pdf(
     Returns ``out`` (``.pdf``). Intermediate ``.mscz`` is kept when
     ``keep_mscz`` is set; otherwise a temp file is used.
     *translit*: tweede lyric-laag in de tussen-MXL/MSCZ (blad «tweede regel»).
-    *translit_modus*: filter ``nls`` / ``ksl`` / ``both`` (door naar MSCZ).
+    *translit_modus*: filter ``latn`` / ``cyrl`` / ``both`` (door naar MSCZ).
     """
     path = Path(path)
     out = Path(out)
@@ -347,7 +347,7 @@ def export_mscz_to_svg(
     if out.exists():
         out.unlink()
     # Alleen MuseScore-pagina’s ``stem-1.svg`` / ``stem-2.svg`` (niet
-    # ``….translit-nls.svg`` naast doel ``….translit.svg``).
+    # ``….translit-latn.svg`` naast doel ``….translit.svg``).
     from .musescore_cli import _musescore_page_svgs
 
     for stale in _musescore_page_svgs(out):

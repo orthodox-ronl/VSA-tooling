@@ -36,8 +36,8 @@ def test_derived_output_path(source: str, doel: str, expected: str) -> None:
 @pytest.mark.parametrize(
     ("modus", "suffix"),
     [
-        ("nls", ".translit-nls.svg"),
-        ("ksl", ".translit-ksl.svg"),
+        ("latn", ".translit-latn.svg"),
+        ("cyrl", ".translit-cyrl.svg"),
         ("both", ".translit.svg"),
         (None, ".translit.svg"),
     ],
@@ -50,11 +50,11 @@ def test_derived_svg_output_path_translit_siblings() -> None:
     src = Path("lied.mvsa")
     assert derived_svg_output_path(src) == Path("lied.mvsa.svg")
     assert derived_svg_output_path(
-        src, translit=True, translit_modus="nls"
-    ) == Path("lied.mvsa.translit-nls.svg")
+        src, translit=True, translit_modus="latn"
+    ) == Path("lied.mvsa.translit-latn.svg")
     assert derived_svg_output_path(
-        src, translit=True, translit_modus="ksl"
-    ) == Path("lied.mvsa.translit-ksl.svg")
+        src, translit=True, translit_modus="cyrl"
+    ) == Path("lied.mvsa.translit-cyrl.svg")
     assert derived_svg_output_path(
         Path("x.vsa"), translit=True, translit_modus="both"
     ) == Path("x.vsa.translit.svg")
@@ -196,11 +196,12 @@ def test_mxl_mscz_default_out_appends_brontype(
     assert captured["out"] == tmp_path / "lied.mxl.mscz"
 
 
-def test_translit_schriftnamen_en_oude_namen() -> None:
+def test_translit_schriftnamen_en_oude_namen_weg() -> None:
     from vsa.derived_path import translit_svg_doel_suffix
     from vsa.transliterate import normalize_translit_modus
 
     assert translit_svg_doel_suffix("latn") == ".translit-latn.svg"
     assert translit_svg_doel_suffix("cyrl") == ".translit-cyrl.svg"
-    assert normalize_translit_modus("nls") == "latn"
-    assert normalize_translit_modus("ksl") == "cyrl"
+    for oud in ("nls", "ksl"):
+        with pytest.raises(ValueError):
+            normalize_translit_modus(oud)

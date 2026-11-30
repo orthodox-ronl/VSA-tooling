@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Verwijderd (breaking):** de oude namen `nls`/`ksl` voor de transliteratie-richting: `--translit-modus` kent alleen `latn` en `cyrl`, en `vsa.transliterate.translit_modi_for_source` is vervangen door `translit_schriften_for_source`. De taalcode `ksl` (`@taal`, `taal:`, `--lyrics-lang`) verandert niet.
 - **Opruimen (migratie stap 10):** losse hulpbestanden uit de repo-root verwijderd (`_fix_tests2.py`, `README-step102.md`, `README-step65-addendum.md`, `.tmp-bron-specs/`); de inhoud was historisch en staat in `docs/history/`.
 - **Nieuw:** `vsa taal` vult of controleert `taal` in de frontmatter; conversies naar `.vsa`/`.mvsa` vullen een ontbrekende taal zelf in.
 - **Nieuw:** transliteratie heet naar het schrift: `--translit-modus latn|cyrl` (bestanden `.translit-latn.svg` / `.translit-cyrl.svg`). De oude namen `nls`/`ksl` werken voorlopig nog.
