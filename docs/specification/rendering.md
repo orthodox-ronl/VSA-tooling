@@ -1302,7 +1302,7 @@ Het [glyphmodel](@) definieert niet:
 Zie:
 
 * [Specificatie — index](README.md)
-* Historische brondocumenten (alleen in git-history / `docs/history/`)
+* Historische brondocumenten (alleen in de git-geschiedenis)
 
 ---
 

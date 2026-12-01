@@ -15,4 +15,4 @@ Deze map beschrijft de actuele technische opbouw van de [VSA-tooling](@bron).
 | `ci.md`                | Tests, CI en betrouwbaarheid                                                                             |
 | `source-trace.md`      | Herkomst van de geconsolideerde architectuur                                                             |
 
-Historische stapdocumenten blijven bronmateriaal en horen uiteindelijk onder `history/`.
+Historische stapdocumenten blijven bronmateriaal en staan in de git-geschiedenis.

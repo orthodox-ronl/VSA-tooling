@@ -54,7 +54,7 @@ Score-IR → from-ir → OSMD + A1-adapter (S8).
 
 ### 2.2 Besluitkader + peiling (run 1 gedaan)
 
-Spike: `examples/spikes/osmd-s8-peiling/` in de repo (geen MkDocs-pagina;
+Spike: `osmd-s8-peiling` (verwijderd, zie git-geschiedenis) in de repo (geen MkDocs-pagina;
 alleen lokaal/peiling). OSMD **1.9.3**, zelfde lijn als bibliotheek-scherm;
 geen post-render JS.
 Patroon: Al (kwart) → le (breve) → lu/i/a (spacers) → al (kwart).
@@ -69,7 +69,7 @@ Patroon: Al (kwart) → le (breve) → lu/i/a (spacers) → al (kwart).
 
 Meting: per `g.vf-stavenote` de bbox-oppervlakte van `.vf-notehead`; spacer-
 slots met oppervlakte ≫ 0 = zichtbare kop. Samenvatting:
-`examples/spikes/osmd-s8-peiling/out/peiling-summary.json` (lokaal na
+spike `osmd-s8-peiling` (verwijderd, zie git-geschiedenis) (lokaal na
 `npm run probe`; `out/` staat in `.gitignore`).
 
 #### Besluit (run 1)

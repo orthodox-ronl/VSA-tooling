@@ -4,11 +4,11 @@
 > [`FASE-A-B-RAPPORT-VSA-TEMPLATE.md`](FASE-A-B-RAPPORT-VSA-TEMPLATE.md).
 
 Formule:
-`examples/formule-tekst/tropaar-toon-4/formules/tropaar-toon-4.formule.mvsa`
+`examples/formule-tekst/tropaar-toon-4/formules/tropaar-toon-4.formule.txt`
 
 Script: `examples/formule-tekst/scripts/fase_a_toon4.py`
 
-**blad.txt:** verwijderd — zelfde stemregels als `.formule.mvsa` (alleen
+**blad.txt:** verwijderd — zelfde stemregels als `.formule.txt` (alleen
 commentaar verschilde).
 
 ## Kort oordeel (Fase B)

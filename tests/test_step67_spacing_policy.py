@@ -17,7 +17,3 @@ def test_filler_line_is_shorter_than_reserved_width():
 
     assert end - start < 80
     assert end - start <= 36
-
-
-def test_spacing_diagnostics_metadata_script_exists():
-    assert Path("scripts/update-spacing-diagnostics-metadata.py").exists()

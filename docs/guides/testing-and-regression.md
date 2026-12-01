@@ -9,7 +9,6 @@ De voorbeelden zijn bewust klein gehouden. Grote echte [zangstukken](@bron) zijn
 ```text
 examples/
 ├── minimal/
-├── edge-cases/
 └── regression/
 ```
 
@@ -23,18 +22,6 @@ Doel:
 - [AST](@)-vorm controleren;
 - eenvoudige rendering controleren;
 - eenvoudige MusicXML-export voorbereiden.
-
-## `examples/edge-cases`
-
-Deze map bevat bewust lastige gevallen.
-
-Doel:
-
-- syntaxfouten herkennen;
-- semantische fouten herkennen;
-- foutmeldingen controleren.
-
-De naam van elk bestand geeft aan wat er getest wordt.
 
 ## `examples/regression`
 

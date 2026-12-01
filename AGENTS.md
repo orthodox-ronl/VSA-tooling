@@ -203,12 +203,11 @@ CI/deploy: `.github/workflows/docs-pages.yml` → TEv2 + `gh-pages:/` (`main`) o
 ```
 src/vsa/                       # parser, validator, renderers, CLI
 tests/                         # pytest
-examples/minimal|regression|edge-cases|consumer-minimal/
+examples/minimal|regression|consumer-minimal/
 docs/specification/            # Normatieve VSA-specificatie
 docs/guides/                   # Taakgerichte handleidingen
 docs/manuals/                  # MkDocs-handleidingen
 docs/plans/                    # Plannen en toekomstvoorstellen
-docs/history/                  # Ontwerpgeschiedenis (niet op Pages)
 generated/                     # build-output — niet handmatig redigeren
 vendor/bron/                   # bron-checkout (CI)
 ```

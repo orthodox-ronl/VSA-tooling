@@ -3,7 +3,7 @@
 | Map           | Inhoud                                                       |
 | ------------- | ------------------------------------------------------------ |
 | `tekst/`      | Nicolaas als `.ftxt`                                         |
-| `formules/`   | `.formule.mvsa`                                              |
+| `formules/`   | `.formule.txt`                                              |
 | `instanties/` | Nicolaas gekoppeld aan de formule                            |
 | `lastig/`     | optional aan/uit + `[open]` vs recite                        |
 

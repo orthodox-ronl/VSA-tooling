@@ -21,7 +21,7 @@ Deze tabel legt vast uit welke bestaande documenten de geconsolideerde specifica
 | `docs/plans/vsa-polyphony-proposal.md`                              | vervangen door mvsa; alleen doorverwijzing + open restpunten                   |
 | `docs/spec/vsa-spec-v1.md` (historisch, zie `git show 9ff66f94^:…`) | oudere versie; vervangen door consolidatie in deze map                         |
 | `docs/todo*.md`                                                     | open werk; hoort in proces/history, niet in normatieve specificatie            |
-| `docs/architecture/parser-stap-*.md` / `docs/history/parser-steps/` | implementatiegeschiedenis                                                      |
+| `parser-stap-*.md` (git-geschiedenis) | implementatiegeschiedenis                                                      |
 
 ## Controlepunt
 

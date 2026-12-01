@@ -2,7 +2,7 @@
 
 | Map         | Inhoud                                              |
 | ----------- | --------------------------------------------------- |
-| `formules/` | Mensformule `.formule.mvsa` (pad re-close)          |
+| `formules/` | Mensformule `.formule.txt` (pad re-close)          |
 
 Canonieke mapper-bron:
 [`docs/.../library/groningen-tropaar-toon-4/`](../../docs/specification-vsa-templates/library/groningen-tropaar-toon-4/).
