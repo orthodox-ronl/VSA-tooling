@@ -113,7 +113,7 @@ def test_convert_mini_s_default(tmp_path: Path) -> None:
     assert fm.get("do") == "G4"
     assert "*" in body
     assert body.strip().startswith("[")
-    assert body.rstrip().endswith("[:]")
+    assert body.rstrip().endswith("[///:]")
     # Twee maten → twee strofen
     assert body.count("*") >= 1
 
@@ -182,7 +182,7 @@ def test_uw_heilig_voice_a_still_mvsa_vsa(tmp_path: Path) -> None:
 def test_cli_voice_all_writes_per_stem_including_s(tmp_path: Path) -> None:
     bron = tmp_path / _UW.name
     bron.write_text(_UW.read_text(encoding="utf-8"), encoding="utf-8")
-    assert mvsa_main(["vsa", str(bron), "--voice", "all"]) == 0
+    assert mvsa_main(["vsa", str(bron), "--voice", "all", "--allow-noncanonical"]) == 0
     names = sorted(p.name for p in tmp_path.glob("*.vsa"))
     assert "uw_heilig_kruis.mvsa.s.vsa" in names
     assert "uw_heilig_kruis.mvsa.a.vsa" in names
@@ -207,3 +207,37 @@ def test_batch_skips_nested_mvsa(tmp_path: Path) -> None:
     assert nested not in files
     # Expliciet pad mag wel
     assert collect_cli_sources(nested, suffixes=(".mvsa",)) == [nested]
+
+
+def test_sentence_period_after_scope_and_end_marker() -> None:
+    """``\\.`` is tekst (ná ``{…}``); de slotmarker volgt de laatste toon."""
+    source = (
+        "@do F4\n@mode major\n\n"
+        "L: Heer U\\.__ |\n"
+        "S: a    b  |\n"
+    )
+    source = source.replace("S: a    b  |", "S: g    /  |")
+    out = convert_mvsa_to_vsa_text(source, source_name="x.mvsa")
+    body = out.split("\n---\n", 1)[1].strip()
+    assert body.endswith("{/U__}. [//:]")
+
+
+def test_hard_hyphen_survives_before_scope() -> None:
+    source = "@do F4\n@mode major\n\nL: Drie=een_-heid_ |\nS: g / - |\n"
+    out = convert_mvsa_to_vsa_text(source, source_name="x.mvsa")
+    assert "Drie={/een_}{heid_}" in out
+
+
+def test_cli_reports_invalid_output(tmp_path: Path, monkeypatch, capsys) -> None:
+    from vsa import mvsa_vsa
+
+    src = tmp_path / "lied.mvsa"
+    src.write_text("@do F4\n@mode major\n\nL: A-men |\nS: g - |\n", encoding="utf-8")
+
+    def broken(path, output, *, voice="S"):
+        Path(output).write_text("[:] a [//:]\n", encoding="utf-8")
+        return Path(output)
+
+    monkeypatch.setattr(mvsa_vsa, "convert_mvsa_to_vsa", broken)
+    assert mvsa_main(["vsa", str(src)]) == 1
+    assert "computed = marker" in capsys.readouterr().err

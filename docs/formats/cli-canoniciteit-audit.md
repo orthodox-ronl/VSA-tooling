@@ -43,7 +43,7 @@ Prioriteit fase 3 (uit plan): eerst `products` / `mscz` / `text` / `svg` / `audi
 | `mp3`/`audio`/`ogg`/`wav`    | audio              | ja     | ja     | `--allow-noncanonical`   | C4 structureel (header); nog geen volle A*               | midden   |
 | `products`                   | universele set     | ja     | ja     | `--allow-noncanonical`   | C4 op mxl-key; overige keys nog geen aparte C4           | midden   |
 | `pdf`                        | partituur-PDF      | ja     | ja     | `--allow-noncanonical`   | C4 structureel (%PDF); nog geen P*                       | midden   |
-| `mvsa`                       | schets `.vsa.mvsa` | ext    | deel   | T6 waarschuwingen        | C3; C4 T1–T7                                             | midden   |
+| `mvsa`                       | schets `.vsa.mvsa` | ja     | deel   | T6; `--allow-noncanonical`               | C4 T1–T7                                                 | midden   |
 | `template validate`          | formule-YAML       | n.v.t. | n.v.t. |                          | —                                                        | —        |
 | `process` / `build-markdown` | MD-workflow        | deel   | deel   |                          | per blok; documenteer                                    | laag     |
 
@@ -56,6 +56,7 @@ Prioriteit fase 3 (uit plan): eerst `products` / `mscz` / `text` / `svg` / `audi
 | `validate`                           | rapport                    | n.v.t. | n.v.t. |                                  | —                          | —        |
 | `syllabify`                          | L-tekst                    | uitz.  | uitz.  |                                  | man-page C*                | laag     |
 | `normalize` / `kuiser` / `transpose` | bron herschrijven          | ext    | deel   | normalize = naar canonieke vorm  | C4 expliciet; C3 vooraf?   | midden   |
+| `vsa`                                | `.mvsa.vsa`                | ja     | ja     | `--allow-noncanonical`           | library/`products` nog niet | midden   |
 | `mxl`                                | `.mxl`                     | ja     | ja     | translit-as-parts slaat C4 over  | C4 satb na standaard write | —        |
 | `mscz`                               | `.mscz`                    | ext    | deel   | layout flags                     | C3; C4 S*                  | **hoog** |
 | `svg`                                | `.svg`                     | ext    | deel   | `--engine osmd`                  | C3; C4 mvsa-svg            | **hoog** |

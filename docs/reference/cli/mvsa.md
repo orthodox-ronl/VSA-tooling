@@ -69,7 +69,7 @@ mvsa kuiser [-h] [-o OUTPUT] [--check] [--dry-run] [--verbose] [--pitch …] …
 mvsa syllabify [-h] [--dry-run] [--in-place] [--extension EXT] [--unsyllabify]
                [--config PAD] [--syllable-dictionary PAD]
                [--lyrics-lang {auto,nl,ksl}] path
-mvsa vsa [-h] [-o OUTPUT] [--voice ID|all] path
+mvsa vsa [-h] [-o OUTPUT] [--allow-noncanonical] [--voice ID|all] path
 ```
 
 ## Subcommando's
@@ -1085,7 +1085,7 @@ mvsa text examples\mvsa\alleluia-toon-1.mvsa
 ### Synopsis
 
 ```text
-mvsa vsa [-h] [-o OUTPUT] [--voice ID|all] path
+mvsa vsa [-h] [-o OUTPUT] [--allow-noncanonical] [--voice ID|all] path
 ```
 
 ### Beschrijving
@@ -1103,6 +1103,8 @@ tweede canonieke bron). Contract:
 | `-o`             | Alleen bij precies één bron én één uitvoerbestand                                                                              |
 | Frontmatter      | `herkomst.generator: mvsa-vsa`, `herkomst.bron`, `herkomst.stem`                                                               |
 | Maten            | Elke MVSA-maat = één VSA-strofe (`*` tussen maten)                                                                             |
+| Controle         | Invoer én uitvoer moeten geldig zijn (E7); anders foutmeldingen en exitcode 1. Een ongeldige uitvoer blijft staan.             |
+| `--allow-noncanonical` | Controle overslaan (niet voor de catalogus)                                                                              |
 
 Ook via [`mvsa products`](#mvsa-products) (meta-key `vsa`, default-stem S).
 

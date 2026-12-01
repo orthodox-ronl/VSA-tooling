@@ -9,7 +9,7 @@ library-formule (VSA-melodie + template-stemmen). Contract:
 ## Samenvatting
 
 ```text
-vsa mvsa [--template ID] [-o OUT] [--melody S|A|T|B] [--tempo N] bestand.vsa
+vsa mvsa [--template ID] [-o OUT] [--melody S|A|T|B] [--tempo N] [--allow-noncanonical] bestand.vsa
 vsa mvsa --list-templates
 ```
 
@@ -22,7 +22,10 @@ vsa mvsa --list-templates
 | `--tempo`          | BPM in de MVSA; default **180** (tropaar/kondak); VSA-frontmatter negeert de converter             |
 | `--list-templates` | Toon ids onder de library-map                                                                      |
 
-## Validatie van de uitvoer
+## Validatie van invoer en uitvoer
+
+Vooraf valideert `vsa mvsa` de `.vsa`-bron. Is die ongeldig, dan wordt er niets
+geschreven (exitcode 1). Uitzondering: `--allow-noncanonical`.
 
 Na het schrijven valideert `vsa mvsa` de gegenereerde MVSA (`mvsa validate`-regels,
 alleen **errors**). Is die ongeldig, dan worden de fouten met bestand, regel en

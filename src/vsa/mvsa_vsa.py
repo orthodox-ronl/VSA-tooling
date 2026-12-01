@@ -206,12 +206,25 @@ def _lyric_has_duration_mark(text: str) -> bool:
     return False
 
 
+# Zinstekens aan het eind van een lettergreep. In een lyrics-regel is een punt
+# alleen tekst als hij als ``\\.`` geschreven is; de parser geeft hem dan kaal door.
+_TRAILING_PUNCT_RE = re.compile(r"^(.*?[^.,;:!?…])([.,;:!?…][.,;:!?…\"'’”»)]*)$")
+
+
+def _split_punct(syllable: str) -> tuple[str, str]:
+    """``(lettergreep, zinstekens)``; in VSA horen die tekens ná ``{…}``."""
+    text = (syllable or "").strip()
+    match = _TRAILING_PUNCT_RE.match(text)
+    return (match.group(1), match.group(2)) if match else (text, "")
+
+
 @dataclass
 class _NoteEvent:
     pitch: Pitch
     text: str
     continues_word: bool
     hard_link: bool
+    punct: str = ""
 
 
 def _events_for_measure(
@@ -263,15 +276,15 @@ def _events_for_measure(
 
         if len(syllables) == 1 and len(pitches) >= 1:
             melisma = len(pitches) > 1
-            text = _format_lyric_with_elms(
-                syllables[0], elms, melisma=melisma
-            )
+            core, punct = _split_punct(syllables[0])
+            text = _format_lyric_with_elms(core, elms, melisma=melisma)
             events.append(
                 _NoteEvent(
                     pitch=pitches[0],
                     text=text,
                     continues_word=continues,
                     hard_link=continues_hard,
+                    punct=punct,
                 )
             )
             for extra in pitches[1:]:
@@ -301,14 +314,14 @@ def _events_for_measure(
             if si > 0 and si - 1 < len(links) and not links[si - 1]:
                 cont = False
                 hard = False
+            core, punct = _split_punct(syl)
             events.append(
                 _NoteEvent(
                     pitch=pitch,
-                    text=_format_lyric_with_elms(
-                        syl, syl_elms, melisma=False
-                    ),
+                    text=_format_lyric_with_elms(core, syl_elms, melisma=False),
                     continues_word=cont,
                     hard_link=hard,
+                    punct=punct,
                 )
             )
     return events
@@ -340,11 +353,11 @@ def _melisma_ehm_chain(
     """EHM of EHM&EHM… voor één lettergreep (mogelijk melisma); eind-degree."""
     head = group[0]
     deg, ch = pitch_to_degree_and_chrom(resolver_do, head.pitch, intervals)
-    chain = degree_delta_to_ehm(deg - prev_degree, ch)
+    chain = degree_delta_to_ehm(deg - prev_degree, ch, stacked=True)
     cursor = deg
     for extra in group[1:]:
         ed, ec = pitch_to_degree_and_chrom(resolver_do, extra.pitch, intervals)
-        chain += "&" + degree_delta_to_ehm(ed - cursor, ec)
+        chain += "&" + degree_delta_to_ehm(ed - cursor, ec, stacked=True)
         cursor, ch = ed, ec
     return chain, cursor, ch
 
@@ -374,6 +387,11 @@ def _emit_phrase(
                 tokens.append(" ")
                 tokens.append(head.text)
             degree = deg0
+            if len(group) == 1:
+                if _lyric_has_duration_mark(head.text):
+                    tokens[-1] = _scope("", head.text)
+                if head.punct:
+                    tokens.append(head.punct)
             if len(group) > 1:
                 cursor = deg0
                 chain_bits: list[str] = []
@@ -381,7 +399,7 @@ def _emit_phrase(
                     ed, ec = pitch_to_degree_and_chrom(
                         resolver_do, extra.pitch, intervals
                     )
-                    chain_bits.append(degree_delta_to_ehm(ed - cursor, ec))
+                    chain_bits.append(degree_delta_to_ehm(ed - cursor, ec, stacked=True))
                     cursor, ch0 = ed, ec
                 if chain_bits:
                     if tokens and tokens[-1] == head.text:
@@ -390,7 +408,7 @@ def _emit_phrase(
                             tokens.pop()
                     full = "-&" + "&".join(chain_bits)
                     tokens.append(" ")
-                    tokens.append(_scope(full, head.text))
+                    tokens.append(_scope(full, head.text) + head.punct)
                 degree = cursor
             continue
 
@@ -410,7 +428,11 @@ def _emit_phrase(
                 piece = head.text
         else:
             piece = _scope(chain, head.text)
+        piece += head.punct
         if head.continues_word and tokens:
+            # Hard streepje (``drie=een``) blijft ook vóór/na een scope staan.
+            if head.hard_link and not tokens[-1].endswith(("=", " ")):
+                tokens.append("=")
             # Soft lettergreepstreepje behouden (MVSA ``ge-bed`` → ``ge-bed``).
             # Geen brugstreepje vóór/na scopes (syllabificatie.md:
             # ``ver{/hoor}``, niet ``ver-{/hoor}``).
@@ -646,9 +668,9 @@ def convert_mvsa_to_vsa_text(
             body_parts.append(f"@taal {code or 'auto'}\n")
             taal = code
         body_parts.append(phrase)
-    body = "".join(body_parts).rstrip()
-    if not body.endswith("[:]"):
-        body = f"{body} [:]"
+    # Slotmarker = de toonhoogte waarop de melodie eindigt.
+    end_marker = start_marker_for_degree(prev_degree or 0)
+    body = f"{''.join(body_parts).rstrip()} {end_marker}"
     # Geen lege regels in de VSA-body.
     body = "\n".join(ln for ln in body.splitlines() if ln.strip())
 

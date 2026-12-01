@@ -965,6 +965,9 @@ def _build_mvsa_parser() -> argparse.ArgumentParser:
             "(niet bij --voice all)."
         ),
     )
+    from .canonicity_gate import add_allow_noncanonical_arg as _add_c3_mvsa_vsa
+
+    _add_c3_mvsa_vsa(m_vsa)
     m_vsa.add_argument(
         "--voice",
         metavar="ID",
@@ -3739,13 +3742,21 @@ def _cmd_mvsa_vsa(args) -> int:
         return 2
     if _cli_reject_multi_single_opts(files, args):
         return 1
+    from .canonicity_gate import cli_gate_source
+
     exit_code = 0
     for path in files:
+        if cli_gate_source(path, args):
+            exit_code = 1
+            continue
         try:
             if all_voices:
                 written = convert_mvsa_path_all_voices(path)
                 for out in written:
                     print(f"Geschreven: {path_label(out)}")
+                    # Uitvoer moet ook geldig zijn; bestand blijft staan.
+                    if cli_gate_source(out, args):
+                        exit_code = 1
             else:
                 out = (
                     Path(args.output)
@@ -3754,6 +3765,8 @@ def _cmd_mvsa_vsa(args) -> int:
                 )
                 convert_mvsa_to_vsa(path, out, voice=voice)
                 print(f"Geschreven: {path_label(out)}")
+                if cli_gate_source(out, args):
+                    exit_code = 1
         except MvsaVsaError as exc:
             emit_cli_exception(exc, path=path)
             exit_code = 1
