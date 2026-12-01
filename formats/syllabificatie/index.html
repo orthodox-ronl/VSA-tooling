@@ -16,7 +16,7 @@
         <link rel="prev" href="../cli-canoniciteit-audit/">
       
       
-        <link rel="next" href="../canonical-checklists/">
+        <link rel="next" href="../taal-en-schrift/">
       
       
         
@@ -1471,6 +1471,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../taal-en-schrift/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Taal en schrift
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../canonical-checklists/" class="md-nav__link">
         
   
@@ -1545,10 +1573,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_10" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_11" >
         
           
-          <label class="md-nav__link" for="__nav_3_10" id="__nav_3_10_label" tabindex="">
+          <label class="md-nav__link" for="__nav_3_11" id="__nav_3_11_label" tabindex="">
             
   
   
@@ -1566,8 +1594,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_10_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_3_10">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_11">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -4365,6 +4393,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../reference/cli/taal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    vsa taal — taal in de frontmatter
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../reference/cli/format/" class="md-nav__link">
         
   
@@ -5814,11 +5870,11 @@ een regel die met <code>+</code> begint. Die lijst is de norm voor gezongen body
 <tbody>
 <tr>
 <td>Talen</td>
-<td><code>nl</code> (Latijn) en <code>ksl</code> (Cyrillisch); CLI <code>--lyrics-lang {auto,nl,ksl}</code></td>
+<td><code>nl</code> (Nederlands, Latijns schrift) en <code>ksl</code> (Kerkslavisch, Cyrillisch schrift); CLI <code>--lyrics-lang {auto,nl,ksl}</code></td>
 </tr>
 <tr>
 <td>Default <code>auto</code></td>
-<td><strong>Per woord:</strong> Latijn → <code>syllable_dictionary.nl.txt</code>, Cyrillisch → <code>.ksl.txt</code>. Beide schriften in één bron worden nagelopen.</td>
+<td><strong>Per woord:</strong> Latijns schrift → <code>syllable_dictionary.nl.txt</code>, Cyrillisch schrift → <code>.ksl.txt</code>. Beide schriften in één bron worden nagelopen.</td>
 </tr>
 <tr>
 <td>Force CLI</td>
@@ -5883,9 +5939,9 @@ een regel die met <code>+</code> begint. Die lijst is de norm voor gezongen body
 </tbody>
 </table>
 <p><strong><code>--lyrics-lang auto</code> (default):</strong> validate/syllabify lopen <strong>alle</strong>
-lyric-woorden na. Elk woord met Cyrillisch gebruikt
-<code>syllable_dictionary.ksl.txt</code>; elk Latijns woord
-<code>syllable_dictionary.nl.txt</code>. Nooit: “één Cyrillisch teken → heel bestand
+lyric-woorden na. Elk woord in Cyrillisch schrift gebruikt
+<code>syllable_dictionary.ksl.txt</code>; elk woord in Latijns schrift
+<code>syllable_dictionary.nl.txt</code>. Nooit: “één teken in Cyrillisch schrift → heel bestand
 alleen ksl”.</p>
 <p><strong>Force:</strong> <code>--lyrics-lang nl</code> of <code>ksl</code> behandelt tijdelijk alleen dat
 schrift (sessie). Overgeslagen lyrics → één melding
@@ -5946,7 +6002,7 @@ terug, en melden <code>VSA-SYLLABIFY-APPLIED</code> / <code>MVSA-SYLLABIFY-APPLI
 </tr>
 <tr>
 <td><code>VSA-SYLLABLE-TAAL-MISMATCH</code></td>
-<td>Frontmatter <code>taal</code> dekt niet alle schriften in de lyrics (bijv. <code>taal: nl</code> + Cyrillisch in body)</td>
+<td>Frontmatter <code>taal</code> dekt niet alle schriften in de lyrics (bijv. <code>taal: nl</code> + Cyrillisch schrift in body)</td>
 <td><strong>warning</strong></td>
 </tr>
 </tbody>
@@ -6197,7 +6253,7 @@ geven dan te weinig recite-noten — gebruik validate-waarschuwing
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-11-27
+        Bijgewerkt: 2026-11-30
         
       </p>
       

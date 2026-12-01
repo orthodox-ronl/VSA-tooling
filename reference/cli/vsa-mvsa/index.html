@@ -1285,6 +1285,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../formats/taal-en-schrift/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Taal en schrift
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../formats/canonical-checklists/" class="md-nav__link">
         
   
@@ -1356,10 +1384,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_10" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_11" >
         
           
-          <label class="md-nav__link" for="__nav_3_10" id="__nav_3_10_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_3_11" id="__nav_3_11_label" tabindex="0">
             
   
   
@@ -1377,8 +1405,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_10_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_3_10">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_11">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -4185,6 +4213,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../taal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    vsa taal — taal in de frontmatter
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../format/" class="md-nav__link">
         
   
@@ -4340,10 +4396,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#validatie-van-de-uitvoer" class="md-nav__link">
+  <a href="#validatie-van-invoer-en-uitvoer" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Validatie van de uitvoer
+        Validatie van invoer en uitvoer
       
     </span>
   </a>
@@ -5490,10 +5546,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#validatie-van-de-uitvoer" class="md-nav__link">
+  <a href="#validatie-van-invoer-en-uitvoer" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Validatie van de uitvoer
+        Validatie van invoer en uitvoer
       
     </span>
   </a>
@@ -5587,7 +5643,7 @@ library-formule (VSA-melodie + template-stemmen). Contract:
 (T1–T7). Lessen / checklist nieuwe tonen:
 <a href="../../../specification-vsa-templates/conversion-lessons/">conversion-lessons.md</a>.</p>
 <h2 id="samenvatting">Samenvatting<a class="headerlink" href="#samenvatting" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code>vsa mvsa [--template ID] [-o OUT] [--melody S|A|T|B] [--tempo N] bestand.vsa
+<div class="highlight"><pre><span></span><code>vsa mvsa [--template ID] [-o OUT] [--melody S|A|T|B] [--tempo N] [--allow-noncanonical] bestand.vsa
 vsa mvsa --list-templates
 </code></pre></div>
 <table>
@@ -5624,7 +5680,9 @@ vsa mvsa --list-templates
 </tr>
 </tbody>
 </table>
-<h2 id="validatie-van-de-uitvoer">Validatie van de uitvoer<a class="headerlink" href="#validatie-van-de-uitvoer" title="Permanent link">&para;</a></h2>
+<h2 id="validatie-van-invoer-en-uitvoer">Validatie van invoer en uitvoer<a class="headerlink" href="#validatie-van-invoer-en-uitvoer" title="Permanent link">&para;</a></h2>
+<p>Vooraf valideert <code>vsa mvsa</code> de <code>.vsa</code>-bron. Is die ongeldig, dan wordt er niets
+geschreven (exitcode 1). Uitzondering: <code>--allow-noncanonical</code>.</p>
 <p>Na het schrijven valideert <code>vsa mvsa</code> de gegenereerde MVSA (<code>mvsa validate</code>-regels,
 alleen <strong>errors</strong>). Is die ongeldig, dan worden de fouten met bestand, regel en
 kolom gemeld en eindigt het commando met <strong>exitcode 1</strong>. Het bestand blijft staan
@@ -5765,7 +5823,7 @@ geschreven (niet <code>f+</code>), zodat Coria-<code>.mxl</code> F4 speelt, niet
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-11-24
+        Bijgewerkt: 2026-12-01
         
       </p>
       

@@ -1285,6 +1285,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../formats/taal-en-schrift/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Taal en schrift
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../formats/canonical-checklists/" class="md-nav__link">
         
   
@@ -1356,10 +1384,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_10" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_11" >
         
           
-          <label class="md-nav__link" for="__nav_3_10" id="__nav_3_10_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_3_11" id="__nav_3_11_label" tabindex="0">
             
   
   
@@ -1377,8 +1405,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_10_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_3_10">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_11">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -5240,6 +5268,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../taal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    vsa taal — taal in de frontmatter
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../format/" class="md-nav__link">
         
   
@@ -8518,13 +8574,13 @@ enkelvoudige paden (<code>--keep-mxl</code>, …) zijn alleen toegestaan bij pre
 mvsa validate [-h] [--config PAD] [--syllable-dictionary PAD]
               [--lyrics-lang {auto,nl,ksl}] path
 mvsa mxl [-h] [-o OUTPUT] [--section SECTION] [--translit]
-              [--translit-modus {nls,ksl}] [--translit-as-parts]
+              [--translit-modus {latn,cyrl}] [--translit-as-parts]
               [--bibliotheek-id ID] path
 mvsa score-ir [-h] [-o OUTPUT] [--section SECTION] [--bibliotheek-id ID]
               [--musicxml [PATH]] path
 mvsa mscz [-h] [-o OUTPUT] [--section SECTION] [--musescore PATH]
           [--keep-mxl PATH] [--layout PROFILE] [--bibliotheek-id ID]
-          [--translit] [--translit-modus {nls,ksl}] [--compact]
+          [--translit] [--translit-modus {latn,cyrl}] [--compact]
           [--min-system-distance SP] [--max-system-distance SP]
           [--staff-distance SP]
           [--page-margin-top MM] [--page-margin-bottom MM]
@@ -8533,7 +8589,7 @@ mvsa mscz [-h] [-o OUTPUT] [--section SECTION] [--musescore PATH]
 mvsa pdf [-h] [-o OUTPUT] [--section SECTION] [--musescore PATH]
          [--keep-mscz PATH] [--keep-mxl PATH]
          [--layout PROFILE] [--bibliotheek-id ID]
-         [--translit] [--translit-modus {nls,ksl}] [--compact]
+         [--translit] [--translit-modus {latn,cyrl}] [--compact]
          [--min-system-distance SP] [--max-system-distance SP]
          [--staff-distance SP]
          [--page-margin-top MM] [--page-margin-bottom MM]
@@ -8541,7 +8597,7 @@ mvsa pdf [-h] [-o OUTPUT] [--section SECTION] [--musescore PATH]
          [--cue-font FACE] [--cue-font-size PT] path
 mvsa svg [-h] [-o OUTPUT] [--section SECTION] [--musescore PATH]
          [--keep-mscz PATH] [--keep-mxl PATH]
-         [--translit] [--translit-modus {nls,ksl}] [--no-trim]
+         [--translit] [--translit-modus {latn,cyrl}] [--no-trim]
          [--transparent] [--engine {musescore,osmd}] [--compact]
          [--min-system-distance SP] [--max-system-distance SP]
          [--staff-distance SP]
@@ -8560,7 +8616,7 @@ mvsa kuiser [-h] [-o OUTPUT] [--check] [--dry-run] [--verbose] [--pitch …] …
 mvsa syllabify [-h] [--dry-run] [--in-place] [--extension EXT] [--unsyllabify]
                [--config PAD] [--syllable-dictionary PAD]
                [--lyrics-lang {auto,nl,ksl}] path
-mvsa vsa [-h] [-o OUTPUT] [--voice ID|all] path
+mvsa vsa [-h] [-o OUTPUT] [--allow-noncanonical] [--voice ID|all] path
 </code></pre></div>
 <h2 id="subcommandos">Subcommando's<a class="headerlink" href="#subcommandos" title="Permanent link">&para;</a></h2>
 <table>
@@ -8728,7 +8784,7 @@ TTY kun je overige dictionary-findings meteen corrigeren.</p>
 <tr>
 <td><code>--lyrics-lang {auto,nl,ksl}</code></td>
 <td>Nee</td>
-<td><code>auto</code> = per woord Latijn→<code>nl</code> / Cyrillisch→<code>ksl</code>; of forceer één taal.</td>
+<td><code>auto</code> = per woord Latijns schrift→<code>nl</code> / Cyrillisch schrift→<code>ksl</code>; of forceer één taal.</td>
 <td><code>auto</code></td>
 <td>—</td>
 </tr>
@@ -8779,7 +8835,7 @@ mvsa validate examples\mvsa\alleluia-toon-8.mvsa --require-zoektekst
 <h2 id="mvsa-mxl"><code>mvsa mxl</code><a class="headerlink" href="#mvsa-mxl" title="Permanent link">&para;</a></h2>
 <h3 id="synopsis_2">Synopsis<a class="headerlink" href="#synopsis_2" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code>mvsa mxl [-h] [-o OUTPUT] [--section SECTION] [--translit]
-                  [--translit-modus {nls,ksl}] [--translit-as-parts]
+                  [--translit-modus {latn,cyrl}] [--translit-as-parts]
                   [--bibliotheek-id ID] [--musescore PATH]
                   [--allow-noncanonical] path
 </code></pre></div>
@@ -8807,7 +8863,8 @@ als gewoon melisma geëxporteerd (alle slots/duur), niet als één noot.</p>
 (<a href="../../../formats/canonical-checklists/#checklist-mxl-coria-playback">checklist M8</a>).
 Stemidentifiers in het <code>.mvsa</code>-bestand (<code>Sop:</code>, <code>cantus:</code>, …) worden op dit
 pad als part-namen gebruikt (SATB-letters → Soprano/Alto/Tenor/Bass).</p>
-<p><strong>Hulptekst</strong> (kerkslavisch ↔ Latijn / Nederlands ↔ Cyrillisch, parochieschema):</p>
+<p><strong>Transliteratie</strong> (Kerkslavisch in Latijns schrift, Nederlands in Cyrillisch
+schrift; parochieschema):</p>
 <table>
 <thead>
 <tr>
@@ -8825,12 +8882,12 @@ pad als part-namen gebruikt (SATB-letters → Soprano/Alto/Tenor/Bass).</p>
 <tr>
 <td><code>--translit-modus</code></td>
 <td>Blad én Coria-MXL</td>
-<td>Filter: <code>nls</code> = alleen ksl→Latijn; <code>ksl</code> = alleen nl→Cyrillisch. Zonder vlag (met <code>--translit</code>): beide. Impliceert <code>--translit</code>. Op een hybride blad (NL+Ksl) voorkomt dit dat de «verkeerde» passage ook een hulpregel krijgt.</td>
+<td>Schrift van de transliteratie: <code>latn</code> (Latijns, bij Kerkslavisch) of <code>cyrl</code> (Cyrillisch, bij Nederlands). Zonder vlag (met <code>--translit</code>): beide. Impliceert <code>--translit</code>. De oude namen <code>nls</code> en <code>ksl</code> werken voorlopig nog.</td>
 </tr>
 <tr>
 <td><code>--translit-as-parts</code></td>
 <td>Alleen Coria-MXL</td>
-<td>Extra parts: zelfde pitches, lyrics van laag 2; part-namen <code>{stem} ({label})</code>. Labels uit <code>@taal</code> (zie <a href="../../../specification-mvsa/keywords/#taal">keywords — @taal</a>). Volume 0 op hulp-parts. Impliceert <code>--translit</code>.</td>
+<td>Extra parts: zelfde pitches, lyrics van laag 2; part-namen <code>{stem} ({label})</code>; een gemaakte transliteratie heet <code>(nl, cyrl)</code> of <code>(ksl, latn)</code>. Overige labels uit <code>@taal</code> (zie <a href="../../../specification-mvsa/keywords/#taal">keywords — @taal</a>). Volume 0 op hulp-parts. Impliceert <code>--translit</code>.</td>
 </tr>
 </tbody>
 </table>
@@ -8891,7 +8948,7 @@ VSA).</p>
 <tr>
 <td><code>--translit-modus</code></td>
 <td>Nee</td>
-<td>Filter lyric 2: <code>nls</code> of <code>ksl</code>.</td>
+<td>Schrift van lyric 2: <code>latn</code> of <code>cyrl</code>.</td>
 <td>beide (met <code>--translit</code>)</td>
 <td>Impliceert <code>--translit</code>.</td>
 </tr>
@@ -8969,7 +9026,7 @@ schermweergave (koormap-SVG / CoriB). Contract:
 <p>Optioneel <code>--musicxml</code>: schrijf partituur-MusicXML <strong>uit</strong> die Score-IR
 (OSMD-brug; module <code>vsa.score_ir_musicxml</code>). Zonder pad: sibling
 <code>lied.mvsa.from-ir.musicxml</code> (ook bij een map). Met pad: alleen bij één
-bron. Spike: <code>examples/spikes/partituur-browser/</code>. Brugcontract:
+bron. Brugcontract:
 <a href="../../../plans/partituur-ir/">partituur-ir §7</a>.</p>
 <p>S8-recite in from-ir: spacers krijgen <code>&lt;notehead&gt;none&lt;/notehead&gt;</code> als
 <strong>marker</strong> voor de scherm-OSMD-adapter (contract A1). OSMD verbergt die kop
@@ -9021,7 +9078,7 @@ mvsa score-ir examples\mvsa\1a-vredeslitanie.mvsa
 mvsa score-ir examples\mvsa\1a-vredeslitanie.mvsa --musicxml
 mvsa score-ir examples\mvsa --musicxml
 mvsa score-ir examples\mvsa\1a-vredeslitanie.mvsa -o generated\score-ir\1a-vredeslitanie.score-ir.json
-mvsa score-ir examples\mvsa\1a-vredeslitanie.mvsa -o examples\spikes\partituur-browser\score.score-ir.json --musicxml examples\spikes\partituur-browser\score.musicxml
+mvsa score-ir examples\mvsa\1a-vredeslitanie.mvsa -o generated\score.score-ir.json --musicxml generated\score.musicxml
 </code></pre></div>
 <h3 id="exit-status_2">Exit status<a class="headerlink" href="#exit-status_2" title="Permanent link">&para;</a></h3>
 <table>
@@ -9047,7 +9104,7 @@ mvsa score-ir examples\mvsa\1a-vredeslitanie.mvsa -o examples\spikes\partituur-b
 <h3 id="synopsis_4">Synopsis<a class="headerlink" href="#synopsis_4" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code>mvsa mscz [-h] [-o OUTPUT] [--section SECTION] [--musescore PATH]
               [--keep-mxl PATH] [--layout PROFILE] [--bibliotheek-id ID]
-              [--translit] [--translit-modus {nls,ksl}] [--compact]
+              [--translit] [--translit-modus {latn,cyrl}] [--compact]
               [--min-system-distance SP] [--max-system-distance SP]
               [--staff-distance SP]
               [--page-margin-top MM] [--page-margin-bottom MM]
@@ -9157,7 +9214,7 @@ standaard Windows-pad
 <tr>
 <td><code>--translit-modus</code></td>
 <td>Nee</td>
-<td>Filter lyric 2: <code>nls</code> (ksl→Latijn) of <code>ksl</code> (nl→Cyrillisch).</td>
+<td>Schrift van lyric 2: <code>latn</code> of <code>cyrl</code>.</td>
 <td>beide (met <code>--translit</code>)</td>
 </tr>
 <tr>
@@ -9274,7 +9331,7 @@ geschreven (MuseScore 4). Details: <a href="../../../formats/mscz/"><code>.mscz<
 <div class="highlight"><pre><span></span><code>mvsa pdf [-h] [-o OUTPUT] [--section SECTION] [--musescore PATH]
              [--keep-mscz PATH] [--keep-mxl PATH]
              [--layout PROFILE] [--bibliotheek-id ID]
-             [--translit] [--translit-modus {nls,ksl}] [--compact]
+             [--translit] [--translit-modus {latn,cyrl}] [--compact]
              [--min-system-distance SP] [--max-system-distance SP]
              [--staff-distance SP]
              [--page-margin-top MM] [--page-margin-bottom MM]
@@ -9377,7 +9434,7 @@ dezelfde A4-eis P6).</p>
 <tr>
 <td><code>--translit-modus</code></td>
 <td>Nee</td>
-<td>Filter lyric 2: <code>nls</code> of <code>ksl</code> (zelfde als <code>mscz</code>).</td>
+<td>Schrift van lyric 2: <code>latn</code> of <code>cyrl</code> (zelfde als <code>mscz</code>).</td>
 <td>beide (met <code>--translit</code>)</td>
 </tr>
 <tr>
@@ -9468,7 +9525,7 @@ S8 A1-adapter (<a href="https://github.com/orthodox-ronl/VSA-tooling/tree/main/s
 <h3 id="synopsis_6">Synopsis<a class="headerlink" href="#synopsis_6" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code>mvsa svg [-h] [-o OUTPUT] [--section SECTION] [--musescore PATH]
              [--keep-mscz PATH] [--keep-mxl PATH]
-             [--translit] [--translit-modus {nls,ksl}] [--no-trim]
+             [--translit] [--translit-modus {latn,cyrl}] [--no-trim]
              [--transparent] [--engine {musescore,osmd}]
              [--bibliotheek-id ID] [--compact]
              [--min-system-distance SP] [--max-system-distance SP]
@@ -9503,9 +9560,9 @@ Bij <code>osmd</code>: optioneel bestand voor inspectie/scherm; site-embed blijf
 Score-IR/OSMD in de browser.
 Na trim (<code>musescore</code>): <strong>witte achtergrond</strong> (default); <code>--transparent</code>
 voor geen achtergrondvlak. Met <code>--translit</code> / <code>--translit-modus</code>:
-tweede tekstregel (lyric 2), gefilterd op richting (<code>nls</code> / <code>ksl</code>) — zie
+tweede tekstregel (lyric 2), gefilterd op schrift (<code>latn</code> / <code>cyrl</code>) — zie
 <a href="../../../plans/kerkslavisch-transliteratie/#5a-besluiten-productmodel-nu">productbesluiten</a>.
-Sibling-namen: <code>.translit-nls.svg</code> / <code>.translit-ksl.svg</code>. Style:
+Sibling-namen: <code>.translit-latn.svg</code> / <code>.translit-cyrl.svg</code>. Style:
 compact is default; andere Style-vlaggen winnen. Heb je al een <code>.mscz</code>:
 gebruik <a href="../mscz/"><code>mscz svg</code></a>.</p>
 <h3 id="argumenten_1">Argumenten<a class="headerlink" href="#argumenten_1" title="Permanent link">&para;</a></h3>
@@ -9551,7 +9608,7 @@ gebruik <a href="../mscz/"><code>mscz svg</code></a>.</p>
 </tr>
 <tr>
 <td><code>--translit-modus</code></td>
-<td>Filter lyric 2: <code>nls</code> of <code>ksl</code> (alleen <code>musescore</code>; impliceert <code>--translit</code>).</td>
+<td>Schrift van lyric 2: <code>latn</code> of <code>cyrl</code> (alleen <code>musescore</code>; impliceert <code>--translit</code>).</td>
 </tr>
 <tr>
 <td><code>--no-trim</code></td>
@@ -10297,7 +10354,7 @@ resten (zelfde als <code>vsa syllabify</code>).</p>
 <tr>
 <td><code>--lyrics-lang {auto,nl,ksl}</code></td>
 <td>Nee</td>
-<td><code>auto</code> = per woord Latijn→<code>nl</code> / Cyrillisch→<code>ksl</code>; of forceer.</td>
+<td><code>auto</code> = per woord Latijns schrift→<code>nl</code> / Cyrillisch schrift→<code>ksl</code>; of forceer.</td>
 <td><code>auto</code></td>
 <td>—</td>
 </tr>
@@ -10355,7 +10412,7 @@ mvsa text examples\mvsa\alleluia-toon-1.mvsa
 <hr />
 <h2 id="mvsa-vsa"><code>mvsa vsa</code><a class="headerlink" href="#mvsa-vsa" title="Permanent link">&para;</a></h2>
 <h3 id="synopsis_13">Synopsis<a class="headerlink" href="#synopsis_13" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code>mvsa vsa [-h] [-o OUTPUT] [--voice ID|all] path
+<div class="highlight"><pre><span></span><code>mvsa vsa [-h] [-o OUTPUT] [--allow-noncanonical] [--voice ID|all] path
 </code></pre></div>
 <h3 id="beschrijving_10">Beschrijving<a class="headerlink" href="#beschrijving_10" title="Permanent link">&para;</a></h3>
 <p>Extraheert een <strong>eenstemmige</strong> <code>.vsa</code> uit een <code>.mvsa</code> (product, geen
@@ -10396,6 +10453,14 @@ tweede canonieke bron). Contract:
 <tr>
 <td>Maten</td>
 <td>Elke MVSA-maat = één VSA-strofe (<code>*</code> tussen maten)</td>
+</tr>
+<tr>
+<td>Controle</td>
+<td>Invoer én uitvoer moeten geldig zijn (E7); anders foutmeldingen en exitcode 1. Een ongeldige uitvoer blijft staan.</td>
+</tr>
+<tr>
+<td><code>--allow-noncanonical</code></td>
+<td>Controle overslaan (niet voor de catalogus)</td>
 </tr>
 </tbody>
 </table>
@@ -10519,7 +10584,7 @@ mvsa products examples\mvsa --dry-run --skip-svg
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-11-16
+        Bijgewerkt: 2026-12-01
         
       </p>
       

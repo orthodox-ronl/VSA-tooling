@@ -1285,6 +1285,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../formats/taal-en-schrift/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Taal en schrift
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../formats/canonical-checklists/" class="md-nav__link">
         
   
@@ -1356,10 +1384,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_10" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_11" >
         
           
-          <label class="md-nav__link" for="__nav_3_10" id="__nav_3_10_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_3_11" id="__nav_3_11_label" tabindex="0">
             
   
   
@@ -1377,8 +1405,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_10_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_3_10">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_11">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -2382,6 +2410,17 @@
     <span class="md-ellipsis">
       
         Basisbewegingen
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cijfervorm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cijfervorm
       
     </span>
   </a>
@@ -4381,6 +4420,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../reference/cli/taal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    vsa taal — taal in de frontmatter
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../reference/cli/format/" class="md-nav__link">
         
   
@@ -5624,6 +5691,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#cijfervorm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cijfervorm
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#halftoon-prefix" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -6103,6 +6181,50 @@ eigen reciteernoot (zie <a href="../rendering/#ongescopte-tekst-reciteertoon">On
 </tr>
 </tbody>
 </table>
+<h4 id="cijfervorm">Cijfervorm<a class="headerlink" href="#cijfervorm" title="Permanent link">&para;</a></h4>
+<p>Een hoogtebeweging mag ook in cijfervorm, zoals in <code>.mvsa</code>: <code>/n</code> is <code>n</code>
+ladderstappen omhoog en <code>\n</code> is <code>n</code> ladderstappen omlaag.</p>
+<table>
+<thead>
+<tr>
+<th>Regel</th>
+<th>Voorbeeld</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/n</code> en <code>\n</code> betekenen <code>n</code> stappen</td>
+<td><code>/3</code> is hetzelfde als <code>///</code>; <code>\5</code> als <code>\\\\\</code></td>
+</tr>
+<tr>
+<td>gestapeld hoogstens 5 tekens</td>
+<td><code>//////</code> is ongeldig; schrijf <code>/6</code></td>
+</tr>
+<tr>
+<td>een grotere sprong kan alleen als cijfer</td>
+<td><code>{/7tekst}</code>, <code>[\6:]</code></td>
+</tr>
+<tr>
+<td><code>n</code> is 1 of hoger, zonder voorloopnul</td>
+<td><code>/0</code> en <code>/07</code> zijn ongeldig</td>
+</tr>
+<tr>
+<td>stapel en cijfer niet combineren</td>
+<td><code>//3</code> is ongeldig</td>
+</tr>
+<tr>
+<td>prefix vóór de beweging, als bij stapels</td>
+<td><code>{#/3tekst}</code>, <code>{b\7tekst}</code></td>
+</tr>
+</tbody>
+</table>
+<p>De cijfervorm mag overal waar een hoogte staat: in een zangelement <code>{…}</code>
+(ook in een samengestelde modifier met <code>&amp;</code>), in een toonhoogte-markering en
+in een toonhoogte-overgang.</p>
+<p>Cijfers direct achter <code>/</code> of <code>\</code> horen altijd bij de hoogte. <code>{/12e}</code> is dus
+twaalf stappen omhoog op de tekst <code>e</code>.</p>
+<p><a href="../../formats/vsa-format/"><code>vsa format</code></a> schrijft <code>/1</code> t/m <code>/5</code> en <code>\1</code> t/m
+<code>\5</code> om naar gestapelde tekens.</p>
 <h4 id="halftoon-prefix">Halftoon-prefix<a class="headerlink" href="#halftoon-prefix" title="Permanent link">&para;</a></h4>
 <p>Een halftoon-prefix is een <strong>accidens</strong> op de aankomsttoon van de
 basisbeweging: kruis (<code>#</code>) of mol (<code>b</code>). De prefix staat altijd
@@ -6444,7 +6566,13 @@ Bb2
     <span class="p">|</span> <span class="s2">"\\\\"</span>
     <span class="p">|</span> <span class="s2">"\\\\\\"</span>
     <span class="p">|</span> <span class="s2">"\\\\\\\\"</span>
-    <span class="p">|</span> <span class="s2">"\\\\\\\\\\"</span> <span class="p">;</span>
+    <span class="p">|</span> <span class="s2">"\\\\\\\\\\"</span>
+    <span class="p">|</span> <span class="s2">"/"</span> <span class="k">getal</span>
+    <span class="p">|</span> <span class="s2">"\\"</span> <span class="k">getal </span><span class="p">;</span>
+
+<span class="k">getal </span><span class="err">::</span><span class="o">=</span> <span class="k">cijfer-niet-nul </span><span class="p">{</span> <span class="k">cijfer </span><span class="p">}</span> <span class="p">;</span>
+<span class="k">cijfer-niet-nul </span><span class="err">::</span><span class="o">=</span> <span class="s2">"1"</span> <span class="p">|</span> <span class="s2">"2"</span> <span class="p">|</span> <span class="s2">"3"</span> <span class="p">|</span> <span class="s2">"4"</span> <span class="p">|</span> <span class="s2">"5"</span> <span class="p">|</span> <span class="s2">"6"</span> <span class="p">|</span> <span class="s2">"7"</span> <span class="p">|</span> <span class="s2">"8"</span> <span class="p">|</span> <span class="s2">"9"</span> <span class="p">;</span>
+<span class="k">cijfer </span><span class="err">::</span><span class="o">=</span> <span class="s2">"0"</span> <span class="p">|</span> <span class="k">cijfer-niet-nul </span><span class="p">;</span>
 
 <span class="k">ELM </span><span class="err">::</span><span class="o">=</span>
       <span class="s2">"~"</span>
@@ -6505,7 +6633,7 @@ Bb2
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-10-12
+        Bijgewerkt: 2026-12-01
         
       </p>
       

@@ -1470,6 +1470,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../taal-en-schrift/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Taal en schrift
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../canonical-checklists/" class="md-nav__link">
         
   
@@ -1544,10 +1572,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_10" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_11" >
         
           
-          <label class="md-nav__link" for="__nav_3_10" id="__nav_3_10_label" tabindex="">
+          <label class="md-nav__link" for="__nav_3_11" id="__nav_3_11_label" tabindex="">
             
   
   
@@ -1565,8 +1593,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_10_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_3_10">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_11">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -4364,6 +4392,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../reference/cli/taal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    vsa taal — taal in de frontmatter
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../reference/cli/format/" class="md-nav__link">
         
   
@@ -5693,7 +5749,8 @@
 <h1 id="translit-svg-transliteratie-svg"><code>*.translit-*.svg</code> — transliteratie-SVG<a class="headerlink" href="#translit-svg-transliteratie-svg" title="Permanent link">&para;</a></h1>
 <p>Afgeleide SVG waarin een <strong>tweede schriftlaag</strong> (transliteratie) zichtbaar
 is voor scherm/download. Start: <a href="../contract-index/">contract-index</a>.
-Plan/diepte: <a href="../../plans/kerkslavisch-transliteratie/">kerkslavisch-transliteratie</a>.</p>
+Plan/diepte: <a href="../../plans/kerkslavisch-transliteratie/">kerkslavisch-transliteratie</a>.
+Begrippen en namen: <a href="../taal-en-schrift/">taal en schrift</a>.</p>
 <h2 id="identiteit">Identiteit<a class="headerlink" href="#identiteit" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -5705,7 +5762,7 @@ Plan/diepte: <a href="../../plans/kerkslavisch-transliteratie/">kerkslavisch-tra
 <tbody>
 <tr>
 <td>Extensie</td>
-<td>o.a. <code>.translit-ksl.svg</code> / <code>.translit-nls.svg</code> (consumer-naamgeving)</td>
+<td><code>.translit-latn.svg</code> / <code>.translit-cyrl.svg</code> / <code>.translit.svg</code> (beide)</td>
 </tr>
 <tr>
 <td>Rol</td>
@@ -5713,7 +5770,7 @@ Plan/diepte: <a href="../../plans/kerkslavisch-transliteratie/">kerkslavisch-tra
 </tr>
 <tr>
 <td>Sibling</td>
-<td>naast de notatiebron, bijv. <code>lied.vsa.translit-ksl.svg</code></td>
+<td>naast de notatiebron, bijv. <code>lied.vsa.translit-cyrl.svg</code></td>
 </tr>
 <tr>
 <td>Wanneer</td>
@@ -5724,15 +5781,18 @@ Plan/diepte: <a href="../../plans/kerkslavisch-transliteratie/">kerkslavisch-tra
 <h2 id="canoniciteit">Canoniciteit<a class="headerlink" href="#canoniciteit" title="Permanent link">&para;</a></h2>
 <p>Canoniek = zelfde muziek/layout-intentie als het SVG-pad van de bron, plus
 zichtbare translit-laag volgens <code>--translit</code> / <code>--translit-modus</code>
-(<code>nls</code> / <code>ksl</code>). C1–C4:
+(<code>latn</code> / <code>cyrl</code>). C1–C4:
 <a href="../contract-index/#canoniciteit-en-conversiegates-c">contract-index §C*</a>.</p>
 <h2 id="inhoud-en-metadata">Inhoud en metadata<a class="headerlink" href="#inhoud-en-metadata" title="Permanent link">&para;</a></h2>
-<p>Geen eigen frontmatter. Richting filtert welke passages lyric 2 mogen
-krijgen (<code>nls</code> = ksl→Latijn; <code>ksl</code> = nl→Cyrillisch). Een passage in een
-andere taal (<code>@taal ro</code>, <code>el</code>, …) krijgt geen transliteratie.</p>
+<p>Geen eigen frontmatter. Het gevraagde schrift filtert welke passages lyric 2
+krijgen: <code>latn</code> zet Kerkslavisch in Latijns schrift, <code>cyrl</code> zet Nederlands in
+Cyrillisch schrift. Een passage in een andere taal (<code>@taal ro</code>, <code>el</code>, …) krijgt
+geen transliteratie.</p>
+<p>De vroegere namen <code>nls</code> en <code>ksl</code> voor deze richtingen bestaan niet meer; zie
+<a href="../taal-en-schrift/#namen">taal en schrift</a>.</p>
 <p>Welke varianten een bron nodig heeft, bepaalt
-<code>vsa.transliterate.translit_modi_for_source</code>: alleen de gezongen tekst telt,
-niet de stemregels, frontmatter of commentaar.</p>
+<code>vsa.transliterate.translit_schriften_for_source</code>: alleen de gezongen tekst
+telt, niet de stemregels, frontmatter of commentaar.</p>
 <h2 id="syllabificatie">Syllabificatie<a class="headerlink" href="#syllabificatie" title="Permanent link">&para;</a></h2>
 <p><strong>Zichtbare deling behouden</strong> in de translit-weergave (niet strippen zoals
 <code>.lyrics.txt</code>). Hub: <a href="../syllabificatie/">syllabificatie</a>.</p>
@@ -5797,7 +5857,7 @@ Zie man-pagina <code>mvsa</code> en bibliotheek <code>scripts\products.cmd</code
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-11-28
+        Bijgewerkt: 2026-11-30
         
       </p>
       

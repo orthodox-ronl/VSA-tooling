@@ -1285,6 +1285,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../formats/taal-en-schrift/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Taal en schrift
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../formats/canonical-checklists/" class="md-nav__link">
         
   
@@ -1356,10 +1384,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_10" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_11" >
         
           
-          <label class="md-nav__link" for="__nav_3_10" id="__nav_3_10_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_3_11" id="__nav_3_11_label" tabindex="0">
             
   
   
@@ -1377,8 +1405,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_10_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_3_10">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_11">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -4552,6 +4580,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../reference/cli/taal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    vsa taal — taal in de frontmatter
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../reference/cli/format/" class="md-nav__link">
         
   
@@ -6338,8 +6394,20 @@ is weer de natuurlijke laddertoon.</p>
 <td><code>~</code></td>
 <td>behoud de huidige graad</td>
 </tr>
+<tr>
+<td><code>/n</code></td>
+<td>verplaats <code>n</code> graden omhoog</td>
+</tr>
+<tr>
+<td><code>\n</code></td>
+<td>verplaats <code>n</code> graden omlaag</td>
+</tr>
 </tbody>
 </table>
+<p><code>/n</code> en <code>\n</code> met <code>n</code> van 1 t/m 5 zijn volledig gelijk aan de gestapelde vorm:
+parser, validatie, export en weergave behandelen <code>/3</code> als <code>///</code>. Boven 5
+bestaat alleen de cijfervorm. Schrijfregels:
+<a href="../syntax/#cijfervorm">Cijfervorm</a>.</p>
 <h4 id="halftoon-prefix-cursor-vs-klinkende-toon-normatief">Halftoon-prefix: cursor vs. klinkende toon (normatief)<a class="headerlink" href="#halftoon-prefix-cursor-vs-klinkende-toon-normatief" title="Permanent link">&para;</a></h4>
 <table>
 <thead>
@@ -6528,6 +6596,11 @@ verschuiving van de diatonische cursor met een half trede.</p>
 <p>Hoogte-markeringen (<code>[…:]</code>) controleren de <strong>diatonische cursor</strong>. Een
 accidens-prefix op een markering wijzigt die cursorcontrole niet; de
 canonieke herstelmarkering is steeds graad-only (<code>[:]</code>, <code>[/:]</code>, <code>[\\:]</code>, …).</p>
+<p>De prefix telt wel mee voor de <strong>klank</strong> van een beginmarkering en van de
+rechterzijde van een <a class="og-termref" href="/VSA-tooling/terminologie/toonhoogte-overgang" title="Toonhoogte-overgang: een Bracket-directive van de vorm <code>[&lt;oude-EHM&gt;:&lt;nieuwe-EHM&gt;]</code> die een bewuste sprong in relatieve toonhoogte aangeeft zonder zichtbare output op het blad.">toonhoogte-overgang</a>: na <code>[b/:]</code> klinkt de begintoon
+verlaagd. Zoals bij een <a class="og-termref" href="/VSA-tooling/terminologie/enkelvoudige-hoogte-modifier" title="Enkelvoudige hoogte-modifier: een Hoogte-modifier die uit precies één geldige EHM bestaat: een basis-hoogtebeweging, eventueel voorafgegaan door een halftoon-prefix.">EHM</a> in een zangelement houden <code>~</code>, <code>-</code> en
+reciteertekst die toon vast tot de eerstvolgende ladderstap. Latere
+markeringen die alleen controleren, veranderen niets aan de klank.</p>
 <h3 id="halftoon-prefix-combinaties-voorbeelden">Halftoon-prefix combinaties (voorbeelden)<a class="headerlink" href="#halftoon-prefix-combinaties-voorbeelden" title="Permanent link">&para;</a></h3>
 <p>Onderstaande frasen laten zien wat een kruis of mol <strong>doet</strong> en wat het
 <strong>niet</strong> doet — vooral <strong>tot hoever</strong> de halftoon klinkt. Werkvoorbeeld met
@@ -6992,7 +7065,7 @@ maar mogen door <a class="og-termref" href="/VSA-tooling/terminologie/renderer" 
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-11-09
+        Bijgewerkt: 2026-12-01
         
       </p>
       

@@ -1285,6 +1285,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../formats/taal-en-schrift/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Taal en schrift
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../formats/canonical-checklists/" class="md-nav__link">
         
   
@@ -1356,10 +1384,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_10" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_11" >
         
           
-          <label class="md-nav__link" for="__nav_3_10" id="__nav_3_10_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_3_11" id="__nav_3_11_label" tabindex="0">
             
   
   
@@ -1377,8 +1405,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_10_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_3_10">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_11">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -4320,6 +4348,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../taal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    vsa taal — taal in de frontmatter
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../format/" class="md-nav__link">
         
   
@@ -5613,7 +5669,7 @@
 </div>
 <h2 id="synopsis">Synopsis<a class="headerlink" href="#synopsis" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>vsa svg [-h] [--config CONFIG] [--max-line-width MAX_LINE_WIDTH]
-        [--translit] [--translit-modus {nls,ksl}] [-o OUTPUT] input
+        [--translit] [--translit-modus {latn,cyrl}] [-o OUTPUT] input
 </code></pre></div>
 <p><strong>Invoer:</strong> <code>input</code> mag één <code>.vsa</code> <strong>of</strong> een map zijn (recursief). Default
 per bron: sibling <code>&lt;bronnaam&gt;.vsa.svg</code> (zie <a href="../../../formats/vsa-svg/">derived pad</a>).
@@ -5664,7 +5720,7 @@ een foutmelding en exitcode <code>1</code>. Draai bij twijfel eerst
 <td><code>-o</code> / <code>--output</code> OUTPUT</td>
 <td>Nee</td>
 <td>Uitvoer-<code>.svg</code>.</td>
-<td>Sibling <code>.vsa.svg</code>; met translit: <code>.translit-nls.svg</code> / <code>.translit-ksl.svg</code> / <code>.translit.svg</code></td>
+<td>Sibling <code>.vsa.svg</code>; met translit: <code>.translit-latn.svg</code> / <code>.translit-cyrl.svg</code> / <code>.translit.svg</code></td>
 <td>Alleen bij precies één bronbestand.</td>
 </tr>
 <tr>
@@ -5689,9 +5745,9 @@ een foutmelding en exitcode <code>1</code>. Draai bij twijfel eerst
 <td>—</td>
 </tr>
 <tr>
-<td><code>--translit-modus {nls,ksl}</code></td>
+<td><code>--translit-modus {latn,cyrl}</code></td>
 <td>Nee</td>
-<td>Filter + default sibling-naam (<code>nls</code>/<code>ksl</code>).</td>
+<td>Schrift van de transliteratie + sibling-naam.</td>
 <td>beide (als alleen <code>--translit</code>)</td>
 <td>Impliceert <code>--translit</code>.</td>
 </tr>
@@ -5810,7 +5866,7 @@ regel/kolom; herstel de <a class="og-termref" href="/bron/terms/vsa-notatie" tit
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-11-16
+        Bijgewerkt: 2026-11-29
         
       </p>
       

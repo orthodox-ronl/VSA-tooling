@@ -1279,6 +1279,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../formats/taal-en-schrift/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Taal en schrift
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../formats/canonical-checklists/" class="md-nav__link">
         
   
@@ -1350,10 +1378,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_10" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_11" >
         
           
-          <label class="md-nav__link" for="__nav_3_10" id="__nav_3_10_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_3_11" id="__nav_3_11_label" tabindex="0">
             
   
   
@@ -1371,8 +1399,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_10_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_3_10">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_11">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -4170,6 +4198,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../reference/cli/taal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    vsa taal — taal in de frontmatter
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../reference/cli/format/" class="md-nav__link">
         
   
@@ -5767,15 +5823,15 @@ lettertekens, dezelfde lettergreepdeling (zelfde event-telling).</p>
 </thead>
 <tbody>
 <tr>
-<td><strong>ksl → Latijn</strong></td>
+<td><strong>ksl → Latijns schrift</strong></td>
 <td>Kerkslavisch (Cyrillisch)</td>
-<td>Latijnse weergave</td>
+<td>Latijns schrift</td>
 <td>Nederlandstalige zangers; herkenbaar voor Russischtalige lezers</td>
 </tr>
 <tr>
-<td><strong>nl → Cyrillisch</strong></td>
+<td><strong>nl → Cyrillisch schrift</strong></td>
 <td>Nederlands (Latijn)</td>
-<td>Cyrillische weergave</td>
+<td>Cyrillisch schrift</td>
 <td>Koorleden uit het (voormalig) oostblok op een Nederlands blad</td>
 </tr>
 </tbody>
@@ -5832,8 +5888,8 @@ handmatige notatiebron.</p>
 <hr />
 <h2 id="3-bronbestand-versus-afgeleide">3. Bronbestand versus afgeleide<a class="headerlink" href="#3-bronbestand-versus-afgeleide" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>flowchart LR
-  kslBron["ksl-bron"] --&gt; toLat["on-the-fly naar Latijn"]
-  nlBron["nl-bron"] --&gt; toCyr["on-the-fly naar Cyrillisch"]
+  kslBron["ksl-bron"] --&gt; toLat["on-the-fly naar Latijns schrift"]
+  nlBron["nl-bron"] --&gt; toCyr["on-the-fly naar Cyrillisch schrift"]
   toLat --&gt; blad["blad: lyric number 2"]
   toCyr --&gt; blad
   toLat --&gt; coria["Coria: optionele dubbelpart"]
@@ -5849,7 +5905,7 @@ het bronbestand.</p>
 <p><strong>NL versus kerkslavisch</strong> met andere lettergreepdeling = <strong>aparte</strong>
 <a class="og-termref" href="/bron/terms/uitvoeringsvorm" title="Uitvoeringsvorm: Een concrete realisatie van een bepaalde Variant van een Zangstuk, waarbij de muzikale identiteit van die variant behouden blijft.">uitvoeringsvormen</a> (<code>-nl</code> / <code>-ksl</code>). Die zijn <strong>geen</strong> tweede lyric-laag
 van elkaar. Parallelle hulptekst (L2 / lyric number 2) hoort bij de <strong>actieve
-bronpassage</strong>: Latijn bij kerkslavische passages, Cyrillisch bij Nederlandse
+bronpassage</strong>: Latijns schrift bij Kerkslavische passages, Cyrillisch schrift bij Nederlandse
 passages.</p>
 <hr />
 <h2 id="4-transliterator-contract">4. Transliterator-contract<a class="headerlink" href="#4-transliterator-contract" title="Permanent link">&para;</a></h2>
@@ -5875,7 +5931,7 @@ te vinden.</p>
 </tr>
 <tr>
 <td><strong>Richtingen</strong></td>
-<td><code>ksl_to_latin</code> (Cyrillisch → Latijn) en <code>nl_to_cyrillic</code> (Latijn NL → Cyrillisch).</td>
+<td><code>ksl_to_latin</code> (Cyrillisch → Latijns schrift) en <code>nl_to_cyrillic</code> (Nederlands: Latijns → Cyrillisch schrift).</td>
 </tr>
 <tr>
 <td><strong>Schema</strong></td>
@@ -5892,9 +5948,9 @@ meezingen wel.</p>
 <h3 id="testcorpus-idee">Testcorpus (idee)<a class="headerlink" href="#testcorpus-idee" title="Permanent link">&para;</a></h3>
 <p>Twee kleine fixture-sets:</p>
 <ol>
-<li>Kerkslavisch → Latijn: woorden plus korte litanie- of hymnepassages met
+<li>Kerkslavisch → Latijns schrift: woorden plus korte litanie- of hymnepassages met
    expected Latin.</li>
-<li>Nederlands → Cyrillisch: woorden plus korte passage met expected Cyrillisch.</li>
+<li>Nederlands → Cyrillisch schrift: woorden plus korte passage met expected Cyrillisch schrift.</li>
 </ol>
 <p>Spot-check door een Nederlandstalige lezer én een Cyrillisch-geletterde lezer
 vóórdat het schema «vast» heet voor MVP.</p>
@@ -5932,7 +5988,7 @@ inspectie.</p>
 <tr>
 <td>Blad / print</td>
 <td><code>.mscz</code> (via MusicXML)</td>
-<td>Zelfde noten; lyric number 1 = brontekst, number 2 = hulptekst (Latijn bij ksl-bron, Cyrillisch bij nl-bron)</td>
+<td>Zelfde noten; lyric number 1 = brontekst, number 2 = hulptekst (Latijns schrift bij ksl-bron, Cyrillisch schrift bij nl-bron)</td>
 <td>Zingen van papier / partituur in MuseScore</td>
 </tr>
 <tr>
@@ -6096,8 +6152,8 @@ hulptekst; kerkslavische passages krijgen Latijnse hulptekst. Daarvoor is
 <h3 id="aanbevolen-richting">Aanbevolen richting<a class="headerlink" href="#aanbevolen-richting" title="Permanent link">&para;</a></h3>
 <p><strong>Optie A.</strong> De converter past <strong>per actieve taal</strong> de richting toe:</p>
 <ul>
-<li>actief <code>ksl</code> → hulptekst Latijn (<code>ksl_to_latin</code>);</li>
-<li>actief <code>nl</code> → hulptekst Cyrillisch (<code>nl_to_cyrillic</code>).</li>
+<li>actief <code>ksl</code> → hulptekst in Latijns schrift (<code>ksl_to_latin</code>);</li>
+<li>actief <code>nl</code> → hulptekst in Cyrillisch schrift (<code>nl_to_cyrillic</code>).</li>
 </ul>
 <p>Lyric number 1 blijft de originele brontekst van die passage.</p>
 <p>Wanneer de <strong>melodie of lettergreepdeling</strong> tussen Nederlands en kerkslavisch
@@ -6143,10 +6199,10 @@ Markering lost dat verschil niet op.</p>
 <h2 id="9-testraamwerk-en-succescriteria-per-fase">9. Testraamwerk en succescriteria per fase<a class="headerlink" href="#9-testraamwerk-en-succescriteria-per-fase" title="Permanent link">&para;</a></h2>
 <h3 id="fase-1-mvp">Fase 1 (MVP)<a class="headerlink" href="#fase-1-mvp" title="Permanent link">&para;</a></h3>
 <ul>
-<li>Unit-tests op <strong>beide</strong> corpusrichtingen (ksl→Latijn en nl→Cyrillisch).</li>
+<li>Unit-tests op <strong>beide</strong> corpusrichtingen (ksl→Latijns schrift en nl→Cyrillisch schrift).</li>
 <li>Eén kerkslavisch voorbeeld → MusicXML/MSCZ met lyric 1 = ksl, lyric 2 =
-  Latijn; opent bruikbaar in MuseScore 4.</li>
-<li>Eén Nederlands voorbeeld → lyric 1 = nl, lyric 2 = Cyrillisch.</li>
+  Latijns schrift; opent bruikbaar in MuseScore 4.</li>
+<li>Eén Nederlands voorbeeld → lyric 1 = nl, lyric 2 = Cyrillisch schrift.</li>
 <li>Coria-bestand(en) met keuze-parts; default geen dubbel geluid.</li>
 </ul>
 <h3 id="fase-2">Fase 2<a class="headerlink" href="#fase-2" title="Permanent link">&para;</a></h3>
@@ -6258,7 +6314,7 @@ huidige schema.</p>
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-11-02
+        Bijgewerkt: 2026-11-30
         
       </p>
       
