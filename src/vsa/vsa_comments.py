@@ -180,6 +180,20 @@ def strip_taal_directives(
     return "".join(out), new_map, marks
 
 
+def taal_directive_lines(text: str) -> list[tuple[int, str | None]]:
+    """``(1-based regelnummer, taalcode)`` per ``@taal``-regel; ``auto`` → ``None``.
+
+    ``@taal`` binnen HTML-commentaar telt niet mee.
+    """
+    stripped, offset_map = strip_vsa_html_comments_with_offset_map(text)
+    out: list[tuple[int, str | None]] = []
+    for match in TAAL_DIRECTIVE_LINE_RE.finditer(stripped):
+        offset = semantic_offset_to_source(offset_map, match.start())
+        code = match.group(1).lower()
+        out.append((text.count("\n", 0, offset) + 1, None if code == "auto" else code))
+    return out
+
+
 def semantic_offset_to_source(offset_map: list[int], semantic_offset: int) -> int:
     """Map a character offset in stripped text to the original source offset."""
     if not offset_map:

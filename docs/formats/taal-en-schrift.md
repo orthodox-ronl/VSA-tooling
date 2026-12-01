@@ -27,7 +27,8 @@ daarom «Kerkslavisch».
 4. Een andere taal markeer je met `@taal` en de taalcode, bijvoorbeeld
    `@taal ro`. Zo'n passage krijgt geen transliteratie en geen
    woordenlijst-controle (zie [syllabificatie](syllabificatie.md)).
-5. De frontmatter noemt de taal van het stuk: `taal: nl`, `taal: ksl` of
+5. Omzetten van `.vsa` naar `.mvsa` en terug neemt `@taal` mee.
+6. De frontmatter noemt de taal van het stuk: `taal: nl`, `taal: ksl` of
    `taal: [nl, ksl]`.
 
 ## Transliteratie
@@ -73,9 +74,7 @@ tegenspreekt (bijvoorbeeld `@taal nl` boven Cyrillisch schrift) is een fout.
 ## Nog niet afgedwongen
 
 - `vsa validate` en `mvsa validate` keuren een ontbrekende `taal` nog niet af;
-  gebruik daarvoor `vsa taal --check`;
-- `vsa mvsa` (omzetten van `.vsa` naar `.mvsa`) neemt `@taal`-regels nog niet
-  over; zet ze daarna zelf in de `.mvsa`.
+  gebruik daarvoor `vsa taal --check`.
 
 ## Schrijven in docs, code en berichten
 

@@ -64,7 +64,9 @@ def music_phrase_lines(body: str) -> list[str]:
     raw = [
         ln
         for ln in cleaned.splitlines()
-        if ln.strip() and not ln.strip().startswith("#")
+        if ln.strip()
+        and not ln.strip().startswith("#")
+        and not TAAL_DIRECTIVE_LINE_RE.match(ln)
     ]
     return fold_indent_continuations(raw)
 
@@ -165,7 +167,7 @@ def ensure_stanza_stars(body: str) -> tuple[str, list[str]]:
             if "-->" not in s[s.find("<!--") + 4 :]:
                 in_comment = True
             continue
-        if not s or s.startswith("#"):
+        if not s or s.startswith("#") or TAAL_DIRECTIVE_LINE_RE.match(ln):
             items.append(_Item("keep", ln))
             continue
         if ln[:1].isspace() and group_id >= 0:
