@@ -97,8 +97,8 @@
             
   
   <strong>Preview</strong>
-   — branch <code>development</code>
-  , gebouwd 2026-12-01 15:19 CET.
+   — branch <code>opruimen</code>
+  , gebouwd 2026-12-01 15:37 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -9031,7 +9031,7 @@ schermweergave (koormap-SVG / CoriB). Contract:
 <p>Optioneel <code>--musicxml</code>: schrijf partituur-MusicXML <strong>uit</strong> die Score-IR
 (OSMD-brug; module <code>vsa.score_ir_musicxml</code>). Zonder pad: sibling
 <code>lied.mvsa.from-ir.musicxml</code> (ook bij een map). Met pad: alleen bij één
-bron. Spike: <code>examples/spikes/partituur-browser/</code>. Brugcontract:
+bron. Brugcontract:
 <a href="../../../plans/partituur-ir/">partituur-ir §7</a>.</p>
 <p>S8-recite in from-ir: spacers krijgen <code>&lt;notehead&gt;none&lt;/notehead&gt;</code> als
 <strong>marker</strong> voor de scherm-OSMD-adapter (contract A1). OSMD verbergt die kop
@@ -9083,7 +9083,7 @@ mvsa score-ir examples\mvsa\1a-vredeslitanie.mvsa
 mvsa score-ir examples\mvsa\1a-vredeslitanie.mvsa --musicxml
 mvsa score-ir examples\mvsa --musicxml
 mvsa score-ir examples\mvsa\1a-vredeslitanie.mvsa -o generated\score-ir\1a-vredeslitanie.score-ir.json
-mvsa score-ir examples\mvsa\1a-vredeslitanie.mvsa -o examples\spikes\partituur-browser\score.score-ir.json --musicxml examples\spikes\partituur-browser\score.musicxml
+mvsa score-ir examples\mvsa\1a-vredeslitanie.mvsa -o generated\score.score-ir.json --musicxml generated\score.musicxml
 </code></pre></div>
 <h3 id="exit-status_2">Exit status<a class="headerlink" href="#exit-status_2" title="Permanent link">&para;</a></h3>
 <table>
