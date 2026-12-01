@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Fix (conversies):** `@taal` gaat mee bij `vsa mvsa` (`.vsa` → `.mvsa`) en `mvsa vsa` (`.mvsa` → `.vsa`).
 - **Fix (vsa `@taal`):** in `.vsa` werd de regel `@taal xx` als gezongen tekst op de SVG getoond; nu niet meer. Een passage in een andere taal (`ro`, `el`, …) krijgt ook in `.vsa` geen transliteratie en geen streepjescontrole, en `vsa format` laat de `@taal`-regel op een eigen regel staan.
 - **Fix (kuiser):** `vsa kuiser` en `mvsa kuiser` zetten een meertalige `taal: [nl, ro]` terug naar één taal; de lijst blijft nu behouden.
 - **Verwijderd (breaking):** de oude namen `nls`/`ksl` voor de transliteratie-richting: `--translit-modus` kent alleen `latn` en `cyrl`, en `vsa.transliterate.translit_modi_for_source` is vervangen door `translit_schriften_for_source`. De taalcode `ksl` (`@taal`, `taal:`, `--lyrics-lang`) verandert niet.

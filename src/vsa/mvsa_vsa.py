@@ -577,6 +577,8 @@ def convert_mvsa_to_vsa_text(
     prev_degree: int | None = None
     last_ctx = None
     carry_pitch: Pitch | None = None
+    taal: str | None = None  # laatst geschreven ``@taal`` (None = auto)
+    phrase_taal: list[str | None] = []
 
     for section in doc.sections:
         for system in section.systems:
@@ -625,6 +627,10 @@ def convert_mvsa_to_vsa_text(
                 )
                 if phrase:
                     phrases.append(phrase)
+                    code = ctx.taal_for(lyrics_m) if lyrics_m else ctx.taal
+                    if code and not re.fullmatch(r"[A-Za-z]{2,4}", code):
+                        code = None
+                    phrase_taal.append(code.lower() if code else None)
                 carry_pitch = resolver.current_pitch
 
     if not phrases:
@@ -633,11 +639,13 @@ def convert_mvsa_to_vsa_text(
         )
 
     body_parts: list[str] = []
-    for i, phrase in enumerate(phrases):
-        if i == 0:
-            body_parts.append(phrase)
-        else:
-            body_parts.append(f" *\n{phrase}")
+    for i, (phrase, code) in enumerate(zip(phrases, phrase_taal)):
+        if i:
+            body_parts.append(" *\n")
+        if code != taal:
+            body_parts.append(f"@taal {code or 'auto'}\n")
+            taal = code
+        body_parts.append(phrase)
     body = "".join(body_parts).rstrip()
     if not body.endswith("[:]"):
         body = f"{body} [:]"
