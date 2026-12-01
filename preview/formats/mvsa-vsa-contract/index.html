@@ -93,8 +93,8 @@
             
   
   <strong>Preview</strong>
-   — branch <code>development</code>
-  , gebouwd 2026-12-01 15:13 CET.
+   — branch <code>mvsa-vsa-recite</code>
+  , gebouwd 2026-12-01 15:14 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -5498,11 +5498,11 @@ afleiden: tekst + relatieve hoogtemarkers van één stem. Dat is een
 </tr>
 <tr>
 <td><strong>E3</strong></td>
-<td>Zonder <code>--voice</code>: stem <strong>S</strong>. Met <code>--voice {id}</code>: die stem (case-insensitive match op stem-id in het bestand); uitvoer blijft <code>.mvsa.vsa</code> (E2). <code>--voice all</code>: alle niet-lyrics-stemmen, elk in <code>.mvsa.{stem}.vsa</code>. Ontbrekende stem → fout.</td>
+<td>Zonder <code>--voice</code>: stem <strong>S</strong>. Met <code>--voice {id}</code>: die stem (case-insensitive match op stem-id in het bestand; ontbreekt <code>S</code> en is geen <code>--voice</code> gegeven, dan een foutmelding met de aanwezige stemmen); uitvoer blijft <code>.mvsa.vsa</code> (E2). <code>--voice all</code>: alle niet-lyrics-stemmen, elk in <code>.mvsa.{stem}.vsa</code>. Ontbrekende stem → fout.</td>
 </tr>
 <tr>
 <td><strong>E4</strong></td>
-<td>Elke MVSA-<strong>maat</strong> wordt één VSA-<strong>strofe</strong>; frasescheiding <code>*</code> tussen maten (de laatste maat sluit met de slotmarker <code>[…:]</code> die klopt met de werkelijk laatste toon, ook als die niet de begintoon is). Hoogten: openingsmarker <code>[…:]</code> t.o.v. schrijf-do (<code>@do</code> + <code>@oct</code> voor die stem), daarna EHM’s t.o.v. vorige toon. Melisma (<code>&amp;</code> op L/stem) → <code>&amp;</code> binnen één VSA-scope; duur-ELMs in de lyric. Een toon / uitsluitend-<code>~</code>-melisma: <code>~</code> weglaten. Gemengde melisma-keten (bijv. <code>_&amp;~</code>): <code>~</code> <strong>behouden</strong> zodat hoogte- en lengtemodifiers evenveel posities hebben (VSA-SEMANTIC-MODIFIER-COUNT). Zelfde toon zonder melisma → <strong>kale tekst</strong> (geen <code>{-…}</code>); mét duur-ELM wel <code>{hoor_}</code> (scope zonder EHM), zodat duur niet in zoektekst lekt. Soft lettergreepstreepjes uit de MVSA (<code>ge-bed</code>) blijven in de VSA-body tussen kale lettergrepen; geen brugstreepje tussen scopes (<code>ver{/hoor}</code>, niet <code>ver-{/hoor}</code>). Een harde koppeling <code>=</code> blijft staan (<code>Drie={/een_}</code>). Een punt in de lyric zonder <code>\</code> is een duur-ELM; <code>\.</code> is een tekstpunt. Tekstpunten en andere leestekens staan in VSA <strong>achter</strong> de scope (<code>{\na_}.</code>), want binnen <code>{…}</code> is <code>.</code> een modifier. Sprongen worden gestapeld geschreven (<code>////</code>), niet als <code>/4</code>.</td>
+<td>Elke MVSA-<strong>maat</strong> wordt één VSA-<strong>strofe</strong>; frasescheiding <code>*</code> tussen maten (de laatste maat sluit met de slotmarker <code>[…:]</code> die klopt met de werkelijk laatste toon, ook als die niet de begintoon is). Hoogten: openingsmarker <code>[…:]</code> t.o.v. schrijf-do (<code>@do</code> + <code>@oct</code> voor die stem), daarna EHM’s t.o.v. vorige toon. Melisma (<code>&amp;</code> op L/stem) → <code>&amp;</code> binnen één VSA-scope; duur-ELMs in de lyric. Een toon / uitsluitend-<code>~</code>-melisma: <code>~</code> weglaten. Gemengde melisma-keten (bijv. <code>_&amp;~</code>): <code>~</code> <strong>behouden</strong> zodat hoogte- en lengtemodifiers evenveel posities hebben (VSA-SEMANTIC-MODIFIER-COUNT). Zelfde toon zonder melisma → <strong>kale tekst</strong> (geen <code>{-…}</code>); mét duur-ELM wel <code>{hoor_}</code> (scope zonder EHM), zodat duur niet in zoektekst lekt. Soft lettergreepstreepjes uit de MVSA (<code>ge-bed</code>) blijven in de VSA-body tussen kale lettergrepen; geen brugstreepje tussen scopes (<code>ver{/hoor}</code>, niet <code>ver-{/hoor}</code>). Een harde koppeling <code>=</code> blijft staan (<code>Drie={/een_}</code>). Een punt in de lyric zonder <code>\</code> is een duur-ELM; <code>\.</code> is een tekstpunt. Tekstpunten en andere leestekens staan in VSA <strong>achter</strong> de scope (<code>{\na_}.</code>), want binnen <code>{…}</code> is <code>.</code> een modifier. Sprongen worden gestapeld geschreven (<code>////</code>), niet als <code>/4</code>. Noten zonder tekst (<code>()</code>) verlengen de voorafgaande lettergreep (melisma), ook over een maatstreep. <code>Al-le-(lu-ja</code>: de <code>-</code> vóór <code>(</code> is een woordstreepje. Loopt een woord door over de maatstreep, dan blijven die maten één strofe (geen <code>*</code> midden in een woord).</td>
 </tr>
 <tr>
 <td><strong>E5</strong></td>
