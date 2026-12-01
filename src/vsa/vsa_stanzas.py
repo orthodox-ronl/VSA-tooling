@@ -6,7 +6,7 @@ import re
 from dataclasses import dataclass, replace
 
 from .ast import Document, PitchMarkerNode, PitchTransitionNode, ScopeNode, TextNode
-from .bracket_directive import VALID_EHM_VALUES
+from .bracket_directive import VALID_EHM_VALUES, ehm_prefixes_at, is_valid_ehm
 from .dutch_syllables import recite_syllables
 from .duration_model import elm_to_duration
 from .music import Duration, Pitch
@@ -14,6 +14,7 @@ from .musicxml_renderer import _PUNCT_ONLY_RE
 from .parser import Parser
 from .pitch_resolver import PitchResolver
 from .yaml_frontmatter import parse_vsa_frontmatter_with_body_offset
+from .vsa_comments import TAAL_DIRECTIVE_LINE_RE
 
 # Frasescheiders: losse tokens buiten scopes (EHMs in `{…}` blijven scopes).
 # `*` / `/` = frasescheiding; `**` / `//` = sterke scheiding vóór laatste.
@@ -26,8 +27,6 @@ _BARE_EHM_ALL = frozenset(
 )
 # Losse EHM-tokens die géén frasescheider zijn (bijv. `\`, `~`).
 _BARE_EHM_TOKENS = _BARE_EHM_ALL - _STANZA_MARKERS
-# Prefix-strip op woorden (`//Toen` → `Toen`) — inclusief `/` en `//`.
-_BARE_EHM_SORTED = sorted(_BARE_EHM_ALL, key=len, reverse=True)
 _PHRASE_SEP_TRAIL = re.compile(r"(?:\*\*|//|\*|/)\s*$")
 _HTML_COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
 
@@ -63,7 +62,9 @@ def music_phrase_lines(body: str) -> list[str]:
     raw = [
         ln
         for ln in cleaned.splitlines()
-        if ln.strip() and not ln.strip().startswith("#")
+        if ln.strip()
+        and not ln.strip().startswith("#")
+        and not TAAL_DIRECTIVE_LINE_RE.match(ln)
     ]
     return fold_indent_continuations(raw)
 
@@ -164,7 +165,7 @@ def ensure_stanza_stars(body: str) -> tuple[str, list[str]]:
             if "-->" not in s[s.find("<!--") + 4 :]:
                 in_comment = True
             continue
-        if not s or s.startswith("#"):
+        if not s or s.startswith("#") or TAAL_DIRECTIVE_LINE_RE.match(ln):
             items.append(_Item("keep", ln))
             continue
         if ln[:1].isspace() and group_id >= 0:
@@ -392,7 +393,9 @@ def _consume_text(
         if token:
             trail, token = _peel_stanza_marker(token, where="end")
 
-        if token in _BARE_EHM_TOKENS:
+        if token in _BARE_EHM_TOKENS or (
+            token and token[-1].isdecimal() and is_valid_ehm(token)
+        ):
             # Losse hoogtemarkering (``\``, `~`, …) — geen lyric.
             if trail is not None:
                 flush_word()
@@ -425,9 +428,10 @@ def _consume_text(
 
 def _strip_leading_ehm(token: str) -> str:
     """Haal een leidende kale EHM weg (``\\te`` → ``te``; ``//om`` → ``om``)."""
-    for ehm in _BARE_EHM_SORTED:
-        if token.startswith(ehm):
-            return token[len(ehm) :]
+    if token.startswith("/\\"):  # legacy-vorm
+        return token[2:]
+    for ehm in ehm_prefixes_at(token, 0):
+        return token[len(ehm) :]
     return token
 
 
@@ -466,6 +470,8 @@ def _is_music_body_line(raw: str, *, in_comment: bool) -> bool:
         return False
     s = raw.strip()
     if not s or s.startswith("#"):
+        return False
+    if TAAL_DIRECTIVE_LINE_RE.match(raw):
         return False
     if "<!--" in s:
         return False

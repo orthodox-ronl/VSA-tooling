@@ -27,13 +27,13 @@ mvsa [-h] {validate,mxl,mscz,pdf,svg,mp3,ogg,wav,score-ir,text,vsa,normalize,tra
 mvsa validate [-h] [--config PAD] [--syllable-dictionary PAD]
               [--lyrics-lang {auto,nl,ksl}] path
 mvsa mxl [-h] [-o OUTPUT] [--section SECTION] [--translit]
-              [--translit-modus {nls,ksl}] [--translit-as-parts]
+              [--translit-modus {latn,cyrl}] [--translit-as-parts]
               [--bibliotheek-id ID] path
 mvsa score-ir [-h] [-o OUTPUT] [--section SECTION] [--bibliotheek-id ID]
               [--musicxml [PATH]] path
 mvsa mscz [-h] [-o OUTPUT] [--section SECTION] [--musescore PATH]
           [--keep-mxl PATH] [--layout PROFILE] [--bibliotheek-id ID]
-          [--translit] [--translit-modus {nls,ksl}] [--compact]
+          [--translit] [--translit-modus {latn,cyrl}] [--compact]
           [--min-system-distance SP] [--max-system-distance SP]
           [--staff-distance SP]
           [--page-margin-top MM] [--page-margin-bottom MM]
@@ -42,7 +42,7 @@ mvsa mscz [-h] [-o OUTPUT] [--section SECTION] [--musescore PATH]
 mvsa pdf [-h] [-o OUTPUT] [--section SECTION] [--musescore PATH]
          [--keep-mscz PATH] [--keep-mxl PATH]
          [--layout PROFILE] [--bibliotheek-id ID]
-         [--translit] [--translit-modus {nls,ksl}] [--compact]
+         [--translit] [--translit-modus {latn,cyrl}] [--compact]
          [--min-system-distance SP] [--max-system-distance SP]
          [--staff-distance SP]
          [--page-margin-top MM] [--page-margin-bottom MM]
@@ -50,7 +50,7 @@ mvsa pdf [-h] [-o OUTPUT] [--section SECTION] [--musescore PATH]
          [--cue-font FACE] [--cue-font-size PT] path
 mvsa svg [-h] [-o OUTPUT] [--section SECTION] [--musescore PATH]
          [--keep-mscz PATH] [--keep-mxl PATH]
-         [--translit] [--translit-modus {nls,ksl}] [--no-trim]
+         [--translit] [--translit-modus {latn,cyrl}] [--no-trim]
          [--transparent] [--engine {musescore,osmd}] [--compact]
          [--min-system-distance SP] [--max-system-distance SP]
          [--staff-distance SP]
@@ -69,7 +69,7 @@ mvsa kuiser [-h] [-o OUTPUT] [--check] [--dry-run] [--verbose] [--pitch …] …
 mvsa syllabify [-h] [--dry-run] [--in-place] [--extension EXT] [--unsyllabify]
                [--config PAD] [--syllable-dictionary PAD]
                [--lyrics-lang {auto,nl,ksl}] path
-mvsa vsa [-h] [-o OUTPUT] [--voice ID|all] path
+mvsa vsa [-h] [-o OUTPUT] [--allow-noncanonical] [--voice ID|all] path
 ```
 
 ## Subcommando's
@@ -150,7 +150,7 @@ TTY kun je overige dictionary-findings meteen corrigeren.
 | `--require-zoektekst`         | Nee       | Eis YAML-`zoektekst` gelijk aan body (catalogus); zie [zoektekst](zoektekst.md). | Uit     | —             |
 | `--config`                    | Nee       | Pad naar `vsa.toml` (o.a. `[syllabificatie] dictionary`).                        | auto    | —             |
 | `--syllable-dictionary`       | Nee       | Pad naar `syllable_dictionary.nl.txt` of `.ksl.txt` (overschrijft auto/toml).    | auto    | —             |
-| `--lyrics-lang {auto,nl,ksl}` | Nee       | `auto` = per woord Latijn→`nl` / Cyrillisch→`ksl`; of forceer één taal.          | `auto`  | —             |
+| `--lyrics-lang {auto,nl,ksl}` | Nee       | `auto` = per woord Latijns schrift→`nl` / Cyrillisch schrift→`ksl`; of forceer één taal.          | `auto`  | —             |
 | `-h`, `--help`                | Nee       | Toon hulp voor dit subcommando.                                                  | —       | —             |
 
 ### Output
@@ -187,7 +187,7 @@ Voor alleen vullen/checken van `zoektekst` zonder overige validate:
 
 ```text
 mvsa mxl [-h] [-o OUTPUT] [--section SECTION] [--translit]
-                  [--translit-modus {nls,ksl}] [--translit-as-parts]
+                  [--translit-modus {latn,cyrl}] [--translit-as-parts]
                   [--bibliotheek-id ID] [--musescore PATH]
                   [--allow-noncanonical] path
 ```
@@ -222,13 +222,14 @@ Playback (Coria): standaard vier parts S/A/T/B met **piano** op elke partij
 Stemidentifiers in het `.mvsa`-bestand (`Sop:`, `cantus:`, …) worden op dit
 pad als part-namen gebruikt (SATB-letters → Soprano/Alto/Tenor/Bass).
 
-**Hulptekst** (kerkslavisch ↔ Latijn / Nederlands ↔ Cyrillisch, parochieschema):
+**Transliteratie** (Kerkslavisch in Latijns schrift, Nederlands in Cyrillisch
+schrift; parochieschema):
 
-| Vlag                   | Wie               | Effect                                                                                                                                                                                                                          |
-| ---------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--translit`           | Blad én Coria-MXL | Lyric number 2 onder dezelfde noten (transliteratie). Handmatige `L1` wint als lyric 2 al bestaat.                                                                                                                              |
-| `--translit-modus`     | Blad én Coria-MXL | Filter: `nls` = alleen ksl→Latijn; `ksl` = alleen nl→Cyrillisch. Zonder vlag (met `--translit`): beide. Impliceert `--translit`. Op een hybride blad (NL+Ksl) voorkomt dit dat de «verkeerde» passage ook een hulpregel krijgt. |
-| `--translit-as-parts`  | Alleen Coria-MXL  | Extra parts: zelfde pitches, lyrics van laag 2; part-namen `{stem} ({label})`. Labels uit `@taal` (zie [keywords — @taal](../../specification-mvsa/keywords.md#taal)). Volume 0 op hulp-parts. Impliceert `--translit`.         |
+| Vlag                   | Wie               | Effect                                                                                                                                                                                                                                                                                          |
+| ---------------------- | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--translit`           | Blad én Coria-MXL | Lyric number 2 onder dezelfde noten (transliteratie). Handmatige `L1` wint als lyric 2 al bestaat.                                                                                                                                                                                              |
+| `--translit-modus`     | Blad én Coria-MXL | Schrift van de transliteratie: `latn` (Latijns, bij Kerkslavisch) of `cyrl` (Cyrillisch, bij Nederlands). Zonder vlag (met `--translit`): beide. Impliceert `--translit`. De oude namen `nls` en `ksl` werken voorlopig nog.                                                                    |
+| `--translit-as-parts`  | Alleen Coria-MXL  | Extra parts: zelfde pitches, lyrics van laag 2; part-namen `{stem} ({label})`; een gemaakte transliteratie heet `(nl, cyrl)` of `(ksl, latn)`. Overige labels uit `@taal` (zie [keywords — @taal](../../specification-mvsa/keywords.md#taal)). Volume 0 op hulp-parts. Impliceert `--translit`. |
 
 Richting en Coria-labels sturen met sticky `@taal` (`nl` / `ksl` / `auto`, of
 `Lap=aap Lus=noot` op lyrics-ids). Zonder `@taal`: auto per lettergreep
@@ -248,7 +249,7 @@ VSA).
 | `--section SECTION`    | Nee       | Deze `@sectie`-id (niet `@blok`).                              | Hele bestand                                 | Id moet als `@sectie` voorkomen. |
 | `--bibliotheek-id ID`  | Nee       | Bibliotheek-id in identification/rights.                       | pad-sniff onder `content-source/bibliotheek` | Optioneel.                       |
 | `--translit`           | Nee       | Tweede lyric-laag (number=2).                                  | uit                                          | Zie beschrijving hierboven.      |
-| `--translit-modus`     | Nee       | Filter lyric 2: `nls` of `ksl`.                                | beide (met `--translit`)                     | Impliceert `--translit`.         |
+| `--translit-modus`     | Nee       | Schrift van lyric 2: `latn` of `cyrl`.                         | beide (met `--translit`)                     | Impliceert `--translit`.         |
 | `--translit-as-parts`  | Nee       | Coria-extra parts met translit (volume 0).                     | uit                                          | Impliceert `--translit`.         |
 | `--allow-noncanonical` | Nee       | C3/C4-uitzondering: negeer bron- of doel-MXL-fouten.           | uit                                          | Niet voor catalogus.             |
 | `-h`, `--help`         | Nee       | Toon hulp voor dit subcommando.                                | —                                            | —                                |
@@ -311,7 +312,7 @@ schermweergave (koormap-SVG / CoriB). Contract:
 Optioneel ``--musicxml``: schrijf partituur-MusicXML **uit** die Score-IR
 (OSMD-brug; module `vsa.score_ir_musicxml`). Zonder pad: sibling
 ``lied.mvsa.from-ir.musicxml`` (ook bij een map). Met pad: alleen bij één
-bron. Spike: `examples/spikes/partituur-browser/`. Brugcontract:
+bron. Brugcontract:
 [partituur-ir §7](../../plans/partituur-ir.md).
 
 S8-recite in from-ir: spacers krijgen ``<notehead>none</notehead>`` als
@@ -350,7 +351,7 @@ mvsa score-ir examples\mvsa\1a-vredeslitanie.mvsa
 mvsa score-ir examples\mvsa\1a-vredeslitanie.mvsa --musicxml
 mvsa score-ir examples\mvsa --musicxml
 mvsa score-ir examples\mvsa\1a-vredeslitanie.mvsa -o generated\score-ir\1a-vredeslitanie.score-ir.json
-mvsa score-ir examples\mvsa\1a-vredeslitanie.mvsa -o examples\spikes\partituur-browser\score.score-ir.json --musicxml examples\spikes\partituur-browser\score.musicxml
+mvsa score-ir examples\mvsa\1a-vredeslitanie.mvsa -o generated\score.score-ir.json --musicxml generated\score.musicxml
 ```
 
 ### Exit status
@@ -369,7 +370,7 @@ mvsa score-ir examples\mvsa\1a-vredeslitanie.mvsa -o examples\spikes\partituur-b
 ```text
 mvsa mscz [-h] [-o OUTPUT] [--section SECTION] [--musescore PATH]
               [--keep-mxl PATH] [--layout PROFILE] [--bibliotheek-id ID]
-              [--translit] [--translit-modus {nls,ksl}] [--compact]
+              [--translit] [--translit-modus {latn,cyrl}] [--compact]
               [--min-system-distance SP] [--max-system-distance SP]
               [--staff-distance SP]
               [--page-margin-top MM] [--page-margin-bottom MM]
@@ -423,7 +424,7 @@ Werkplan: [mvsa-conversions](../../plans/mvsa-conversions.md).
 | `--layout PROFILE`           | Nee       | `partituur`, `muziek` of `plain`.                                                                                               | `partituur`                                |
 | `--bibliotheek-id ID`        | Nee       | Colofon-id (profiel `partituur`); anders pad-fallback.                                                                          | pad-sniff / geen                           |
 | `--translit`                 | Nee       | Tweede lyric-laag in tussen-MXL (blad «tweede regel»).                                                                          | uit                                        |
-| `--translit-modus`           | Nee       | Filter lyric 2: `nls` (ksl→Latijn) of `ksl` (nl→Cyrillisch).                                                                    | beide (met `--translit`)                   |
+| `--translit-modus`           | Nee       | Schrift van lyric 2: `latn` of `cyrl`.                                                                                          | beide (met `--translit`)                   |
 | `--compact`                  | Nee       | Dichtste Style-baseline (systeem 7/7, lyric 0.1, marge 5 mm, maat-spreiding 1.6); andere Style-opties winnen; niet bij `plain`. | uit                                        |
 | `--min-system-distance SP`   | Nee       | Min. afstand tussen systemen (Style spatium); niet bij `plain`.                                                                 | `8` (bij `--compact`: `7`)                 |
 | `--max-system-distance SP`   | Nee       | Max. afstand tussen systemen (Style spatium); niet bij `plain`.                                                                 | `14` (bij `--compact`: `7`)                |
@@ -479,7 +480,7 @@ geschreven (MuseScore 4). Details: [`.mscz`](../../formats/mscz.md).
 mvsa pdf [-h] [-o OUTPUT] [--section SECTION] [--musescore PATH]
              [--keep-mscz PATH] [--keep-mxl PATH]
              [--layout PROFILE] [--bibliotheek-id ID]
-             [--translit] [--translit-modus {nls,ksl}] [--compact]
+             [--translit] [--translit-modus {latn,cyrl}] [--compact]
              [--min-system-distance SP] [--max-system-distance SP]
              [--staff-distance SP]
              [--page-margin-top MM] [--page-margin-bottom MM]
@@ -523,7 +524,7 @@ dezelfde A4-eis P6).
 | `--layout PROFILE`           | Nee       | `partituur` of `plain`.                                                        | `partituur`                              |
 | `--bibliotheek-id ID`        | Nee       | Bij `partituur`: colofon-id.                                                   | pad-sniff / geen                         |
 | `--translit`                 | Nee       | Tweede lyric-laag in tussen-MXL/MSCZ (blad «met translit»).                    | uit                                      |
-| `--translit-modus`           | Nee       | Filter lyric 2: `nls` of `ksl` (zelfde als `mscz`).                            | beide (met `--translit`)                 |
+| `--translit-modus`           | Nee       | Schrift van lyric 2: `latn` of `cyrl` (zelfde als `mscz`).                     | beide (met `--translit`)                 |
 | `--compact`                  | Nee       | Dichtste Style-baseline; andere Style-opties winnen (zie `mscz`).              | uit                                      |
 | `--min-system-distance SP`   | Nee       | Min. systeemafstand (zie `mscz`).                                              | `8`                                      |
 | `--max-system-distance SP`   | Nee       | Max. systeemafstand (zie `mscz`).                                              | `14`                                     |
@@ -564,7 +565,7 @@ S8 A1-adapter ([`scripts/osmd-svg`](https://github.com/orthodox-ronl/VSA-tooling
 ```text
 mvsa svg [-h] [-o OUTPUT] [--section SECTION] [--musescore PATH]
              [--keep-mscz PATH] [--keep-mxl PATH]
-             [--translit] [--translit-modus {nls,ksl}] [--no-trim]
+             [--translit] [--translit-modus {latn,cyrl}] [--no-trim]
              [--transparent] [--engine {musescore,osmd}]
              [--bibliotheek-id ID] [--compact]
              [--min-system-distance SP] [--max-system-distance SP]
@@ -588,9 +589,9 @@ Bij `osmd`: optioneel bestand voor inspectie/scherm; site-embed blijft
 Score-IR/OSMD in de browser.
 Na trim (`musescore`): **witte achtergrond** (default); ``--transparent``
 voor geen achtergrondvlak. Met ``--translit`` / ``--translit-modus``:
-tweede tekstregel (lyric 2), gefilterd op richting (`nls` / `ksl`) — zie
+tweede tekstregel (lyric 2), gefilterd op schrift (`latn` / `cyrl`) — zie
 [productbesluiten](../../plans/kerkslavisch-transliteratie.md#5a-besluiten-productmodel-nu).
-Sibling-namen: ``.translit-nls.svg`` / ``.translit-ksl.svg``. Style:
+Sibling-namen: ``.translit-latn.svg`` / ``.translit-cyrl.svg``. Style:
 compact is default; andere Style-vlaggen winnen. Heb je al een `.mscz`:
 gebruik [`mscz svg`](mscz.md).
 
@@ -606,7 +607,7 @@ gebruik [`mscz svg`](mscz.md).
 | `--keep-mscz`                | Bewaar tussenliggende ``.mscz`` (alleen `musescore`).                                            |
 | `--keep-mxl`                 | `musescore`: partituur-``.mxl``; `osmd`: from-ir ``.musicxml``.                                  |
 | `--translit`                 | Tweede lyric-laag in tussen-MXL/MSCZ (koormap «met translit»; alleen `musescore`).               |
-| `--translit-modus`           | Filter lyric 2: `nls` of `ksl` (alleen `musescore`; impliceert `--translit`).                    |
+| `--translit-modus`           | Schrift van lyric 2: `latn` of `cyrl` (alleen `musescore`; impliceert `--translit`).             |
 | `--no-trim`                  | Sla viewBox-trim over (alleen `musescore`).                                                      |
 | `--transparent`              | Geen witte achtergrond na trim (alleen `musescore`). `osmd` schrijft altijd witte `vsa-page-bg`. |
 | `--bibliotheek-id`           | Genegeerd voor layout ``muziek`` / OSMD-chrome.                                                  |
@@ -1019,7 +1020,7 @@ resten (zelfde als `vsa syllabify`).
 | `--no-align`                  | Nee       | Sla kolomuitlijning na herschrijven over.                      | Uit             | —                       |
 | `--config`                    | Nee       | Pad naar `vsa.toml`.                                           | auto            | —                       |
 | `--syllable-dictionary`       | Nee       | Pad naar `syllable_dictionary.nl.txt` of `.ksl.txt`.           | auto            | —                       |
-| `--lyrics-lang {auto,nl,ksl}` | Nee       | `auto` = per woord Latijn→`nl` / Cyrillisch→`ksl`; of forceer. | `auto`          | —                       |
+| `--lyrics-lang {auto,nl,ksl}` | Nee       | `auto` = per woord Latijns schrift→`nl` / Cyrillisch schrift→`ksl`; of forceer. | `auto`          | —                       |
 
 ### Voorbeelden
 
@@ -1084,7 +1085,7 @@ mvsa text examples\mvsa\alleluia-toon-1.mvsa
 ### Synopsis
 
 ```text
-mvsa vsa [-h] [-o OUTPUT] [--voice ID|all] path
+mvsa vsa [-h] [-o OUTPUT] [--allow-noncanonical] [--voice ID|all] path
 ```
 
 ### Beschrijving
@@ -1102,6 +1103,8 @@ tweede canonieke bron). Contract:
 | `-o`             | Alleen bij precies één bron én één uitvoerbestand                                                                              |
 | Frontmatter      | `herkomst.generator: mvsa-vsa`, `herkomst.bron`, `herkomst.stem`                                                               |
 | Maten            | Elke MVSA-maat = één VSA-strofe (`*` tussen maten)                                                                             |
+| Controle         | Invoer én uitvoer moeten geldig zijn (E7); anders foutmeldingen en exitcode 1. Een ongeldige uitvoer blijft staan.             |
+| `--allow-noncanonical` | Controle overslaan (niet voor de catalogus)                                                                              |
 
 Ook via [`mvsa products`](#mvsa-products) (meta-key `vsa`, default-stem S).
 

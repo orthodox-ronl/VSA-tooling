@@ -11,7 +11,7 @@
 
 ```text
 vsa svg [-h] [--config CONFIG] [--max-line-width MAX_LINE_WIDTH]
-        [--translit] [--translit-modus {nls,ksl}] [-o OUTPUT] input
+        [--translit] [--translit-modus {latn,cyrl}] [-o OUTPUT] input
 ```
 
 **Invoer:** `input` mag één `.vsa` **of** een map zijn (recursief). Default
@@ -49,15 +49,15 @@ Bij sibling-output (default) merget `vsa svg` product-key `svg` in
 
 ## Argumenten en opties
 
-| Naam                              | Verplicht | Betekenis                                                             | Default                                                                                               | Beperkingen                          |
-| --------------------------------- | --------- | --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------ |
-| `input`                           | Ja        | `.vsa`-bestand of map met `.vsa`-bestanden.                           | —                                                                                                     | Moet bestaan.                        |
-| `-o` / `--output` OUTPUT          | Nee       | Uitvoer-``.svg``.                                                     | Sibling ``.vsa.svg``; met translit: ``.translit-nls.svg`` / ``.translit-ksl.svg`` / ``.translit.svg`` | Alleen bij precies één bronbestand.  |
-| `--config CONFIG`                 | Nee       | Pad naar een alternatief `vsa.toml`.                                  | Auto-detectie van `vsa.toml`                                                                          | —                                    |
-| `--max-line-width MAX_LINE_WIDTH` | Nee       | Maximale SVG-regelbreedte voordat wordt afgebroken.                   | `max-line-width` uit `vsa.toml`, anders `800`                                                         | Getal (float)                        |
-| `--translit`                      | Nee       | Tweede tekstregel (vorm A): transliteratie onder de bron.             | uit                                                                                                   | —                                    |
-| `--translit-modus {nls,ksl}`      | Nee       | Filter + default sibling-naam (`nls`/`ksl`).                          | beide (als alleen `--translit`)                                                                       | Impliceert `--translit`.             |
-| `-h`, `--help`                    | Nee       | Toon hulp voor dit subcommando.                                       | —                                                                                                     | —                                    |
+| Naam                              | Verplicht | Betekenis                                                             | Default                                                                                                 | Beperkingen                          |
+| --------------------------------- | --------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| `input`                           | Ja        | `.vsa`-bestand of map met `.vsa`-bestanden.                           | —                                                                                                       | Moet bestaan.                        |
+| `-o` / `--output` OUTPUT          | Nee       | Uitvoer-``.svg``.                                                     | Sibling ``.vsa.svg``; met translit: ``.translit-latn.svg`` / ``.translit-cyrl.svg`` / ``.translit.svg`` | Alleen bij precies één bronbestand.  |
+| `--config CONFIG`                 | Nee       | Pad naar een alternatief `vsa.toml`.                                  | Auto-detectie van `vsa.toml`                                                                            | —                                    |
+| `--max-line-width MAX_LINE_WIDTH` | Nee       | Maximale SVG-regelbreedte voordat wordt afgebroken.                   | `max-line-width` uit `vsa.toml`, anders `800`                                                           | Getal (float)                        |
+| `--translit`                      | Nee       | Tweede tekstregel (vorm A): transliteratie onder de bron.             | uit                                                                                                     | —                                    |
+| `--translit-modus {latn,cyrl}`    | Nee       | Schrift van de transliteratie + sibling-naam.                         | beide (als alleen `--translit`)                                                                         | Impliceert `--translit`.             |
+| `-h`, `--help`                    | Nee       | Toon hulp voor dit subcommando.                                       | —                                                                                                       | —                                    |
 
 ## Output
 

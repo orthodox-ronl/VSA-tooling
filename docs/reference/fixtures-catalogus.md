@@ -41,11 +41,6 @@ Leesvoorbeeld: [Basis](voorbeelden/basis.md).
 
 Leesvoorbeeld: [Fouten](voorbeelden/fouten.md).
 
-### Edge-cases
-
-Map `examples/edge-cases/` bevat aanvullende lastige of foutieve `.vsa`-bestanden
-voor gerichte tests (zie [Testen en regressie](../guides/testing-and-regression.md)).
-
 ## Zelf draaien
 
 ```cmd

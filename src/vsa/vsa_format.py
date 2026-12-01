@@ -2,16 +2,23 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
 
-from .parser import BRACKET_DIRECTIVE_END, EHM_VALUES, ELM_VALUES
+from .bracket_directive import (
+    canonical_ehm,
+    ehm_prefixes_at,
+    find_bracket_directives,
+)
+from .parser import BRACKET_DIRECTIVE_END, ELM_VALUES
 from .vsa_stanzas import (
     _STANZA_MARKERS_LONGEST,
     fold_indent_continuations,
     strip_html_comments,
 )
+from .vsa_comments import TAAL_DIRECTIVE_LINE_RE
 from .yaml_frontmatter import strip_yaml_frontmatter
 
 Boundary = Literal["star", "slash", "newline"]
@@ -66,6 +73,7 @@ def format_vsa_text(
         text = text[1:]
 
     fm, body, _ = strip_yaml_frontmatter(text)
+    body = stack_digit_heights(body)
     new_body = format_vsa_body(
         body, boundary=boundary, layout=layout, wrap=wrap
     )
@@ -95,6 +103,38 @@ def format_vsa_text(
     return VsaFormatResult(text=out, changed=out != original)
 
 
+# ``<!-- … -->`` en ``#``-commentaarregels blijven letterlijk staan.
+_COMMENT_RE = re.compile(r"(<!--.*?-->|^[ \t]*#[^\n]*)", re.DOTALL | re.MULTILINE)
+_SCOPE_RE = re.compile(r"\{[^{}\n]*\}")
+_DIGIT_HEIGHT_RE = re.compile(r"(?<![/\\])(?:/|\\)[1-9][0-9]*")
+
+
+def stack_digit_heights(body: str) -> str:
+    """Schrijf ``/1``..``/5`` en ``\\1``..``\\5`` als gestapelde tekens.
+
+    Alleen in zangelementen ``{…}``, hoogtemarkeringen en toonovergangen.
+    Sprongen groter dan 5 blijven in cijfervorm.
+    """
+    parts = _COMMENT_RE.split(body)
+    for index in range(0, len(parts), 2):
+        parts[index] = _stack_in_music(parts[index])
+    return "".join(parts)
+
+
+def _stack_in_music(text: str) -> str:
+    def stack(chunk: str) -> str:
+        return _DIGIT_HEIGHT_RE.sub(lambda m: canonical_ehm(m.group()), chunk)
+
+    text = _SCOPE_RE.sub(lambda m: stack(m.group()), text)
+    # Van achteren naar voren, zodat de posities blijven kloppen.
+    for directive in reversed(find_bracket_directives(text)):
+        if directive.kind == "directive":
+            continue
+        chunk = stack(text[directive.start : directive.end])
+        text = text[: directive.start] + chunk + text[directive.end :]
+    return text
+
+
 def format_vsa_body(
     body: str,
     *,
@@ -105,12 +145,47 @@ def format_vsa_body(
     """Alleen body (geen YAML)."""
     _validate_combo(boundary, layout)
     _validate_wrap(wrap)
+    segments = _split_at_taal_lines(body)
+    if len(segments) > 1:
+        # ``@taal xx`` blijft op een eigen regel; elk stuk apart opmaken.
+        out: list[str] = []
+        for index, (directive, chunk) in enumerate(segments):
+            if directive:
+                out.append(directive + "\n")
+            if not extract_phrases(chunk):
+                continue
+            formatted = format_vsa_body(
+                chunk, boundary=boundary, layout=layout, wrap=wrap
+            ).rstrip("\n")
+            # De scheider tussen twee stukken hoort bij de frase ervoor.
+            marker = extract_phrases(chunk)[-1].marker_after
+            if marker is None and any(
+                extract_phrases(later) for _, later in segments[index + 1 :]
+            ):
+                marker = "*"
+            if marker:
+                mapped = _map_marker(marker, boundary)
+                if mapped:
+                    formatted = f"{formatted} {mapped}"
+            out.append(formatted + "\n")
+        return "".join(out)
     phrases = extract_phrases(body)
     if not phrases:
         return body if body.endswith("\n") or not body else body + "\n"
     return _emit_phrases(
         phrases, boundary=boundary, layout=layout, wrap=wrap
     )
+
+
+def _split_at_taal_lines(body: str) -> list[tuple[str, str]]:
+    """``(@taal-regel of "", tekst erna)`` in bronvolgorde."""
+    segments: list[tuple[str, list[str]]] = [("", [])]
+    for line in body.splitlines(keepends=True):
+        if TAAL_DIRECTIVE_LINE_RE.match(line):
+            segments.append((line.strip(), []))
+        else:
+            segments[-1][1].append(line)
+    return [(directive, "".join(lines)) for directive, lines in segments]
 
 
 def extract_phrases(body: str) -> list[_Phrase]:
@@ -476,17 +551,16 @@ def _scope_element_text(content: str) -> str:
     stack = [0]
     while stack:
         index = stack.pop()
-        for value in EHM_VALUES:
-            if content.startswith(value, index):
-                nxt = index + len(value)
-                if nxt not in prefix_ends:
-                    prefix_ends.add(nxt)
-                    stack.append(nxt)
-                if content.startswith("&", nxt):
-                    amp = nxt + 1
-                    if amp not in prefix_ends:
-                        prefix_ends.add(amp)
-                        stack.append(amp)
+        for value in ehm_prefixes_at(content, index):
+            nxt = index + len(value)
+            if nxt not in prefix_ends:
+                prefix_ends.add(nxt)
+                stack.append(nxt)
+            if content.startswith("&", nxt):
+                amp = nxt + 1
+                if amp not in prefix_ends:
+                    prefix_ends.add(amp)
+                    stack.append(amp)
 
     best_element = content
     best_score = -1

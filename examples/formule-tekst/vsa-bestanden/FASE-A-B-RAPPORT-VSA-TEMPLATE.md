@@ -5,7 +5,7 @@
 - **Brontekst:** oorspronkelijke VSA uit het commentaar in elk bestand.
 - **Template:** `docs/specification-vsa-templates/library/tropaar-toon-4/template.yaml`
   (uitvoerbare vorm; muzikaal gelijk aan het formule-onderzoek).
-- **Mensformule:** `tropaar-toon-4.formule.mvsa` (nog niet door de mapper gelezen).
+- **Mensformule:** `tropaar-toon-4.mvsa-formule.txt` (nog niet door de mapper gelezen).
 - **Mapper:** `vsa.template_instance.map_vsa_to_template` (bestaande H1–H9-logica).
 - **Normalisatie:** bronnen zonder `*` krijgen per regel een frase (`*`)
   zodat cycle `1,2,…,laatste` kan werken.
@@ -80,7 +80,7 @@ VSA-noten aan template-slots en behoudt de VSA-pitch op S. De waarde zit in:
    De ftxt-route (`'`/`*` alleen) blijft een mogelijk later auteurspad, niet
    de migratiebrug voor bestaand corpus.
 
-2. **Houd `template.yaml` als uitvoerbare bron** tot `.formule.mvsa` een
+2. **Houd `template.yaml` als uitvoerbare bron** tot `.mvsa-formule.txt` een
    parser/validator heeft die naar hetzelfde eventmodel compileert. Anders
    dubbele waarheid.
 

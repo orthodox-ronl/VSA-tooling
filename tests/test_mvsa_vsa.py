@@ -113,7 +113,7 @@ def test_convert_mini_s_default(tmp_path: Path) -> None:
     assert fm.get("do") == "G4"
     assert "*" in body
     assert body.strip().startswith("[")
-    assert body.rstrip().endswith("[:]")
+    assert body.rstrip().endswith("[///:]")
     # Twee maten → twee strofen
     assert body.count("*") >= 1
 
@@ -207,3 +207,65 @@ def test_batch_skips_nested_mvsa(tmp_path: Path) -> None:
     assert nested not in files
     # Expliciet pad mag wel
     assert collect_cli_sources(nested, suffixes=(".mvsa",)) == [nested]
+
+
+def test_sentence_period_after_scope_and_end_marker() -> None:
+    """``\\.`` is tekst (ná ``{…}``); de slotmarker volgt de laatste toon."""
+    source = (
+        "@do F4\n@mode major\n\n"
+        "L: Heer U\\.__ |\n"
+        "S: a    b  |\n"
+    )
+    source = source.replace("S: a    b  |", "S: g    /  |")
+    out = convert_mvsa_to_vsa_text(source, source_name="x.mvsa")
+    body = out.split("\n---\n", 1)[1].strip()
+    assert body.endswith("{/U__}. [//:]")
+
+
+def test_hard_hyphen_survives_before_scope() -> None:
+    source = "@do F4\n@mode major\n\nL: Drie=een_-heid_ |\nS: g / - |\n"
+    out = convert_mvsa_to_vsa_text(source, source_name="x.mvsa")
+    assert "Drie={/een_}{heid_}" in out
+
+
+def test_cli_reports_invalid_output(tmp_path: Path, monkeypatch, capsys) -> None:
+    from vsa import mvsa_vsa
+
+    src = tmp_path / "lied.mvsa"
+    src.write_text("@do F4\n@mode major\n\nL: A-men |\nS: g - |\n", encoding="utf-8")
+
+    def broken(path, output, *, voice="S"):
+        Path(output).write_text("[:] a [//:]\n", encoding="utf-8")
+        return Path(output)
+
+    monkeypatch.setattr(mvsa_vsa, "convert_mvsa_to_vsa", broken)
+    assert mvsa_main(["vsa", str(src)]) == 1
+    assert "computed = marker" in capsys.readouterr().err
+
+
+def _body(source: str) -> str:
+    return convert_mvsa_to_vsa_text(source, source_name="x.mvsa").split("\n---\n", 1)[1]
+
+
+def test_empty_notes_extend_previous_syllable_across_barline() -> None:
+    """``()`` hoort bij de voorafgaande lettergreep, ook na een maatstreep."""
+    source = "@do F4\n@mode major\n\nL: Heer~ | ()_ ons |\nS: g     | a    g  |\n"
+    assert "{-&/Heer~&_} *\n{\\ons}" in _body(source)
+
+
+def test_dash_before_recite_is_word_hyphen() -> None:
+    source = "@do F4\n@mode major\n\nL: Al-le-(lu-ja) |\nS: g g  a        |\n"
+    assert "Al-le{/lu}ja" in _body(source)
+
+
+def test_no_phrase_break_inside_word() -> None:
+    source = "@do F4\n@mode major\n\nL: Che | -ru |\nS: g   | a   |\n"
+    body = _body(source)
+    assert "*" not in body
+    assert "Che{/ru}" in body
+
+
+def test_missing_default_voice_gives_readable_message() -> None:
+    source = "@do F4\n@mode major\n\nL: Heer |\nSop: g |\n"
+    with pytest.raises(MvsaVsaError, match="--voice Sop"):
+        convert_mvsa_to_vsa_text(source, source_name="x.mvsa")

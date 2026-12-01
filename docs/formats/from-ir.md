@@ -93,3 +93,13 @@ Per noot: de Nederlandse notennaam zonder octaaf (`A`, `Es`, `Fis`, `Bes`,
 `B`) en de laddergraad `do re mi fa so la ti`, met `b` of `#` ervoor bij een
 toon buiten de ladder. Do is bij MusicXML de majeurtoon van de voortekens en
 bij `.vsa` de `do` uit de frontmatter (standaard F4).
+
+Octaaf (`Beginnoot.octaaf`): hoeveel octaven de noot boven (`1`) of onder
+(`-1`) het do-octaaf staat (van do tot en met ti); `0` = erin. Het do-octaaf
+begint bij MusicXML met do in het octaaf van de centrale C (C4–B4), bij
+`.vsa` met de `do` uit de frontmatter.
+
+Toonsoort (`toonsoort_uit_musicxml`, `toonsoort_uit_vsa`): bijv. `F majeur`.
+Bij MusicXML de majeurtoon van de voortekens (voortekens alleen zeggen niets
+over mineur). Bij `.vsa` de `do` met `mode` `major` (majeur) of `minor`
+(mineur); bij een andere mode geen toonsoort.

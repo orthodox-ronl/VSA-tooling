@@ -15,8 +15,8 @@ from typing import Literal
 
 Direction = Literal["ksl_to_latin", "nl_to_cyrillic"]
 Scheme = Literal["parochie"]
-# SVG/CLI-filter: nls = alleen ksl→Latijn; ksl = alleen nl→Cyrillisch; both = beide.
-TranslitModus = Literal["nls", "ksl", "both"]
+# SVG/CLI-filter naar het schrift van de transliteratie; both = beide.
+TranslitModus = Literal["latn", "cyrl", "both"]
 
 
 def normalize_translit_modus(modus: str | None) -> TranslitModus:
@@ -26,10 +26,10 @@ def normalize_translit_modus(modus: str | None) -> TranslitModus:
     low = str(modus).strip().lower()
     if not low or low == "both":
         return "both"
-    if low in ("nls", "ksl"):
+    if low in ("latn", "cyrl"):
         return low  # type: ignore[return-value]
     raise ValueError(
-        f"onbekende translit-modus {modus!r}; verwacht nls, ksl of both"
+        f"onbekende translit-modus {modus!r}; verwacht latn, cyrl of both"
     )
 
 
@@ -42,7 +42,7 @@ def modus_allows_direction(
     m = normalize_translit_modus(modus)
     if m == "both":
         return True
-    if m == "nls":
+    if m == "latn":
         return direction == "ksl_to_latin"
     return direction == "nl_to_cyrillic"
 
@@ -246,17 +246,32 @@ def taal_allows_translit(taal: str | None) -> bool:
     return taal is None or taal.strip().lower() in _TRANSLIT_TALEN
 
 
+def _without_other_taal_passages(source: str) -> str:
+    """VSA-bron zonder de regels die onder een niet-translitereerbare ``@taal`` vallen."""
+    from .vsa_comments import TAAL_DIRECTIVE_LINE_RE
+
+    kept: list[str] = []
+    allowed = True
+    for line in source.splitlines(keepends=True):
+        match = TAAL_DIRECTIVE_LINE_RE.match(line)
+        if match is not None:
+            allowed = taal_allows_translit(match.group(1))
+        elif allowed:
+            kept.append(line)
+    return "".join(kept)
+
+
 def _lyric_text_for_translit(path: Path) -> str:
     """Alleen de gezongen tekst die voor transliteratie in aanmerking komt.
 
-    Geen stemregels, frontmatter of commentaar. In ``.mvsa`` tellen passages
-    in een taal zonder transliteratieregels niet mee.
+    Geen stemregels, frontmatter of commentaar. Passages in een taal zonder
+    transliteratieregels (``@taal ro`` e.d.) tellen niet mee.
     """
     source = path.read_text(encoding="utf-8")
     if path.suffix.lower() == ".vsa":
         from .text_export import plain_text_from_vsa
 
-        return plain_text_from_vsa(source)
+        return plain_text_from_vsa(_without_other_taal_passages(source))
 
     from .mvsa_parse import parse_mvsa
     from .mvsa_validate import is_lyrics_stem
@@ -275,10 +290,10 @@ def _lyric_text_for_translit(path: Path) -> str:
     return " ".join(parts)
 
 
-def translit_modi_for_source(path: Path | str) -> tuple[str, ...]:
-    """Welke transliteraties een ``.vsa``/``.mvsa`` nodig heeft: ``nls``, ``ksl``.
+def translit_schriften_for_source(path: Path | str) -> tuple[str, ...]:
+    """Welke transliteraties een ``.vsa``/``.mvsa`` nodig heeft: ``latn``, ``cyrl``.
 
-    Cyrillische gezongen tekst → ``nls``; Latijnse gezongen tekst → ``ksl``.
+    Gezongen tekst in Cyrillisch schrift → ``latn``; in Latijns schrift → ``cyrl``.
     """
     p = Path(path)
     if p.suffix.lower() not in {".vsa", ".mvsa"}:
@@ -286,9 +301,9 @@ def translit_modi_for_source(path: Path | str) -> tuple[str, ...]:
     text = _lyric_text_for_translit(p)
     modi: list[str] = []
     if has_cyrillic(text):
-        modi.append("nls")
+        modi.append("latn")
     if any(c.isalpha() and not _is_cyrillic_char(c) for c in text):
-        modi.append("ksl")
+        modi.append("cyrl")
     return tuple(modi)
 
 

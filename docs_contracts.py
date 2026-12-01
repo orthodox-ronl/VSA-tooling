@@ -8,9 +8,6 @@ GUIDES = DOCS / "guides"
 REFERENCE = DOCS / "reference"
 SPECIFICATION = DOCS / "specification"
 ARCHITECTURE = DOCS / "architecture"
-HISTORY = DOCS / "history"
-ADDENDA = HISTORY / "addenda"
-PARSER_STEPS = HISTORY / "parser-steps"
 TERMINOLOGIE = DOCS / "terminologie"
 
 # TEv2 TermRefs: [showtext](@), [showtext](@bron), [showtext](term@), …
@@ -29,7 +26,6 @@ CANONICAL_DOCS = {
     "rendering_fonts_guide": GUIDES / "rendering-fonts.md",
     "rendering_spec": SPECIFICATION / "rendering.md",
     "syntax_spec": SPECIFICATION / "syntax.md",
-    "todo_addendum": ADDENDA / "todo.md",
     "validation_guide": GUIDES / "validation.md",
     "validation_spec": SPECIFICATION / "validation.md",
 }

@@ -47,7 +47,7 @@ def test_translit_as_parts_playback() -> None:
     )
     assert 'id="P5"' in xml
     assert "Soprano (ksl)" in xml
-    assert "Soprano (nl)" in xml
+    assert "Soprano (ksl, latn)" in xml
     assert "Soprano (translit)" not in xml
     assert "Soprano (hulptekst)" not in xml
     assert "<volume>0</volume>" in xml
@@ -60,7 +60,7 @@ def test_translit_as_parts_nl_labels() -> None:
         NL_MINI, layout="playback", translit_as_parts=True
     )
     assert "Soprano (nl)" in xml
-    assert "Bass (ksl)" in xml
+    assert "Bass (nl, cyrl)" in xml
 
 
 def test_translit_as_parts_custom_ids() -> None:

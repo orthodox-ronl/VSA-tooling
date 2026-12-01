@@ -109,7 +109,7 @@ bij `--extension .syl.vsa`) worden overgeslagen, zodat je geen
 | `--unsyllabify`               | Nee       | Verwijder lettergreepstreepjes (ook brugstreepjes rond scopes) i.p.v. ze toe te voegen. | Uit (hypheneren) | Scope-inhoud / ELM-`-` blijven staan.           |
 | `--config PAD`                | Nee       | Pad naar `vsa.toml` (o.a. `[syllabificatie] dictionary`).                               | auto             | —                                               |
 | `--syllable-dictionary`       | Nee       | Pad naar `syllable_dictionary.nl.txt` of `.ksl.txt`.                                    | auto             | —                                               |
-| `--lyrics-lang {auto,nl,ksl}` | Nee       | `auto` = per woord Latijn→`nl` / Cyrillisch→`ksl`; of forceer één taal.                 | `auto`           | —                                               |
+| `--lyrics-lang {auto,nl,ksl}` | Nee       | `auto` = per woord Latijns schrift→`nl` / Cyrillisch schrift→`ksl`; of forceer één taal.                 | `auto`           | —                                               |
 | `-h`, `--help`                | Nee       | Toon hulp voor dit subcommando.                                                         | —                | —                                               |
 
 ## Output

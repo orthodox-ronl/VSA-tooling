@@ -3,7 +3,7 @@ from xml.sax.saxutils import escape
 from .ast import TextNode, ScopeNode, PitchMarkerNode
 from .config import SVGRenderingConfig
 from .svg_glyphs import SVGGlyphRenderer, _split_ehm_token
-from .scope_layout import build_scope_layout, estimate_text_width
+from .scope_layout import build_scope_layout, estimate_text_width, jump_cell_width
 from .spacing_policy import filler_line_geometry, whitespace_width
 from .svg_line_layout import (
     LineLayoutSettings,
@@ -53,7 +53,7 @@ class SVGRenderer:
         # Vorm A: tweede tekstregel onder de bron (§5a).
         self._translit_row_dy = self.font_size * 1.05 if self.translit else 0.0
 
-    def _translit_line(self, shown: str) -> str | None:
+    def _translit_line(self, shown: str, taal: str | None = None) -> str | None:
         """Tweede regel of ``None`` als modus/schrift geen omzetting geeft."""
         if not self.translit or not shown:
             return None
@@ -61,8 +61,11 @@ class SVGRenderer:
             detect_direction,
             modus_allows_direction,
             render_syllable,
+            taal_allows_translit,
         )
 
+        if not taal_allows_translit(taal):
+            return None
         det = detect_direction(shown)
         if not modus_allows_direction(self.translit_modus, det):
             return None
@@ -116,7 +119,9 @@ class SVGRenderer:
                     x = self._render_whitespace(node, x)
 
                 elif isinstance(node, TextNode):
-                    x = self._render_text(parts, node.text, x, baseline_y, item_index)
+                    x = self._render_text(
+                        parts, node.text, x, baseline_y, item_index, taal=node.taal
+                    )
 
                 elif isinstance(node, ScopeNode):
                     x = self._render_scope(
@@ -197,14 +202,14 @@ class SVGRenderer:
     def _render_whitespace(self, node, x):
         return x + whitespace_width(node.text, self.font_size, self.font_family)
 
-    def _render_text(self, parts, text, x, baseline_y, item_index):
+    def _render_text(self, parts, text, x, baseline_y, item_index, *, taal=None):
         if text == "":
             return x
 
         # Standaard .vsa.svg: soft - strippen (contract vsa-svg / syllabificatie).
         # Translit-product: zichtbare zing-deling behouden (translit-svg).
         shown = display_lyric_text(text, strip_soft=not self.translit)
-        second = self._translit_line(shown)
+        second = self._translit_line(shown, taal)
         parts.append(f'<g class="vsa-unit vsa-unit-text" data-vsa-unit="{item_index}">')
         parts.append(
             f'<text class="vsa-text vsa-free-text" x="{x:.2f}" y="{baseline_y:.2f}" '
@@ -259,7 +264,7 @@ class SVGRenderer:
             trailing_safety=trailing_safety,
         )
         shown = display_lyric_text(layout.text, strip_soft=not self.translit)
-        second = self._translit_line(shown)
+        second = self._translit_line(shown, node.taal)
         translit_dy = self._translit_row_dy if second is not None else 0.0
         upper_y = baseline_y + self.svg_config.upper.offset_y
         lower_y = baseline_y + self.svg_config.lower.offset_y + translit_dy
@@ -348,6 +353,7 @@ class SVGRenderer:
         width = max(
             self.svg_config.pitch_marker.width,
             max(len(node.height_modifier), 1) * self.svg_config.pitch_marker.width,
+            *(jump_cell_width(v, self.font_size) for v in node.height_modifier),
         )
 
         parts.append(f'<g class="vsa-unit vsa-pitch-marker" data-vsa-unit="{item_index}">')

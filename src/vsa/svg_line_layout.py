@@ -2,7 +2,7 @@ from dataclasses import dataclass, field
 import re
 
 from .ast import TextNode, ScopeNode, PitchMarkerNode, PitchTransitionNode
-from .scope_layout import build_scope_layout, estimate_text_width
+from .scope_layout import build_scope_layout, estimate_text_width, jump_cell_width
 from .scope_spacing import (
     collision_optical_gap,
     leading_safety_for,
@@ -70,7 +70,7 @@ def split_text_node(node: TextNode):
         elif token.isspace():
             result.append(WhitespaceNode(text=token))
         else:
-            result.append(TextNode(text=token))
+            result.append(TextNode(text=token, taal=node.taal))
 
     return result
 
@@ -92,7 +92,9 @@ def _default_glyphs(settings: LineLayoutSettings) -> SVGGlyphRenderer:
     return SVGGlyphRenderer(unit=max(6.0, settings.font_size * 0.40))
 
 
-def _translit_second_width(shown: str, settings: LineLayoutSettings) -> float | None:
+def _translit_second_width(
+    shown: str, settings: LineLayoutSettings, taal: str | None = None
+) -> float | None:
     """Breedte van de vorm-A-tweede regel, of ``None`` als die niet getoond wordt."""
     if not settings.translit or not shown:
         return None
@@ -100,8 +102,11 @@ def _translit_second_width(shown: str, settings: LineLayoutSettings) -> float | 
         detect_direction,
         modus_allows_direction,
         render_syllable,
+        taal_allows_translit,
     )
 
+    if not taal_allows_translit(taal):
+        return None
     det = detect_direction(shown)
     if not modus_allows_direction(settings.translit_modus, det):
         return None
@@ -147,7 +152,7 @@ def measure_node(
             preserve_whitespace=True,
             font_family=settings.font_family,
         )
-        second_w = _translit_second_width(shown, settings)
+        second_w = _translit_second_width(shown, settings, node.taal)
         if second_w is not None:
             base = max(base, second_w)
         return base + settings.text_gap, 0.0, True, True
@@ -166,7 +171,7 @@ def measure_node(
         )
         body = layout.width + settings.scope_gap
         shown = display_lyric_text(layout.text, strip_soft=not settings.translit)
-        second_w = _translit_second_width(shown, settings)
+        second_w = _translit_second_width(shown, settings, node.taal)
         if second_w is not None:
             # Zelfde width_extra als svg_renderer._render_scope (vorm A-kolom).
             body += max(0.0, second_w - layout.text_width)
@@ -193,6 +198,7 @@ def measure_node(
         marker_width = max(
             settings.pitch_marker_width,
             max(len(node.height_modifier), 1) * settings.pitch_marker_width,
+            *(jump_cell_width(v, settings.font_size) for v in node.height_modifier),
         )
         return marker_width + settings.pitch_marker_gap, 0.0, True, True
 

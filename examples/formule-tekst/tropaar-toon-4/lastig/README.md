@@ -1,7 +1,7 @@
 # Lastige gevallen — meteen meenemen
 
 Bronformule:
-[`../formules/tropaar-toon-4.formule.mvsa`](../formules/tropaar-toon-4.formule.mvsa).
+[`../formules/tropaar-toon-4.mvsa-formule.txt`](../formules/tropaar-toon-4.mvsa-formule.txt).
 
 | Bestand                              | Casus                                      |
 | ------------------------------------ | ------------------------------------------ |

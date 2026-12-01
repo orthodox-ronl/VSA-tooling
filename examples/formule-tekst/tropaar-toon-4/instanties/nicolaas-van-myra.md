@@ -7,7 +7,7 @@ Dit is **geen** Score-IR en geen tool-uitvoer. Het toont hoe
 | Bron    | Bestand                                                                 |
 | ------- | ----------------------------------------------------------------------- |
 | Tekst   | [`../tekst/nicolaas-van-myra.ftxt`](../tekst/nicolaas-van-myra.ftxt)    |
-| Formule | [`../formules/tropaar-toon-4.formule.mvsa`](../formules/tropaar-toon-4.formule.mvsa) |
+| Formule | [`../formules/tropaar-toon-4.mvsa-formule.txt`](../formules/tropaar-toon-4.mvsa-formule.txt) |
 
 ## Frase-toewijzing (`@speelplan |: f1, f2 :| laatste`)
 

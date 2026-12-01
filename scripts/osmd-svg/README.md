@@ -22,7 +22,7 @@ Handmatig:
 
 ```cmd
 cd /d C:\Git\orthodox-ronl\VSA-tooling\scripts\osmd-svg
-node render.mjs ..\..\examples\spikes\partituur-browser\score.musicxml out\score.svg
+node render.mjs ..\..\generated\score.musicxml out\score.svg
 ```
 
 S8-check op from-ir MusicXML:

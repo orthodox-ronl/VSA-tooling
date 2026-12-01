@@ -48,7 +48,7 @@ FORMULE_MVSA = (
     Path(__file__).resolve().parents[1]
     / "tropaar-toon-4"
     / "formules"
-    / "tropaar-toon-4.formule.mvsa"
+    / "tropaar-toon-4.mvsa-formule.txt"
 )
 
 

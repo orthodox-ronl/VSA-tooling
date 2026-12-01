@@ -7,7 +7,6 @@ edit_uri: edit/main/docs/
 
 exclude_docs: |
   overrides/**
-  history/**
   architecture/**
   mrgs/**
   /README.md
@@ -109,6 +108,7 @@ nav:
     - vsa format (strofen): formats/vsa-format.md
     - CLI-canoniciteit-audit: formats/cli-canoniciteit-audit.md
     - Syllabificatie (zing-deling): formats/syllabificatie.md
+    - Taal en schrift: formats/taal-en-schrift.md
     - Canonieke checklists (mxl/mscz): formats/canonical-checklists.md
     - MSCZ-leesbaarheid: formats/mscz-leesbaarheid.md
     - Commando's:
@@ -203,6 +203,7 @@ nav:
       - reference/cli/markdown.md
       - reference/cli/pdf.md
       - reference/cli/syllabify.md
+      - reference/cli/taal.md
       - reference/cli/format.md
       - reference/cli/kuiser.md
       - reference/cli/musicxml.md

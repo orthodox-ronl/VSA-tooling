@@ -44,6 +44,7 @@ from .template_library import (
     load_resolved_template,
     select_template_id,
 )
+from .vsa_comments import taal_directive_lines
 from .vsa_stanzas import (
     SoftPhraseJoint,
     apply_phrase_separators,
@@ -945,23 +946,35 @@ def emit_mapped_document(
     cycle_len: int = 1,
     with_sections: bool = True,
     final_id: str = "laatste",
+    taal_lines: list[tuple[int, str | None]] | None = None,
 ) -> tuple[str, list[str]]:
     """Volledige MVSA-tekst (T6): commentaar + @-kop + systemen, geen speelplan.
 
     Secties ``cyclus-1`` / ``herhaling`` / ``laatste`` wanneer
     ``with_sections`` (standaard; uit voor toon 3). Print-wraps binnen
     één frase → meerdere maten (systemen) onder dezelfde sectie.
+    ``taal_lines`` (regelnummer, code van ``@taal`` in de VSA): een
+    taalwissel komt als ``@taal``-regel vóór het systeem waar die begint.
     """
     warnings: list[str] = []
     n = len(mapped)
     phrase_ids = [pid for pid, _ in mapped]
-    # (phrase_index_0based, system_text) — wrap-chunks delen de frase-index.
-    systems: list[tuple[int, str]] = []
+    # (phrase_index_0based, system_text, taal) — wrap-chunks delen de frase-index.
+    systems: list[tuple[int, str, str | None]] = []
+    taal: str | None = None
     for i, (pid, notes) in enumerate(mapped, start=1):
         chunks = split_notes_by_source_line(notes)
         for ci, chunk in enumerate(chunks):
             # Waarschuwingen één keer per frase (niet per wrap-maat).
             warn_sink = warnings if ci == 0 else None
+            # Een ``@taal``-regel staat altijd tussen twee bronregels, dus een
+            # maat (één bronregel) heeft één taal.
+            line = next((m.source_line for m in chunk if m.source_line > 0), 0)
+            if line:
+                taal = None
+                for mark_line, code in taal_lines or []:
+                    if mark_line < line:
+                        taal = code
             systems.append(
                 (
                     i - 1,
@@ -974,6 +987,7 @@ def emit_mapped_document(
                         total=n,
                         warnings=warn_sink,
                     ),
+                    taal,
                 )
             )
     parts: list[str] = []
@@ -1000,7 +1014,8 @@ def emit_mapped_document(
     parts.append("")
 
     prev_section: str | None = None
-    for phrase_i, system in systems:
+    prev_taal: str | None = None
+    for phrase_i, system, system_taal in systems:
         if with_sections:
             sec = section_id_for_phrase_index(
                 phrase_i,
@@ -1011,6 +1026,9 @@ def emit_mapped_document(
             if sec and sec != prev_section:
                 parts.append(f"@sectie {sec}")
                 prev_section = sec
+        if system_taal != prev_taal:
+            parts.append(f"@taal {system_taal or 'auto'}")
+            prev_taal = system_taal
         parts.append(system)
         parts.append("")
     return "\n".join(parts).rstrip() + "\n", warnings
@@ -1511,7 +1529,12 @@ def convert_vsa_to_mvsa(
         cycle_len=cycle_length_for_emit(formula),
         with_sections=emit_sections_enabled(formula),
         final_id=str(formula.get("final") or "laatste"),
+        taal_lines=taal_directive_lines(vsa_text),
     )
+    if include_frontmatter:
+        from .taal import voeg_taal_toe
+
+        text = voeg_taal_toe(text, ".mvsa")
 
     if out_path is not None:
         # Atomisch schrijven: bestaande ``.vsa.mvsa`` (met template:) blijft

@@ -2,6 +2,27 @@
 
 ## Unreleased
 
+- **Fix:** een kruis of mol in een beginmarkering (`[b/:]`), rechterzijde van een overgang of `.mvsa`-beginanker klinkt nu ook in MusicXML, audio en stanza-export; eerder klonk de begintoon zonder voorteken.
+- **Nieuw:** `.vsa` accepteert de cijfervorm `/n` en `\n` (`/3` = `///`, `\5` = `\\\\\`), in zangelementen, markeringen en overgangen. Sprongen groter dan 5 kunnen alleen zo en staan in de SVG als één streep met het getal. `vsa format` schrijft `/1`–`/5` om naar gestapelde tekens.
+- **Gewijzigd (breaking):** `//3`, `/0` en meer dan 5 gestapelde tekens zijn fouten, in `.vsa` en `.mvsa`. Een cijfer direct achter `/` of `\` in `{…}` hoort voortaan bij de hoogte (`{/6e}` was één stap met tekst `6e`).
+- **Fix (`mvsa vsa`):** sprongen groter dan 5 gaven ongeldige `.vsa` (`//////`); nu `/6`.
+- **Opruimen:** `docs/history/`, `examples/spikes/`, `examples/edge-cases/`, `examples/site-demo-invalid/` en enkele eenmalige scripts verwijderd (staan in de git-geschiedenis); `.formule.mvsa` (formules om `.mvsa` te maken, zelf geen `.mvsa`) heet nu `.mvsa-formule.txt`.
+
+- **Fix (`mvsa vsa`):** noten zonder tekst (`()`) horen bij de voorafgaande lettergreep, ook over een maatstreep; `Al-le-(lu-ja` blijft één woord; geen `*` midden in een woord; duidelijke melding als de sopraanstem ontbreekt.
+- **Fix (`mvsa vsa`):** een tekstpunt (`\.`) en ander leesteken komt nu achter de scope (`{\na_}.`); de slotmarker klopt met de laatste toon (was altijd `[:]`); grote sprongen worden als `////` geschreven; een harde koppeling `=` blijft staan.
+- **Gewijzigd (conversies):** `mvsa vsa` en `vsa mvsa` weigeren een ongeldige invoer, en `mvsa vsa` meldt een ongeldige uitvoer (exitcode 1). Overslaan kan met `--allow-noncanonical`.
+- **Fix (conversies):** `@taal` gaat mee bij `vsa mvsa` (`.vsa` → `.mvsa`) en `mvsa vsa` (`.mvsa` → `.vsa`).
+- **Fix (vsa `@taal`):** in `.vsa` werd de regel `@taal xx` als gezongen tekst op de SVG getoond; nu niet meer. Een passage in een andere taal (`ro`, `el`, …) krijgt ook in `.vsa` geen transliteratie en geen streepjescontrole, en `vsa format` laat de `@taal`-regel op een eigen regel staan.
+- **Fix (kuiser):** `vsa kuiser` en `mvsa kuiser` zetten een meertalige `taal: [nl, ro]` terug naar één taal; de lijst blijft nu behouden.
+- **Verwijderd (breaking):** de oude namen `nls`/`ksl` voor de transliteratie-richting: `--translit-modus` kent alleen `latn` en `cyrl`, en `vsa.transliterate.translit_modi_for_source` is vervangen door `translit_schriften_for_source`. De taalcode `ksl` (`@taal`, `taal:`, `--lyrics-lang`) verandert niet.
+- **Opruimen (migratie stap 10):** losse hulpbestanden uit de repo-root verwijderd (`_fix_tests2.py`, `README-step102.md`, `README-step65-addendum.md`, `.tmp-bron-specs/`); de inhoud was historisch en staat in `docs/history/`.
+- **Nieuw:** `vsa taal` vult of controleert `taal` in de frontmatter; conversies naar `.vsa`/`.mvsa` vullen een ontbrekende taal zelf in.
+- **Nieuw:** transliteratie heet naar het schrift: `--translit-modus latn|cyrl` (bestanden `.translit-latn.svg` / `.translit-cyrl.svg`). De oude namen `nls`/`ksl` werken voorlopig nog.
+- **Gewijzigd:** in Coria-oefenbestanden heten gemaakte transliteratiepartijen `(nl, cyrl)` of `(ksl, latn)`.
+- **Docs:** normpagina [taal en schrift](docs/formats/taal-en-schrift.md) en agentregel.
+
+- **Fix (products-meta):** `write_meta(merge=True)` gooide de andere product-keys weg als de bestaande sidecar nog schema 2 was (alleen schema 3 werd samengevoegd); nu worden schema 2 en 3 samengevoegd en schema 2 zo opgewaardeerd. Gaf in de bibliotheek `meta-missing` na `fix`.
+- **Nieuw:** `vsa.products_meta.drop_product_keys` haalt product-keys uit de meta zonder iets anders te wijzigen (voor opgeruimde transliteratiebestanden).
 - **Fix (translit):** een passage in een andere taal (`@taal ro`, `el`, …) werd met de Nederlandse regels naar Cyrillisch omgezet; die krijgt nu geen transliteratie.
 - **Fix (translit):** `Kyrie` werd `Кй-ри-е`; nu `Ки-ри-е`.
 - **Nieuw:** `vsa.transliterate.translit_modi_for_source` bepaalt uit de gezongen tekst welke transliteraties een bron nodig heeft (stemregels en commentaar tellen niet mee).

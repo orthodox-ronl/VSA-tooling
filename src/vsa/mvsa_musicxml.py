@@ -142,6 +142,12 @@ def _pairing_taal(taal: str | None) -> str | None:
     return None
 
 
+def _translit_label(taal: str | None) -> str | None:
+    """Label van een transliteratie-laag: taal blijft, schrift wisselt."""
+    schrift = {"nl": "cyrl", "ksl": "latn"}.get((taal or "").lower())
+    return f"{taal.lower()}, {schrift}" if schrift else None
+
+
 def _part_display_name(base: str, label: str | None) -> str:
     if label:
         return f"{base} ({label})"
@@ -236,9 +242,17 @@ def _resolve_layer_labels(
             )
         if label is None and i == 1:
             base = labels[0] if labels else None
-            label = (ctx.taal_for("L1") if ctx is not None else None) or _pairing_taal(
-                base
-            )
+            lagen = ctx.taal_lyrics if ctx is not None else {}
+            if len(markers) > 1 or "L1" in lagen:
+                label = ctx.taal_for("L1") if ctx is not None else None
+            if label is None:
+                # Geen eigen tekstregel: laag 2 is een gemaakte transliteratie
+                # (zelfde taal, ander schrift) — of een tweede taal zonder @taal.
+                label = (
+                    _pairing_taal(base)
+                    if len(markers) > 1
+                    else _translit_label(base)
+                )
         labels.append(label)
     return labels
 
@@ -389,7 +403,7 @@ def _apply_translit_to_notes(
     """Voeg lyric number 2 toe; skip als number 2 al bestaat (handmatige L1).
 
     *direction*: sticky ``@taal``-richting, of ``None`` = auto per lettergreep.
-    *translit_modus*: ``nls`` / ``ksl`` / ``both`` (default) — filtert welke
+    *translit_modus*: ``latn`` / ``cyrl`` / ``both`` (default) — filtert welke
     omzettingsrichting lyric 2 mag worden (vorm A / ``--translit-modus``).
     """
     from .transliterate import (
@@ -454,8 +468,8 @@ def export_mvsa_to_musicxml(
 
     *translit*: tweede lyric-laag (``number=\"2\"``) via
     :mod:`vsa.transliterate` (ksl→Latijn / nl→Cyrillisch per lettergreep).
-    *translit_modus*: ``nls`` = alleen ksl→Latijn; ``ksl`` = alleen
-    nl→Cyrillisch; ``None``/``both`` = beide richtingen (sticky ``@taal``
+    *translit_modus*: ``latn`` = alleen transliteratie in Latijns schrift;
+    ``cyrl`` = alleen in Cyrillisch schrift; ``None``/``both`` = beide richtingen (sticky ``@taal``
     of auto per lettergreep).
     *translit_as_parts*: alleen zinvol bij ``layout=\"playback\"`` — extra
     SATB-parts met alleen translit (volume 0; speler kan solo zetten).

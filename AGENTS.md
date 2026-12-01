@@ -39,6 +39,14 @@ en `.cursor/rules/orthodox-ronl-terminologie.mdc`.
 
 ---
 
+## Taal en schrift
+
+Taal (`nl`, `ksl`, `ro`) en schrift (`latn`, `cyrl`) zijn twee verschillende
+dingen. Norm: [docs/formats/taal-en-schrift.md](docs/formats/taal-en-schrift.md);
+agentregel: `.cursor/rules/taal-en-schrift.mdc`.
+
+---
+
 ## LLM Coding Guidelines
 
 <!-- Gebaseerd op https://github.com/multica-ai/andrej-karpathy-skills -->
@@ -195,12 +203,11 @@ CI/deploy: `.github/workflows/docs-pages.yml` → TEv2 + `gh-pages:/` (`main`) o
 ```
 src/vsa/                       # parser, validator, renderers, CLI
 tests/                         # pytest
-examples/minimal|regression|edge-cases|consumer-minimal/
+examples/minimal|regression|consumer-minimal/
 docs/specification/            # Normatieve VSA-specificatie
 docs/guides/                   # Taakgerichte handleidingen
 docs/manuals/                  # MkDocs-handleidingen
 docs/plans/                    # Plannen en toekomstvoorstellen
-docs/history/                  # Ontwerpgeschiedenis (niet op Pages)
 generated/                     # build-output — niet handmatig redigeren
 vendor/bron/                   # bron-checkout (CI)
 ```
@@ -293,6 +300,7 @@ CI checkt `bron` uit naar `vendor/bron` (`ref: main`).
 | Regel                                 | Doel                                                          |
 | ------------------------------------- | ------------------------------------------------------------- |
 | `orthodox-ronl-terminologie.mdc`      | Glossary + R1–R5                                              |
+| `taal-en-schrift.mdc`                 | Taal ≠ schrift; norm in `docs/formats/taal-en-schrift.md`     |
 | `branch-afstemming.mdc`               | Geen stille branch-wissel; CoriB → `corib`                    |
 | `copy-pasteable-cli-commands.mdc`     | cmd-blokken voor gebruiker                                    |
 | `markdown-table-layout.mdc`           | Tabel-alignment in markdown-bron                              |

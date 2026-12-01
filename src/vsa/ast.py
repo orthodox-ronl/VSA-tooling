@@ -7,6 +7,8 @@ class TextNode:
     text: str
     start: Optional[int] = None
     end: Optional[int] = None
+    # Taal volgens ``@taal xx``; None = niet opgegeven (``auto``).
+    taal: Optional[str] = None
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -22,6 +24,8 @@ class ScopeNode:
     length_modifier: List[str]
     start: Optional[int] = None
     end: Optional[int] = None
+    # Taal volgens ``@taal xx``; None = niet opgegeven (``auto``).
+    taal: Optional[str] = None
 
     def to_dict(self) -> Dict[str, Any]:
         return {

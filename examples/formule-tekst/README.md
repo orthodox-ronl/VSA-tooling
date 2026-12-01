@@ -23,7 +23,7 @@ Zie [`docs/formats/score-ir.md`](../../docs/formats/score-ir.md).
 
 | Formaat                       | Rol                                      |
 | ----------------------------- | ---------------------------------------- |
-| `.formule.mvsa`               | **Wel** — canonieke formule-syntax       |
+| `.mvsa-formule.txt`               | **Wel** — canonieke formule-syntax       |
 | YAML-formule                  | **Niet** — te onleesbaar om te editen    |
 | Score-IR                      | Alleen **uitvoer** van een instantie     |
 
@@ -40,7 +40,7 @@ formule-tekst/
   .archief/                 ← eerdere VSA+template-aanpak (+ verworpen YAML)
   tropaar-toon-4/
     tekst/                  ← .ftxt
-    formules/               ← .formule.mvsa
+    formules/               ← .mvsa-formule.txt
     vsa-bestanden/          ← tropaar/kondak bronnen (Fase A)
     instanties/
     lastig/

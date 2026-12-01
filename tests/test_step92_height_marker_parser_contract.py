@@ -1,23 +1,4 @@
-from docs_contracts import PARSER_STEPS, read, read_docs, assert_terms
-
-
-HISTORICAL_CONTRACT = PARSER_STEPS / "parser-stap-92-height-marker-parser-contract.md"
-
-
-def test_step92_historical_parser_contract_preserves_examples():
-    text = read(HISTORICAL_CONTRACT)
-
-    assert_terms(
-        text,
-        (
-            "samengestelde eindtoken",
-            "[<EHM>:]",
-            "[//:] {\\Heer}, [\\:] ontferm {/U}.",
-            "[/&\\:] fout",
-            "[_:] fout",
-            "[//\\:] fout",
-        ),
-    )
+from docs_contracts import read_docs, assert_terms
 
 
 def test_current_syntax_spec_defines_height_marker_as_single_bracket_token():

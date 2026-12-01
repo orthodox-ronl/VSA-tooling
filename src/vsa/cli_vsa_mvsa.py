@@ -81,6 +81,9 @@ def add_vsa_mvsa_parser(sub: argparse._SubParsersAction) -> None:
         action="store_true",
         help="Toon bekende template-ids en stop.",
     )
+    from .canonicity_gate import add_allow_noncanonical_arg
+
+    add_allow_noncanonical_arg(p)
     p.add_argument(
         "--tempo",
         type=int,
@@ -113,6 +116,12 @@ def run_vsa_mvsa(args: argparse.Namespace) -> int:
         if args.output
         else default_vsa_mvsa_output(args.path)
     )
+    # Invoer moet geldig zijn (C3); de uitvoer controleert ``_validate_output``.
+    if Path(args.path).is_file():
+        from .canonicity_gate import cli_gate_source
+
+        if cli_gate_source(args.path, args):
+            return 1
     try:
         result = convert_vsa_to_mvsa(
             args.path,
