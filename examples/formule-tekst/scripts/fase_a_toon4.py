@@ -33,7 +33,7 @@ FORMULE = (
     Path(__file__).resolve().parents[1]
     / "tropaar-toon-4"
     / "formules"
-    / "tropaar-toon-4.formule.mvsa"
+    / "tropaar-toon-4.formule.txt"
 )
 
 MI, FA, RE = "A4", "Bb4", "G4"
@@ -503,7 +503,7 @@ def process_file(path: Path) -> dict:
             f"@mode {meta.get('mode') or 'major'}",
             "@oct S=0 A=0 T=-1 B=-1",
             "@speelplan |: f1, f2 :| laatste",
-            "# Afgeleid (experimenteel) uit ftxt + tropaar-toon-4.formule.mvsa",
+            "# Afgeleid (experimenteel) uit ftxt + tropaar-toon-4.formule.txt",
         ]
     )
     vsa_comment = "\n".join(

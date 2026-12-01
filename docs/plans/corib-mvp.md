@@ -34,8 +34,8 @@ Deze run (stap 0) is alleen inventaris + plan. Geen productcode of UI.
 | ------------------------------------- | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
 | Score-IR v0.1 + exporter              | gedaan                                                                                        | `mvsa score-ir`; [partituur-ir](partituur-ir.md)                              |
 | MusicXML uit Score-IR (from-ir)       | gedaan                                                                                        | `vsa.score_ir_musicxml`; sibling `*.from-ir.musicxml`                         |
-| Browser-OSMD (tekenen)                | spike gedaan                                                                                  | `examples/spikes/partituur-browser/`                                          |
-| Headless OSMD-SVG                     | spike + CLI                                                                                   | `examples/spikes/partituur-osmd-svg/`; `mvsa svg --engine osmd`               |
+| Browser-OSMD (tekenen)                | spike gedaan                                                                                  | spike `partituur-browser` (verwijderd, zie git-geschiedenis)                                          |
+| Headless OSMD-SVG                     | spike + CLI                                                                                   | spike `partituur-osmd-svg` (verwijderd, zie git-geschiedenis); `mvsa svg --engine osmd`               |
 | S8-scherm (spacer-marker + adapter)   | afgerond in tooling + bibliotheek                                                             | [osmd-s8-recite](osmd-s8-recite.md)                                           |
 | Productiescherm koormap               | from-ir → OSMD voor canonieke `.mvsa`                                                         | [kale-muziek §4](kale-muziek-svg-en-uitgaven.md)                              |
 | Style-CLI MuseScore / cue-width       | print/blad; **niet** OSMD-pad                                                                 | MuseScore Style; checklist C6                                                 |
@@ -98,7 +98,7 @@ Coria-app.
 | Laag              | Repo / plek (voorstel)                         | Doet                                          |
 | ----------------- | ---------------------------------------------- | --------------------------------------------- |
 | IR + from-ir      | **VSA-tooling** (bestaand)                     | Contract + export; geen speler-UI             |
-| Oefen-spike M1–M3 | **VSA-tooling** `examples/spikes/…`            | Bewijs mute/solo/cursor/tempo                 |
+| Oefen-spike M1–M3 | **VSA-tooling** (verwijderd, git-geschiedenis)            | Bewijs mute/solo/cursor/tempo                 |
 | S8 A1-adapter     | **bibliotheek** + `scripts/osmd-svg`           | Spacer-koppen verbergen; product-CLI én embed |
 | Product-host M4   | **open** (bibliotheek / aparte pagina / embed) | Keuze na werkende spike                       |
 
@@ -120,7 +120,7 @@ Eén run = één mijlpaal. Geen MuseScore + OSMD + bibliotheek + CoriB tegelijk.
 minstens **mute van één partij** (bijv. alleen S hoorbaar of S gedempt).
 
 **In scope:** uitbreiding van of sibling naast
-`examples/spikes/partituur-browser/`; één vast voorbeeldstuk; knoppen
+spike `partituur-browser` (verwijderd, zie git-geschiedenis); één vast voorbeeldstuk; knoppen
 play/stop + één mute; korte README.
 
 **Niet in M1:** solo-alle-combinaties, tempo-UI, cursor-graphics, bibliotheek-

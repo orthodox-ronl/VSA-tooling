@@ -87,7 +87,7 @@ Contract voor koormap (shortcode `muziek`) en latere CoriB-consumptie:
 [partituur-ir](partituur-ir.md) §7 (Scherm- en CoriB-brug). Tooling-siblings:
 `lied.mvsa.score-ir.json` + `lied.mvsa.from-ir.musicxml` via
 `mvsa score-ir … --musicxml`. Bewijs: spike
-`examples/spikes/partituur-browser/`.
+spike `partituur-browser` (verwijderd, zie git-geschiedenis).
 
 **Stand:** bibliotheek-shortcode `muziek` / catalogus gebruikt from-ir → OSMD
 voor canonieke `.mvsa` (S8: A1-adapter, geen SVG-bypass —

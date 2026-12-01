@@ -246,9 +246,9 @@ mvsa score-ir lied.mvsa --musicxml
 mvsa score-ir map-met-mvsa --musicxml
 ```
 
-**Bewijs (spike + optionele CLI):** `examples/spikes/partituur-browser/`
+**Bewijs (spike + optionele CLI):** spike `partituur-browser` (verwijderd, zie git-geschiedenis)
 (OSMD in de browser); headless SVG:
-`examples/spikes/partituur-osmd-svg/` / `scripts/osmd-svg/`;
+spike `partituur-osmd-svg` (verwijderd, zie git-geschiedenis) / `scripts/osmd-svg/`;
 `mvsa svg --engine osmd` (Score-IR → from-ir MusicXML → OSMD-bestand).
 
 **Non-goals van deze brug:**
@@ -268,16 +268,16 @@ catalogus-MXL of MuseScore-SVG.
 ## 8. Volgende stappen
 
 1. ~~IR-contract + voorbeeld~~
-2. ~~Spike: partituur-MXL in de browser + cues~~ (`examples/spikes/partituur-browser/`)
+2. ~~Spike: partituur-MXL in de browser + cues~~ (spike `partituur-browser` (verwijderd, zie git-geschiedenis))
 3. ~~Exporter `.mvsa` → Score-IR v0.1~~ (`mvsa score-ir`, tests)
 4. ~~Koormap-SVG (MuseScore-brug)~~ — [`mvsa svg`](../reference/cli/mvsa.md#mvsa-svg) / [mvsa-svg](../formats/mvsa-svg.md)
-5. ~~Score-IR → MusicXML → OSMD~~ — `vsa.score_ir_musicxml`, spike `examples/spikes/partituur-browser/`, CLI ``--musicxml``
+5. ~~Score-IR → MusicXML → OSMD~~ — `vsa.score_ir_musicxml`, spike `partituur-browser` (verwijderd, zie git-geschiedenis), CLI ``--musicxml``
 6. ~~Scherm-/CoriB-brugcontract~~ (§7; richting Score-IR/OSMD vast in
    [kale-muziek §4](kale-muziek-svg-en-uitgaven.md))
 7. ~~**Productiescherm** (mvsa / S8)~~ — bibliotheek from-ir → OSMD; S8 A1
    ([osmd-s8-recite](osmd-s8-recite.md)); rest kale-muziek §4 (`.vsa`, CoriB, …)
 8. ~~Optionele OSMD-SVG CLI~~ (`mvsa svg --engine osmd`; D2-vergelijking in
-   `examples/spikes/partituur-osmd-svg/README.md`)
+   spike `partituur-osmd-svg` (verwijderd, zie git-geschiedenis))
 9. CoriB-MVP (speler op §7-brug) — plan: [corib-mvp.md](corib-mvp.md) (M1–M4; branch `corib`)
 
 ---

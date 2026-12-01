@@ -312,7 +312,7 @@ schermweergave (koormap-SVG / CoriB). Contract:
 Optioneel ``--musicxml``: schrijf partituur-MusicXML **uit** die Score-IR
 (OSMD-brug; module `vsa.score_ir_musicxml`). Zonder pad: sibling
 ``lied.mvsa.from-ir.musicxml`` (ook bij een map). Met pad: alleen bij één
-bron. Spike: `examples/spikes/partituur-browser/`. Brugcontract:
+bron. Brugcontract:
 [partituur-ir §7](../../plans/partituur-ir.md).
 
 S8-recite in from-ir: spacers krijgen ``<notehead>none</notehead>`` als
@@ -351,7 +351,7 @@ mvsa score-ir examples\mvsa\1a-vredeslitanie.mvsa
 mvsa score-ir examples\mvsa\1a-vredeslitanie.mvsa --musicxml
 mvsa score-ir examples\mvsa --musicxml
 mvsa score-ir examples\mvsa\1a-vredeslitanie.mvsa -o generated\score-ir\1a-vredeslitanie.score-ir.json
-mvsa score-ir examples\mvsa\1a-vredeslitanie.mvsa -o examples\spikes\partituur-browser\score.score-ir.json --musicxml examples\spikes\partituur-browser\score.musicxml
+mvsa score-ir examples\mvsa\1a-vredeslitanie.mvsa -o generated\score.score-ir.json --musicxml generated\score.musicxml
 ```
 
 ### Exit status

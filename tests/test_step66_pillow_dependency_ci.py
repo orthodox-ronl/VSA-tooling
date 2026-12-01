@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from docs_contracts import PARSER_STEPS, read_doc, read, assert_terms
+from docs_contracts import read_doc, assert_terms
 
 
 def test_rendering_requirements_include_pillow():
@@ -13,11 +13,7 @@ def test_install_rendering_deps_script_exists():
     assert Path("scripts/install-rendering-deps.cmd").exists()
 
 
-
-
 def test_docs_mention_pillow_and_dejavu_ci():
-    text = read_doc("rendering_fonts_guide") + read(
-        PARSER_STEPS / "parser-stap-66-pillow-dependency-ci.md"
-    )
+    text = read_doc("rendering_fonts_guide")
 
-    assert_terms(text, ("Pillow", "fonts-dejavu-core", "DejaVu Sans"))
+    assert_terms(text, ("Pillow", "DejaVu Sans"))

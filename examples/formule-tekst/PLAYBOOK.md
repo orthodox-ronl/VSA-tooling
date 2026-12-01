@@ -93,7 +93,7 @@ Zie disclaimer-sjabloon:
 
 1. Kies **één** cel: genre × traditie × toon (bijv. tropaar × hemelum × 4).
 2. Verzamel catalogus- / corpus-`.vsa` die **bij die formule** horen.
-3. (a) Template scherp maken of bijstellen (`template.yaml` / `.formule.mvsa`).
+3. (a) Template scherp maken of bijstellen (`template.yaml` / `.formule.txt`).
 4. (b) Converter-pad toetsen: VSA → schets-`.mvsa` + disclaimer.
 5. Lessen hieronder bijwerken (valkuilen / wel-doen) — **vóór** de volgende cel.
 
@@ -115,7 +115,7 @@ geen andere tonen»*.
 | Invoer      | VSA + template als hoofdpad                                                                           | Platte tekst als migratiebrug voor bestaand corpus    |
 | Cadens      | `laatste` `of:` re-close + fa-close in Hemelum toon-4-template                                        | Eén pad forceren en de rest stil “dichtstbij”         |
 | Optionals   | `a?` / ankers uit klemtoon; recite ≠ open-slot print                                                  | `[open]` als synoniem voor recite 1-n-1               |
-| Formulebron | Eén uitvoerbare bron tot `.formule.mvsa` compileert                                                   | YAML én `.formule.mvsa` als twee waarheden            |
+| Formulebron | Eén uitvoerbare bron tot `.formule.txt` compileert                                                   | YAML én `.formule.txt` als twee waarheden            |
 | Scope chat  | Eén genre×traditie×toon                                                                               | Alle tonen/varianten in één run                       |
 | Output      | Schets + disclaimer; secties `cyclus-1`/`herhaling`/`laatste`; geen `@speelplan`/`@blok`; `&`-melisma | Catalogus-commit zonder check; bron-VSA overschrijven |
 | Emitter L   | Melisma-vervolg als `li_&_` op vorige lettergreep                                                     | Losse `-_` / `__` (telt niet als L-slot)              |

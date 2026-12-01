@@ -91,7 +91,6 @@ serve
 | [docs/status-en-roadmap.md](docs/status-en-roadmap.md)                                                  | Projectstatus en roadmap.                        |
 | [docs/specification/](docs/specification/)                                                              | Normatieve VSA-specificatie.                     |
 | [docs/plans/](docs/plans/)                                                                              | Plannen en toekomstvoorstellen.                  |
-| [docs/history/](docs/history/)                                                                          | Ontwerpgeschiedenis.                             |
 
 Zie [docs/reference/cli.md](docs/reference/cli.md) voor CLI-details.
 
