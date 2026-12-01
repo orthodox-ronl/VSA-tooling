@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Fix (`mvsa vsa`):** een tekstpunt (`\.`) en ander leesteken komt nu achter de scope (`{\na_}.`); de slotmarker klopt met de laatste toon (was altijd `[:]`); grote sprongen worden als `////` geschreven; een harde koppeling `=` blijft staan.
+- **Gewijzigd (conversies):** `mvsa vsa` en `vsa mvsa` weigeren een ongeldige invoer, en `mvsa vsa` meldt een ongeldige uitvoer (exitcode 1). Overslaan kan met `--allow-noncanonical`.
 - **Fix (conversies):** `@taal` gaat mee bij `vsa mvsa` (`.vsa` → `.mvsa`) en `mvsa vsa` (`.mvsa` → `.vsa`).
 - **Fix (vsa `@taal`):** in `.vsa` werd de regel `@taal xx` als gezongen tekst op de SVG getoond; nu niet meer. Een passage in een andere taal (`ro`, `el`, …) krijgt ook in `.vsa` geen transliteratie en geen streepjescontrole, en `vsa format` laat de `@taal`-regel op een eigen regel staan.
 - **Fix (kuiser):** `vsa kuiser` en `mvsa kuiser` zetten een meertalige `taal: [nl, ro]` terug naar één taal; de lijst blijft nu behouden.
