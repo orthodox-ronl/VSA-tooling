@@ -5,7 +5,7 @@ from __future__ import annotations
 from .ast import ScopeNode, TextNode
 from .parser import HALFTOON_CANONICAL
 from .scope_layout import ScopeLayout, build_scope_layout
-from .svg_glyphs import SVGGlyphRenderer, _split_ehm_token
+from .svg_glyphs import SVGGlyphRenderer, _split_ehm_token, jump_digits
 
 
 def is_word_atom(node) -> bool:
@@ -33,7 +33,11 @@ def _column_glyph_half_width(
     _prefix, base = _split_ehm_token(ehm)
     if not base or base == "~":
         return 0.0
-    return glyphs._glyph_width(col_width, glyphs.upper_width_factor, cap_factor=1.35) / 2
+    width = glyphs._glyph_width(col_width, glyphs.upper_width_factor, cap_factor=1.35)
+    digits = jump_digits(base)
+    if digits:
+        width += glyphs.number_width(digits) + 1.0
+    return width / 2
 
 
 def _prefix_overhang(

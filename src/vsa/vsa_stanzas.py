@@ -6,7 +6,7 @@ import re
 from dataclasses import dataclass, replace
 
 from .ast import Document, PitchMarkerNode, PitchTransitionNode, ScopeNode, TextNode
-from .bracket_directive import VALID_EHM_VALUES
+from .bracket_directive import VALID_EHM_VALUES, ehm_prefixes_at, is_valid_ehm
 from .dutch_syllables import recite_syllables
 from .duration_model import elm_to_duration
 from .music import Duration, Pitch
@@ -27,8 +27,6 @@ _BARE_EHM_ALL = frozenset(
 )
 # Losse EHM-tokens die géén frasescheider zijn (bijv. `\`, `~`).
 _BARE_EHM_TOKENS = _BARE_EHM_ALL - _STANZA_MARKERS
-# Prefix-strip op woorden (`//Toen` → `Toen`) — inclusief `/` en `//`.
-_BARE_EHM_SORTED = sorted(_BARE_EHM_ALL, key=len, reverse=True)
 _PHRASE_SEP_TRAIL = re.compile(r"(?:\*\*|//|\*|/)\s*$")
 _HTML_COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
 
@@ -395,7 +393,9 @@ def _consume_text(
         if token:
             trail, token = _peel_stanza_marker(token, where="end")
 
-        if token in _BARE_EHM_TOKENS:
+        if token in _BARE_EHM_TOKENS or (
+            token and token[-1].isdecimal() and is_valid_ehm(token)
+        ):
             # Losse hoogtemarkering (``\``, `~`, …) — geen lyric.
             if trail is not None:
                 flush_word()
@@ -428,9 +428,10 @@ def _consume_text(
 
 def _strip_leading_ehm(token: str) -> str:
     """Haal een leidende kale EHM weg (``\\te`` → ``te``; ``//om`` → ``om``)."""
-    for ehm in _BARE_EHM_SORTED:
-        if token.startswith(ehm):
-            return token[len(ehm) :]
+    if token.startswith("/\\"):  # legacy-vorm
+        return token[2:]
+    for ehm in ehm_prefixes_at(token, 0):
+        return token[len(ehm) :]
     return token
 
 

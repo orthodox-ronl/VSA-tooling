@@ -12,6 +12,7 @@ from typing import Any
 
 import yaml
 
+from .bracket_directive import MAX_STACKED_STEPS
 from .derived_path import derived_output_path
 from .mvsa_musicxml import _resolve_slot, writing_do_pitch
 from .mvsa_parse import (
@@ -65,13 +66,10 @@ def default_mvsa_vsa_output(
     return src.with_name(f"{src.name}.{stem}.vsa")
 
 
-def degree_delta_to_ehm(
-    steps: int, chrom: float = 0.0, *, stacked: bool = False
-) -> str:
+def degree_delta_to_ehm(steps: int, chrom: float = 0.0) -> str:
     """Encode ladder-stappen (+ chromatische prefix) als EHM-string.
 
-    ``stacked=True``: alleen ``/``/``\\``-stapels (geen ``/4``) — nodig in
-    openingsmarkers die de VSA-parser niet als ``#/4`` accepteert.
+    Tot en met 5 stappen gestapeld (``///``), daarboven in cijfervorm (``/7``).
     """
     prefix = ""
     if chrom >= 0.5:
@@ -82,9 +80,7 @@ def degree_delta_to_ehm(
         return f"{prefix}-" if prefix else "-"
     abs_s = abs(steps)
     slash = "/" if steps > 0 else "\\"
-    if abs_s == 1:
-        body = slash
-    elif abs_s == 2 or stacked or abs_s <= 4:
+    if abs_s <= MAX_STACKED_STEPS:
         body = slash * abs_s
     else:
         body = f"{slash}{abs_s}"
@@ -93,7 +89,7 @@ def degree_delta_to_ehm(
 
 def start_marker_for_degree(degree: int, chrom: float = 0.0) -> str:
     """Openingsmarker ``[…:]`` voor absolute ladderpositie t.o.v. schrijf-do."""
-    ehm = degree_delta_to_ehm(degree, chrom, stacked=True)
+    ehm = degree_delta_to_ehm(degree, chrom)
     if ehm in ("-", "~"):
         return "[:]"
     return f"[{ehm}:]"
@@ -454,11 +450,11 @@ def _melisma_ehm_chain(
     """EHM of EHM&EHM… voor één lettergreep (mogelijk melisma); eind-degree."""
     head = group[0]
     deg, ch = pitch_to_degree_and_chrom(resolver_do, head.pitch, intervals)
-    chain = degree_delta_to_ehm(deg - prev_degree, ch, stacked=True)
+    chain = degree_delta_to_ehm(deg - prev_degree, ch)
     cursor = deg
     for extra in group[1:]:
         ed, ec = pitch_to_degree_and_chrom(resolver_do, extra.pitch, intervals)
-        chain += "&" + degree_delta_to_ehm(ed - cursor, ec, stacked=True)
+        chain += "&" + degree_delta_to_ehm(ed - cursor, ec)
         cursor, ch = ed, ec
     return chain, cursor, ch
 
@@ -500,7 +496,7 @@ def _emit_phrase(
                     ed, ec = pitch_to_degree_and_chrom(
                         resolver_do, extra.pitch, intervals
                     )
-                    chain_bits.append(degree_delta_to_ehm(ed - cursor, ec, stacked=True))
+                    chain_bits.append(degree_delta_to_ehm(ed - cursor, ec))
                     cursor, ch0 = ed, ec
                 if chain_bits:
                     if tokens and tokens[-1] == head.text:

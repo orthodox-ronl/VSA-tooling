@@ -139,6 +139,14 @@ zichtbare zangtekst + expliciete frasegrenzen + vaste markeringstoeslag
    budget mag op een eigen (voortzettings)regel staan — niet middenin
    knippen (die regel mag soft over `N`).
 
+## Hoogten in cijfervorm
+
+`/1` t/m `/5` en `\1` t/m `\5` worden herschreven naar gestapelde tekens
+(`/3` wordt `///`), in zangelementen `{…}`, toonhoogte-markeringen en
+toonhoogte-overgangen. Sprongen groter dan 5 blijven in cijfervorm. HTML-
+commentaar, `#`-commentaarregels en de frontmatter blijven ongewijzigd. De
+betekenis verandert niet ([Cijfervorm](../specification/syntax.md#cijfervorm)).
+
 ## Wat format niet doet
 
 - YAML-frontmatter lezen/schrijven (behoud bytes of herplaats ongewijzigd).

@@ -196,6 +196,30 @@ Een [EHM](@) beschrijft één relatieve toonhoogtebeweging of een lege grafische
 | `\\\\\`  | `{\\\\\tekst}` | vijf ladderstappen omlaag | vijf gestapelde schuine strepen omlaag |
 | `~`      | `{~tekst}`     | zelfde toonhoogte         | geen zichtbare [glyph](@)              |
 
+#### Cijfervorm
+
+Een hoogtebeweging mag ook in cijfervorm, zoals in `.mvsa`: `/n` is `n`
+ladderstappen omhoog en `\n` is `n` ladderstappen omlaag.
+
+| Regel                                      | Voorbeeld                                          |
+| ------------------------------------------ | -------------------------------------------------- |
+| `/n` en `\n` betekenen `n` stappen         | `/3` is hetzelfde als `///`; `\5` als `\\\\\`      |
+| gestapeld hoogstens 5 tekens               | `//////` is ongeldig; schrijf `/6`                 |
+| een grotere sprong kan alleen als cijfer   | `{/7tekst}`, `[\6:]`                               |
+| `n` is 1 of hoger, zonder voorloopnul      | `/0` en `/07` zijn ongeldig                        |
+| stapel en cijfer niet combineren           | `//3` is ongeldig                                  |
+| prefix vóór de beweging, als bij stapels   | `{#/3tekst}`, `{b\7tekst}`                         |
+
+De cijfervorm mag overal waar een hoogte staat: in een zangelement `{…}`
+(ook in een samengestelde modifier met `&`), in een toonhoogte-markering en
+in een toonhoogte-overgang.
+
+Cijfers direct achter `/` of `\` horen altijd bij de hoogte. `{/12e}` is dus
+twaalf stappen omhoog op de tekst `e`.
+
+[`vsa format`](../formats/vsa-format.md) schrijft `/1` t/m `/5` en `\1` t/m
+`\5` om naar gestapelde tekens.
+
 #### Halftoon-prefix
 
 Een halftoon-prefix is een **accidens** op de aankomsttoon van de
@@ -425,7 +449,13 @@ base-EHM ::=
     | "\\\\"
     | "\\\\\\"
     | "\\\\\\\\"
-    | "\\\\\\\\\\" ;
+    | "\\\\\\\\\\"
+    | "/" getal
+    | "\\" getal ;
+
+getal ::= cijfer-niet-nul { cijfer } ;
+cijfer-niet-nul ::= "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" ;
+cijfer ::= "0" | cijfer-niet-nul ;
 
 ELM ::=
       "~"

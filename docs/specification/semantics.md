@@ -268,6 +268,13 @@ is weer de natuurlijke laddertoon.
 | `\\\\\`  | verplaats vijf graden omlaag |
 | `-`      | behoud de huidige graad      |
 | `~`      | behoud de huidige graad      |
+| `/n`     | verplaats `n` graden omhoog  |
+| `\n`     | verplaats `n` graden omlaag  |
+
+`/n` en `\n` met `n` van 1 t/m 5 zijn volledig gelijk aan de gestapelde vorm:
+parser, validatie, export en weergave behandelen `/3` als `///`. Boven 5
+bestaat alleen de cijfervorm. Schrijfregels:
+[Cijfervorm](syntax.md#cijfervorm).
 
 #### Halftoon-prefix: cursor vs. klinkende toon (normatief)
 

@@ -4,6 +4,7 @@ import re
 
 from .block_parser import parse_markdown_blocks
 from .config import VSAConfig
+from .bracket_directive import ehm_error_hint
 from .parser import HALFTOON_CANONICAL, Parser
 from .semantic_validator import SemanticValidationOptions, SemanticValidator
 from .recoverable_syntax_validator import RecoverableSyntaxValidator
@@ -748,6 +749,17 @@ def _first_scope_issue(text: str):
 
         prefix, sung_text = parsed
 
+        height_hint = ehm_error_hint(prefix)
+        if height_hint:
+            line, column = _line_column_from_position(text, start)
+            return (
+                line, column,
+                "VSA-SYNTAX-INVALID-HEIGHT",
+                f"Ongeldige hoogte: {height_hint}.",
+                "Schrijf '/1' tot en met '/5' of gestapelde tekens; "
+                "boven 5 alleen de cijfervorm.",
+            )
+
         if prefix.startswith("&"):
             offset = start + 1 + content.index("&")
             line, column = _line_column_from_position(text, offset)
@@ -812,6 +824,8 @@ def _split_scope_prefix_and_text(content: str):
         ch = content[index]
         if ch in _BASE_MODIFIER_CHARS or ch == "&":
             index += 1
+        elif ch.isdecimal() and index and content[index - 1] in "/\\0123456789":
+            index += 1  # cijfervorm ``/7``
         elif (
             ch in _HALFTOON_PREFIX_CHARS
             and index + 1 < n

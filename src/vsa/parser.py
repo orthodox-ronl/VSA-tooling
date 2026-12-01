@@ -1,3 +1,5 @@
+import re
+
 from .ast import (
     Document,
     TextNode,
@@ -6,7 +8,13 @@ from .ast import (
     HeightMarkerNode,
     PitchTransitionNode,
 )
-from .bracket_directive import split_pitch_transition_body
+from .bracket_directive import (
+    canonical_ehm,
+    ehm_error_hint,
+    ehm_prefixes_at,
+    is_valid_ehm,
+    split_pitch_transition_body,
+)
 from .errors import VSASyntaxError
 from .vsa_comments import (
     semantic_offset_to_source,
@@ -167,8 +175,10 @@ class Parser:
                 start,
             )
 
+        hint = ehm_error_hint(inner)
         raise VSASyntaxError(
-            f"Ongeldige toonhoogte-overgang of -markering: [{inner}]",
+            f"Ongeldige toonhoogte-overgang of -markering: [{inner}]"
+            + (f" ({hint})" if hint else ""),
             start,
         )
 
@@ -180,10 +190,16 @@ class Parser:
         if raw_modifier == "":
             return []
 
-        if raw_modifier not in EHM_VALUES:
-            raise VSASyntaxError(f"Ongeldige modifier: {raw_modifier}", start)
+        # ``/\\`` is alleen een legacy-markering voor find_bracket_directives.
+        if raw_modifier == "/\\" or not is_valid_ehm(raw_modifier):
+            hint = ehm_error_hint(raw_modifier)
+            raise VSASyntaxError(
+                f"Ongeldige modifier: {raw_modifier}"
+                + (f" ({hint})" if hint else ""),
+                start,
+            )
 
-        return [raw_modifier]
+        return [canonical_ehm(raw_modifier)]
 
     def _parse_scope(self) -> ScopeNode:
         start = self.pos
@@ -214,7 +230,13 @@ class Parser:
         )
 
     def _split_scope_content(self, content: str, start: int):
-        prefix_candidates = self._prefix_candidates(content, EHM_VALUES)
+        # Het hoogtedeel is alles vóór het eerste teken dat geen hoogte kan zijn.
+        head = re.match(r"[#♯+b♭/\\\-~&0-9]*", content).group()
+        hint = ehm_error_hint(head)
+        if hint:
+            raise VSASyntaxError(f"Ongeldige hoogte in '{{{content}}}': {hint}", start)
+
+        prefix_candidates = self._prefix_candidates(content)
         suffix_candidates = self._suffix_candidates(content, ELM_VALUES)
 
         best = None
@@ -245,23 +267,22 @@ class Parser:
 
         _, height_modifier, element, length_modifier = best
 
-        return height_modifier, element, length_modifier
+        return [canonical_ehm(v) for v in height_modifier], element, length_modifier
 
-    def _prefix_candidates(self, content: str, allowed_values: list[str]):
+    def _prefix_candidates(self, content: str):
         candidates = [(0, [])]
 
         def walk(index, parts):
             matched_any = False
 
-            for value in allowed_values:
-                if content.startswith(value, index):
-                    next_index = index + len(value)
-                    new_parts = parts + [value]
-                    candidates.append((next_index, new_parts))
-                    matched_any = True
+            for value in ehm_prefixes_at(content, index):
+                next_index = index + len(value)
+                new_parts = parts + [value]
+                candidates.append((next_index, new_parts))
+                matched_any = True
 
-                    if content.startswith("&", next_index):
-                        walk(next_index + 1, new_parts)
+                if content.startswith("&", next_index):
+                    walk(next_index + 1, new_parts)
 
             return matched_any
 

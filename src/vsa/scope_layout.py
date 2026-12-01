@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 
 from .parser import HALFTOON_CANONICAL
+from .svg_glyphs import jump_digits
 from .text_metrics import (
     estimate_scope_text_width as _estimate_scope_text_width,
     estimate_text_width as _estimate_text_width,
@@ -8,6 +9,15 @@ from .text_metrics import (
 
 
 MIN_GLYPH_CELL_WIDTH = 14.0
+
+
+def jump_cell_width(ehm: str, text_font_size: float) -> float:
+    """Minimale kolombreedte voor een streep met getal; 0 voor andere EHMs."""
+    base = ehm[1:] if ehm[:1] in HALFTOON_CANONICAL else ehm
+    digits = jump_digits(base)
+    if not digits:
+        return 0.0
+    return MIN_GLYPH_CELL_WIDTH + len(digits) * text_font_size * 0.55
 
 
 @dataclass
@@ -88,6 +98,13 @@ def build_scope_layout(
 
     # Filler width is based on the syllable zone only (before prefix extra).
     filler_width = max(0.0, base_grid_width - text_width)
+
+    # Streep met getal (sprong > 5) moet naast de buren passen. Geen opvulstreep
+    # voor deze extra breedte.
+    base_grid_width = max(
+        base_grid_width,
+        count * max(jump_cell_width(ehm, text_font_size) for ehm in hm or ["~"]),
+    )
 
     # Reserve extra space to the left of the glyph for halftone prefix symbols.
     # This shifts the column centre rightward so the prefix fits inside the column
