@@ -1,7 +1,7 @@
 # Formule — tropaar toon 4 (Hemelum)
 
 Mensformule (leesvoorbeeld, pad 0 = `laatste` mi–re–mi):
-[`tropaar-toon-4.formule.txt`](tropaar-toon-4.formule.txt).
+[`tropaar-toon-4.mvsa-formule.txt`](tropaar-toon-4.mvsa-formule.txt).
 
 **Mapper-canonieke bron:**
 [`docs/.../library/tropaar-toon-4/template.yaml`](../../../docs/specification-vsa-templates/library/tropaar-toon-4/template.yaml)
