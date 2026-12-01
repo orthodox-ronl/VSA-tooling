@@ -97,8 +97,8 @@
             
   
   <strong>Preview</strong>
-   — branch <code>development</code>
-  , gebouwd 2026-12-01 10:21 CET.
+   — branch <code>mvsa-vsa-valide</code>
+  , gebouwd 2026-12-01 10:37 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -8621,7 +8621,7 @@ mvsa kuiser [-h] [-o OUTPUT] [--check] [--dry-run] [--verbose] [--pitch …] …
 mvsa syllabify [-h] [--dry-run] [--in-place] [--extension EXT] [--unsyllabify]
                [--config PAD] [--syllable-dictionary PAD]
                [--lyrics-lang {auto,nl,ksl}] path
-mvsa vsa [-h] [-o OUTPUT] [--voice ID|all] path
+mvsa vsa [-h] [-o OUTPUT] [--allow-noncanonical] [--voice ID|all] path
 </code></pre></div>
 <h2 id="subcommandos">Subcommando's<a class="headerlink" href="#subcommandos" title="Permanent link">&para;</a></h2>
 <table>
@@ -10417,7 +10417,7 @@ mvsa text examples\mvsa\alleluia-toon-1.mvsa
 <hr />
 <h2 id="mvsa-vsa"><code>mvsa vsa</code><a class="headerlink" href="#mvsa-vsa" title="Permanent link">&para;</a></h2>
 <h3 id="synopsis_13">Synopsis<a class="headerlink" href="#synopsis_13" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code>mvsa vsa [-h] [-o OUTPUT] [--voice ID|all] path
+<div class="highlight"><pre><span></span><code>mvsa vsa [-h] [-o OUTPUT] [--allow-noncanonical] [--voice ID|all] path
 </code></pre></div>
 <h3 id="beschrijving_10">Beschrijving<a class="headerlink" href="#beschrijving_10" title="Permanent link">&para;</a></h3>
 <p>Extraheert een <strong>eenstemmige</strong> <code>.vsa</code> uit een <code>.mvsa</code> (product, geen
@@ -10458,6 +10458,14 @@ tweede canonieke bron). Contract:
 <tr>
 <td>Maten</td>
 <td>Elke MVSA-maat = één VSA-strofe (<code>*</code> tussen maten)</td>
+</tr>
+<tr>
+<td>Controle</td>
+<td>Invoer én uitvoer moeten geldig zijn (E7); anders foutmeldingen en exitcode 1. Een ongeldige uitvoer blijft staan.</td>
+</tr>
+<tr>
+<td><code>--allow-noncanonical</code></td>
+<td>Controle overslaan (niet voor de catalogus)</td>
 </tr>
 </tbody>
 </table>
@@ -10581,7 +10589,7 @@ mvsa products examples\mvsa --dry-run --skip-svg
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-11-30
+        Bijgewerkt: 2026-12-01
         
       </p>
       
