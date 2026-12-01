@@ -334,11 +334,22 @@ class PitchResolver:
         return cls(do=do, intervals=intervals)
 
     def apply_start_marker(self, ehm_list: list[str]) -> None:
-        """Set the starting scale degree from the first pitch marker's EHMs."""
+        """Set the starting tone from an opening pitch marker's EHMs.
+
+        The cursor is the scale degree only.  A ``#`` / ``b`` prefix alters the
+        sounding starting tone, which same-tone syllables keep until the next
+        ladder step.
+        """
         self._degree = pitch_marker_degree(ehm_list)
-        self._last_sounding = degree_to_pitch(
-            self._do, self._degree, self._intervals
-        )
+        pitch = degree_to_pitch(self._do, self._degree, self._intervals)
+        chromatic = ehm_to_motion(ehm_list[-1])[1] if ehm_list else 0.0
+        if chromatic != 0.0:
+            pitch = Pitch(
+                step=pitch.step,
+                octave=pitch.octave,
+                alter=pitch.alter + chromatic,
+            )
+        self._last_sounding = pitch
 
     def set_absolute_pitch(self, pitch: Pitch) -> None:
         """Record an absolute pitch and sync the diatonic cursor to it.

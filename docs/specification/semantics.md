@@ -376,6 +376,12 @@ Hoogte-markeringen (`[…:]`) controleren de **diatonische cursor**. Een
 accidens-prefix op een markering wijzigt die cursorcontrole niet; de
 canonieke herstelmarkering is steeds graad-only (`[:]`, `[/:]`, `[\\:]`, …).
 
+De prefix telt wel mee voor de **klank** van een beginmarkering en van de
+rechterzijde van een [toonhoogte-overgang](@): na `[b/:]` klinkt de begintoon
+verlaagd. Zoals bij een [EHM](@) in een zangelement houden `~`, `-` en
+reciteertekst die toon vast tot de eerstvolgende ladderstap. Latere
+markeringen die alleen controleren, veranderen niets aan de klank.
+
 ### Halftoon-prefix combinaties (voorbeelden)
 
 Onderstaande frasen laten zien wat een kruis of mol **doet** en wat het

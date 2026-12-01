@@ -10,6 +10,7 @@ from vsa.pitch_resolver import PitchResolver
 from vsa.svg_renderer import SVGRenderer
 from vsa.validation_runner import validate_file
 from vsa.vsa_format import format_vsa_text
+from vsa.vsa_stanzas import extract_stanza_notes
 
 
 def _heights(source):
@@ -116,3 +117,19 @@ def test_validate_explains_invalid_height(tmp_path, monkeypatch, source):
     path.write_text(source, encoding="utf-8")
     codes = [m.code for m in validate_file(path).messages]
     assert codes == ["VSA-SYNTAX-INVALID-HEIGHT"]
+
+
+@pytest.mark.parametrize(
+    ("body", "alters"),
+    [
+        ("[b/:] la la {/a}", [-1, -1, 0]),
+        ("[#-:] la {-a} {/a}", [1, 1, 0]),
+        ("[b/6:] la {\\a}", [-1, 0]),
+        ("[:] la [:b/] la {-a}", [0, -1, -1]),
+        ("[:] la {/a} [b/:] la", [0, 0, 0]),
+    ],
+)
+def test_accidental_in_opening_marker_sounds(body, alters):
+    text = f"---\ndo: C4\nmode: major\n---\n\n{body}\n"
+    notes = [n for stanza in extract_stanza_notes(text) for n in stanza]
+    assert [int(n.pitch.alter) for n in notes] == alters
