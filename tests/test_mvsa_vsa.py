@@ -182,7 +182,7 @@ def test_uw_heilig_voice_a_still_mvsa_vsa(tmp_path: Path) -> None:
 def test_cli_voice_all_writes_per_stem_including_s(tmp_path: Path) -> None:
     bron = tmp_path / _UW.name
     bron.write_text(_UW.read_text(encoding="utf-8"), encoding="utf-8")
-    assert mvsa_main(["vsa", str(bron), "--voice", "all", "--allow-noncanonical"]) == 0
+    assert mvsa_main(["vsa", str(bron), "--voice", "all"]) == 0
     names = sorted(p.name for p in tmp_path.glob("*.vsa"))
     assert "uw_heilig_kruis.mvsa.s.vsa" in names
     assert "uw_heilig_kruis.mvsa.a.vsa" in names
@@ -241,3 +241,31 @@ def test_cli_reports_invalid_output(tmp_path: Path, monkeypatch, capsys) -> None
     monkeypatch.setattr(mvsa_vsa, "convert_mvsa_to_vsa", broken)
     assert mvsa_main(["vsa", str(src)]) == 1
     assert "computed = marker" in capsys.readouterr().err
+
+
+def _body(source: str) -> str:
+    return convert_mvsa_to_vsa_text(source, source_name="x.mvsa").split("\n---\n", 1)[1]
+
+
+def test_empty_notes_extend_previous_syllable_across_barline() -> None:
+    """``()`` hoort bij de voorafgaande lettergreep, ook na een maatstreep."""
+    source = "@do F4\n@mode major\n\nL: Heer~ | ()_ ons |\nS: g     | a    g  |\n"
+    assert "{-&/Heer~&_} *\n{\\ons}" in _body(source)
+
+
+def test_dash_before_recite_is_word_hyphen() -> None:
+    source = "@do F4\n@mode major\n\nL: Al-le-(lu-ja) |\nS: g g  a        |\n"
+    assert "Al-le{/lu}ja" in _body(source)
+
+
+def test_no_phrase_break_inside_word() -> None:
+    source = "@do F4\n@mode major\n\nL: Che | -ru |\nS: g   | a   |\n"
+    body = _body(source)
+    assert "*" not in body
+    assert "Che{/ru}" in body
+
+
+def test_missing_default_voice_gives_readable_message() -> None:
+    source = "@do F4\n@mode major\n\nL: Heer |\nSop: g |\n"
+    with pytest.raises(MvsaVsaError, match="--voice Sop"):
+        convert_mvsa_to_vsa_text(source, source_name="x.mvsa")

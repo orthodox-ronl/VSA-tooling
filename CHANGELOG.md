@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Fix (`mvsa vsa`):** noten zonder tekst (`()`) horen bij de voorafgaande lettergreep, ook over een maatstreep; `Al-le-(lu-ja` blijft één woord; geen `*` midden in een woord; duidelijke melding als de sopraanstem ontbreekt.
 - **Fix (`mvsa vsa`):** een tekstpunt (`\.`) en ander leesteken komt nu achter de scope (`{\na_}.`); de slotmarker klopt met de laatste toon (was altijd `[:]`); grote sprongen worden als `////` geschreven; een harde koppeling `=` blijft staan.
 - **Gewijzigd (conversies):** `mvsa vsa` en `vsa mvsa` weigeren een ongeldige invoer, en `mvsa vsa` meldt een ongeldige uitvoer (exitcode 1). Overslaan kan met `--allow-noncanonical`.
 - **Fix (conversies):** `@taal` gaat mee bij `vsa mvsa` (`.vsa` → `.mvsa`) en `mvsa vsa` (`.mvsa` → `.vsa`).

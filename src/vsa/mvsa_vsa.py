@@ -225,6 +225,27 @@ class _NoteEvent:
     continues_word: bool
     hard_link: bool
     punct: str = ""
+    core: str = ""
+    elms: list[str] | None = None  # L-duur-ELM's van deze lettergreep
+    notes: int = 1  # aantal noten in dit L-slot (op het eerste event)
+    zonder_tekst: bool = False  # ``()``: noten die bij de vorige lettergreep horen
+
+
+def _dash_into_recite(prev: LPosition | None, cur: LPosition | None) -> bool:
+    """``Al-le-(lu-ja``: de ``-`` vóór ``(`` is een woordstreepje.
+
+    De parser leest hem als (standaard-)duur-ELM ``-`` op de vorige lettergreep.
+    Zelfde regel als bij de woordenlijst-controle.
+    """
+    return bool(
+        prev is not None
+        and cur is not None
+        and cur.recite
+        and cur.syllables
+        and not cur.continues_word
+        and not prev.recite
+        and prev.elms == ["-"]
+    )
 
 
 def _events_for_measure(
@@ -267,12 +288,19 @@ def _events_for_measure(
         if not pitches:
             continue
 
+        zonder_tekst = lpos is not None and not any(lpos.syllables)
         syllables = list(lpos.syllables) if lpos and lpos.syllables else [""]
         elms = list(lpos.elms) if lpos else []
         links = list(lpos.links) if lpos else []
         hard_links = list(lpos.hard_links) if lpos else []
         continues = bool(lpos.continues_word) if lpos else False
         continues_hard = bool(lpos.continues_word_hard) if lpos else False
+        before = lpos_list[i - 1] if 0 < i <= len(lpos_list) else None
+        after = lpos_list[i + 1] if i + 1 < len(lpos_list) else None
+        if _dash_into_recite(before, lpos):
+            continues = True
+        if _dash_into_recite(lpos, after):
+            elms = []
 
         if len(syllables) == 1 and len(pitches) >= 1:
             melisma = len(pitches) > 1
@@ -285,6 +313,10 @@ def _events_for_measure(
                     continues_word=continues,
                     hard_link=continues_hard,
                     punct=punct,
+                    core=core,
+                    elms=elms,
+                    notes=len(pitches),
+                    zonder_tekst=zonder_tekst,
                 )
             )
             for extra in pitches[1:]:
@@ -322,9 +354,78 @@ def _events_for_measure(
                     continues_word=cont,
                     hard_link=hard,
                     punct=punct,
+                    core=core,
+                    elms=syl_elms,
                 )
             )
     return events
+
+
+def _merge_zonder_tekst(
+    measures: list[list[_NoteEvent]],
+) -> None:
+    """Noten zonder tekst (``()``) bij de voorafgaande lettergreep voegen.
+
+    Ook over een maatstreep heen: de noten worden een (langer) melisma van de
+    laatste lettergreep ervoor, met de duur-ELM's in dezelfde volgorde.
+    """
+    target: list[_NoteEvent] | None = None  # maat met de laatste lettergreep
+    for events in measures:
+        i = 0
+        while i < len(events):
+            ev = events[i]
+            if not ev.zonder_tekst or target is None:
+                if ev.core:
+                    target = events
+                i += 1
+                continue
+            n = ev.notes
+            extra = events[i : i + n]
+            del events[i : i + n]
+            # Laatste lettergreep (met haar eventuele melismanoten).
+            end = len(target) if target is not events else i
+            h = end - 1
+            while h > 0 and not target[h].core:
+                h -= 1
+            head = target[h]
+            have = end - h
+            combined = _pad_elms(head.elms, have) + _pad_elms(ev.elms, n)
+            head.elms = combined
+            head.notes = have + n
+            head.text = _format_lyric_with_elms(head.core, combined, melisma=True)
+            for note in extra:
+                note.text = ""
+                note.core = ""
+                note.zonder_tekst = False
+                note.continues_word = True
+                note.hard_link = False
+            target[end:end] = extra
+            if target is events:
+                i += n
+
+
+def _join_split_words(maten: list[tuple]) -> list[tuple]:
+    """Loopt een woord door over de maatstreep, dan geen ``*`` midden in het woord."""
+    out: list[tuple] = []
+    for events, schrijf_do, intervals, code in maten:
+        if not events:
+            continue
+        if (
+            out
+            and events[0].continues_word
+            and events[0].text
+            and out[-1][1:] == (schrijf_do, intervals, code)
+        ):
+            out[-1] = (out[-1][0] + events, schrijf_do, intervals, code)
+        else:
+            out.append((events, schrijf_do, intervals, code))
+    return out
+
+
+def _pad_elms(elms: list[str] | None, n: int) -> list[str]:
+    """Precies ``n`` duur-ELM's (aanvullen met de standaard ``~``)."""
+    out = _normalized_elms(list(elms or []))[:n]
+    return out + ["~"] * (n - len(out))
 
 
 def _group_melisma(events: list[_NoteEvent]) -> list[list[_NoteEvent]]:
@@ -589,9 +690,17 @@ def convert_mvsa_to_vsa_text(
         lower = {m.lower(): m for m in voices}
         resolved = lower.get(voice_key.lower())
     if resolved is None:
+        keuze = ", ".join(voices)
+        reden = (
+            f"Zonder --voice wordt de sopraan (stem 'S') gebruikt, en die staat "
+            f"niet in dit bestand."
+            if voice_key == "S"
+            else f"Stem {voice_key!r} komt niet voor in dit bestand."
+        )
         raise MvsaVsaError(
-            f"Stem {voice_key!r} komt niet voor in dit bestand.",
-            hint=f"Beschikbare stemmen: {', '.join(voices)}",
+            f"{reden} Wel aanwezig: {keuze}. "
+            f"Kies er een met --voice, bijvoorbeeld: --voice {voices[0]}",
+            hint=f"Beschikbare stemmen: {keuze}",
         )
     voice_id = resolved
 
@@ -601,6 +710,8 @@ def convert_mvsa_to_vsa_text(
     carry_pitch: Pitch | None = None
     taal: str | None = None  # laatst geschreven ``@taal`` (None = auto)
     phrase_taal: list[str | None] = []
+
+    maten: list[tuple[list[_NoteEvent], Pitch, list[int], str | None]] = []
 
     for section in doc.sections:
         for system in section.systems:
@@ -636,24 +747,27 @@ def convert_mvsa_to_vsa_text(
                     ctx=ctx,
                     line_no=line_no,
                 )
-                if not events:
-                    continue
-                groups = _group_melisma(events)
-                is_first = not phrases
-                phrase, prev_degree = _emit_phrase(
-                    groups,
-                    resolver_do=schrijf_do,
-                    intervals=intervals,
-                    prev_degree=prev_degree,
-                    is_first_phrase=is_first,
-                )
-                if phrase:
-                    phrases.append(phrase)
+                if events:
                     code = ctx.taal_for(lyrics_m) if lyrics_m else ctx.taal
                     if code and not re.fullmatch(r"[A-Za-z]{2,4}", code):
                         code = None
-                    phrase_taal.append(code.lower() if code else None)
+                    maten.append(
+                        (events, schrijf_do, intervals, code.lower() if code else None)
+                    )
                 carry_pitch = resolver.current_pitch
+
+    _merge_zonder_tekst([m[0] for m in maten])
+    for events, schrijf_do, intervals, code in _join_split_words(maten):
+        phrase, prev_degree = _emit_phrase(
+            _group_melisma(events),
+            resolver_do=schrijf_do,
+            intervals=intervals,
+            prev_degree=prev_degree,
+            is_first_phrase=not phrases,
+        )
+        if phrase:
+            phrases.append(phrase)
+            phrase_taal.append(code)
 
     if not phrases:
         raise MvsaVsaError(
