@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **Opruimen:** `docs/history/`, `examples/spikes/`, `examples/edge-cases/`, `examples/site-demo-invalid/` en enkele eenmalige scripts verwijderd (staan in de git-geschiedenis); `.formule.mvsa` heet nu `.formule.txt` (geen geldige `.mvsa`).
+- **Opruimen:** `docs/history/`, `examples/spikes/`, `examples/edge-cases/`, `examples/site-demo-invalid/` en enkele eenmalige scripts verwijderd (staan in de git-geschiedenis); `.formule.mvsa` (formules om `.mvsa` te maken, zelf geen `.mvsa`) heet nu `.mvsa-formule.txt`.
 
 - **Fix (`mvsa vsa`):** noten zonder tekst (`()`) horen bij de voorafgaande lettergreep, ook over een maatstreep; `Al-le-(lu-ja` blijft één woord; geen `*` midden in een woord; duidelijke melding als de sopraanstem ontbreekt.
 - **Fix (`mvsa vsa`):** een tekstpunt (`\.`) en ander leesteken komt nu achter de scope (`{\na_}.`); de slotmarker klopt met de laatste toon (was altijd `[:]`); grote sprongen worden als `////` geschreven; een harde koppeling `=` blijft staan.
