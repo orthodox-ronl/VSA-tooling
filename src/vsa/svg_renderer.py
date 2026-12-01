@@ -3,7 +3,7 @@ from xml.sax.saxutils import escape
 from .ast import TextNode, ScopeNode, PitchMarkerNode
 from .config import SVGRenderingConfig
 from .svg_glyphs import SVGGlyphRenderer, _split_ehm_token
-from .scope_layout import build_scope_layout, estimate_text_width
+from .scope_layout import build_scope_layout, estimate_text_width, jump_cell_width
 from .spacing_policy import filler_line_geometry, whitespace_width
 from .svg_line_layout import (
     LineLayoutSettings,
@@ -353,6 +353,7 @@ class SVGRenderer:
         width = max(
             self.svg_config.pitch_marker.width,
             max(len(node.height_modifier), 1) * self.svg_config.pitch_marker.width,
+            *(jump_cell_width(v, self.font_size) for v in node.height_modifier),
         )
 
         parts.append(f'<g class="vsa-unit vsa-pitch-marker" data-vsa-unit="{item_index}">')

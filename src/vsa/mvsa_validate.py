@@ -28,8 +28,8 @@ HTML_COMMENT_RE = re.compile(r"<!--.*?-->", re.DOTALL)
 STEM_ID_BODY_RE = re.compile(r"^[A-Za-z0-9_-]+$")
 # Same shape as stem height EHMs (``/``, ``\6``, ``-``, ``#\``, …).
 IDENTIFIER_EHM_RE = re.compile(
-    # Zelfde vorm als HEIGHT_EHM_RE: unidirectioneel, geen \/ of /\.
-    r"^[+#b♯♭]*(?:/+\d*|\\+\d*|[-~])$"
+    # Zelfde vorm als HEIGHT_EHM_RE: unidirectioneel, geen \/, /\ of //3.
+    r"^[+#b♯♭]*(?:/{1,5}|\\{1,5}|[/\\][1-9]\d*|[-~])$"
 )
 
 # Keyword after ``@``: [A-Za-z][A-Za-z-_]*

@@ -67,9 +67,9 @@ HEIGHT_NOTE_RE = re.compile(
     r"^([a-gA-G])(bb|b|#)?(\d+)?([+-]\d*)?$",
 )
 HEIGHT_EHM_RE = re.compile(
-    # Unidirectioneel: alleen /… of alleen \… (optioneel cijfer), of stay -/~.
-    # Geen mix zoals \/ of /\ — dat is geen EHM.
-    r"^[+#b♯♭]*(?:/+\d*|\\+\d*|[-~])$"
+    # Unidirectioneel: 1-5 gestapelde / of \, of één teken met een getal
+    # (/7), of stay -/~. Geen mix zoals \/, /\ of //3 — dat is geen EHM.
+    r"^[+#b♯♭]*(?:/{1,5}|\\{1,5}|[/\\][1-9]\d*|[-~])$"
 )
 # ELM-duur op L; op stem alleen '-' / '~' (aanhouden), nooit '_' / '.' / …
 _STEM_DURATION_ELMS = frozenset(e for e in _ELMS if e not in ("-", "~"))

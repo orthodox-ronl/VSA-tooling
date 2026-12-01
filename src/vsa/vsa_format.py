@@ -2,11 +2,17 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
 
-from .parser import BRACKET_DIRECTIVE_END, EHM_VALUES, ELM_VALUES
+from .bracket_directive import (
+    canonical_ehm,
+    ehm_prefixes_at,
+    find_bracket_directives,
+)
+from .parser import BRACKET_DIRECTIVE_END, ELM_VALUES
 from .vsa_stanzas import (
     _STANZA_MARKERS_LONGEST,
     fold_indent_continuations,
@@ -67,6 +73,7 @@ def format_vsa_text(
         text = text[1:]
 
     fm, body, _ = strip_yaml_frontmatter(text)
+    body = stack_digit_heights(body)
     new_body = format_vsa_body(
         body, boundary=boundary, layout=layout, wrap=wrap
     )
@@ -94,6 +101,38 @@ def format_vsa_text(
     if not out.endswith("\n") and out:
         out += "\n"
     return VsaFormatResult(text=out, changed=out != original)
+
+
+# ``<!-- … -->`` en ``#``-commentaarregels blijven letterlijk staan.
+_COMMENT_RE = re.compile(r"(<!--.*?-->|^[ \t]*#[^\n]*)", re.DOTALL | re.MULTILINE)
+_SCOPE_RE = re.compile(r"\{[^{}\n]*\}")
+_DIGIT_HEIGHT_RE = re.compile(r"(?<![/\\])(?:/|\\)[1-9][0-9]*")
+
+
+def stack_digit_heights(body: str) -> str:
+    """Schrijf ``/1``..``/5`` en ``\\1``..``\\5`` als gestapelde tekens.
+
+    Alleen in zangelementen ``{…}``, hoogtemarkeringen en toonovergangen.
+    Sprongen groter dan 5 blijven in cijfervorm.
+    """
+    parts = _COMMENT_RE.split(body)
+    for index in range(0, len(parts), 2):
+        parts[index] = _stack_in_music(parts[index])
+    return "".join(parts)
+
+
+def _stack_in_music(text: str) -> str:
+    def stack(chunk: str) -> str:
+        return _DIGIT_HEIGHT_RE.sub(lambda m: canonical_ehm(m.group()), chunk)
+
+    text = _SCOPE_RE.sub(lambda m: stack(m.group()), text)
+    # Van achteren naar voren, zodat de posities blijven kloppen.
+    for directive in reversed(find_bracket_directives(text)):
+        if directive.kind == "directive":
+            continue
+        chunk = stack(text[directive.start : directive.end])
+        text = text[: directive.start] + chunk + text[directive.end :]
+    return text
 
 
 def format_vsa_body(
@@ -512,17 +551,16 @@ def _scope_element_text(content: str) -> str:
     stack = [0]
     while stack:
         index = stack.pop()
-        for value in EHM_VALUES:
-            if content.startswith(value, index):
-                nxt = index + len(value)
-                if nxt not in prefix_ends:
-                    prefix_ends.add(nxt)
-                    stack.append(nxt)
-                if content.startswith("&", nxt):
-                    amp = nxt + 1
-                    if amp not in prefix_ends:
-                        prefix_ends.add(amp)
-                        stack.append(amp)
+        for value in ehm_prefixes_at(content, index):
+            nxt = index + len(value)
+            if nxt not in prefix_ends:
+                prefix_ends.add(nxt)
+                stack.append(nxt)
+            if content.startswith("&", nxt):
+                amp = nxt + 1
+                if amp not in prefix_ends:
+                    prefix_ends.add(amp)
+                    stack.append(amp)
 
     best_element = content
     best_score = -1

@@ -2,7 +2,7 @@ from dataclasses import dataclass, field
 import re
 
 from .ast import TextNode, ScopeNode, PitchMarkerNode, PitchTransitionNode
-from .scope_layout import build_scope_layout, estimate_text_width
+from .scope_layout import build_scope_layout, estimate_text_width, jump_cell_width
 from .scope_spacing import (
     collision_optical_gap,
     leading_safety_for,
@@ -198,6 +198,7 @@ def measure_node(
         marker_width = max(
             settings.pitch_marker_width,
             max(len(node.height_modifier), 1) * settings.pitch_marker_width,
+            *(jump_cell_width(v, settings.font_size) for v in node.height_modifier),
         )
         return marker_width + settings.pitch_marker_gap, 0.0, True, True
 

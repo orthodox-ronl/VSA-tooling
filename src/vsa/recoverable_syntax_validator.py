@@ -1,4 +1,4 @@
-from .bracket_directive import split_pitch_transition_body
+from .bracket_directive import ehm_error_hint, split_pitch_transition_body
 from .vsa_comments import strip_vsa_html_comments
 from .diagnostics import DiagnosticCollection
 
@@ -120,7 +120,15 @@ class RecoverableSyntaxValidator:
 
             content = self.text[start + 1:end]
 
-            if content.endswith(":"):
+            hint = ehm_error_hint(content) if ":" in content else None
+            if hint:
+                self.diagnostics.add(
+                    code="VSA-SYNTAX-INVALID-HEIGHT",
+                    message_nl=f"Ongeldige hoogte in [{content}]: {hint}.",
+                    line=line,
+                    column=column,
+                )
+            elif content.endswith(":"):
                 pass
             elif split_pitch_transition_body(content) is not None:
                 pass

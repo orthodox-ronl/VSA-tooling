@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from vsa.ast import Document, HeightMarkerNode, PitchMarkerNode
+from vsa.bracket_directive import MAX_STACKED_STEPS
 from vsa.pitch_resolver import ehm_to_motion
 
 
@@ -47,10 +48,10 @@ def _marker_for_degree(degree: int) -> str:
     """
     if degree == 0:
         return "[:]"
-    backslash = "\\"
-    if degree > 0:
-        return f"[{'/' * degree}:]"
-    return f"[{backslash * abs(degree)}:]"
+    slash = "/" if degree > 0 else "\\"
+    if abs(degree) > MAX_STACKED_STEPS:
+        return f"[{slash}{abs(degree)}:]"
+    return f"[{slash * abs(degree)}:]"
 
 
 # Alias used by older call sites / tests.

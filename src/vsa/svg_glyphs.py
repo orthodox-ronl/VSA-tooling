@@ -25,6 +25,17 @@ def _split_ehm_token(value: str) -> tuple[str | None, str]:
     return None, value
 
 
+def jump_digits(base: str) -> str:
+    """Het getal van een sprong in cijfervorm (``/7`` -> ``"7"``), anders ``""``.
+
+    De parser zet ``/1``..``/5`` al om naar gestapelde tekens, dus hier komen
+    alleen sprongen groter dan 5 aan.
+    """
+    if len(base) > 1 and base[0] in "/\\" and base[1:].isdecimal():
+        return base[1:]
+    return ""
+
+
 class SVGGlyphRenderer:
     def __init__(
         self,
@@ -88,6 +99,9 @@ class SVGGlyphRenderer:
             # Position the prefix just to the left of the glyph's left edge.
             glyph_width = self._glyph_width(col_width, self.upper_width_factor, cap_factor=1.35)
             x_prefix = cx - glyph_width / 2 - 1.0
+            digits = jump_digits(base)
+            if digits:
+                x_prefix -= (self.number_width(digits) + 1.0) / 2
             # For stacked slashes, center the prefix vertically on the full stack.
             stack_count = (
                 len(base)
@@ -121,6 +135,21 @@ class SVGGlyphRenderer:
                     css_class="vsa-glyph vsa-upper-glyph vsa-glyph-flat",
                 )
             ]
+
+        digits = jump_digits(base)
+        if digits:
+            # Sprong groter dan 5: één streep met het getal ernaast.
+            slash_cx = cx - (self.number_width(digits) + 1.0) / 2
+            parts = self._stacked_slashes(
+                slash_cx,
+                y,
+                1,
+                up=base[0] == "/",
+                half_width=half_width,
+                half_height=half_height,
+            )
+            parts.append(self._text(digits, slash_cx + half_width + 1.0, y + 4))
+            return parts
 
         if set(base) == {"/"}:
             return self._stacked_slashes(
@@ -225,6 +254,10 @@ class SVGGlyphRenderer:
         desired = col_width * factor
         cap = self.unit * cap_factor
         return max(1.0, min(col_width, desired, cap))
+
+    def number_width(self, digits: str) -> float:
+        """Geschatte breedte van het getal naast een streep (monospace)."""
+        return len(digits) * self.unit * 2.4 * 0.55
 
     def _stacked_slashes(self, cx, y, count, up, half_width, half_height):
         parts = []

@@ -115,6 +115,14 @@ Een schuine streep omlaag wordt gerenderd als een lijnsegment met:
 
 Gestapelde strepen worden verticaal boven elkaar geplaatst. De verticale afstand tussen twee gestapelde strepen is gelijk aan `U`.
 
+#### Rendering van sprongen groter dan 5
+
+`/n` en `\n` met `n` groter dan 5 worden gerenderd als **één** schuine streep
+(omhoog of omlaag) met het getal `n` rechts ernaast. Een halftoon-prefix staat
+links van de streep. De kolom wordt zo nodig breder, zodat het getal de
+buren niet raakt. `/1` t/m `/5` worden gestapeld gerenderd, net als `/`
+t/m `/////`.
+
 #### Rendering van ELMs
 
 Een underscore (`_`) wordt gerenderd als een horizontale lijn.

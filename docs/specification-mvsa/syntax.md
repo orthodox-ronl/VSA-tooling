@@ -483,8 +483,10 @@ Op een stemregel staan alleen **hoogte-stukken** (of een rust-slot), gescheiden
 door spaties:
 
 - relatief (EHM): `/`, `\`, `-`, `/3`, `#\`, … — **unidirectioneel**
-  (alleen `/…` of alleen `\…`, eventueel met cijfer). Mixen zoals `\/` of
-  `/\` zijn **geen** EHM;
+  (1 t/m 5 gestapelde tekens, of één teken met een getal vanaf 1). Mixen
+  zoals `\/` of `/\`, en stapel met cijfer (`//3`), zijn **geen** EHM; een
+  sprong groter dan 5 kan alleen met een cijfer (`/7`). Zie
+  [Cijfervorm](../specification/syntax.md#cijfervorm);
 - absoluut: laddergraden `do` `re` `mi` `fa` `so`/`sol` `la` `si`/`ti` en/of
   toonnamen `c`…`b`, `Bb`, `fis`, …;
 - octaaf: suffix `-` / `+` / `-1` / `+2` / … of wetenschappelijk cijfer op
