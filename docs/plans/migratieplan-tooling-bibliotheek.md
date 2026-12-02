@@ -297,6 +297,10 @@ Eén vingerafdruk per product, berekend door `vsa.products_meta`:
   bijgewerkt.
 - Klaar als: geen exporter meer een eigen kopie van melisma/recite-logica
   heeft en `mvsa_musicxml.py` aanmerkelijk kleiner is.
+- **Voortgang:** slice 1 (2026-12-02) = cue-tekst-helpers (`cue_text_for_score`,
+  `wrap_tekst_at_ellipsis`, `estimate_cue_width_tenths`, `osmd_width_factor_for_cues`,
+  `_prepare_partituur_tekst_frames`) naar `src/vsa/mvsa_cue_tekst.py`; `mvsa_musicxml.py`
+  importeert de namen opnieuw. Gedrag en regels ongewijzigd (geen checklist-wijziging).
 - **Eerst afstemmen:** de werkplannen `eigen-partituur-svg.md` en
   `partituur-ir.md` (open PR's #76 en #77) raken dezelfde export- en
   Score-IR-keten. Begin pas aan een slice als duidelijk is welke bestanden
