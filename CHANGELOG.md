@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.3.0 - 2026-12-02 - catalogus-code in tooling, nieuwe CLI-namen, MVSA-verbeteringen
+
 - **Fix:** een kruis of mol in een beginmarkering (`[b/:]`), rechterzijde van een overgang of `.mvsa`-beginanker klinkt nu ook in MusicXML, audio en stanza-export; eerder klonk de begintoon zonder voorteken.
 - **Nieuw:** `.vsa` accepteert de cijfervorm `/n` en `\n` (`/3` = `///`, `\5` = `\\\\\`), in zangelementen, markeringen en overgangen. Sprongen groter dan 5 kunnen alleen zo en staan in de SVG als één streep met het getal. `vsa format` schrijft `/1`–`/5` om naar gestapelde tekens.
 - **Gewijzigd (breaking):** `//3`, `/0` en meer dan 5 gestapelde tekens zijn fouten, in `.vsa` en `.mvsa`. Een cijfer direct achter `/` of `\` in `{…}` hoort voortaan bij de hoogte (`{/6e}` was één stap met tekst `6e`).
