@@ -1614,7 +1614,7 @@ def _version():
         except PackageNotFoundError:
             continue
 
-    return "0.2.0"
+    return "0.3.0"
 
 
 def _resolve_config_arg(explicit: str | None) -> str | None:
