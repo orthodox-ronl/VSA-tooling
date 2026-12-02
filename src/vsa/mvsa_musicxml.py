@@ -1535,14 +1535,13 @@ def _finalize_same_pitch_run(packed: list[NoteEvent]) -> list[NoteEvent]:
         # Enkele noot in deze pitch-run: behoud extend/slur van multi-pitch-
         # melisma (gezet in ``_position_to_notes``). Same-pitch-collapse heeft
         # extend al uitgezet in ``_pack_same_pitch_run``.
+        # Soft hyphen (L3/K4): ``begin`` zonder extend blijft ``begin`` —
+        # dat opent het streepje naar de volgende lettergreep; niet naar
+        # ``single`` terugzetten.
         lyrics = [
             LyricSyllable(
                 text=ly.text,
-                syllabic=(
-                    "single"
-                    if ly.syllabic == "begin" and not ly.extend
-                    else ly.syllabic
-                ),
+                syllabic=ly.syllabic,
                 number=ly.number,
                 extend=ly.extend,
             )
@@ -1579,15 +1578,10 @@ def _finalize_same_pitch_run(packed: list[NoteEvent]) -> list[NoteEvent]:
             lyrics = [
                 LyricSyllable(
                     text=ly.text,
-                    syllabic=(
-                        "begin"
-                        if n_sounding > 1 and ly.syllabic == "single"
-                        else (
-                            "single"
-                            if n_sounding <= 1 and ly.syllabic == "begin"
-                            else ly.syllabic
-                        )
-                    ),
+                    # Soft hyphen (L3/K4) en melisma-syllabic uit
+                    # ``_position_to_notes`` behouden; niet herschrijven.
+                    # Extend wel: klinkende vervolgnoten in deze run.
+                    syllabic=ly.syllabic,
                     number=ly.number,
                     # Geen extender over rustslots.
                     extend=n_sounding > 1,

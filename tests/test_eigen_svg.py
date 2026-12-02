@@ -119,11 +119,8 @@ def test_litanie_systems_repeats_and_cues() -> None:
     laat = next(x for x, text in cues if text.startswith("P: Laat ons"))
     gezegend = next(x for x, text in cues if text.startswith("P: Gezegend"))
     assert float(laat) > float(gezegend) + 120
-    # Soft hyphen in de bron (ont-ferm) moet als lettergrepen zichtbaar zijn.
-    # class="hyphen" hangt af van syllabic begin/middle in Score-IR; die
-    # velden zijn op development voor dit stuk nog vaak single/end — apart
-    # volgen, niet hier forceren via oude mvsa_musicxml-patches uit PR #77.
-    assert "ont" in svg and "ferm" in svg
+    # Soft hyphen (L3/K4): ont-ferm → syllabic begin/end → zichtbaar streepje.
+    assert svg.count('class="hyphen"') >= 4
 
 
 def test_trisagion_splits_on_nieuw_systeem() -> None:
