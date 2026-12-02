@@ -31,6 +31,18 @@ from .mvsa_cue_tekst import (  # noqa: F401
     osmd_width_factor_for_cues,
     wrap_tekst_at_ellipsis,
 )
+from .mvsa_barlines import (  # noqa: F401  (stap 9: eigen module; namen blijven hier importeerbaar)
+    _emit_measure_barlines,
+    _is_section_end_bar,
+    _mvsa_bar_to_style,
+    _right_bar_style,
+)
+from .mvsa_nav_marks import (  # noqa: F401
+    _NAV_END_MARKS,
+    _NAV_START_MARKS,
+    _emit_nav_marks,
+    _split_nav_marks,
+)
 from .music import Duration, Pitch
 from .musicxml_package import write_musicxml_output
 from .mvsa_parse import (
@@ -1988,197 +2000,6 @@ def _apply_ds_al_coda(
     jump = "dc_al_coda" if coda.use_da_capo else "ds_al_coda"
     nav_marks[rd[1]].append(jump)
     nav_marks[rc[0]].append("coda")
-
-
-# MuseScore-conventie: Segno/Coda begin maat; Fine/To Coda/D.S.|D.C. eind maat.
-_NAV_START_MARKS = frozenset({"segno", "coda"})
-_NAV_END_MARKS = frozenset(
-    {
-        "fine",
-        "to_coda",
-        "ds_al_fine",
-        "dc_al_fine",
-        "ds_al_coda",
-        "dc_al_coda",
-    }
-)
-
-
-def _split_nav_marks(marks: list[str]) -> tuple[list[str], list[str]]:
-    """Splits navigatiemarkeringen in begin- vs eind-van-maat."""
-    start = [m for m in marks if m in _NAV_START_MARKS]
-    end = [m for m in marks if m in _NAV_END_MARKS]
-    return start, end
-
-
-def _emit_nav_marks(out: list[str], marks: list[str]) -> None:
-    """MusicXML-directions voor segno / Fine / Coda / D.S.|D.C. jumps."""
-    for mark in marks:
-        if mark == "segno":
-            out.append(
-                '<direction placement="above">'
-                "<direction-type><segno/></direction-type>"
-                '<sound segno="segno"/>'
-                "</direction>"
-            )
-        elif mark == "fine":
-            out.append(
-                '<direction placement="above">'
-                '<direction-type>'
-                '<words font-weight="bold" justify="right" halign="right">'
-                "Fine</words>"
-                "</direction-type>"
-                '<sound fine="yes"/>'
-                "</direction>"
-            )
-        elif mark == "ds_al_fine":
-            out.append(
-                '<direction placement="above">'
-                '<direction-type>'
-                '<words font-weight="bold" justify="right" halign="right">'
-                "D.S. al Fine</words>"
-                "</direction-type>"
-                '<sound dalsegno="segno"/>'
-                "</direction>"
-            )
-        elif mark == "dc_al_fine":
-            out.append(
-                '<direction placement="above">'
-                '<direction-type>'
-                '<words font-weight="bold" justify="right" halign="right">'
-                "D.C. al Fine</words>"
-                "</direction-type>"
-                '<sound dacapo="yes"/>'
-                "</direction>"
-            )
-        elif mark == "to_coda":
-            out.append(
-                '<direction placement="above">'
-                '<direction-type>'
-                '<words font-weight="bold" justify="right" halign="right">'
-                "To Coda</words>"
-                "</direction-type>"
-                '<sound tocoda="coda"/>'
-                "</direction>"
-            )
-        elif mark == "coda":
-            out.append(
-                '<direction placement="above">'
-                "<direction-type><coda/></direction-type>"
-                '<sound coda="coda"/>'
-                "</direction>"
-            )
-        elif mark == "ds_al_coda":
-            out.append(
-                '<direction placement="above">'
-                '<direction-type>'
-                '<words font-weight="bold" justify="right" halign="right">'
-                "D.S. al Coda</words>"
-                "</direction-type>"
-                '<sound dalsegno="segno"/>'
-                "</direction>"
-            )
-        elif mark == "dc_al_coda":
-            out.append(
-                '<direction placement="above">'
-                '<direction-type>'
-                '<words font-weight="bold" justify="right" halign="right">'
-                "D.C. al Coda</words>"
-                "</direction-type>"
-                '<sound dacapo="yes"/>'
-                "</direction>"
-            )
-
-
-def _mvsa_bar_to_style(token: str) -> str:
-    """MVSA-maatstreep → interne bar-code voor MusicXML-export.
-
-    Codes:
-    - ``regular`` / ``light-light`` / ``none`` — alleen streepstijl
-    - ``repeat-start`` — ``|:`` (forward-repeat als *linker* streep van de volgende maat)
-    - ``repeat-end`` — ``:|`` (backward-repeat rechts)
-    - ``repeat-end-section`` — ``:||`` (dubbele streep + backward-repeat)
-    """
-    t = (token or "|").strip()
-    if t == "|:":
-        return "repeat-start"
-    if t == ":|":
-        return "repeat-end"
-    if t == ":||":
-        return "repeat-end-section"
-    if t == "||":
-        return "light-light"
-    return "regular"
-
-
-def _is_section_end_bar(style: str) -> bool:
-    """``||`` / ``:||`` (en afgeleide pauzestrepen) — dubbele streep / Coria-pauze."""
-    return style in ("light-light", "repeat-end-section")
-
-
-def _right_bar_style(mi: int, n_measures: int, bar_styles: list[str]) -> str:
-    """``||`` → ``light-light``; cue-spacer → ``none``; slot = ``light-heavy``."""
-    raw = bar_styles[mi] if 0 <= mi < len(bar_styles) else "regular"
-    if raw == "repeat-start":
-        # Start-herhaling hoort links op de *volgende* maat; rechts hier gewoon.
-        raw = "regular"
-    elif raw == "repeat-end":
-        return "light-heavy"
-    elif raw == "repeat-end-section":
-        return "light-light"
-    if raw in ("light-light", "none"):
-        return raw
-    if mi == n_measures - 1:
-        return "light-heavy"
-    return raw
-
-
-def _emit_measure_barlines(
-    out: list[str],
-    mi: int,
-    n_measures: int,
-    bar_styles: list[str],
-    *,
-    left_style: str | None = None,
-    pauzes: list[bool] | None = None,
-    ending_start: str | None = None,
-    ending_stop: str | None = None,
-    repeat_times: int | None = None,
-) -> None:
-    """Linker forward-repeat (na ``|:``) + rechter streep (eventueel backward).
-
-    Linker streep komt van ``start_bar`` (leidende ``|:`` zonder lege maat) of
-    van de vorige maat die op ``|:`` eindigde. Pauzematen tussen ``|:`` en de
-    koormaat worden overgeslagen. Optioneel MusicXML-``<ending>`` (volta).
-    """
-    need_forward = left_style == "repeat-start"
-    if not need_forward:
-        j = mi - 1
-        while j >= 0 and pauzes and j < len(pauzes) and pauzes[j]:
-            j -= 1
-        prev = bar_styles[j] if j >= 0 and j < len(bar_styles) else None
-        need_forward = prev == "repeat-start"
-    left_bits: list[str] = []
-    if need_forward:
-        left_bits.append("<bar-style>heavy-light</bar-style>")
-        left_bits.append('<repeat direction="forward"/>')
-    if ending_start:
-        left_bits.append(f'<ending number="{ending_start}" type="start"/>')
-    if left_bits:
-        out.append(f'<barline location="left">{"".join(left_bits)}</barline>')
-    raw = bar_styles[mi] if 0 <= mi < len(bar_styles) else "regular"
-    style = _right_bar_style(mi, n_measures, bar_styles)
-    right_bits: list[str] = [f"<bar-style>{style}</bar-style>"]
-    if raw in ("repeat-end", "repeat-end-section"):
-        if repeat_times and repeat_times > 2:
-            right_bits.append(
-                f'<repeat direction="backward" times="{repeat_times}"/>'
-            )
-        else:
-            right_bits.append('<repeat direction="backward"/>')
-    if ending_stop:
-        right_bits.append(f'<ending number="{ending_stop}" type="stop"/>')
-    out.append(f'<barline location="right">{"".join(right_bits)}</barline>')
 
 
 def _resolve_slot(

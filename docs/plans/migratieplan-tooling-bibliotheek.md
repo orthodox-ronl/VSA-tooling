@@ -301,6 +301,9 @@ Eén vingerafdruk per product, berekend door `vsa.products_meta`:
   `wrap_tekst_at_ellipsis`, `estimate_cue_width_tenths`, `osmd_width_factor_for_cues`,
   `_prepare_partituur_tekst_frames`) naar `src/vsa/mvsa_cue_tekst.py`; `mvsa_musicxml.py`
   importeert de namen opnieuw. Gedrag en regels ongewijzigd (geen checklist-wijziging).
+  Slice 2 (2026-12-02) = navigatiemarkeringen (`_emit_nav_marks` e.a.) naar
+  `src/vsa/mvsa_nav_marks.py` en maatstreep-codes/-uitvoer (`_mvsa_bar_to_style`,
+  `_emit_measure_barlines` e.a.) naar `src/vsa/mvsa_barlines.py`; zelfde werkwijze.
 - **Eerst afstemmen:** de werkplannen `eigen-partituur-svg.md` en
   `partituur-ir.md` (open PR's #76 en #77) raken dezelfde export- en
   Score-IR-keten. Begin pas aan een slice als duidelijk is welke bestanden
