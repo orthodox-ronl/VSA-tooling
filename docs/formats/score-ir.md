@@ -44,7 +44,9 @@ JSON. Bron (C3) moet canonieke zing-deling hebben.
 
 ## Transliteratie
 
-n.v.t. tenzij IR die laag modelleert (standaard: bronlyrics).
+Optioneel via `export_mvsa_to_score_ir(..., translit=…, translit_modus=…)`:
+lyric-laag 2 in de IR (schrift `latn` / `cyrl`). Gebruikt door
+`mvsa svg --engine eigen --translit`.
 
 ## Stemmen en partijen
 
@@ -54,6 +56,8 @@ Structuur van de notatiebron (SATB e.d.).
 
 Bedoelde printvorm = checklists; scherm-emit:
 [osmd-s8-recite](../plans/osmd-s8-recite.md). Geen MuseScore-paginamodel.
+Maatveld `newSystem` (uit `@nieuw-systeem`) stuurt regeleinden in de
+eigen schilder.
 
 ## Herkomst
 
@@ -61,11 +65,12 @@ Merge key `score-ir` (+ vaak `from-ir`) in [products-meta](products-meta.md).
 
 ## Conversies
 
-| Richting                          | CLI                         |
-| --------------------------------- | --------------------------- |
-| `.vsa`/`.mvsa`/`.mscz` → Score-IR | `{straat} score-ir`         |
-| Score-IR → from-ir MusicXML       | zelfde CLI met `--musicxml` |
-| → OSMD-SVG                        | `mvsa svg --engine osmd`    |
+| Richting                          | CLI                                    |
+| --------------------------------- | -------------------------------------- |
+| `.vsa`/`.mvsa`/`.mscz` → Score-IR | `{straat} score-ir`                    |
+| Score-IR → from-ir MusicXML       | zelfde CLI met `--musicxml`            |
+| → OSMD-SVG                        | `mvsa svg --engine osmd`               |
+| → eigen SVG                       | `mvsa svg --engine eigen` (optioneel)  |
 
 ## Validatie
 

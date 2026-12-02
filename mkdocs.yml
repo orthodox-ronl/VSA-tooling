@@ -235,6 +235,7 @@ nav:
     - mvsa-conversies (mxl/mscz/normalize): plans/mvsa-conversions.md
     - Straat-CLIs (plan): plans/straat-clis.md
     - OSMD S8-recite (plan): plans/osmd-s8-recite.md
+    - Eigen partituur-SVG (plan): plans/eigen-partituur-svg.md
     - CoriB MVP (plan): plans/corib-mvp.md
     - plans/vsa-polyphony-proposal.md
     - Migratieplan tooling ↔ bibliotheek: plans/migratieplan-tooling-bibliotheek.md
