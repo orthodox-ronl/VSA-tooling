@@ -11,7 +11,8 @@
 
 ```text
 vsa svg [-h] [--config CONFIG] [--max-line-width MAX_LINE_WIDTH]
-        [--translit] [--translit-modus {latn,cyrl}] [-o OUTPUT] input
+        [--translit] [--translit-modus {latn,cyrl}] [--translit-alleen]
+        [-o OUTPUT] input
 ```
 
 **Invoer:** `input` mag één `.vsa` **of** een map zijn (recursief). Default
@@ -40,6 +41,13 @@ Regelbreedte en `viewBox` meten `max(bron, translit)` per lettergreep,
 zodat bredere Cyrillische regels niet rechts afkappen. Zie
 [productmodel §5a](../../plans/kerkslavisch-transliteratie.md#5a-besluiten-productmodel-nu).
 
+Met `--translit-alleen` (samen met `--translit-modus`): geen tweede regel,
+maar de transliteratie op de plaats van de brontekst. Hoogtetekens en
+lengtestrepen staan dan weer direct bij de gelezen tekst. Verder tekent het
+als de standaard-``.vsa.svg`` (zachte lettergreepstreepjes verdwijnen). Tekst
+die al in het gevraagde schrift staat, blijft gelijk. De bestandsnaam is
+dezelfde als zonder deze vlag.
+
 `vsa svg` valideert de invoer niet expliciet vooraf; een parsefout leidt tot
 een foutmelding en exitcode `1`. Draai bij twijfel eerst
 [`vsa validate`](validate.md).
@@ -57,6 +65,7 @@ Bij sibling-output (default) merget `vsa svg` product-key `svg` in
 | `--max-line-width MAX_LINE_WIDTH` | Nee       | Maximale SVG-regelbreedte voordat wordt afgebroken.                   | `max-line-width` uit `vsa.toml`, anders `800`                                                           | Getal (float)                        |
 | `--translit`                      | Nee       | Tweede tekstregel (vorm A): transliteratie onder de bron.             | uit                                                                                                     | —                                    |
 | `--translit-modus {latn,cyrl}`    | Nee       | Schrift van de transliteratie + sibling-naam.                         | beide (als alleen `--translit`)                                                                         | Impliceert `--translit`.             |
+| `--translit-alleen`               | Nee       | Transliteratie vervangt de brontekst (geen tweede regel).             | uit                                                                                                     | Vereist `--translit-modus`.          |
 | `-h`, `--help`                    | Nee       | Toon hulp voor dit subcommando.                                       | —                                                                                                       | —                                    |
 
 ## Output

@@ -1058,6 +1058,15 @@ def _build_parser():
 
     _add_c3_arg(svg)
     _add_translit_args(svg)
+    svg.add_argument(
+        "--translit-alleen",
+        action="store_true",
+        dest="translit_alleen",
+        help=(
+            "Zet de transliteratie op de plaats van de brontekst (geen tweede "
+            "regel). Vereist --translit-modus. Default: uit."
+        ),
+    )
 
     from .street_products import add_products_parser as _add_vsa_products_parser
 
@@ -1775,9 +1784,16 @@ def _cmd_svg(args, config):
         return 1
 
     tkw = _cli_translit_kwargs(args)
+    alleen = bool(getattr(args, "translit_alleen", False))
+    if alleen and args.translit_modus is None:
+        print(
+            "FOUT: --translit-alleen vereist --translit-modus latn of cyrl.",
+            file=sys.stderr,
+        )
+        return 1
     renderer = SVGRenderer(
         svg_config=config.rendering.svg,
-        translit=bool(tkw.get("translit")),
+        translit=bool(tkw.get("translit")) and not alleen,
         translit_modus=str(tkw.get("translit_modus") or "both"),
     )
     renderer.max_line_width = (
@@ -1804,6 +1820,10 @@ def _cmd_svg(args, config):
             text = input_path.read_text(encoding="utf-8")
             body, _ = prepare_vsa_body(text, input_path)
             document = Parser(preserve_vsa_source_newlines(body)).parse()
+            if alleen:
+                from .transliterate import transliterate_document
+
+                document = transliterate_document(document, args.translit_modus)
             from .atomic_io import write_text
 
             svg = renderer.render_document(document)
