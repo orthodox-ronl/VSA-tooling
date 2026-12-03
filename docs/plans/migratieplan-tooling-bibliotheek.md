@@ -309,6 +309,46 @@ Eén vingerafdruk per product, berekend door `vsa.products_meta`:
   Score-IR-keten. Begin pas aan een slice als duidelijk is welke bestanden
   daar nog worden gewijzigd; meld de slice eerst in `WERKVERDELING.md`.
 
+#### Voorbereiding slice 3 (melisma en recite, 2026-12-03)
+
+- Melisma-blok in `mvsa_musicxml.py`: `_pitch_equal` t/m `_apply_melisma_slurs_by_syllable`
+  (ca. 380 regels: `_note_divs`, `_duration_from_divs`, `_pack_safe_divs`,
+  `_pack_same_pitch_run`, `_finalize_same_pitch_run`, `_collapse_same_pitch_melisma`,
+  `_apply_melisma_slurs_by_syllable`). Doel: `src/vsa/mvsa_melisma.py`.
+- Recite-blok: `_collapse_recite_for_partituur` t/m `_apply_recite_print_collapse_to_measure`
+  (ca. 170 regels). Doel: `src/vsa/mvsa_recite.py`.
+- `score_ir.py` importeert `_collapse_same_pitch_melisma` uit `mvsa_musicxml`; die naam
+  blijft daar importeerbaar. `musicxml_recite_expand.py` (XML-niveau, port uit VSA-demo,
+  voor `mscz mxl`) is een andere laag; samenvoegen met de recite-logica hoort bij het
+  "klaar als"-criterium en is een ontwerpvraag voor na de verplaatsing, niet erbij.
+- Volgorde: Cursor wijzigt in `feat/eigen-partituur-svg` (PR #136) alleen
+  `_finalize_same_pitch_run` (L3/K4: `begin` niet naar `single`). Dus eerst #136 naar
+  development, dan pas verplaatsen (anders conflict op een functie die ik verplaats).
+  Tests: `test_contract_vangnet`, `test_musicxml_regression`, `test_mvsa_musicxml`,
+  `test_musicxml_reciting`; en byte-vergelijking van de export van alle voorbeeld-`.mvsa`.
+
+#### Voorbereiding stap 10: `cli.py` opdelen (2026-12-03)
+
+`cli.py` heeft 4774 regels, 66 functies. Groot: `_build_mvsa_parser` (879), `_build_parser` (518),
+`main` (ca. 950 met `_run`), `_cmd_mvsa_syllabify` (166), `_cmd_syllabify` (138),
+`_cmd_mvsa_svg`/`_cmd_mvsa_pdf` (Cursor). Plan in kleine PR's, patroon `kuiser_cli.py`
+(module met `run`/argumentfuncties; `cli.py` importeert de namen opnieuw, tests blijven werken):
+
+1. C0: gedeelde helpers (`_cli_collect_sources`, `_cli_resolve_existing`, `_collect_paths_unique`,
+   `_reject_*`, `_cli_reject_multi_single_opts`; ca. 130 regels) naar `cli_gedeeld.py`
+   (voorkomt kringverwijzingen).
+2. C1: syllabify (`_cmd_syllabify`, `_cmd_mvsa_syllabify`, beide dictionary-gates, status/summary;
+   ca. 485 regels) naar `cli_syllabify.py`.
+3. C2: audio (`_cmd_audio`, `_cmd_mvsa_audio`, `_add_*_audio_format_parsers`; ca. 300 regels).
+4. C3: `_cmd_vsa_format`, `_cmd_vsa_kuiser`, `template`/`template-validate`, `taal`, `zoektekst`.
+5. C4: mvsa-omzettingen (`normalize`, `transpose`, `kuiser`, `score-ir`, `musicxml`, `mscz`, `vsa`, `text`).
+6. Laatst, na Cursors PR #136: `_cmd_mvsa_svg`, `_cmd_mvsa_pdf` (`--engine eigen`,
+   `_cmd_mvsa_svg_eigen`) en de parserbouw (`_build_mvsa_parser`/`_build_parser` per
+   subcommando als `add_<naam>_parser`). Tot dan raak ik die regels niet.
+
+Elke PR: `tests/test_cli_input_contract_scan.py` (G2: geen ad-hoc `rglob`), alle tests,
+en een vergelijking van `vsa -h` en `vsa <commando> -h` voor en na.
+
 ### 10. Opruimen
 
 - Uitvoerder: Sonnet 5.5 (Haiku 5.5 voor de mechanische klussen).
