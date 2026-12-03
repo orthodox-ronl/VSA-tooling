@@ -97,8 +97,8 @@
             
   
   <strong>Preview</strong>
-   — branch <code>development</code>
-  , gebouwd 2026-12-03 10:47 CET.
+   — branch <code>feat/eigen-partituur-svg</code>
+  , gebouwd 2026-12-03 20:15 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -1105,10 +1105,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#recite-osmd-type-specifiek" class="md-nav__link">
+  <a href="#recite-osmd-eigen-type-specifiek" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Recite / OSMD (type-specifiek)
+        Recite / OSMD / eigen (type-specifiek)
       
     </span>
   </a>
@@ -5411,6 +5411,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../plans/eigen-partituur-svg/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Eigen partituur-SVG (plan)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../plans/corib-mvp/" class="md-nav__link">
         
   
@@ -5727,10 +5755,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#recite-osmd-type-specifiek" class="md-nav__link">
+  <a href="#recite-osmd-eigen-type-specifiek" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Recite / OSMD (type-specifiek)
+        Recite / OSMD / eigen (type-specifiek)
       
     </span>
   </a>
@@ -5811,23 +5839,30 @@ Layout: <a href="../mscz/#layoutprofielen---layout"><code>.mscz</code> layoutpro
 <h2 id="inhoud-en-metadata">Inhoud en metadata<a class="headerlink" href="#inhoud-en-metadata" title="Permanent link">&para;</a></h2>
 <p>Geen frontmatter. Default witte achtergrond; <code>--transparent</code> leeg.</p>
 <h2 id="syllabificatie">Syllabificatie<a class="headerlink" href="#syllabificatie" title="Permanent link">&para;</a></h2>
-<p>Underlay volgens MuseScore/OSMD-pad. <strong>Contract:</strong> een partituur-SVG (<code>.mvsa.svg</code>,
-<code>.mscz.svg</code>) toont <strong>alle</strong> lettergreep-streepjes — ook binnen recite
-(<code>wor-de ge-hei-ligd</code>) en bij melisma’s (<code>ko_-me_</code>), net als <code>.mvsa.mxl</code>. De
-afgeleide <code>.vsa.svg</code> toont ze juist <strong>niet</strong> (<a href="../vsa-svg/">vsa-svg</a>).
+<p>Underlay volgens MuseScore/OSMD/eigen-pad. <strong>Contract (L3/K4):</strong> een
+partituur-SVG (<code>.mvsa.svg</code>, <code>.mscz.svg</code>, en <code>--engine eigen</code>) toont
+<strong>alle</strong> lettergreep-streepjes — ook binnen recite (<code>wor-de ge-hei-ligd</code>)
+en bij melisma’s (<code>ko_-me_</code>), net als <code>.mvsa.mxl</code>. De afgeleide <code>.vsa.svg</code>
+toont ze juist <strong>niet</strong> (<a href="../vsa-svg/">vsa-svg</a>).
 Schermstrip waar van toepassing — <a href="../syllabificatie/">syllabificatie</a>.
 Lyric-bboxes niet aan elkaar plakken (trailing space / postprocess).</p>
 <h2 id="melisma-en-binding">Melisma en binding<a class="headerlink" href="#melisma-en-binding" title="Permanent link">&para;</a></h2>
-<p>S13 / R7 via partituurketen; OSMD-pad: zelfde bedoeling.</p>
+<p>S13 / R7 via partituurketen; OSMD- en eigen-pad: zelfde bedoeling.</p>
 <h2 id="transliteratie">Transliteratie<a class="headerlink" href="#transliteratie" title="Permanent link">&para;</a></h2>
-<p>n.v.t. op standaard SVG; zie <a href="../translit-svg/">translit-svg</a>.</p>
+<p>Standaardproduct-SVG: zie <a href="../translit-svg/">translit-svg</a>.
+<code>--engine eigen --translit</code>: tweede lyric-laag in hetzelfde SVG
+(schrift <code>latn</code> / <code>cyrl</code>).</p>
 <h2 id="stemmen-en-partijen">Stemmen en partijen<a class="headerlink" href="#stemmen-en-partijen" title="Permanent link">&para;</a></h2>
 <p>SA/TB zoals partituur-bron.</p>
 <h2 id="leesbaarheid">Leesbaarheid<a class="headerlink" href="#leesbaarheid" title="Permanent link">&para;</a></h2>
 <p>Trim <code>viewBox</code> op getekende inhoud; lyric-spacing ~0,45 spatium na export.
-OSMD: S8 A1-adapter — <a href="../../plans/osmd-s8-recite/">osmd-s8-recite</a>.</p>
+OSMD: S8 A1-adapter — <a href="../../plans/osmd-s8-recite/">osmd-s8-recite</a>.
+Eigen schilder: Source Sans 3; letterhoogte ≈ 2,6 × balkstap (L2/K1;
+default ≈ 23 pt zangtekst / 22 pt cues bij <code>SP=12</code>); zie
+<a href="../../plans/eigen-partituur-svg/">eigen-partituur-svg</a>.</p>
 <h2 id="herkomst">Herkomst<a class="headerlink" href="#herkomst" title="Permanent link">&para;</a></h2>
-<p>Merge key <code>svg</code> in <a href="../products-meta/">products-meta</a>.</p>
+<p>Merge key <code>svg</code> in <a href="../products-meta/">products-meta</a> voor
+<code>musescore</code>/<code>osmd</code>. <code>--engine eigen</code> schrijft <strong>geen</strong> products-meta.</p>
 <h2 id="conversies">Conversies<a class="headerlink" href="#conversies" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -5849,24 +5884,33 @@ OSMD: S8 A1-adapter — <a href="../../plans/osmd-s8-recite/">osmd-s8-recite</a>
 <td>OSMD</td>
 <td><code>mvsa svg --engine osmd</code> (Score-IR → from-ir → headless OSMD)</td>
 </tr>
+<tr>
+<td>Eigen</td>
+<td><code>mvsa svg --engine eigen</code> (Score-IR → eigen schilder; geen standaardproduct)</td>
+</tr>
 </tbody>
 </table>
 <h2 id="validatie">Validatie<a class="headerlink" href="#validatie" title="Permanent link">&para;</a></h2>
-<p>Visueel + versheid; S8 bij <code>--engine osmd</code>.</p>
+<p>Visueel + versheid; S8 bij <code>--engine osmd</code>; eigen: <code>tests/test_eigen_svg.py</code>.</p>
 <hr />
-<h2 id="recite-osmd-type-specifiek">Recite / OSMD (type-specifiek)<a class="headerlink" href="#recite-osmd-type-specifiek" title="Permanent link">&para;</a></h2>
+<h2 id="recite-osmd-eigen-type-specifiek">Recite / OSMD / eigen (type-specifiek)<a class="headerlink" href="#recite-osmd-eigen-type-specifiek" title="Permanent link">&para;</a></h2>
 <p><code>--engine osmd</code>: Score-IR → <a href="../from-ir/">from-ir</a> →
 <a href="https://github.com/orthodox-ronl/VSA-tooling/tree/main/scripts/osmd-svg"><code>scripts/osmd-svg</code></a>
 (S8 spacer-hide + breve-pad). Scherm-hoofdpad site: OSMD-embed
-(<a href="../../plans/kale-muziek-svg-en-uitgaven/">kale-muziek-svg</a>).</p>
+(<a href="../../plans/kale-muziek-svg-en-uitgaven/">kale-muziek-svg</a> §4).</p>
+<p><code>--engine eigen</code>: Score-IR → <code>vsa.eigen_svg</code> met <code>--view notes</code> /
+<code>vsa-notes</code> / <code>vsa</code>. Sibling <code>lied.mvsa.eigen-….svg</code>. Geen vervanging van
+<code>lied.mvsa.svg</code>. Soft hyphen (L3/K4) volgt Score-IR-syllabic.</p>
 <div class="highlight"><pre><span></span><code>cd /d C:\Git\orthodox-ronl\VSA-tooling
 scripts\mvsa.cmd svg examples\mvsa\1a-vredeslitanie.mvsa -o generated\spike-svg\1a-muziek.svg
 scripts\mscz.cmd svg generated\spike-mscz\1a.mscz -o generated\spike-svg\1a-from-mscz.svg
 mvsa svg examples\mvsa\1a-vredeslitanie.mvsa -o generated\spike-svg\1a-osmd.svg --engine osmd
+mvsa svg examples\mvsa\1a-vredeslitanie.mvsa --engine eigen --view vsa-notes
 </code></pre></div>
 <h2 id="zie-ook">Zie ook<a class="headerlink" href="#zie-ook" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../score-ir/">score-ir</a> · <a href="../mscz/"><code>.mscz</code></a> · <a href="../vsa-svg/">vsa-svg</a></li>
+<li><a href="../../plans/eigen-partituur-svg/">eigen-partituur-svg</a></li>
 <li><a href="../">Formaten &amp; CLI — overzicht</a></li>
 </ul>
 
@@ -5905,7 +5949,7 @@ mvsa svg examples\mvsa\1a-vredeslitanie.mvsa -o generated\spike-svg\1a-osmd.svg 
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-11-27
+        Bijgewerkt: 2026-12-03
         
       </p>
       
