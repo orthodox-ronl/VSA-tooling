@@ -35,7 +35,9 @@ uitschakelen) hoort er niet bij.
 
 Het lettertype voor zangtekst, cues en woorden is **Source Sans 3**,
 gewicht 400, in de maten van MuseScore (checklist S7, leesbaarheid L2:
-zangtekst 13 pt, cues 12 pt). De bestanden liggen in
+bij standaard spatium 13 pt / 12 pt; optisch ≈ 2,6 × spatium). De eigen
+schilder houdt die verhouding aan (keuze B: `SP=12`, letters ≈ 23/22 pt).
+De bestanden liggen in
 `scripts/osmd-svg/fonts/`. De spike zette DejaVu Sans. DejaVu wordt
 niet het productlettertype. Of een zwaarder gewicht later prettiger
 leest, blijft open; de tekening volgt MuseScore tot dat opnieuw
@@ -235,11 +237,11 @@ Een stuk met volta of Segno hoort in de proefset vóórdat checklist S20
 
 ### 4.1 Lettertype en muziektekens
 
-| #   | Stand        | Keuze                                                                                                                                                                        |
-| --- | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| K1  | gekozen      | Zangtekst en cues in Source Sans 3, gewicht 400, maten uit leesbaarheid L2 (13 pt en 12 pt). Gelijk aan MuseScore. Een zwaarder gewicht kan later, als de platen dat vragen. |
-| K2  | aanbeveling  | Notenkoppen, sleutels, voortekens, accolade en herhaalpuntjes als Bravura-contouren. Leland (MuseScore 4) blijft mogelijk, maar vraagt een tweede contourset.                |
-| K4  | uitgangspunt | OSMD en MuseScore blijven staan tot fase 4. De site en de afdruk hebben een werkend pad.                                                                                     |
+| #   | Stand        | Keuze                                                                                                                                                                                                                                                                                                       |
+| --- | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| K1  | gekozen      | Zangtekst en cues in Source Sans 3, gewicht 400. **Verhouding** uit L2/S7 is leidend (letterhoogte ≈ 2,6 × spatium; bij MuseScore-Style 13/12 pt). Eigen schilder: balkstap `SP=12`, letters volgen die ratio (≈ 23/22 pt) — niet star CSS 13 pt naast een grotere nootkop. Een zwaarder gewicht kan later. |
+| K2  | aanbeveling  | Notenkoppen, sleutels, voortekens, accolade en herhaalpuntjes als Bravura-contouren. Leland (MuseScore 4) blijft mogelijk, maar vraagt een tweede contourset.                                                                                                                                               |
+| K4  | uitgangspunt | OSMD en MuseScore blijven staan tot fase 4. De site en de afdruk hebben een werkend pad.                                                                                                                                                                                                                    |
 
 ### 4.2 Drie beelden, plus schrift
 
@@ -375,7 +377,8 @@ Geen renderer, geen CLI, geen contract-hub.
 
 ### Fase 1 — lettertype en beelden
 
-K1 is gekozen: Source Sans 3 zoals MuseScore (gewicht 400, L2).
+K1 is gekozen: Source Sans 3, gewicht 400; optische L2-verhouding
+(letterhoogte ≈ 2,6 × spatium), niet star 13 pt naast een willekeurige balkstap.
 Het weergavemodel is gekozen: drie beelden, schrift als aparte as,
 startbeeld in de pagina-Markdown, wissel in de UI (§4.2).
 K2 (Bravura) blijft de aanbeveling. K4 blijft het uitgangspunt.

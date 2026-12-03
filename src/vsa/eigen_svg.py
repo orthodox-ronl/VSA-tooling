@@ -30,22 +30,40 @@ EIGEN_VIEWS: tuple[str, ...] = ("notes", "vsa-notes", "vsa")
 # regel breekt af, ook midden in een maat. None: alleen @nieuw-systeem.
 DEFAULT_SYSTEM_WIDTH = 760.0
 FONT_FAMILY = "Source Sans 3"
-# Zelfde maten als MuseScore-Style (checklist S7, leesbaarheid L2).
-LYRIC_PT = 13.0
-CUE_PT = 12.0
 LYRIC_WEIGHT = "400"
 _PT = 96.0 / 72.0
 SP = 12.0
+# L2/S7 bij MuseScore: 13 pt zangtekst bij standaard spatium ≈ letterhoogte
+# 2,6 × spatium. Eigen schilder (keuze B): die *verhouding* is leidend;
+# absolute pt volgt SP zodat nootkop en letter dezelfde optiek houden.
+LYRIC_TO_SPATIUM = 2.60
+LYRIC_PT = LYRIC_TO_SPATIUM * SP / _PT
+CUE_PT = LYRIC_PT * (12.0 / 13.0)
 LYRIC_FONT = LYRIC_PT * _PT
-# Klein wit tussen lettergrepen: MuseScore-nabewerking houdt ~0,45 spatium,
-# plus ruimte voor het koppelteken. Geen tijd-raster dat de maat oprekt.
-LYRIC_GAP = 10.0
+# Gat tussen lettergrepen schaalt met de lettergrootte (voorkomt overlap).
+LYRIC_GAP = 10.0 * (LYRIC_PT / 13.0) * 1.25
 MEASURE_GLUE = 4.0
 # MuseScore beamWidth is 0,5 spatium. De balk was 2,4 px; dit zit daar tegenaan.
 BEAM_WIDTH = 6.0
 BEAM_SHIFT = 9.0
 # Bravura: één staff space = 250 font-eenheden.
 GLYPH_SCALE = SP / STAFF_UNITS
+
+
+def _font_attrs(pt: float) -> str:
+    """SVG font-attributen. Familie met spaties tussen enkele quotes (anders
+    leest de browser ``Source Sans 3`` als drie losse namen → serif-fallback)."""
+    return (
+        f"font-family=\"'{FONT_FAMILY}', sans-serif\" "
+        f'font-size="{pt:.0f}pt" font-weight="{LYRIC_WEIGHT}"'
+    )
+
+
+def _sync_lyric_metrics() -> None:
+    """Houd LYRIC_FONT en LYRIC_GAP gelijk met LYRIC_PT (na CLI-override)."""
+    global LYRIC_FONT, LYRIC_GAP
+    LYRIC_FONT = LYRIC_PT * _PT
+    LYRIC_GAP = 10.0 * (LYRIC_PT / 13.0) * 1.25
 
 _NAV_LABEL = {
     "segno": "Segno",
@@ -273,9 +291,11 @@ def _layer_text(lyric: dict[str, Any], number: str) -> str:
     return "".join(str(part) for part in parts)
 
 
-def _text_width(text: str, pt: float = LYRIC_PT) -> float:
-    px = pt * _PT
-    return max(12.0, len(text) * px * 0.50)
+def _text_width(text: str, pt: float | None = None) -> float:
+    """Geschatte breedte voor Source Sans 3 (iets ruimer dan 0,5 em → minder overlap)."""
+    use = LYRIC_PT if pt is None else pt
+    px = use * _PT
+    return max(px * 0.55, len(text) * px * 0.58)
 
 
 def _f_major(doc: dict[str, Any]) -> bool:
@@ -628,20 +648,20 @@ def render_score_ir_svg(
     ``system_width`` is de regelbreedte. ``None`` breekt alleen op
     ``@nieuw-systeem``.
     """
-    global LYRIC_PT, CUE_PT, LYRIC_FONT
+    global LYRIC_PT, CUE_PT, LYRIC_FONT, LYRIC_GAP
     if doc.get("format") != "score-ir":
         raise EigenSvgError("verwacht format score-ir")
     chosen = normalize_eigen_view(view)
-    saved = (LYRIC_PT, CUE_PT, LYRIC_FONT)
+    saved = (LYRIC_PT, CUE_PT, LYRIC_FONT, LYRIC_GAP)
     if lyric_pt is not None:
         LYRIC_PT = float(lyric_pt)
-        LYRIC_FONT = LYRIC_PT * _PT
+        _sync_lyric_metrics()
     if cue_pt is not None:
         CUE_PT = float(cue_pt)
     try:
         return _render_score_ir_svg(doc, chosen, system_width=system_width)
     finally:
-        LYRIC_PT, CUE_PT, LYRIC_FONT = saved
+        LYRIC_PT, CUE_PT, LYRIC_FONT, LYRIC_GAP = saved
 
 
 def _render_score_ir_svg(
@@ -703,16 +723,19 @@ def _render_system(
     svg = _Svg()
     glyphs = SVGGlyphRenderer(unit=max(6.0, LYRIC_PT * 0.40))
 
+    # Verticale gaten in spatium (niet vaste pixels), zodat letters/balk
+    # dezelfde verhouding houden als SP of lettergrootte wijzigt.
+    scale = SP / 12.0
     if show_music:
-        treble_bottom = 76.0
-        lyric_y = treble_bottom + 70.0
-        bass_bottom = lyric_y + 56.0 + 4.0 * SP
-        height = bass_bottom + 2.0 * SP + 16.0
+        treble_bottom = 76.0 * scale
+        lyric_y = treble_bottom + 70.0 * scale
+        bass_bottom = lyric_y + 56.0 * scale + 4.0 * SP
+        height = bass_bottom + 2.0 * SP + 16.0 * scale
     else:
-        treble_bottom = 48.0
-        lyric_y = 72.0
+        treble_bottom = 48.0 * scale
+        lyric_y = 72.0 * scale
         bass_bottom = lyric_y
-        height = lyric_y + 40.0
+        height = lyric_y + 40.0 * scale
     staff_bottom = {"treble": treble_bottom, "bass": bass_bottom}
     bottom_dia = {"treble": _diatonic("E", 4), "bass": _diatonic("G", 2)}
 
@@ -745,7 +768,7 @@ def _render_system(
             number = measure_ids[0] + 1
             svg.add(
                 f'<text class="measure-number" data-number="{number}" x="8" y="{treble_bottom - 2 * SP:.1f}" '
-                f'font-family="{FONT_FAMILY}, sans-serif" font-size="12pt" font-weight="400">{number}</text>'
+                f'{_font_attrs(12.0)}>{number}</text>'
             )
 
     volta_boxes: list[tuple[dict[str, Any], float, float]] = []
@@ -1263,7 +1286,7 @@ def _draw_cues(svg: _Svg, measure: dict[str, Any], x: float, treble_bottom: floa
     lines = _cue_lines(measure)
     step = CUE_PT * _PT + 2.0
     y = treble_bottom - 4 * SP - 8.0 - step * (len(lines) - 1)
-    face = f'font-family="{FONT_FAMILY}, sans-serif" font-size="{CUE_PT:.0f}pt" font-weight="{LYRIC_WEIGHT}"'
+    face = _font_attrs(CUE_PT)
     for text in lines:
         svg.add(
             f'<text class="cue" x="{x:.1f}" y="{y:.1f}" {face}>{html.escape(text)}</text>'
@@ -1284,7 +1307,7 @@ def _draw_navigation(
     if not labels:
         return
     y = treble_bottom - 4 * SP - 40.0
-    face = f'font-family="{FONT_FAMILY}, sans-serif" font-size="12pt" font-weight="{LYRIC_WEIGHT}"'
+    face = _font_attrs(12.0)
     svg.add(
         f'<text class="nav-mark" x="{x:.1f}" y="{y:.1f}" {face}>{html.escape("  ".join(labels))}</text>'
     )
@@ -1324,7 +1347,7 @@ def _draw_voltas(
             f'fill="none" stroke="black" stroke-width="1.1"/>'
         )
         if number:
-            face = f'font-family="{FONT_FAMILY}, sans-serif" font-size="12pt" font-weight="{LYRIC_WEIGHT}"'
+            face = _font_attrs(12.0)
             svg.add(
                 f'<text class="volta-number" x="{left + 4:.1f}" y="{y - 3:.1f}" {face}>'
                 f'{html.escape(number)}</text>'
@@ -1347,10 +1370,7 @@ def _draw_lyrics(
     show_vsa: bool,
     show_extend: bool,
 ) -> None:
-    face = (
-        f'font-family="{FONT_FAMILY}, sans-serif" font-size="{LYRIC_PT:.0f}pt" '
-        f'font-weight="{LYRIC_WEIGHT}"'
-    )
+    face = _font_attrs(LYRIC_PT)
     sop = voices.get("S") or []
     for index, lyric in enumerate(lyrics):
         if index not in centers:

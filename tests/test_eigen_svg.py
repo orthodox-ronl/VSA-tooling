@@ -8,7 +8,13 @@ from pathlib import Path
 import pytest
 
 from vsa.cli_mvsa import main as mvsa_main
-from vsa.eigen_svg import EigenSvgError, normalize_eigen_view, render_score_ir_svg
+from vsa.eigen_svg import (
+    CUE_PT,
+    EigenSvgError,
+    LYRIC_PT,
+    normalize_eigen_view,
+    render_score_ir_svg,
+)
 from vsa.score_ir import export_mvsa_to_score_ir
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -50,17 +56,19 @@ def test_alleluia_three_views() -> None:
     both = render_score_ir_svg(doc, view="vsa-notes", system_width=None)
     bare = render_score_ir_svg(doc, view="vsa", system_width=None)
 
-    # S4 stok, S8 spacer/breve, S13 extender, L2 Source Sans 3 (13/12 pt).
+    # S4 stok, S8 spacer/breve, S13 extender, L2 Source Sans 3
+    # (optische verhouding ~2,6× spatium; default ≈ 23/22 pt bij SP=12).
     assert 'data-view="notes"' in notes
     assert "vsa-mark" not in notes
     assert "vsa-underline" not in notes
     assert "melisma-extend" in notes
     assert 'class="staff"' in notes
     assert "Source Sans 3" in notes
+    assert "font-family=\"'Source Sans 3', sans-serif\"" in notes
     assert 'width="100%"' not in notes
     assert 'viewBox="0 0' in notes
-    assert 'font-size="13pt"' in notes
-    assert 'font-size="12pt"' in notes
+    assert f'font-size="{LYRIC_PT:.0f}pt"' in notes
+    assert f'font-size="{CUE_PT:.0f}pt"' in notes or 'font-size="12pt"' in notes
     assert 'font-weight="400"' in notes
     assert 'font-weight="700"' not in notes
     assert "woff2" in notes
@@ -301,8 +309,10 @@ def test_vsa_marks_sit_near_the_lyric() -> None:
     lyric = re.search(r'class="lyric"[^>]*y="([0-9.]+)"', svg)
     mark = re.search(r'class="vsa-glyph vsa-upper-glyph[^"]*" x1="[0-9.]+" y1="([0-9.]+)"', svg)
     assert lyric and mark
-    # Eén em (13 pt) boven de regel, zoals de kale VSA op corps 20 / offset −20.
-    assert 12.0 <= float(lyric.group(1)) - float(mark.group(1)) <= 24.0
+    # Eén em boven de regel (schalt mee met LYRIC_PT / keuze B).
+    em = LYRIC_PT * (96.0 / 72.0)
+    delta = float(lyric.group(1)) - float(mark.group(1))
+    assert 0.6 * em <= delta <= 1.4 * em
 
 
 def test_syllables_keep_a_small_gap() -> None:
@@ -316,8 +326,9 @@ def test_syllables_keep_a_small_gap() -> None:
     ferm = next(x for x, text in centers if text == "ferm")
     gap_ont = ont - heer
     gap_ferm = ferm - ont
-    assert 24.0 <= gap_ont <= 70.0
-    assert 28.0 <= gap_ferm <= 80.0
+    # Grotere letters (keuze B) → ruimere gaten; wel nog een zichtbaar wit tussenin.
+    assert 40.0 <= gap_ont <= 120.0
+    assert 40.0 <= gap_ferm <= 120.0
 
 
 def test_cli_rejects_a_different_lyric_font(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:

@@ -52,7 +52,8 @@ SA/TB zoals partituur-bron.
 
 Trim `viewBox` op getekende inhoud; lyric-spacing ~0,45 spatium na export.
 OSMD: S8 A1-adapter — [osmd-s8-recite](../plans/osmd-s8-recite.md).
-Eigen schilder: Source Sans 3 (13 pt zangtekst, 12 pt cues); zie
+Eigen schilder: Source Sans 3; letterhoogte ≈ 2,6 × balkstap (L2/K1;
+default ≈ 23 pt zangtekst / 22 pt cues bij `SP=12`); zie
 [eigen-partituur-svg](../plans/eigen-partituur-svg.md).
 
 ## Herkomst
