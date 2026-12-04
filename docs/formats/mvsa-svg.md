@@ -75,8 +75,9 @@ in Edwin Italic links op die streep (baseline `yTop - 1,90 sp`).
 Muziektekens: alle Leland-contouren (K2: koppen, sleutels, vlaggen,
 punten, herhaalpunten, voortekens, haak).
 Slotstreep dun+dik aan het eind (S9). Overbindingen volgen Score-IR
-`tieStart`/`tieStop` inclusief ketens (S1). Unisono: gedeelde kop bij
-gelijke vorm (M6). Melisma-slur en tie: gevulde boog, spits, midden
+`tieStart`/`tieStop` inclusief ketens (S1). Unisono (E11/M6): gedeelde kop alleen bij gelijke kopvorm+stippen;
+anders koppen (vrijwel) volledig naast elkaar, stip vrij, kolom breed
+genoeg. Melisma-slur en tie: gevulde boog, spits, midden
 ~0,2 sp (S13/L4/S2); slur tilt tot tussenstokken vrij blijven; tie dichter
 bij de kop zodat ze elkaar niet raken.
 

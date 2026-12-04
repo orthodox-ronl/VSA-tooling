@@ -1076,7 +1076,9 @@ def test_m6_unison_shares_head_when_compatible() -> None:
     """M6: gelijke kopvorm+stippen → een kop, twee stokken; anders naast elkaar."""
     from vsa.eigen_svg import (
         Ev,
+        _glyph_width,
         _resolve_unison_noteheads,
+        _unison_center_separation,
         _unison_heads_compatible,
     )
 
@@ -1134,4 +1136,110 @@ def test_m6_unison_shares_head_when_compatible() -> None:
         {"S": [a], "A": [b2], "T": [], "B": []}, centers2
     )
     assert not suppress2
-    assert centers2[("S", 0)][0] != centers2[("A", 0)][0]
+    sep = abs(centers2[("S", 0)][0] - centers2[("A", 0)][0])
+    assert sep == pytest.approx(_unison_center_separation(a, b2))
+    assert sep >= _glyph_width("noteheadBlack") - 0.05
+    # T/B dezelfde regel (andere balk).
+    t = Ev(**{**a.__dict__, "voice": "T", "step": "C", "octave": 3})
+    b_voice = Ev(**{**b2.__dict__, "voice": "B", "step": "C", "octave": 3})
+    centers_tb = {("T", 0): (100.0, 200.0), ("B", 0): (100.0, 200.0)}
+    assert not _resolve_unison_noteheads(
+        {"S": [], "A": [], "T": [t], "B": [b_voice]}, centers_tb
+    )
+    assert abs(centers_tb[("T", 0)][0] - centers_tb[("B", 0)][0]) >= (
+        _glyph_width("noteheadBlack") - 0.05
+    )
+
+
+def test_e11_hemelum_m3_m12_unison_offset_measured() -> None:
+    """E11: Hemelum maat 3 en 12 — S/A G4 verschillende waarde: koppen naast elkaar.
+
+    Meet ``data-cx``/``data-cy`` in de SVG (niet alleen de resolver). Gedeelde
+    kop blijft bij gelijke waarde (maat 12, latere G4-unisono).
+    """
+    from vsa.eigen_svg import UNISON_DOT_PAD, _glyph_width, _half_width
+
+    hemelum = Path(
+        r"C:\Git\orthodox-ronl\bibliotheek\content-source\catalogus"
+        r"\communievers\looft-de-heer-in-de-hemelen\hemelum"
+        r"\communievers-looft-de-heer-in-de-hemelen-hemelum.mvsa"
+    )
+    assert hemelum.is_file()
+    doc = export_mvsa_to_score_ir(
+        hemelum.read_text(encoding="utf-8"),
+        title=hemelum.stem,
+        source_path=hemelum,
+    )
+    # Maat 3 t=6 en maat 12 t=0: S __ / A _. op G4.
+    for mi in (2, 11):
+        events = doc["measures"][mi]["voices"]
+        pairs = [
+            (s, a)
+            for s in events["S"]
+            for a in events["A"]
+            if (s.get("pitch") or {}).get("step") == "G"
+            and (a.get("pitch") or {}).get("step") == "G"
+            and (s.get("pitch") or {}).get("octave") == 4
+            and (a.get("pitch") or {}).get("octave") == 4
+            and abs(float(s.get("start") or 0) - float(a.get("start") or 0)) < 1e-9
+            and (s.get("duration") or {}).get("elm") != (a.get("duration") or {}).get("elm")
+        ]
+        assert pairs, f"verwacht OFFSET-unisono in maat {mi + 1}"
+
+    svg = render_score_ir_svg(doc, view="notes")
+    head_w = _glyph_width("noteheadWhole")
+    head_rx = _half_width("noteheadWhole")
+
+    def _g4(voice: str, measure: int, *, shared: bool | None = None) -> list[tuple[float, float]]:
+        out: list[tuple[float, float]] = []
+        for m in re.finditer(rf'<g class="note[^"]*" data-voice="{voice}"[^>]*>', svg):
+            tag = m.group(0)
+            if f'data-measure="{measure}"' not in tag:
+                continue
+            if 'data-step="G"' not in tag or 'data-octave="4"' not in tag:
+                continue
+            has_shared = "data-shared-head" in tag
+            if shared is True and not has_shared:
+                continue
+            if shared is False and has_shared:
+                continue
+            cx = re.search(r'data-cx="([0-9.]+)"', tag)
+            cy = re.search(r'data-cy="([0-9.]+)"', tag)
+            assert cx and cy
+            out.append((float(cx.group(1)), float(cy.group(1))))
+        return out
+
+    for measure in (3, 12):
+        s_notes = _g4("S", measure, shared=False)
+        a_notes = _g4("A", measure, shared=False)
+        assert s_notes and a_notes, f"maat {measure}: tekenende G4-koppen"
+        pairs = [
+            (sx, ax, sy)
+            for sx, sy in s_notes
+            for ax, ay in a_notes
+            if abs(sy - ay) <= 0.6
+        ]
+        assert pairs, f"maat {measure}: geen S/A-paar op dezelfde lijn"
+        sx, ax, _cy = min(pairs, key=lambda p: abs(p[0] - p[1]))
+        sep = abs(sx - ax)
+        assert sep >= head_w - 0.5, f"maat {measure}: sep={sep:.2f} < kopbreedte {head_w:.2f}"
+        # Stip van de rechter (gestippelde) kop blijft rechts van de linker kop.
+        left_cx, right_cx = (sx, ax) if sx <= ax else (ax, sx)
+        left_right_edge = left_cx + head_rx
+        first_dot_cx = right_cx + _half_width("noteheadHalf") + UNISON_DOT_PAD
+        assert first_dot_cx - 2.0 >= left_right_edge, (
+            f"maat {measure}: stip overlapt linker kop "
+            f"(dot={first_dot_cx:.1f}, left_edge={left_right_edge:.1f})"
+        )
+
+    # Gelijke waarde → gedeelde kop (A onderdrukt), zelfde centrum.
+    shared_a = _g4("A", 12, shared=True)
+    assert shared_a, "maat 12: verwacht minstens één gedeelde A-kop"
+    s_all = _g4("S", 12, shared=False)
+    matched = False
+    for ax, ay in shared_a:
+        for sx, sy in s_all:
+            if abs(sy - ay) <= 0.6 and abs(sx - ax) <= 0.6:
+                matched = True
+                break
+    assert matched, "gedeelde A-kop deelt centrum met S"

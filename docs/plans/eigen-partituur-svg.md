@@ -163,17 +163,17 @@ een slotstreep blijven lijnen.
 
 ### 3.3 Recite, melisma, strepen
 
-| Id                                                 | Keuze                                                                                                 | Spike                                                                      | Fase |
-| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- | ---- |
-| Checklist S8, leesbaarheid R2–R6                   | Lange recite: randnoten, stokloze `\|\|O\|\|`, overige middenlettergrepen alleen als tekst            | ja op de twee alleluia's                                                   | 2    |
-| Checklist S8                                       | Geen breve als niet élke klinkende stem de recite deelt                                               | niet apart getest                                                          | 2    |
-| Checklist S9, S16, leesbaarheid M6, M9, M10        | Enkele streep, dubbele streep, slotstreep, herhaling met puntjes, geen lege maat vóór `\|:`           | litanie: enkel, herhaling, dubbel                                          | 2    |
-| Checklist S13, leesbaarheid L4, leesbaarheid S2–S4 | Lyric op de eerste noot, extender ná die lettergreep, slur alleen over de noten die van toon wisselen; gevulde boog (spits, midden ~0,2 sp), vrij van kop/stok/tussenstokken; tie dichter bij de kop dan de melismaboog | gevulde boog + stokvrij + tie-scheiding; extender aanwezig | 2    |
-| Leesbaarheid R4                                    | Geen extender en geen fraseslur onder de recite                                                       | ja (geen extender gezet)                                                   | 2    |
-| Leesbaarheid R7                                    | Same-pitch melisma al compact in Score-IR, inclusief stip                                             | de schilder tekent de noot die de IR geeft                                 | 2    |
-| Leesbaarheid L3                                    | Koppelteken tussen lettergrepen is geen melisma                                                       | ja, waar Score-IR `begin`/`middle`/`end` zet                               | 2    |
-| Checklist S10, leesbaarheid M1                     | Maatnummer bij de eerste maat van elk systeem                                                         | nee                                                                        | 2    |
-| Leesbaarheid M3, schermeis O4                      | Geen maatsoort op het blad                                                                            | ja (niet gezet)                                                            | 2    |
+| Id                                                 | Keuze                                                                                                                                                                                                                   | Spike                                                                      | Fase |
+| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- | ---- |
+| Checklist S8, leesbaarheid R2–R6                   | Lange recite: randnoten, stokloze `\|\|O\|\|`, overige middenlettergrepen alleen als tekst                                                                                                                              | ja op de twee alleluia's                                                   | 2    |
+| Checklist S8                                       | Geen breve als niet élke klinkende stem de recite deelt                                                                                                                                                                 | niet apart getest                                                          | 2    |
+| Checklist S9, S16, leesbaarheid M6, M9, M10        | Enkele streep, dubbele streep, slotstreep, herhaling met puntjes, geen lege maat vóór `\|:`                                                                                                                             | litanie: enkel, herhaling, dubbel                                          | 2    |
+| Checklist S13, leesbaarheid L4, leesbaarheid S2–S4 | Lyric op de eerste noot, extender ná die lettergreep, slur alleen over de noten die van toon wisselen; gevulde boog (spits, midden ~0,2 sp), vrij van kop/stok/tussenstokken; tie dichter bij de kop dan de melismaboog | gevulde boog + stokvrij + tie-scheiding; extender aanwezig                 | 2    |
+| Leesbaarheid R4                                    | Geen extender en geen fraseslur onder de recite                                                                                                                                                                         | ja (geen extender gezet)                                                   | 2    |
+| Leesbaarheid R7                                    | Same-pitch melisma al compact in Score-IR, inclusief stip                                                                                                                                                               | de schilder tekent de noot die de IR geeft                                 | 2    |
+| Leesbaarheid L3                                    | Koppelteken tussen lettergrepen is geen melisma                                                                                                                                                                         | ja, waar Score-IR `begin`/`middle`/`end` zet                               | 2    |
+| Checklist S10, leesbaarheid M1                     | Maatnummer bij de eerste maat van elk systeem                                                                                                                                                                           | nee                                                                        | 2    |
+| Leesbaarheid M3, schermeis O4                      | Geen maatsoort op het blad                                                                                                                                                                                              | ja (niet gezet)                                                            | 2    |
 
 De VSA-strepen uit de spike zijn een beeld, geen vervanging van
 checklist S13. In het beeld «noten met VSA» tekent de muzieklaag de
@@ -183,15 +183,15 @@ die VSA-laag. In het beeld «kale VSA» ontbreken de balken. Zie §4.2.
 
 ### 3.4 Cues, systeem, accolade
 
-| Id                                  | Keuze                                                                                          | Spike                                      | Fase |
-| ----------------------------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------ | ---- |
-| Checklist S15, S19, leesbaarheid C1 | `@tekst` boven de gecue-de maat; meer regels als de bron een regeleinde heeft; spaties blijven | litanie: ja, nog grof                      | 2    |
-| Leesbaarheid C6                     | Cue mag de maat iets verbreden; een holle maat met de noten links is slechter                  | deels (maat wordt breder dan de tekst)     | 2    |
-| Checklist S14, S18, leesbaarheid C5 | Accolade alleen aan het begin van een systeem                                                  | ja zolang er één systeem is                | 2    |
-| `@nieuw-systeem`                    | Nieuwe regel. `@tekst` dwingt zelf geen nieuwe regel af (leesbaarheid C2)                      | ja (`newSystem` + E8 `--system-width`)     | 2    |
+| Id                                  | Keuze                                                                                          | Spike                                              | Fase |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------- | -------------------------------------------------- | ---- |
+| Checklist S15, S19, leesbaarheid C1 | `@tekst` boven de gecue-de maat; meer regels als de bron een regeleinde heeft; spaties blijven | litanie: ja, nog grof                              | 2    |
+| Leesbaarheid C6                     | Cue mag de maat iets verbreden; een holle maat met de noten links is slechter                  | deels (maat wordt breder dan de tekst)             | 2    |
+| Checklist S14, S18, leesbaarheid C5 | Accolade alleen aan het begin van een systeem                                                  | ja zolang er één systeem is                        | 2    |
+| `@nieuw-systeem`                    | Nieuwe regel. `@tekst` dwingt zelf geen nieuwe regel af (leesbaarheid C2)                      | ja (`newSystem` + E8 `--system-width`)             | 2    |
 | Schermeis O7                        | Tekst aan een systeemovergang niet afkappen                                                    | deels (afbreken tussen maten; geen mid-lyric-knip) | 2    |
-| Schermeis O8–O9                     | Cue blijft bij de maat; lange cue mag naar één regel als die past                              | nee                                        | 2    |
-| Schermeis O10                       | Noten en lettergrepen in de maat centreren waar dat de leesbaarheid dient                      | nee (tijd-raster)                          | 5    |
+| Schermeis O8–O9                     | Cue blijft bij de maat; lange cue mag naar één regel als die past                              | nee                                                | 2    |
+| Schermeis O10                       | Noten en lettergrepen in de maat centreren waar dat de leesbaarheid dient                      | nee (tijd-raster)                                  | 5    |
 
 ### 3.5 Wat níet op de kale tekening staat
 
@@ -238,7 +238,7 @@ Een stuk met volta of Segno hoort in de proefset vóórdat checklist S20
 | #   | Stand        | Keuze                                                                                                                                                                                                                                                                                                       |
 | --- | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | K1  | gekozen      | Zangtekst en cues in Source Sans 3, gewicht 400. **Verhouding** uit L2/S7 is leidend (letterhoogte ≈ 2,6 × spatium; bij MuseScore-Style 13/12 pt). Eigen schilder: balkstap `SP=12`, letters volgen die ratio (≈ 23/22 pt) — niet star CSS 13 pt naast een grotere nootkop. Een zwaarder gewicht kan later. |
-| K2  | gekozen      | Alle muziektekens als Leland-contouren in het SVG (OFL, `assets/fonts/leland/`). Maatnummers Edwin Italic; tekst Source Sans 3. Geen afhankelijkheid van fonts op de pc.                                                                                                                                  |
+| K2  | gekozen      | Alle muziektekens als Leland-contouren in het SVG (OFL, `assets/fonts/leland/`). Maatnummers Edwin Italic; tekst Source Sans 3. Geen afhankelijkheid van fonts op de pc.                                                                                                                                    |
 | K4  | uitgangspunt | OSMD en MuseScore blijven staan tot fase 4. De site en de afdruk hebben een werkend pad.                                                                                                                                                                                                                    |
 
 ### 4.2 Drie beelden, plus schrift
@@ -310,20 +310,21 @@ hier; samenvatting op [mvsa-svg](../formats/mvsa-svg.md) §Leesbaarheid.
 Soft hyphen blijft L3/K4 (hyphen ≠ melisma); onderstaande E*-regels gaan
 over *plaatsing en maatvulling*.
 
-| Id  | Stand   | Regel                                                                                                                                                                                                                                            |
-| --- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Id  | Stand   | Regel                                                                                                                                                                                                                                                                                                            |
+| --- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | E1  | gekozen | Soft hyphen (`class="hyphen"`) staat **in het midden van de witruimte tussen de glyph-randen** van de twee lettergrepen (niet het midden van de ankerpunten/`x` van de lettergrepen). Als de linker greep een S13-extender heeft: midden tussen **einde van die streep** en de glyph-rand van de volgende greep. |
-| E2  | gekozen | Als een maat breder is dan nodig voor noten+lyrics (bijv. door `@tekst`/cue), **verdelen** noten en bijbehorende lyrics die beschikbare breedte; ze blijven niet links opeengepakt.                                                              |
-| E3  | gekozen | Tussen maatstreep en eerste/laatste noot+lyric zit altijd zichtbare witruimte. Geen lettergreep of nootkop «tegen» de streep.                                                                                                                    |
-| E4  | gekozen | Systemen op één plaat hebben dezelfde regelbreedte (inhoudbreedte van het blad), **inclusief het laatste** (S7/L5 `lastSystemFill`).                                                                                                           |
-| E5  | gekozen | Voortekening (kruisen/mollen) staat **gecentreerd** tussen de rechterrand van de sleutel en de (al dan niet getekende) eerste maatstreep van het systeem. Altijd witruimte sleutel↔setje en setje↔maatstreep; genoeg ruimte voor het hele setje. |
-| E6  | gekozen | Als een maat genoeg breedte heeft: witruimte maatstreep↔noot ≈ **helft** van de afstand tussen twee opeenvolgende noten (zelfde aan begin en eind van de maat).                                                                                  |
-| E7  | gekozen | `@tekst` (cue) boven de balk: de **baseline** van de onderste regel ligt op de denkbeeldige 6e balklijn (één spatium boven de bovenste zichtbare lijn).                                                                                          |
-| E8  | gekozen | Systeemafbreuk alleen **tussen complete maten**. Geen knip midden in een maat. Past een maat niet meer op de regel, dan begint die maat op het volgende systeem; is die ene maat breder dan `--system-width`, dan is dat systeem zo breed als die maat. |
-| E9  | gekozen | Een mol of kruis vóór een noot mag dicht op de eigen nootkop; tussen de **voorafgaande** noot en dat teken blijft zichtbare witruimte (zelfde idee als E5 voor het setje aan systeembegin). |
-| E10 | gekozen | Opeenvolgende lettergrepen houden zichtbare witruimte tussen hun **glyph-randen** (`LYRIC_GAP`), ook ná E6. Gelijke nootverdeling mag tekst niet aan elkaar plakken (mscz-leesbaarheid reviewpunt 2 / P3a; zelfde eis als MuseScore-SVG-nabewerking). |
+| E2  | gekozen | Als een maat breder is dan nodig voor noten+lyrics (bijv. door `@tekst`/cue), **verdelen** noten en bijbehorende lyrics die beschikbare breedte; ze blijven niet links opeengepakt.                                                                                                                              |
+| E3  | gekozen | Tussen maatstreep en eerste/laatste noot+lyric zit altijd zichtbare witruimte. Geen lettergreep of nootkop «tegen» de streep.                                                                                                                                                                                    |
+| E4  | gekozen | Systemen op één plaat hebben dezelfde regelbreedte (inhoudbreedte van het blad), **inclusief het laatste** (S7/L5 `lastSystemFill`).                                                                                                                                                                             |
+| E5  | gekozen | Voortekening (kruisen/mollen) staat **gecentreerd** tussen de rechterrand van de sleutel en de (al dan niet getekende) eerste maatstreep van het systeem. Altijd witruimte sleutel↔setje en setje↔maatstreep; genoeg ruimte voor het hele setje.                                                                 |
+| E6  | gekozen | Als een maat genoeg breedte heeft: witruimte maatstreep↔noot ≈ **helft** van de afstand tussen twee opeenvolgende noten (zelfde aan begin en eind van de maat).                                                                                                                                                  |
+| E7  | gekozen | `@tekst` (cue) boven de balk: de **baseline** van de onderste regel ligt op de denkbeeldige 6e balklijn (één spatium boven de bovenste zichtbare lijn).                                                                                                                                                          |
+| E8  | gekozen | Systeemafbreuk alleen **tussen complete maten**. Geen knip midden in een maat. Past een maat niet meer op de regel, dan begint die maat op het volgende systeem; is die ene maat breder dan `--system-width`, dan is dat systeem zo breed als die maat.                                                          |
+| E9  | gekozen | Een mol of kruis vóór een noot mag dicht op de eigen nootkop; tussen de **voorafgaande** noot en dat teken blijft zichtbare witruimte (zelfde idee als E5 voor het setje aan systeembegin).                                                                                                                      |
+| E10 | gekozen | Opeenvolgende lettergrepen houden zichtbare witruimte tussen hun **glyph-randen** (`LYRIC_GAP`), ook ná E6. Gelijke nootverdeling mag tekst niet aan elkaar plakken (mscz-leesbaarheid reviewpunt 2 / P3a; zelfde eis als MuseScore-SVG-nabewerking).                                                            |
+| E11 | gekozen | Unisono op één balk: **gedeelde kop** alleen bij gelijke kopvorm én stippen (zelfde notenwaarde-optiek). Bij verschillende notenwaarde staan de koppen (vrijwel) volledig naast elkaar; stippen blijven vrij zichtbaar; de kolom is breed genoeg voor offset + stip.                                             |
 
-E1–E10 zijn geïmplementeerd in `eigen_svg`.
+E1–E11 zijn geïmplementeerd in `eigen_svg`.
 
 ---
 
@@ -338,18 +339,18 @@ hub nu beschrijft, komt er één zin bij de bestaande regel, in dezelfde
 wijziging als de code. Voorbeelden die zo'n zin kunnen worden, en niet
 eerder:
 
-| Onderwerp               | Waarom een zin, geen nieuwe checklist                                                                                                                                       |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Spacer van checklist S8 | De schilder zet geen nootkop. OSMD heeft daar een marker plus een adapter voor nodig (`notehead none`). Die adapter is een OSMD-oplossing, geen eigenschap van de partituur |
-| Extender en VSA         | Twee lagen in het beeld «VSA met noten». De extender hoort bij checklist S13. De strepen horen bij het beeld uit §4.2, niet bij een aparte checklist.                       |
-| Maatstreep              | Lijn plus, bij herhaling, twee Leland-`repeatDot`. Geen aparte glyph-norm                                                                                                   |
+| Onderwerp               | Waarom een zin, geen nieuwe checklist                                                                                                                                                              |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Spacer van checklist S8 | De schilder zet geen nootkop. OSMD heeft daar een marker plus een adapter voor nodig (`notehead none`). Die adapter is een OSMD-oplossing, geen eigenschap van de partituur                        |
+| Extender en VSA         | Twee lagen in het beeld «VSA met noten». De extender hoort bij checklist S13. De strepen horen bij het beeld uit §4.2, niet bij een aparte checklist.                                              |
+| Maatstreep              | Lijn plus, bij herhaling, twee Leland-`repeatDot`. Geen aparte glyph-norm                                                                                                                          |
 | Systeemhaak             | Rechte Leland-bracket (verticale balk + `bracketTop`/`bracketBottom`) + beginmaatstreep 0,18 sp; alleen aan systeembegin (S18). Maatnummer (S10) Edwin Italic, links op x=0, baseline yTop-1,90 sp |
-| Soft hyphen-plaatsing   | L3/K4 = welk streepje; **E1** (§4.3) = waar het staat (glyph-randen; na extender: streep-einde ↔ volgende greep)                                                             |
-| Maatvulling / systemen  | **E2–E4**, **E8** (§4.3): verdeling over maatbreedte, witruimte bij strepen, gelijke systeembreedte (≥ `--system-width`), afbreken alleen tussen complete maten             |
-| Voortekening            | **E5** (§4.3) systeembegin; **E9** (§4.3) mol/kruis vóór een noot met wit t.o.v. de vorige noot                                                                              |
-| Zijpad vs nootafstand   | **E6** (§4.3): maatstreep↔noot ≈ ½ noot↔noot bij voldoende maatbreedte                                                                                                      |
-| Cue-hoogte              | **E7** (§4.3): baseline onderste `@tekst`-regel = denkbeeldige 6e balklijn                                                                                                  |
-| Lettergreep-afstand     | mscz-leesbaarheid reviewpunt 2 / P3a; eigen: **E10** (§4.3) na E6 — geen aanelkaarplakken van lyric-glyphs                                                                  |
+| Soft hyphen-plaatsing   | L3/K4 = welk streepje; **E1** (§4.3) = waar het staat (glyph-randen; na extender: streep-einde ↔ volgende greep)                                                                                   |
+| Maatvulling / systemen  | **E2–E4**, **E8** (§4.3): verdeling over maatbreedte, witruimte bij strepen, gelijke systeembreedte (≥ `--system-width`), afbreken alleen tussen complete maten                                    |
+| Voortekening            | **E5** (§4.3) systeembegin; **E9** (§4.3) mol/kruis vóór een noot met wit t.o.v. de vorige noot                                                                                                    |
+| Zijpad vs nootafstand   | **E6** (§4.3): maatstreep↔noot ≈ ½ noot↔noot bij voldoende maatbreedte                                                                                                                             |
+| Cue-hoogte              | **E7** (§4.3): baseline onderste `@tekst`-regel = denkbeeldige 6e balklijn                                                                                                                         |
+| Lettergreep-afstand     | mscz-leesbaarheid reviewpunt 2 / P3a; eigen: **E10** (§4.3) na E6 — geen aanelkaarplakken van lyric-glyphs                                                                                         |
 
 Niet doen in de contract-hubs zolang fase 4 geen besluit is:
 
@@ -555,13 +556,13 @@ noten, geen tweede partituur.
 
 ### Code
 
-| Onderdeel         | Nu                                                                        | Later                                              |
-| ---------         | --                                                                        | -----                                              |
-| Schilder          | `src/vsa/eigen_svg.py` (`render_score_ir_svg`, `mvsa svg --engine eigen`) | Blijft één codepad voor de drie beelden            |
-| Leland-contouren  | `src/vsa/bravura_glyphs.py` + `assets/fonts/leland/` (OFL)                | Contouren in SVG; OTF alleen als extractiebron     |
-| Source Sans 3     | `scripts/osmd-svg/fonts/*.woff2`                                          | Hergebruiken. Geen tweede kopie van het lettertype |
-| OSMD-adapter S8   | `scripts/osmd-svg/`                                                       | Blijft zolang OSMD het scherm is                   |
-| MuseScore Style   | `vsa.mscz_partituur`                                                      | Blijft het afdruk- en bewerkpad                    |
+| Onderdeel        | Nu                                                                        | Later                                              |
+| ---------        | --                                                                        | -----                                              |
+| Schilder         | `src/vsa/eigen_svg.py` (`render_score_ir_svg`, `mvsa svg --engine eigen`) | Blijft één codepad voor de drie beelden            |
+| Leland-contouren | `src/vsa/bravura_glyphs.py` + `assets/fonts/leland/` (OFL)                | Contouren in SVG; OTF alleen als extractiebron     |
+| Source Sans 3    | `scripts/osmd-svg/fonts/*.woff2`                                          | Hergebruiken. Geen tweede kopie van het lettertype |
+| OSMD-adapter S8  | `scripts/osmd-svg/`                                                       | Blijft zolang OSMD het scherm is                   |
+| MuseScore Style  | `vsa.mscz_partituur`                                                      | Blijft het afdruk- en bewerkpad                    |
 
 De schilder houdt één codepad. Scherm, latere afdruk en CoriB delen
 die schilder. Een aparte «mooie» en «snelle» variant is precies de

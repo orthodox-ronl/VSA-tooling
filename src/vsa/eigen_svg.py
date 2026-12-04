@@ -56,8 +56,9 @@ LYRIC_BELOW_TREBLE = 52.0
 BASS_BELOW_LYRIC = 44.0
 SYSTEM_BOTTOM_PAD = 12.0
 NOTE_HALF = 6.0
-# Unisono op één balk: koppen naast elkaar (stok-omhoog iets links).
-UNISON_DX = NOTE_HALF * 1.75
+# Unisono met verschillende kopvorm: centra ≈ één kopbreedte uit elkaar
+# («vrijwel volledig naast elkaar»); extra ruimte als de linker stippen heeft.
+UNISON_DOT_PAD = 7.0
 # E9: mol/kruis dicht op eigen kop; wel wit tussen vorige noot en het teken.
 ACCIDENTAL_HEAD_GAP = 3.0
 ACCIDENTAL_PREV_GAP = 8.0
@@ -672,6 +673,8 @@ def _ensure_lyric_clearance(
 def _content_right(voices: dict[str, list[Ev]], lyrics: list[dict[str, Any]], x_at: dict[float, float]) -> float:
     """Rechter inkt-rand van noten/lyrics (zonder E3-``BAR_PAD``)."""
     right = max(x_at.values(), default=0.0) + NOTE_HALF
+    for t, cx in x_at.items():
+        right = max(right, cx + _column_hang(voices, lyrics, t))
     for evs in voices.values():
         for ev in evs:
             cx = x_at.get(ev.start)
@@ -775,13 +778,35 @@ def _column_hang(
     lyrics: list[dict[str, Any]],
     t: float,
 ) -> float:
-    """Halve breedte van noot (+ lettergreep) in deze kolom — voor E3-rand."""
+    """Halve breedte van noot (+ lettergreep / unisono-offset) — voor E3-rand."""
     starters = [ev for evs in voices.values() for ev in evs if abs(ev.start - t) < 1e-9]
     hangs = [NOTE_HALF]
     for ev in starters:
         lyric_w = _lyric_width(ev, lyrics)
         if lyric_w > 0.0:
             hangs.append(lyric_w / 2.0)
+        hangs.append(_half_width(_head_name(ev)))
+        if _dots(ev.elm) > 0:
+            hangs.append(
+                _half_width(_head_name(ev))
+                + UNISON_DOT_PAD
+                + _glyph_width("augmentationDot")
+            )
+    spread = _unison_spread_at(voices, t)
+    if spread > 0.0:
+        # Uiterste kop op ±sep/2; stip rechts van die kop (zelfde pad als
+        # _draw_note: cx + rx + UNISON_DOT_PAD), zodat de kolom breed genoeg is.
+        head_rx = max(
+            _half_width("noteheadWhole"),
+            _half_width("noteheadHalf"),
+            _half_width("noteheadBlack"),
+        )
+        hangs.append(
+            spread / 2.0
+            + head_rx
+            + UNISON_DOT_PAD
+            + _glyph_width("augmentationDot") / 2.0
+        )
     return max(hangs)
 
 
@@ -1392,6 +1417,7 @@ def _render_system(
                         accidental=visible.get(key),
                         draw_stem=False,
                         draw_head=key not in suppress_head,
+                        measure_number=measure_i + 1,
                     )
             tips, stem_top = _draw_stems_and_beams(svg, voices, note_centers, lyric_y)
             slur_top = _draw_slurs(
@@ -1514,14 +1540,17 @@ def _draw_note(
     accidental: str | None = None,
     draw_stem: bool = True,
     draw_head: bool = True,
+    measure_number: int | None = None,
 ) -> None:
     kind = "spacer" if ev.spacer else "breve" if ev.breve else "whole" if _whole(ev.elm) else "note"
     stem_dir = "up" if ev.voice in _STEM_UP else "down"
     svg.add(
         f'<g class="note voice-{ev.voice} {kind}" data-voice="{ev.voice}" '
         f'data-kind="{kind}" data-index="{ev.index}" '
+        + (f'data-measure="{measure_number}" ' if measure_number is not None else "")
         + (
-            f'data-step="{ev.step}" data-octave="{ev.octave}" data-cy="{cy:.1f}" '
+            f'data-step="{ev.step}" data-octave="{ev.octave}" '
+            f'data-cx="{cx:.1f}" data-cy="{cy:.1f}" '
             if ev.step is not None and ev.octave is not None
             else ""
         )
@@ -2001,11 +2030,55 @@ def _unison_heads_compatible(a: Ev, b: Ev) -> bool:
     return _head_name(a) == _head_name(b) and _dots(a.elm) == _dots(b.elm)
 
 
+def _unison_center_separation(left: Ev, right: Ev) -> float:
+    """Afstand tussen kopcentra bij offset-unisono (E11).
+
+    Koppen (vrijwel) volledig naast elkaar; als de linker stippen heeft,
+    extra wit zodat die stippen vrij blijven naast de rechter kop.
+    """
+    width = max(_glyph_width(_head_name(left)), _glyph_width(_head_name(right)))
+    sep = width
+    if _dots(left.elm) > 0:
+        sep += UNISON_DOT_PAD + _glyph_width("augmentationDot")
+    return sep
+
+
+def _unison_spread_at(voices: dict[str, list[Ev]], t: float) -> float:
+    """Maximale centrum-scheiding voor offset-unisono op dit starttijdstip."""
+    order = {"S": 0, "A": 1, "T": 0, "B": 1}
+    best = 0.0
+    for staff in ("treble", "bass"):
+        pitched = [
+            ev
+            for letter, evs in voices.items()
+            for ev in evs
+            if _STAFF_OF.get(letter) == staff
+            and abs(ev.start - t) < 1e-9
+            and not ev.rest
+            and not ev.spacer
+            and ev.step is not None
+            and ev.octave is not None
+        ]
+        by_pitch: dict[tuple[str, int, float], list[Ev]] = {}
+        for ev in pitched:
+            key = (ev.step, ev.octave, round(float(ev.alter or 0.0), 4))
+            by_pitch.setdefault(key, []).append(ev)
+        for group in by_pitch.values():
+            if len(group) < 2:
+                continue
+            group.sort(key=lambda e: (order.get(e.voice, 9), e.index))
+            left, right = group[0], group[1]
+            if _unison_heads_compatible(left, right):
+                continue
+            best = max(best, _unison_center_separation(left, right))
+    return best
+
+
 def _resolve_unison_noteheads(
     voices: dict[str, list[Ev]],
     note_centers: dict[tuple[str, int], tuple[float, float]],
 ) -> set[tuple[str, int]]:
-    """Unisono: gedeelde kop (M6) of naast elkaar zonder overlap.
+    """Unisono: gedeelde kop (M6) of naast elkaar zonder overlap (E11).
 
     Geeft de sleutels terug waarvan de kop (en stippen) onderdrukt worden
     omdat de partner de gedeelde kop tekent.
@@ -2037,8 +2110,16 @@ def _resolve_unison_noteheads(
             suppress_head.add(keys[1])
             continue
         n = len(keys)
+        if (
+            n == 2
+            and evs[0] is not None
+            and evs[1] is not None
+        ):
+            sep = _unison_center_separation(evs[0], evs[1])
+        else:
+            sep = _glyph_width("noteheadBlack")
         for i, key in enumerate(keys):
-            dx = (i - (n - 1) / 2.0) * UNISON_DX
+            dx = (i - (n - 1) / 2.0) * sep
             cx, cy = note_centers[key]
             note_centers[key] = (cx + dx, cy)
     return suppress_head
