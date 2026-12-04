@@ -2203,9 +2203,9 @@ def _draw_stems_and_beams(
     voices: dict[str, list[Ev]],
     centers: dict[tuple[str, int], tuple[float, float]],
     lyric_y: float,
-) -> tuple[dict[tuple[str, int], float], float]:
-    """Stokken, balken en vlaggen. Geeft de stokpunt per noot en de hoogste inkt."""
-    tips: dict[tuple[str, int], float] = {}
+) -> tuple[dict[tuple[str, int], tuple[float, float]], float]:
+    """Stokken, balken en vlaggen. Geeft stokuiteinde ``(x, y)`` per noot + ink-top."""
+    tips: dict[tuple[str, int], tuple[float, float]] = {}
     ink_top = 10_000.0
     for letter, evs in voices.items():
         drawable = [
@@ -2229,7 +2229,7 @@ def _draw_stems_and_beams(
             y2 = _stem_end(cy, letter, lyric_y)
             _draw_stem_line(svg, ev, x, cy, y2)
             _draw_flag(svg, ev, x, y2)
-            tips[(letter, ev.index)] = y2
+            tips[(letter, ev.index)] = (x, y2)
             ink_top = min(ink_top, y2, cy)
         for group in groups:
             xs: list[float] = []
@@ -2255,7 +2255,7 @@ def _draw_stems_and_beams(
             for ev, x, cy in zip(group, xs, cys):
                 tip = beam_y(x)
                 _draw_stem_line(svg, ev, x, cy, tip)
-                tips[(letter, ev.index)] = tip
+                tips[(letter, ev.index)] = (x, tip)
                 ink_top = min(ink_top, tip)
             _beam_segments(svg, group, xs, beam_y, level=1, shift=0.0, voice=letter)
             if any(_short_level(ev) >= 2 for ev in group):
@@ -2312,19 +2312,21 @@ BOW_HEIGHT_MIN_SP = 0.35
 BOW_HEIGHT_MAX_SP = 1.25
 BOW_HEIGHT_CLEAR_MAX_SP = 4.0  # mag hoger om tussenstokken te ontwijken
 BOW_HEIGHT_PER_SPAN = 0.18
-SLUR_TIP_CLEAR_SP = 0.40  # voorbij stokpunt, vrij van stok/kop
-TIE_FROM_HEAD_SP = 0.28  # dichter bij de kop dan de melismaboog
+# O18: slur aan stokzijde — wit voorbij stokuiteinde; hele noot → midden kop.
+SLUR_TIP_CLEAR_SP = 0.40
+SLUR_HEAD_MID_SP = 0.50
+TIE_FROM_HEAD_SP = 0.28  # dichter bij de kop dan de melismaboog (ties ≠ O18)
 
 
 def _slur_anchor(
     letter: str,
     index: int,
     centers: dict[tuple[str, int], tuple[float, float]],
-    tips: dict[tuple[str, int], float],
+    tips: dict[tuple[str, int], tuple[float, float]],
     *,
     up: bool,
 ) -> tuple[float, float] | None:
-    """Einde dicht bij de noot, net voorbij de stok (vrij van kop/stok)."""
+    """O18: begin/eind op stokuiteinde + wit; zonder stok op midden van de kop."""
     center = centers.get((letter, index))
     if center is None:
         return None
@@ -2332,9 +2334,11 @@ def _slur_anchor(
     tip = tips.get((letter, index))
     clear = SLUR_TIP_CLEAR_SP * SP
     if tip is None:
-        # Geen stok (hele/breve): verder van de kop dan een tie.
-        return cx, cy - (0.85 * SP) if up else cy + (0.85 * SP)
-    return cx, tip - clear if up else tip + clear
+        # Hele noot / kopzijde: midden van de kop (niet ver buiten, geen tie-afstand).
+        mid = SLUR_HEAD_MID_SP * SP
+        return cx, cy - mid if up else cy + mid
+    tip_x, tip_y = tip
+    return tip_x, tip_y - clear if up else tip_y + clear
 
 
 def _bow_height_clearing_obstacles(
@@ -2428,16 +2432,16 @@ def _slur_obstacles(
     letter: str,
     indices: list[int],
     centers: dict[tuple[str, int], tuple[float, float]],
-    tips: dict[tuple[str, int], float],
+    tips: dict[tuple[str, int], tuple[float, float]],
 ) -> list[tuple[float, float]]:
-    """Stokpunten (of koppen zonder stok) onder de melismaboog."""
+    """Stokuiteinden (of kopcentra zonder stok) onder de melismaboog."""
     out: list[tuple[float, float]] = []
     for index in indices:
         center = centers.get((letter, index))
         if center is None:
             continue
         tip = tips.get((letter, index))
-        out.append((center[0], tip if tip is not None else center[1]))
+        out.append(tip if tip is not None else (center[0], center[1]))
     return out
 
 
@@ -2445,11 +2449,11 @@ def _draw_slurs(
     svg: _Svg,
     voices: dict[str, list[Ev]],
     centers: dict[tuple[str, int], tuple[float, float]],
-    tips: dict[tuple[str, int], float],
+    tips: dict[tuple[str, int], tuple[float, float]],
     *,
     slur_voices: frozenset[str] | None = None,
 ) -> float:
-    """Melismaboog (S13/L4/S2): gevulde boog van eerste naar laatste noot."""
+    """Melismaboog (S13/L4/S2 + O18): gevulde boog, ankers op stokzijde."""
     ink_top = 10_000.0
     allowed = slur_voices if slur_voices is not None else frozenset({"S", "A", "T", "B"})
     for letter, evs in voices.items():
@@ -2508,13 +2512,13 @@ def _draw_ties(
     svg: _Svg,
     voices: dict[str, list[Ev]],
     centers: dict[tuple[str, int], tuple[float, float]],
-    tips: dict[tuple[str, int], float],
+    tips: dict[tuple[str, int], tuple[float, float]],
 ) -> float:
     """S13/M5a: same-pitch hold als tie (geen melisma-slur).
 
-    Ankers op de nootkoppen. Blijft vrij van de melismaboog (die bij de stok zit).
+    Ankers op de nootkoppen. O18 wijzigt ties niet.
     """
-    del tips  # stokpunten horen bij slurs, niet bij ties
+    del tips  # stokuiteinden horen bij slurs, niet bij ties
     ink_top = 10_000.0
     for letter, evs in voices.items():
         up = letter in {"S", "T"}

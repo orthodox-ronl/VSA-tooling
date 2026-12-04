@@ -1113,6 +1113,91 @@ def test_s13_slur_clears_intermediate_stem_tips() -> None:
     assert outer_cy <= nums0[3]  # up: kleiner y = hoger
 
 
+def test_o18_slur_at_stem_tip_or_head_mid_ties_unchanged() -> None:
+    """O18: slur op stokuiteinde + wit; hele noot op midden kop; ties ongemoeid."""
+    from vsa.eigen_svg import (
+        SLUR_HEAD_MID_SP,
+        SLUR_TIP_CLEAR_SP,
+        TIE_FROM_HEAD_SP,
+        _slur_anchor,
+        _tie_anchor,
+    )
+
+    # Stok: anker = tip + clear, op stok-x (niet op kopcentrum).
+    centers = {("S", 0): (100.0, 200.0), ("S", 1): (180.0, 188.0)}
+    tips = {("S", 0): (108.0, 164.0), ("S", 1): (188.0, 152.0)}
+    a = _slur_anchor("S", 0, centers, tips, up=True)
+    b = _slur_anchor("S", 1, centers, tips, up=True)
+    assert a is not None and b is not None
+    assert abs(a[0] - 108.0) <= 0.05
+    assert abs(a[1] - (164.0 - SLUR_TIP_CLEAR_SP * SP)) <= 0.05
+    assert abs(b[0] - 188.0) <= 0.05
+    assert abs(b[1] - (152.0 - SLUR_TIP_CLEAR_SP * SP)) <= 0.05
+
+    # Geen stok: midden van de kop.
+    head = _slur_anchor("S", 0, centers, {}, up=True)
+    assert head is not None
+    assert abs(head[0] - 100.0) <= 0.05
+    assert abs(head[1] - (200.0 - SLUR_HEAD_MID_SP * SP)) <= 0.05
+
+    # Tie blijft dichter bij de kop dan slur-stok-/kop-ankers.
+    tie = _tie_anchor("S", 0, centers, start=True, up=True)
+    assert tie is not None
+    assert TIE_FROM_HEAD_SP < SLUR_TIP_CLEAR_SP
+    assert TIE_FROM_HEAD_SP < SLUR_HEAD_MID_SP
+    assert abs(200.0 - tie[1]) <= TIE_FROM_HEAD_SP * SP + 0.05
+
+    # SVG: slur-einden liggen bij S-stokuiteinden (zestienden-melisma).
+    text = """\
+@do F4
+@mode major
+@sectie x
+L: c..&..&..&.. ||
+S: sol&la&si&do ||
+A: sol&la&si&do ||
+T: sol&la&si&do ||
+B: sol&la&si&do ||
+"""
+    svg = render_score_ir_svg(
+        export_mvsa_to_score_ir(text, title="o18-slur"),
+        view="notes",
+        system_width=None,
+    )
+    slur = re.search(
+        r'class="melisma-slur" data-voice="S"[^>]*'
+        r'd="M(-?[0-9.]+),(-?[0-9.]+) Q[^ ]+ (-?[0-9.]+),(-?[0-9.]+) Q',
+        svg,
+    )
+    assert slur
+    x1, y1, x2, y2 = (float(slur.group(i)) for i in range(1, 5))
+    stems = [
+        (float(x), float(y1_), float(y2_))
+        for x, y1_, y2_ in re.findall(
+            r'class="stem stem-up voice-S"[^>]*'
+            r'x1="(-?[0-9.]+)"[^>]*y1="(-?[0-9.]+)"[^>]*y2="(-?[0-9.]+)"',
+            svg,
+        )
+    ]
+    assert len(stems) >= 2
+    # Melisma indices 0..3: stokken met data-index 0 en 3.
+    by_idx = {
+        int(i): (float(x), float(y1_), float(y2_))
+        for i, x, y1_, y2_ in re.findall(
+            r'class="stem stem-up voice-S"[^>]*data-index="(\d+)"[^>]*'
+            r'x1="(-?[0-9.]+)"[^>]*y1="(-?[0-9.]+)"[^>]*y2="(-?[0-9.]+)"',
+            svg,
+        )
+    }
+    assert 0 in by_idx and 3 in by_idx
+    first, last = by_idx[0], by_idx[3]
+    tip1 = min(first[1], first[2])
+    tip2 = min(last[1], last[2])
+    assert abs(x1 - first[0]) <= 1.0
+    assert abs(x2 - last[0]) <= 1.0
+    assert abs(y1 - (tip1 - SLUR_TIP_CLEAR_SP * SP)) <= 1.5
+    assert abs(y2 - (tip2 - SLUR_TIP_CLEAR_SP * SP)) <= 1.5
+
+
 def test_alleluia_toon8_has_hyphens_lu_i_a() -> None:
     """L-regel: soft hyphens tussen lu–i–a (L3); schilder toont streepjes."""
     svg = render_score_ir_svg(_doc(ALLELUIA), view="notes", system_width=None)

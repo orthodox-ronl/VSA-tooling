@@ -69,8 +69,10 @@ inkt ≈ ½ nootafstand (O3-vloer); ook na uitrekken (O4); regelafbreuk op
 `--system-width` (default 1200) of `@nieuw-systeem` (O8);
 binnen elk segment tot `@nieuw-systeem` dichtheidsbalans (**O16**: min.
 één-maat-systemen, daarna gelijke vulgraad); **O17**: vaste spleet
-voortekening→eerste noot (rekt niet mee bij surplus); gepland **O18–O19**
-(slurs stokzijde; koppel vs verleng in woord) —
+voortekening→eerste noot (rekt niet mee bij surplus); **O18**: slurs op
+stokuiteinde (+ wit) of midden kop, ties ongemoeid; gepland **O19**
+(koppel vs verleng in woord) —
+
 
 
 [eigen-partituur-svg §4.3](../plans/eigen-partituur-svg.md).
@@ -88,8 +90,9 @@ Slotstreep dun+dik aan het eind (S9). Overbindingen volgen Score-IR
 `tieStart`/`tieStop` inclusief ketens (S1). Unisono (O11/M6): gedeelde kop alleen bij gelijke kopvorm+stippen;
 anders koppen (vrijwel) volledig naast elkaar, stip vrij, kolom breed
 genoeg. Melisma-slur en tie: gevulde boog, spits, midden
-~0,2 sp (S13/L4/S2); slur tilt tot tussenstokken vrij blijven; tie dichter
-bij de kop zodat ze elkaar niet raken.
+~0,2 sp (S13/L4/S2); slur op stokuiteinde + wit of midden kop (**O18**),
+tilt tot tussenstokken vrij blijven; tie dichter bij de kop (O18 wijzigt
+ties niet).
 
 ## Herkomst
 
