@@ -153,15 +153,14 @@ op de pc van de beheerder staat. Anders valt de zangtekst terug op
 een ander gezicht, zoals bij MuseScore gebeurt wanneer Source Sans 3
 niet geïnstalleerd is (schermeis O6).
 
-Notenkoppen, sleutels, voortekens, de accolade en de herhaalpuntjes
-komen uit **Bravura** (SMuFL, eveneens SIL Open Font License).
-Dat zijn contouren in het SVG, geen lettertype dat de kijker moet
-hebben. MuseScore 4 tekent met een ander SMuFL-lettertype (Leland).
-Het verschil in notenkop is klein. Bravura blijft de aanbeveling,
-omdat de spike die contouren al gebruikt en omdat het bestand dan
-geen tweede muzieklettertype nodig heeft.
+Muziektekens (koppen, sleutels, voortekens, vlaggen, punten,
+herhaalpunten, systeemhaak) komen uit **Leland** (SMuFL, SIL OFL;
+`assets/fonts/leland/`). Dat zijn contouren in het SVG, geen font op
+de pc. Maatnummers: **Edwin Italic** (OFL, embedded). Zangtekst: Source
+Sans 3. Voortekens en de systeemhaak gebruiken al Leland-paden; overige
+glyphs migreren van Bravura naar Leland (zelfde staff-space 250).
 Een gewone maatstreep, een dubbele streep en een slotstreep blijven
-lijnen. Daar is geen glyph voor nodig; MuseScore doet dat ook zo.
+lijnen.
 
 ### 3.3 Recite, melisma, strepen
 
@@ -170,7 +169,7 @@ lijnen. Daar is geen glyph voor nodig; MuseScore doet dat ook zo.
 | Checklist S8, leesbaarheid R2–R6                   | Lange recite: randnoten, stokloze `\|\|O\|\|`, overige middenlettergrepen alleen als tekst            | ja op de twee alleluia's                                                   | 2    |
 | Checklist S8                                       | Geen breve als niet élke klinkende stem de recite deelt                                               | niet apart getest                                                          | 2    |
 | Checklist S9, S16, leesbaarheid M6, M9, M10        | Enkele streep, dubbele streep, slotstreep, herhaling met puntjes, geen lege maat vóór `\|:`           | litanie: enkel, herhaling, dubbel                                          | 2    |
-| Checklist S13, leesbaarheid L4, leesbaarheid S2–S4 | Lyric op de eerste noot, extender ná die lettergreep, slur alleen over de noten die van toon wisselen | slur ja; extender nog niet (de spike zette VSA-onderstreping in de plaats) | 2    |
+| Checklist S13, leesbaarheid L4, leesbaarheid S2–S4 | Lyric op de eerste noot, extender ná die lettergreep, slur alleen over de noten die van toon wisselen; gevulde boog (spits, midden ~0,2 sp), vrij van kop/stok; tie dichter bij de kop dan de melismaboog | gevulde boog + tie-scheiding; extender aanwezig | 2    |
 | Leesbaarheid R4                                    | Geen extender en geen fraseslur onder de recite                                                       | ja (geen extender gezet)                                                   | 2    |
 | Leesbaarheid R7                                    | Same-pitch melisma al compact in Score-IR, inclusief stip                                             | de schilder tekent de noot die de IR geeft                                 | 2    |
 | Leesbaarheid L3                                    | Koppelteken tussen lettergrepen is geen melisma                                                       | ja, waar Score-IR `begin`/`middle`/`end` zet                               | 2    |
@@ -240,7 +239,7 @@ Een stuk met volta of Segno hoort in de proefset vóórdat checklist S20
 | #   | Stand        | Keuze                                                                                                                                                                                                                                                                                                       |
 | --- | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | K1  | gekozen      | Zangtekst en cues in Source Sans 3, gewicht 400. **Verhouding** uit L2/S7 is leidend (letterhoogte ≈ 2,6 × spatium; bij MuseScore-Style 13/12 pt). Eigen schilder: balkstap `SP=12`, letters volgen die ratio (≈ 23/22 pt) — niet star CSS 13 pt naast een grotere nootkop. Een zwaarder gewicht kan later. |
-| K2  | aanbeveling  | Notenkoppen, sleutels, voortekens, accolade en herhaalpuntjes als Bravura-contouren. Leland (MuseScore 4) blijft mogelijk, maar vraagt een tweede contourset.                                                                                                                                               |
+| K2  | gekozen      | Alle muziektekens als Leland-contouren in het SVG (OFL, `assets/fonts/leland/`). Maatnummers Edwin Italic; tekst Source Sans 3. Geen afhankelijkheid van fonts op de pc.                                                                                                                                  |
 | K4  | uitgangspunt | OSMD en MuseScore blijven staan tot fase 4. De site en de afdruk hebben een werkend pad.                                                                                                                                                                                                                    |
 
 ### 4.2 Drie beelden, plus schrift
@@ -316,7 +315,7 @@ over *plaatsing en maatvulling*.
 | E1  | gekozen | Soft hyphen (`class="hyphen"`) staat **in het midden van de witruimte tussen de glyph-randen** van de twee lettergrepen (niet het midden van de ankerpunten/`x` van de lettergrepen). Als de linker greep een S13-extender heeft: midden tussen **einde van die streep** en de glyph-rand van de volgende greep. |
 | E2  | gekozen | Als een maat breder is dan nodig voor noten+lyrics (bijv. door `@tekst`/cue), **verdelen** noten en bijbehorende lyrics die beschikbare breedte; ze blijven niet links opeengepakt.                                                              |
 | E3  | gekozen | Tussen maatstreep en eerste/laatste noot+lyric zit altijd zichtbare witruimte. Geen lettergreep of nootkop «tegen» de streep.                                                                                                                    |
-| E4  | gekozen | Systemen op één plaat hebben dezelfde regelbreedte (inhoudbreedte van het blad). Het **laatste** systeem mag korter zijn als de rest van het stuk daar eindigt.                                                                                  |
+| E4  | gekozen | Systemen op één plaat hebben dezelfde regelbreedte (inhoudbreedte van het blad), **inclusief het laatste** (S7/L5 `lastSystemFill`).                                                                                                           |
 | E5  | gekozen | Voortekening (kruisen/mollen) staat **gecentreerd** tussen de rechterrand van de sleutel en de (al dan niet getekende) eerste maatstreep van het systeem. Altijd witruimte sleutel↔setje en setje↔maatstreep; genoeg ruimte voor het hele setje. |
 | E6  | gekozen | Als een maat genoeg breedte heeft: witruimte maatstreep↔noot ≈ **helft** van de afstand tussen twee opeenvolgende noten (zelfde aan begin en eind van de maat).                                                                                  |
 | E7  | gekozen | `@tekst` (cue) boven de balk: de **baseline** van de onderste regel ligt op de denkbeeldige 6e balklijn (één spatium boven de bovenste zichtbare lijn).                                                                                          |
@@ -421,8 +420,9 @@ K1 is gekozen: Source Sans 3, gewicht 400; optische L2-verhouding
 (letterhoogte ≈ 2,6 × spatium), niet star 13 pt naast een willekeurige balkstap.
 Het weergavemodel is gekozen: drie beelden, schrift als aparte as,
 startbeeld in de pagina-Markdown, wissel in de UI (§4.2).
-K2 (Bravura) blijft de aanbeveling. K4 blijft het uitgangspunt.
-Deze fase is daarmee klaar. Fase 2 hoeft niet op een extra ja te wachten.
+K2 is gekozen: Leland voor muziektekens (migratie van rest-glyphs loopt).
+K4 blijft het uitgangspunt. Deze fase is daarmee klaar. Fase 2 hoeft
+niet op een extra ja te wachten.
 
 ### Fase 2 — de schilder dekt de tabel
 
@@ -447,7 +447,9 @@ dat een `.mvsa`-tropaar hetzelfde soort beeld krijgt, zonder notenbalk.
 Die zin is waar voor de proefset in `tests/test_eigen_svg.py`.
 De volta-haak loopt over de maten van het slot, alleen boven de
 sopraan-alt-balk. Achtsten en korter in dezelfde tel krijgen een balk;
-een losse achtste krijgt een vlag. De melismaboog volgt de stokpunten.
+een losse achtste krijgt een vlag. Melisma-slur en tie zijn gevulde
+bogen (spits, midden ~0,2 sp); de slur ankert voorbij de stok, de tie
+dicht bij de kop (S13/L4/S2).
 
 Buiten fase 2: site, `products`, OSMD uitschakelen, A4, cursor.
 

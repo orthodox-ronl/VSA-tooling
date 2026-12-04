@@ -47,6 +47,14 @@ LYRIC_GAP = 10.0 * (LYRIC_PT / 13.0) * 1.25
 MEASURE_GLUE = 4.0
 # E3: zichtbare witruimte tussen maatstreep en eerste/laatste noot of lettergreep.
 BAR_PAD = 14.0
+# Balklijn (S7): 0,11 spatium, zwart.
+STAFF_LINE_WIDTH_SP = 0.11
+# Verticale gaten (S7); ruimte boven/onder lyrics kan meegroeien (stap 4 VSA).
+SYSTEM_GAP = 14.0
+TREBLE_TOP_PAD = 56.0
+LYRIC_BELOW_TREBLE = 52.0
+BASS_BELOW_LYRIC = 44.0
+SYSTEM_BOTTOM_PAD = 12.0
 NOTE_HALF = 6.0
 # Unisono op één balk: koppen naast elkaar (stok-omhoog iets links).
 UNISON_DX = NOTE_HALF * 1.75
@@ -738,6 +746,19 @@ def _bar_tail(style: str) -> float:
     return 0.0
 
 
+def _effective_right_bar_style(
+    measure: dict[str, Any],
+    *,
+    measure_index: int,
+    last_index: int,
+) -> str:
+    """S9: aan het eind van het stuk een slotstreep (dun+dik) i.p.v. enkele streep."""
+    style = str((measure.get("bar") or {}).get("right") or "")
+    if measure_index == last_index and style in {"", "single"}:
+        return "light-heavy"
+    return style
+
+
 def _column_hang(
     voices: dict[str, list[Ev]],
     lyrics: list[dict[str, Any]],
@@ -798,6 +819,42 @@ def _space_note_columns_e6(
     return {t: c_lo + i * step for i, t in enumerate(starts)}
 
 
+def _scale_columns_to_bar(
+    x_at: dict[float, float],
+    *,
+    origin: float,
+    right_bar: float,
+    voices: dict[str, list[Ev]],
+    lyrics: list[dict[str, Any]],
+) -> dict[float, float]:
+    """E2/E6: rek bestaande kolomafstanden evenredig uit tot de maatstreep.
+
+    Behoudt onderlinge verhoudingen (dus E10-lyricgaps uit de natuurlijke
+    packing). Gelijke stappen over alle kolommen zouden brede lettergrepen
+    platdrukken en de maat kunstmatig oprekken — dat vermijden we hier.
+    """
+    if not x_at or right_bar <= origin + 0.5:
+        return x_at
+    starts = sorted(x_at.keys())
+    h0 = _column_hang(voices, lyrics, starts[0])
+    hn = _column_hang(voices, lyrics, starts[-1])
+    c_lo = origin + BAR_PAD + h0
+    c_hi = right_bar - BAR_PAD - hn
+    if c_hi < c_lo + 0.5:
+        return x_at
+    if len(starts) == 1:
+        return {starts[0]: (c_lo + c_hi) / 2.0}
+    x0 = x_at[starts[0]]
+    xn = x_at[starts[-1]]
+    natural = xn - x0
+    target = c_hi - c_lo
+    if natural <= 0.5:
+        step = target / (len(starts) - 1)
+        return {t: c_lo + i * step for i, t in enumerate(starts)}
+    scale = target / natural
+    return {t: c_lo + (x_at[t] - x0) * scale for t in starts}
+
+
 def _repack_measure_columns(
     x_at: dict[float, float],
     *,
@@ -807,24 +864,41 @@ def _repack_measure_columns(
     lyrics: list[dict[str, Any]],
     visible: dict[tuple[str, int], str | None],
 ) -> tuple[dict[float, float], float]:
-    """E6 + E9 + E10; vergroot ``right_bar`` tot de inkt binnen E3-``BAR_PAD`` past.
+    """E9 + E10 op natuurlijke packing; E2/E6 vult alleen surplusbreedte.
 
-    Eén doorgang is niet genoeg: na opschuiven door E10 opnieuw E6-en kan opnieuw
-    overschrijden. Blijf herhalen tot stabiel (of max. pogingen).
+    Geen feedbacklus die de maat opschuift: gelijke E6-stappen over alle
+    kolommen braken eerder E10 en bliezen maten op tot bijna ``system_width``.
     """
     if not x_at:
         return x_at, right_bar
-    for _ in range(8):
-        x_at = _space_note_columns_e6(
-            x_at, left=origin, right=right_bar, voices=voices, lyrics=lyrics
-        )
-        x_at = _apply_accidental_clearance(x_at, voices, visible=visible)
-        x_at = _ensure_lyric_clearance(x_at, voices, lyrics)
-        need = _content_right(voices, lyrics, x_at) + BAR_PAD
-        if need <= right_bar + 1e-6:
-            return x_at, right_bar
-        right_bar = need
-    return x_at, right_bar
+    packed = _apply_accidental_clearance(dict(x_at), voices, visible=visible)
+    packed = _ensure_lyric_clearance(packed, voices, lyrics)
+    need = _content_right(voices, lyrics, packed) + BAR_PAD
+    right_bar = max(right_bar, need)
+    if right_bar <= need + 0.5:
+        return packed, right_bar
+    # Eerst klassieke E6 (gelijke stappen) als E10 daarbinnen past.
+    equal = _space_note_columns_e6(
+        packed, left=origin, right=right_bar, voices=voices, lyrics=lyrics
+    )
+    equal = _apply_accidental_clearance(equal, voices, visible=visible)
+    equal = _ensure_lyric_clearance(equal, voices, lyrics)
+    if _content_right(voices, lyrics, equal) + BAR_PAD <= right_bar + 1e-6:
+        return equal, right_bar
+    # Anders evenredig schalen: behoud lyric-gaps, geen maat-explosie.
+    scaled = _scale_columns_to_bar(
+        packed,
+        origin=origin,
+        right_bar=right_bar,
+        voices=voices,
+        lyrics=lyrics,
+    )
+    scaled = _apply_accidental_clearance(scaled, voices, visible=visible)
+    scaled = _ensure_lyric_clearance(scaled, voices, lyrics)
+    need2 = _content_right(voices, lyrics, scaled) + BAR_PAD
+    if need2 > right_bar + 1e-6:
+        return packed, right_bar
+    return scaled, right_bar
 
 
 def _measure_end(
@@ -968,7 +1042,7 @@ def _render_score_ir_svg(
     chunks: list[str] = []
     width = 240.0
     y = 0.0
-    gap = 22.0
+    gap = SYSTEM_GAP
     show_music = chosen != "vsa"
     groups = _systems(
         list(doc.get("measures") or []),
@@ -976,7 +1050,7 @@ def _render_score_ir_svg(
         show_music=show_music,
         f_major=_f_major(doc),
     )
-    # E4: eerst natuurlijke staff-eindes; niet-laatste systemen rekken tot bladbreedte.
+    # E4/S7/L5: alle systemen (ook de laatste) rekken tot bladbreedte.
     margin = 24.0
     natural: list[tuple[list[tuple[int, dict[str, Any]]], float]] = []
     draw_kw = dict(
@@ -998,28 +1072,24 @@ def _render_score_ir_svg(
         )
         natural.append((group, staff_end))
     # E4: bladbreedte = ruimste natuurlijke systeem; met --system-width minstens die regel.
-    # Na stretch kan E10 een systeem voorbij die breedte duwen → tweede pass gelijk trekken.
     page_end = max((w for _g, w in natural), default=width)
     if system_width is not None:
         page_end = max(page_end, float(system_width))
 
-    def _stretch_target(index: int, natural_end: float, page: float) -> float | None:
-        is_last = index == len(natural) - 1
-        # Laatste systeem mag korter; eerdere systemen gelijk aan bladbreedte.
-        stretch_to = None if (is_last and natural_end < page - 0.5) else page
-        if stretch_to is not None and abs(natural_end - stretch_to) < 0.5:
+    def _stretch_target(natural_end: float, page: float) -> float | None:
+        if abs(natural_end - page) < 0.5:
             return None
-        return stretch_to
+        return page
 
     rendered: list[tuple[float, float, str]] = []
-    for index, (group, natural_end) in enumerate(natural):
+    for group, natural_end in natural:
         staff_end, system_h, body = _render_system(
             doc,
             indexed=group,
             view=chosen,
             vsa_marks=marks,
             vsa_underlines=underlines,
-            target_width=_stretch_target(index, natural_end, page_end),
+            target_width=_stretch_target(natural_end, page_end),
             **draw_kw,
         )
         rendered.append((staff_end, system_h, body))
@@ -1027,14 +1097,14 @@ def _render_score_ir_svg(
     if grown > page_end + 0.5:
         page_end = grown
         rendered = []
-        for index, (group, natural_end) in enumerate(natural):
+        for group, natural_end in natural:
             staff_end, system_h, body = _render_system(
                 doc,
                 indexed=group,
                 view=chosen,
                 vsa_marks=marks,
                 vsa_underlines=underlines,
-                target_width=_stretch_target(index, natural_end, page_end),
+                target_width=_stretch_target(natural_end, page_end),
                 **draw_kw,
             )
             rendered.append((staff_end, system_h, body))
@@ -1064,6 +1134,8 @@ def _stretch_system_to_width(
     natural_end: float,
     target_end: float,
     f_major: bool = False,
+    measure_ids: list[int] | None = None,
+    last_measure_index: int = -1,
 ) -> tuple[
     list[tuple[dict[str, Any], dict[str, list[Ev]], dict[float, float], float, float]],
     float,
@@ -1072,6 +1144,7 @@ def _stretch_system_to_width(
     del content_start
     if target_end <= natural_end + 0.5 or not prepared:
         return prepared, natural_end
+    ids = list(measure_ids or range(len(prepared)))
     extra = target_end - natural_end
     widths = [max(1.0, m_end - origin) for _m, _v, _x, origin, m_end in prepared]
     total_w = sum(widths) or 1.0
@@ -1081,13 +1154,16 @@ def _stretch_system_to_width(
         share = extra * (widths[index] / total_w)
         new_origin = origin + acc
         new_end = m_end + acc + share
-        right_style = str((measure.get("bar") or {}).get("right") or "")
+        right_style = _effective_right_bar_style(
+            measure, measure_index=ids[index], last_index=last_measure_index
+        )
         tail = _bar_tail(right_style)
         right_bar = new_end - tail
         lyrics = list(measure.get("lyrics") or [])
         visible = _measure_visible_accidentals(voices, fifths=(-1 if f_major else 0))
+        shifted = {t: cx + acc for t, cx in x_at.items()}
         new_x_at, fitted_bar = _repack_measure_columns(
-            x_at,
+            shifted,
             origin=new_origin,
             right_bar=right_bar,
             voices=voices,
@@ -1100,8 +1176,10 @@ def _stretch_system_to_width(
         acc += share + grow
     if out:
         measure, voices, x_at, origin, old_end = out[-1]
-        # Laatste maat: tot target_end, maar niet smaller dan E3/E10 eisen.
-        right_style = str((measure.get("bar") or {}).get("right") or "")
+        # Laatste maat van dit systeem: tot target_end, niet smaller dan E3/E10.
+        right_style = _effective_right_bar_style(
+            measure, measure_index=ids[-1], last_index=last_measure_index
+        )
         tail = _bar_tail(right_style)
         lyrics = list(measure.get("lyrics") or [])
         visible = _measure_visible_accidentals(voices, fifths=(-1 if f_major else 0))
@@ -1161,14 +1239,13 @@ def _render_system(
         glyph_width_cap=float(vsa_width),
     )
 
-    # Verticale gaten in spatium (niet vaste pixels), zodat letters/balk
-    # dezelfde verhouding houden als SP of lettergrootte wijzigt.
+    # Verticale gaten schalen met SP; lyric-ruimte kan meegroeien (stap 4 VSA).
     scale = SP / 12.0
     if show_music:
-        treble_bottom = 76.0 * scale
-        lyric_y = treble_bottom + 70.0 * scale
-        bass_bottom = lyric_y + 56.0 * scale + 4.0 * SP
-        height = bass_bottom + 2.0 * SP + 16.0 * scale
+        treble_bottom = TREBLE_TOP_PAD * scale
+        lyric_y = treble_bottom + LYRIC_BELOW_TREBLE * scale
+        bass_bottom = lyric_y + BASS_BELOW_LYRIC * scale + 4.0 * SP
+        height = bass_bottom + 2.0 * SP + SYSTEM_BOTTOM_PAD * scale
     else:
         treble_bottom = 48.0 * scale
         lyric_y = 72.0 * scale
@@ -1189,8 +1266,15 @@ def _render_system(
     end_x = x
 
     prepared: list[tuple[dict[str, Any], dict[str, list[Ev]], dict[float, float], float, float]] = []
-    for measure in measures:
+    last_doc_i = len(doc.get("measures") or []) - 1
+    for local_i, measure in enumerate(measures):
         voices, x_at, origin, end_x = _measure_end(measure, x, f_major=f_major)
+        # S9: laatste maat van het stuk → ruimte voor slotstreep (dun+dik).
+        eff = _effective_right_bar_style(
+            measure, measure_index=measure_ids[local_i], last_index=last_doc_i
+        )
+        raw = str((measure.get("bar") or {}).get("right") or "")
+        end_x += _bar_tail(eff) - _bar_tail(raw)
         prepared.append((measure, voices, x_at, origin, end_x))
         x = end_x + MEASURE_GLUE
 
@@ -1201,6 +1285,8 @@ def _render_system(
             natural_end=end_x,
             target_end=target_width,
             f_major=f_major,
+            measure_ids=measure_ids,
+            last_measure_index=last_doc_i,
         )
 
     # Breedte voor E4 / viewBox-marge: staff-einde (end_x), caller telt marge.
@@ -1210,12 +1296,14 @@ def _render_system(
         # S18/S10: Leland-systeemhaak + beginmaatstreep 0.18sp; maatnummer Edwin Italic.
         num_anchor = _draw_bracket(svg, left, y_top, bass_bottom)
         _draw_system_start_barline(svg, left, y_top, bass_bottom)
+        staff_sw = STAFF_LINE_WIDTH_SP * SP
         for staff, bottom in staff_bottom.items():
             for line in range(5):
                 y = bottom - line * SP
                 svg.add(
                     f'<line class="staff" data-staff="{staff}" x1="{left:.1f}" y1="{y:.1f}" '
-                    f'x2="{end_x:.1f}" y2="{y:.1f}" stroke="black" stroke-width="1"/>'
+                    f'x2="{end_x:.1f}" y2="{y:.1f}" stroke="black" '
+                    f'stroke-width="{staff_sw:.2f}"/>'
                 )
         _draw_clefs_and_signature(
             svg, left, treble_bottom, bass_bottom, f_major, sig_left=sig_left
@@ -1263,7 +1351,7 @@ def _render_system(
                 if letter == "S" and ev.lyric_index is not None:
                     lyric_centers[ev.lyric_index] = cx
         if show_music:
-            _offset_unison_noteheads(voices, note_centers)
+            suppress_head = _resolve_unison_noteheads(voices, note_centers)
             for letter, evs in voices.items():
                 for ev in evs:
                     key = (letter, ev.index)
@@ -1279,6 +1367,7 @@ def _render_system(
                         lyric_y,
                         accidental=visible.get(key),
                         draw_stem=False,
+                        draw_head=key not in suppress_head,
                     )
             tips, stem_top = _draw_stems_and_beams(svg, voices, note_centers, lyric_y)
             slur_top = _draw_slurs(
@@ -1290,7 +1379,11 @@ def _render_system(
             )
             if (measure.get("ending") or {}).get("start"):
                 ink_top = min(ink_top, treble_bottom - 4 * SP - 32.0)
-            right_style = str((measure.get("bar") or {}).get("right") or "")
+            right_style = _effective_right_bar_style(
+                measure,
+                measure_index=measure_i,
+                last_index=len(doc.get("measures") or []) - 1,
+            )
             if right_style:
                 _draw_barline(
                     svg,
@@ -1395,6 +1488,7 @@ def _draw_note(
     *,
     accidental: str | None = None,
     draw_stem: bool = True,
+    draw_head: bool = True,
 ) -> None:
     kind = "spacer" if ev.spacer else "breve" if ev.breve else "whole" if _whole(ev.elm) else "note"
     stem_dir = "up" if ev.voice in _STEM_UP else "down"
@@ -1411,6 +1505,7 @@ def _draw_note(
             if ev.lyric_index is not None
             else ""
         )
+        + ("data-shared-head=\"1\" " if not draw_head else "")
         + ">"
     )
     if ev.spacer or ev.rest:
@@ -1423,8 +1518,13 @@ def _draw_note(
             f'stroke="black" stroke-width="1"/>'
         )
     head = _head_name(ev)
-    svg.add(_paint_glyph(head, cx, cy, "notehead breve-head" if ev.breve else "notehead", center=True))
     rx = _half_width(head)
+    if draw_head:
+        svg.add(
+            _paint_glyph(
+                head, cx, cy, "notehead breve-head" if ev.breve else "notehead", center=True
+            )
+        )
     if draw_stem and not ev.breve and not ev.stemless and not _whole(ev.elm):
         y2 = _stem_end(cy, ev.voice, lyric_y)
         if stem_dir == "up":
@@ -1439,14 +1539,15 @@ def _draw_note(
                 f'<line class="stem stem-down voice-{ev.voice}" data-voice="{ev.voice}" '
                 f'x1="{x:.1f}" y1="{cy:.1f}" x2="{x:.1f}" y2="{y2:.1f}" stroke="black" stroke-width="1.35"/>'
             )
-    dot_y = cy - (SP / 4.0 if pos % 2 == 0 else 0.0)
-    for dot in range(_dots(ev.elm)):
-        dx = cx + rx + 7.0 + dot * 8.0
-        svg.add(_paint_glyph("augmentationDot", dx, dot_y, "dot", center=True))
-    if accidental:
-        _d, _x0, _y0, x1, _y1 = GLYPHS[accidental]
-        right = cx - rx - ACCIDENTAL_HEAD_GAP
-        svg.add(_paint_glyph(accidental, right - x1 * GLYPH_SCALE, cy, "accidental"))
+    if draw_head:
+        dot_y = cy - (SP / 4.0 if pos % 2 == 0 else 0.0)
+        for dot in range(_dots(ev.elm)):
+            dx = cx + rx + 7.0 + dot * 8.0
+            svg.add(_paint_glyph("augmentationDot", dx, dot_y, "dot", center=True))
+        if accidental:
+            _d, _x0, _y0, x1, _y1 = GLYPHS[accidental]
+            right = cx - rx - ACCIDENTAL_HEAD_GAP
+            svg.add(_paint_glyph(accidental, right - x1 * GLYPH_SCALE, cy, "accidental"))
     svg.add("</g>")
 
 
@@ -1628,6 +1729,15 @@ def _beam_segments(
         i = j + 1
 
 
+# Gevulde boog (S13/L4/S2): spits aan de einden, midden ~0.2 sp dik.
+BOW_MID_THICK_SP = 0.20
+BOW_HEIGHT_MIN_SP = 0.35
+BOW_HEIGHT_MAX_SP = 1.25
+BOW_HEIGHT_PER_SPAN = 0.18
+SLUR_TIP_CLEAR_SP = 0.40  # voorbij stokpunt, vrij van stok/kop
+TIE_FROM_HEAD_SP = 0.28  # dichter bij de kop dan de melismaboog
+
+
 def _slur_anchor(
     letter: str,
     index: int,
@@ -1636,29 +1746,51 @@ def _slur_anchor(
     *,
     up: bool,
 ) -> tuple[float, float] | None:
-    """Stokpunt, of net boven/onder de nootkop als er geen stok is."""
+    """Einde dicht bij de noot, net voorbij de stok (vrij van kop/stok)."""
     center = centers.get((letter, index))
     if center is None:
         return None
     cx, cy = center
     tip = tips.get((letter, index))
-    clearance = 3.0
+    clear = SLUR_TIP_CLEAR_SP * SP
     if tip is None:
-        return cx, cy - SP * 0.7 if up else cy + SP * 0.7
-    return cx, tip - clearance if up else tip + clearance
+        # Geen stok (hele/breve): verder van de kop dan een tie.
+        return cx, cy - (0.85 * SP) if up else cy + (0.85 * SP)
+    return cx, tip - clear if up else tip + clear
+
+
+def _filled_bow(
+    x1: float, y1: float, x2: float, y2: float, *, up: bool
+) -> tuple[str, float]:
+    """Gevulde boog: spits aan beide einden, in het midden ``BOW_MID_THICK_SP`` dik.
+
+    Hoogte groeit met de spannwijdte tot ``BOW_HEIGHT_MAX_SP``.
+    """
+    span = max(1.0, abs(x2 - x1))
+    height = min(
+        BOW_HEIGHT_MAX_SP * SP,
+        max(BOW_HEIGHT_MIN_SP * SP, span * BOW_HEIGHT_PER_SPAN),
+    )
+    thick = BOW_MID_THICK_SP * SP
+    # Binnenboog minstens een klein beetje; nooit dikker dan de hoogte.
+    inner_h = max(height - thick, height * 0.15)
+    mid_x = (x1 + x2) / 2.0
+    mid_y = (y1 + y2) / 2.0
+    sign = -1.0 if up else 1.0
+    # Kwadratisch: punt op t=0.5 = mid + 0.5*(C - mid) → C = mid + 2*offset.
+    outer_cy = mid_y + sign * (2.0 * height)
+    inner_cy = mid_y + sign * (2.0 * inner_h)
+    path = (
+        f"M{x1:.2f},{y1:.2f} Q{mid_x:.2f},{outer_cy:.2f} {x2:.2f},{y2:.2f} "
+        f"Q{mid_x:.2f},{inner_cy:.2f} {x1:.2f},{y1:.2f} Z"
+    )
+    top = min(y1, y2, outer_cy, inner_cy) if up else min(y1, y2)
+    return path, top
 
 
 def _one_slur(x1: float, y1: float, x2: float, y2: float, *, up: bool) -> tuple[str, float]:
-    """Eén kwadratische boog. De top blijft laag, zodat het systeem niet groeit."""
-    span = abs(x2 - x1)
-    peak = min(9.0, max(4.0, span * 0.08))
-    # Op t=0,5 ligt de kromme halverwege het controlepunt en de koorde.
-    lift = peak * 2.0
-    cx = (x1 + x2) / 2.0
-    cy = (y1 + y2) / 2.0 + (-lift if up else lift)
-    path = f"M {x1:.1f} {y1:.1f} Q {cx:.1f} {cy:.1f} {x2:.1f} {y2:.1f}"
-    top = min(y1, y2, cy) if up else min(y1, y2)
-    return path, top
+    """Alias: gevulde boog (melisma en overbinding)."""
+    return _filled_bow(x1, y1, x2, y2, up=up)
 
 
 def _draw_slurs(
@@ -1669,7 +1801,7 @@ def _draw_slurs(
     *,
     slur_voices: frozenset[str] | None = None,
 ) -> float:
-    """Van de eerste stok naar de laatste stok. Eén boog, geen knik per noot."""
+    """Melismaboog (S13/L4/S2): gevulde boog van eerste naar laatste noot."""
     ink_top = 10_000.0
     allowed = slur_voices if slur_voices is not None else frozenset({"S", "A", "T", "B"})
     for letter, evs in voices.items():
@@ -1692,10 +1824,10 @@ def _draw_slurs(
             b = _slur_anchor(letter, present[-1], centers, tips, up=up)
             if a is None or b is None:
                 continue
-            path, top = _one_slur(a[0], a[1], b[0], b[1], up=up)
+            path, top = _filled_bow(a[0], a[1], b[0], b[1], up=up)
             svg.add(
-                f'<path class="melisma-slur" data-voice="{letter}" data-from="{start}" data-to="{stop}" '
-                f'd="{path}" fill="none" stroke="black" stroke-width="1.3"/>'
+                f'<path class="melisma-slur" data-voice="{letter}" data-from="{start}" '
+                f'data-to="{stop}" d="{path}" fill="#000" stroke="none"/>'
             )
             ink_top = min(ink_top, top)
     return ink_top
@@ -1709,15 +1841,15 @@ def _tie_anchor(
     start: bool,
     up: bool,
 ) -> tuple[float, float] | None:
-    """Tie van kop naar kop (niet naar de stok)."""
+    """Tie dicht bij de kop (niet op de stok); lager/hoger dan de melismaboog."""
     center = centers.get((letter, index))
     if center is None:
         return None
     cx, cy = center
-    # Iets binnen de koprand, iets boven/onder het hart.
     dx = NOTE_HALF * 0.55
     x = cx + dx if start else cx - dx
-    y = cy - 3.2 if up else cy + 3.2
+    dy = TIE_FROM_HEAD_SP * SP
+    y = cy - dy if up else cy + dy
     return x, y
 
 
@@ -1729,7 +1861,7 @@ def _draw_ties(
 ) -> float:
     """S13/M5a: same-pitch hold als tie (geen melisma-slur).
 
-    Ankers op de nootkoppen (niet op stokpunten). Buiging: S/T heuveltje, A/B kommetje.
+    Ankers op de nootkoppen. Blijft vrij van de melismaboog (die bij de stok zit).
     """
     del tips  # stokpunten horen bij slurs, niet bij ties
     ink_top = 10_000.0
@@ -1737,28 +1869,49 @@ def _draw_ties(
         up = letter in {"S", "T"}
         pending: Ev | None = None
         for ev in evs:
-            if ev.tie_start:
-                pending = ev
+            # Eerst stop (keten: middennoot heeft stop+start), dan pas nieuwe start.
             if ev.tie_stop and pending is not None:
                 a = _tie_anchor(letter, pending.index, centers, start=True, up=up)
                 b = _tie_anchor(letter, ev.index, centers, start=False, up=up)
                 if a is not None and b is not None and b[0] > a[0] + 4:
-                    path, top = _one_slur(a[0], a[1], b[0], b[1], up=up)
+                    path, top = _filled_bow(a[0], a[1], b[0], b[1], up=up)
                     svg.add(
                         f'<path class="tie" data-voice="{letter}" '
                         f'data-from="{pending.index}" data-to="{ev.index}" '
-                        f'd="{path}" fill="none" stroke="black" stroke-width="1.3"/>'
+                        f'd="{path}" fill="#000" stroke="none"/>'
                     )
                     ink_top = min(ink_top, top)
                 pending = None
+            if ev.tie_start:
+                pending = ev
     return ink_top
 
 
-def _offset_unison_noteheads(
+def _ev_by_key(voices: dict[str, list[Ev]], key: tuple[str, int]) -> Ev | None:
+    letter, index = key
+    for ev in voices.get(letter) or []:
+        if ev.index == index:
+            return ev
+    return None
+
+
+def _unison_heads_compatible(a: Ev, b: Ev) -> bool:
+    """M6: gedeelde kop alleen bij gelijke kopvorm en stippen."""
+    if a.rest or b.rest or a.spacer or b.spacer:
+        return False
+    return _head_name(a) == _head_name(b) and _dots(a.elm) == _dots(b.elm)
+
+
+def _resolve_unison_noteheads(
     voices: dict[str, list[Ev]],
     note_centers: dict[tuple[str, int], tuple[float, float]],
-) -> None:
-    """Zelfde balk + zelfde toonhoogte op hetzelfde moment → koppen naast elkaar."""
+) -> set[tuple[str, int]]:
+    """Unisono: gedeelde kop (M6) of naast elkaar zonder overlap.
+
+    Geeft de sleutels terug waarvan de kop (en stippen) onderdrukt worden
+    omdat de partner de gedeelde kop tekent.
+    """
+    suppress_head: set[tuple[str, int]] = set()
     buckets: dict[tuple[str, float, int], list[tuple[str, int]]] = {}
     for letter, evs in voices.items():
         staff = _STAFF_OF[letter]
@@ -1766,7 +1919,7 @@ def _offset_unison_noteheads(
             key = (letter, ev.index)
             if key not in note_centers or ev.rest or ev.step is None or ev.octave is None:
                 continue
-            cx, cy = note_centers[key]
+            _cx0, cy = note_centers[key]
             bucket = (staff, round(ev.start, 4), int(round(cy)))
             buckets.setdefault(bucket, []).append(key)
     order = {"S": 0, "A": 1, "T": 0, "B": 1}
@@ -1774,11 +1927,22 @@ def _offset_unison_noteheads(
         if len(keys) < 2:
             continue
         keys.sort(key=lambda k: (order.get(k[0], 9), k[1]))
+        evs = [_ev_by_key(voices, k) for k in keys]
+        if (
+            len(keys) == 2
+            and evs[0] is not None
+            and evs[1] is not None
+            and _unison_heads_compatible(evs[0], evs[1])
+        ):
+            # Zelfde centrum; tweede stem tekent geen kop (wel stok).
+            suppress_head.add(keys[1])
+            continue
         n = len(keys)
         for i, key in enumerate(keys):
             dx = (i - (n - 1) / 2.0) * UNISON_DX
             cx, cy = note_centers[key]
             note_centers[key] = (cx + dx, cy)
+    return suppress_head
 
 
 def _draw_system_start_barline(

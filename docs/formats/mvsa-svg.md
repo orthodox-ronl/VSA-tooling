@@ -56,8 +56,9 @@ Eigen schilder: Source Sans 3; letterhoogte ≈ 2,6 × balkstap (L2/K1;
 default ≈ 23 pt zangtekst / 22 pt cues bij `SP=12`). Horizontaal (E1–E10):
 soft hyphen midden tussen glyph-randen (na extender: tussen streep-einde en
 volgende greep); noten/lyrics verdelen beschikbare maatbreedte; witruimte
-bij maatstrepen; systemen even breed (laatste mag korter); voortekening
-gecentreerd tussen sleutel en eerste maatstreep; zijpad ≈ ½ nootafstand;
+bij maatstrepen; systemen even breed **inclusief de laatste** (E4/S7/L5);
+balklijnen zwart 0,11 sp; voortekening gecentreerd tussen sleutel en eerste
+maatstreep; zijpad ≈ ½ nootafstand;
 `@tekst`-baseline op denkbeeldige 6e balklijn; systeemafbreuk alleen tussen
 complete maten; mol/kruis met witruimte t.o.v. de vorige noot;
 lettergreep-glyphs houden `LYRIC_GAP` tussen randen ook ná die verdeling
@@ -69,6 +70,11 @@ EHM/ELM-breedte default = **2×** zwarte nootkop (geen vaste pt-waarde).
 Systeembegin (S18/S10): rechte **haak** (Leland `bracketTop`/`bracketBottom`,
 geen accolade-brace), beginmaatstreep 0,18 sp over beide balken, maatnummer
 in Edwin Italic links op die streep (baseline `yTop - 1,90 sp`).
+Muziektekens: Leland-contouren (K2); voortekens al Leland (S9 herstel).
+Slotstreep dun+dik aan het eind (S9). Overbindingen volgen Score-IR
+`tieStart`/`tieStop` inclusief ketens (S1). Unisono: gedeelde kop bij
+gelijke vorm (M6). Melisma-slur en tie: gevulde boog, spits, midden
+~0,2 sp (S13/L4/S2); tie dichter bij de kop zodat ze elkaar niet raken.
 
 ## Herkomst
 

@@ -346,6 +346,7 @@ def test_long_line_breaks_between_whole_measures() -> None:
 
 
 def test_slur_is_one_arc_from_stem_to_stem() -> None:
+    """S13/L4/S2: gevulde melismaboog, spits, een boog van eerste naar laatste noot."""
     text = """\
 @do F4
 @mode major
@@ -361,11 +362,15 @@ B: sol&la&si&do ||
         view="notes",
         system_width=None,
     )
-    slur = re.search(r'class="melisma-slur" data-voice="S"[^>]*d="([^"]+)"', svg)
+    slur = re.search(
+        r'class="melisma-slur" data-voice="S"[^>]*d="([^"]+)"[^>]*(fill|stroke)',
+        svg,
+    )
     assert slur
     path = slur.group(1)
-    assert path.count(" Q ") == 1
-    assert " C " not in f" {path} "
+    assert path.count("Q") == 2
+    assert path.rstrip().endswith("Z")
+    assert 'fill="#000"' in svg or "fill='#000'" in svg
     beam = re.search(
         r'class="beam" data-voice="S" data-level="1"[^>]*stroke-width="([0-9.]+)"',
         svg,
@@ -401,7 +406,7 @@ def test_e5_key_signature_centered_between_clef_and_bar() -> None:
 
 
 def test_e4_systems_share_page_width() -> None:
-    """E4: niet-laatste systemen dezelfde regelbreedte; laatste mag korter."""
+    """E4/S7/L5: alle systemen dezelfde regelbreedte, ook de laatste."""
     svg = render_score_ir_svg(_doc(LITANIE), view="notes", system_width=None)
     parts = re.split(r'<g class="system"', svg)[1:]
     assert len(parts) == 3
@@ -411,7 +416,45 @@ def test_e4_systems_share_page_width() -> None:
         assert xs
         widths.append(max(xs))
     assert abs(widths[0] - widths[1]) <= 1.0
-    assert widths[2] <= widths[0] + 1.0
+    assert abs(widths[2] - widths[0]) <= 1.0
+
+
+def test_s7_staff_line_width_and_last_system_fill() -> None:
+    """S7: balklijn 0,11 sp; laatste systeem even breed als de rest."""
+    from vsa.eigen_svg import STAFF_LINE_WIDTH_SP
+
+    svg = render_score_ir_svg(_doc(COMMUNIEVERS), view="notes")
+    strokes = {
+        float(w)
+        for w in re.findall(r'class="staff"[^>]*stroke-width="([0-9.]+)"', svg)
+    }
+    assert strokes == {round(STAFF_LINE_WIDTH_SP * SP, 2)}
+    parts = re.split(r'<g class="system"', svg)[1:]
+    assert len(parts) >= 2
+    widths = [
+        max(float(x) for x in re.findall(r'class="staff"[^>]*x2="([0-9.]+)"', part))
+        for part in parts
+    ]
+    assert abs(widths[-1] - widths[0]) <= 1.0
+
+
+def test_packing_avoids_lonely_inflated_measure() -> None:
+    """Indeling: natuurlijke packing; geen E6/E10-feedback die één maat opblaast."""
+    from vsa.eigen_svg import DEFAULT_SYSTEM_WIDTH, _measure_end, _systems
+
+    doc = _doc(COMMUNIEVERS)
+    m0 = doc["measures"][0]
+    _v, _x, _o, end = _measure_end(m0, 0.0, f_major=True)
+    # Communievers maat 1 past ruim onder system_width (geen ~800+ opslag).
+    assert end < 520.0
+    groups = _systems(
+        list(doc["measures"]),
+        system_width=DEFAULT_SYSTEM_WIDTH,
+        show_music=True,
+        f_major=True,
+    )
+    # Meer maten per regel: eerste systeem heeft minstens twee maten.
+    assert len(groups[0]) >= 2
 
 
 def test_e7_cue_baseline_on_sixth_staff_line() -> None:
@@ -437,7 +480,7 @@ def test_e7_cue_baseline_on_sixth_staff_line() -> None:
     treble_bottom = max(staff_ys)
     expected = _cue_bottom_baseline(treble_bottom)
     # Onderste cue-regel van een meerregelige cue, of enige regel.
-    cues = re.findall(r'class="cue"[^>]*y="([0-9.]+)"[^>]*>([^<]+)', body)
+    cues = re.findall(r'class="cue"[^>]*y="([-0-9.]+)"[^>]*>([^<]+)', body)
     assert cues
     # Gezegend-cue heeft twee regels; laatste y is de onderste baseline.
     gez = [float(y) for y, t in cues if "Gezegend" in t or "eeuwen" in t]
@@ -551,7 +594,7 @@ def test_system_starts_with_bracket_barline_and_measure_number() -> None:
     svg = render_score_ir_svg(_doc(COMMUNIEVERS), view="notes")
     sp = es.SP
     left = 36.0
-    y_top = 76.0 * (sp / 12.0) - 4 * sp  # treble_bottom default scale
+    y_top = es.TREBLE_TOP_PAD * (sp / 12.0) - 4 * sp
 
     # Verticale balk: x in [-0.90sp, -0.45sp] t.o.v. beginmaatstreep.
     br = re.search(
@@ -710,30 +753,56 @@ def test_default_vsa_width_is_two_noteheads() -> None:
 
 def test_toon2_bass_same_pitch_uses_tie_not_slur() -> None:
     """S13: B «lu» is same-pitch hold → tie tussen de twee helen; geen slur daar."""
+    from vsa.eigen_svg import TIE_FROM_HEAD_SP
+
     svg = render_score_ir_svg(_doc(TOON2), view="notes", system_width=None)
     m = re.search(
         r'class="tie" data-voice="B" data-from="14" data-to="15"[^>]*d="([^"]+)"',
         svg,
     )
     assert m
-    # A/B = kommetje: controlepunt Q lager dan begin/eind (positieve Y is omlaag).
+    # Gevulde kom: buitenste Q-controlepunt lager dan begin/eind.
     nums = [float(x) for x in re.findall(r"[-0-9.]+", m.group(1))]
-    # M x1 y1 Q cx cy x2 y2
+    # M x1 y1 Q mx outer_cy x2 y2 Q ...
     assert len(nums) >= 6
-    y1, cy, y2 = nums[1], nums[3], nums[5]
-    assert cy > y1 and cy > y2
-    # Tie op de kop: anker dicht bij cy (niet op stokpunt).
+    y1, outer_cy, y2 = nums[1], nums[3], nums[5]
+    assert outer_cy > y1 and outer_cy > y2
+    assert m.group(1).rstrip().endswith("Z")
+    # Tie dicht bij de kop (niet op stokpunt).
     note_cy = re.search(
         r'data-voice="B"[^>]*data-index="14"[^>]*data-cy="([0-9.]+)"',
         svg,
     )
     assert note_cy
-    assert abs(y1 - float(note_cy.group(1))) <= 8.0
+    assert abs(y1 - float(note_cy.group(1))) <= TIE_FROM_HEAD_SP * SP + 2.0
     assert not re.search(
         r'class="melisma-slur" data-voice="B"[^>]*data-from="14"',
         svg,
     )
     assert 'class="melisma-slur" data-voice="S"' in svg
+
+
+def test_s13_filled_bow_thickness_and_tie_slur_separation() -> None:
+    """S13/L4/S2: middendikte ~0.2sp; tie dichter bij de kop dan melismaboog."""
+    from vsa.eigen_svg import (
+        BOW_MID_THICK_SP,
+        SLUR_TIP_CLEAR_SP,
+        TIE_FROM_HEAD_SP,
+        _filled_bow,
+    )
+
+    path, _top = _filled_bow(0.0, 100.0, 100.0, 100.0, up=True)
+    # Buiten/binnen Q: mid_y + sign*2*h → dikte op t=0.5 = height - inner_h.
+    nums = [float(x) for x in re.findall(r"[-0-9.]+", path)]
+    outer_cy, inner_cy = nums[3], nums[7]
+    # Op t=0.5: y = mid + 0.5*(C-mid) = mid + (C-mid)/2; verschil = (outer-inner)/2.
+    mid_thick = abs(outer_cy - inner_cy) / 2.0
+    assert abs(mid_thick - BOW_MID_THICK_SP * SP) <= 0.05
+    assert path.rstrip().endswith("Z")
+    assert TIE_FROM_HEAD_SP < SLUR_TIP_CLEAR_SP
+    svg = render_score_ir_svg(_doc(COMMUNIEVERS), view="notes")
+    assert re.search(r'class="melisma-slur"[^>]*fill="#000"', svg)
+    assert re.search(r'class="tie"[^>]*fill="#000"', svg)
 
 
 def test_alleluia_toon8_has_hyphens_lu_i_a() -> None:
@@ -874,3 +943,104 @@ def test_cli_rejects_a_different_lyric_font(tmp_path: Path, capsys: pytest.Captu
     )
     assert code == 1
     assert "Source Sans 3" in capsys.readouterr().err
+
+
+def test_s1_tie_chain_draws_each_segment() -> None:
+    """S1: tieStart/tieStop-keten (o.a. sopraan maat 3) → elk segment een boog."""
+    from vsa.bravura_glyphs import GLYPHS
+
+    doc = _doc(COMMUNIEVERS)
+    # Score-IR: maat-index 2, S-noten 3→4 en 4→5.
+    mel = [
+        (doc["measures"][2]["voices"]["S"][i].get("melisma") or {})
+        for i in (3, 4, 5)
+    ]
+    assert mel[0].get("tieStart") and not mel[0].get("tieStop")
+    assert mel[1].get("tieStart") and mel[1].get("tieStop")
+    assert mel[2].get("tieStop")
+    svg = render_score_ir_svg(doc, view="notes")
+    ties = re.findall(
+        r'class="tie"[^>]*data-voice="S"[^>]*data-from="(\d+)"[^>]*data-to="(\d+)"',
+        svg,
+    )
+    pairs = {(int(a), int(b)) for a, b in ties}
+    assert (3, 4) in pairs
+    assert (4, 5) in pairs
+    # S9: herstelteken is een gesloten Leland-pad (niet losse streepjes).
+    d, x0, y0, x1, y1 = GLYPHS["accidentalNatural"]
+    assert d.rstrip().endswith("Z")
+    assert x0 == 0 and y0 < -300 and x1 > 150
+
+
+def test_s9_final_barline_is_light_heavy() -> None:
+    """S9: slotstreep dun+dik aan het eind van het stuk."""
+    svg = render_score_ir_svg(_doc(COMMUNIEVERS), view="notes")
+    assert 'data-style="light-heavy"' in svg
+    # Laatste systeem bevat de slotstreep.
+    parts = re.split(r'<g class="system"', svg)
+    assert 'data-style="light-heavy"' in parts[-1]
+
+
+def test_m6_unison_shares_head_when_compatible() -> None:
+    """M6: gelijke kopvorm+stippen → een kop, twee stokken; anders naast elkaar."""
+    from vsa.eigen_svg import (
+        Ev,
+        _resolve_unison_noteheads,
+        _unison_heads_compatible,
+    )
+
+    a = Ev(
+        voice="S",
+        index=0,
+        start=0.0,
+        end=1.0,
+        step="A",
+        octave=4,
+        alter=0.0,
+        elm="_",
+        lyric_index=None,
+        spacer=False,
+        breve=False,
+        stemless=False,
+        slur_start=False,
+        slur_stop=False,
+        tie_start=False,
+        tie_stop=False,
+        extend=False,
+        rest=False,
+    )
+    b = Ev(
+        voice="A",
+        index=0,
+        start=0.0,
+        end=1.0,
+        step="A",
+        octave=4,
+        alter=0.0,
+        elm="_",
+        lyric_index=None,
+        spacer=False,
+        breve=False,
+        stemless=False,
+        slur_start=False,
+        slur_stop=False,
+        tie_start=False,
+        tie_stop=False,
+        extend=False,
+        rest=False,
+    )
+    assert _unison_heads_compatible(a, b)
+    centers = {("S", 0): (100.0, 50.0), ("A", 0): (100.0, 50.0)}
+    voices = {"S": [a], "A": [b], "T": [], "B": []}
+    suppress = _resolve_unison_noteheads(voices, centers)
+    assert suppress == {("A", 0)}
+    assert centers[("S", 0)] == centers[("A", 0)]
+    # Ongelijke kopvorm → naast elkaar.
+    b2 = Ev(**{**b.__dict__, "elm": "__"})
+    assert not _unison_heads_compatible(a, b2)
+    centers2 = {("S", 0): (100.0, 50.0), ("A", 0): (100.0, 50.0)}
+    suppress2 = _resolve_unison_noteheads(
+        {"S": [a], "A": [b2], "T": [], "B": []}, centers2
+    )
+    assert not suppress2
+    assert centers2[("S", 0)][0] != centers2[("A", 0)][0]
