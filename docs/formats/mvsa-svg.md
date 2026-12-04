@@ -69,8 +69,8 @@ inkt ≈ ½ nootafstand (E3-vloer); ook na uitrekken (E4); regelafbreuk op
 `--system-width` (default 1200) of `@nieuw-systeem` (E8) —
 [eigen-partituur-svg §4.3](../plans/eigen-partituur-svg.md).
 EHM/ELM volgen de melodiestem (`meta.melodie`, default `S`; §4.2);
-breedte default = **1,5×** zwarte nootkop (geen vaste pt-waarde); korte
-en lange ELM houden hun onderlinge verhouding; ruimte
+breedte default = **1,5×** zwarte nootkop (**E15**, geen vaste pt-waarde);
+korte en lange ELM houden hun onderlinge verhouding; ruimte
 boven/onder de zangtekst groeit mee zodat strepen niet overlappen.
 (Kale `.vsa`-SVG ongewijzigd.)
 Systeembegin (S18/S10): rechte **haak** (Leland `bracketTop`/`bracketBottom`,

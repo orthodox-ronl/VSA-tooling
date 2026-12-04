@@ -279,11 +279,11 @@ Regels voor de strepen, in de twee beelden die ze tonen:
 - Breedte van EHM/ELM = lengte op de **x-as** (niet de lijndikte). De eigen
   schilder zet `glyph_width_cap` op `vsa_width`, anders blijft de kale-VSA-
   lettercap (~`unit×1,35`) A en D even kort. **Nu:** EHM en ELM delen
-  default **`vsa_width` = 1,5× zwarte nootkop** (`DEFAULT_VSA_WIDTH`);
-  korte en lange ELM (`_` / `__`) hebben dezelfde x-lengte (gestapelde
-  `__` met vaste stack-gap). **Gepland (E13, verbeterronde stap 10, ná
-  stap 9):** alleen ELM variabel — zie E13 in §4.3; EHM blijft één vaste
-  maat. De kale `.vsa`-SVG blijft ongewijzigd.
+  default **`vsa_width` = 1,5× zwarte nootkop** (`DEFAULT_VSA_WIDTH`,
+  **E15**); korte en lange ELM (`_` / `__`) hebben dezelfde x-lengte
+  (gestapelde `__` met vaste stack-gap). **Gepland (E13, verbeterronde
+  stap 10, ná stap 9):** alleen ELM variabel — zie E13 in §4.3; EHM blijft
+  één vaste maat (E15). De kale `.vsa`-SVG blijft ongewijzigd.
 - Bij «VSA met noten» blijven melismabogen van alt en tenor weg (alleen
   sopraan en bas), zodat de strepen leesbaar blijven.
 - Same-pitch hold (S13/M5a): in Score-IR als `tieStart`/`tieStop`; de
@@ -339,8 +339,47 @@ over *plaatsing en maatvulling*.
 | E12 | gekozen | Horizontale minima per nootkolom: duur (+ stip) en voorteken; lyrics en (in `vsa-notes`/`vsa`) EHM/ELM-breedte stellen daarnaast een minimum. Tussen naburige inkt blijft zichtbaar wit (`SIGN_GAP`). Surplusbreedte gaat **gelijk** over alle intervallen (ook melismanoten).                                                                                                                                                                                                                                                                                                                          |
 | E13 | gepland | Alleen eigen schilder: **ELM-breedte variabel**. Lange streep (`__`) volgt de breedte van de eigen lettergreep, geklemd tussen **1,25×** en **2,4×** zwarte nootkop; zonder eigen lettergreep (melisma) **1,5×**, bij krapte tot **1,25×**. Korte streep (`_`) = **helft** van de lange in dezelfde situatie; de langste korte blijft altijd korter dan de kortste lange. Zichtbaar wit tussen naburige strepen (`SIGN_GAP`). **EHM niet variabel** — één vaste maat (`DEFAULT_VSA_WIDTH`). Kale `.vsa`-SVG ongemoeid. Verbeterronde **stap 10** (pas ná stap 9); bij uitvoering: meet-test op x-spans. |
 | E14 | gepland | Verbeterronde **stap 9** (`vsa-notes`/`vsa`): **vrije EHM- en ELM-strook** — geen overlap met stokken, koppen, punten of bogen van welke stem ook; tekstzone zo nodig hoger. Gestapelde EHM (2–5): wit tussen strepen ≥ **2× streepdikte** (telbaar in één oogopslag). Strookhoogte EHM én ELM = hoogste stapel **in het hele stuk**, **gelijk in elk systeem** (geen verspringende balk-/tekstafstand). Niets mag `/5` of `\\5` raken. Meet-test: sprongen 1–5 omhoog/omlaag + lage altnoten.                                                                                                          |
+| E15 | gekozen | Default EHM/ELM-breedte (x-projectie) = **1,5×** zwarte nootkop (`DEFAULT_VSA_WIDTH`); geen vaste pt-waarde. Kale `.vsa`-SVG ongemoeid. Verbeterronde stap 2.                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 
-E1–E12 zijn geïmplementeerd in `eigen_svg`. E14 = verbeterronde stap 9; E13 = stap 10 (ná 9).
+E1–E12 en E15 zijn geïmplementeerd in `eigen_svg`. E14 = verbeterronde stap 9; E13 = stap 10 (ná 9).
+
+### 4.4 Verbeterronde — vaste procesregel
+
+Geldt voor **elke** stap van deze verbeterronde, ook voor al uitgevoerde
+stappen (naleving achteraf waar nog een gat staat). Zie
+[contract-index §Nieuwe regel](../formats/contract-index.md#nieuwe-regel--contracten--naleving).
+
+1. **Hub eerst** — elke afgesproken opmaakregel krijgt een **eigen
+   regel-id** (E\*) in §4.3 (tijdelijke hub). Geen regel alleen in chat of
+   alleen in code.
+2. **Formatpagina’s + index** — samenvatting + id + link op
+   [mvsa-svg](../formats/mvsa-svg.md) §Leesbaarheid en de hub-rij in de
+   [contract-index](../formats/contract-index.md); bij wijziging alle
+   toepasselijke formatcontracten.
+3. **Test met regel-id** — minstens één test die faalt als de regel
+   breekt; docstring/naam noemt het id (bijv. `test_e12_…`, `"""E12: …"""`).
+4. **Na de laatste stap** — blijvende E\*-opmaakregels verhuizen naar een
+   **eigen contractpagina** onder `docs/formats/` (bijv.
+   `eigen-partituur-svg.md`); dit plan verwijst daarna alleen nog; de
+   contract-index hub-rij wijst naar die pagina.
+5. **Afronding** — dekkingstabel bijhouden (afspraak → id → docs → test);
+   markeer wat nog ontbreekt.
+
+#### Dekkingstabel (stand nu)
+
+| Afspraak (verbeterronde)                         | Regel-id   | Plaats in documenten                                                                                         | Testnaam                                                                                                     | Status                                      |
+| ------------------------------------------------ | ---------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------- |
+| Unisono offset / gedeelde kop                    | E11        | §4.3; mvsa-svg §Leesbaarheid; contract-index hub                                                             | `test_e11_hemelum_m3_m12_unison_offset_measured` (+ M6-unit)                                                 | ok                                          |
+| Default EHM/ELM 1,5× nootkop                     | E15        | §4.2–§4.3; mvsa-svg                                                                                          | `test_e15_default_vsa_width_is_one_and_half_noteheads`; `test_e15_default_vsa_width_measured_on_ehm_and_elm` | ok                                          |
+| Kolomminima / surplus / SIGN_GAP                 | E12        | §4.3; mvsa-svg; contract-index                                                                               | `test_e12_hemelum_column_gaps_notes_and_vsa_notes`                                                           | ok                                          |
+| Wit maatstreep↔inkt ≈ ½ nootafstand, L=R         | E3 + E6    | §4.3; mvsa-svg                                                                                               | `test_e6_hemelum_bar_side_half_note_gap_from_ink`; `test_e6_notes_evenly_spaced_with_e3_bar_pad`             | ok                                          |
+| Regelverdeling / systeembalans (stap 5)          | *nog*      | —                                                                                                            | —                                                                                                            | **ontbreekt** (id + hub + test bij stap 5)  |
+| Voortekening→eerste noot vast (stap 6)           | E5 / *uit* | §4.3 E5 bestaat; stap-6-precisering nog                                                                      | `test_e5_key_signature_centered_between_clef_and_bar`                                                        | **deels** (stap 6 nog niet uitgevoerd)      |
+| Slurs stokzijde (stap 7)                         | *nog*      | —                                                                                                            | —                                                                                                            | **ontbreekt**                               |
+| Lyrics: koppelteken vs verlengstreep (stap 8)    | E1 / L3    | §4.3 E1; L3/K4 elders                                                                                        | `test_e1_hyphen_*`                                                                                           | **deels** (stap 8 nog niet uitgevoerd)      |
+| Vrije VSA-strook + gestapelde EHM (stap 9)       | E14        | §4.2–§4.3; open punt; contract-index «E13–E14 gepland»                                                       | —                                                                                                            | **ontbreekt** (test + code bij stap 9)      |
+| Variabele ELM-breedte (stap 10)                  | E13        | §4.2–§4.3; open punt                                                                                         | —                                                                                                            | **ontbreekt** (test + code bij stap 10)     |
+| Eigen format-contractpagina (ná laatste stap)    | E1–E15…    | gepland: `docs/formats/…`; nu nog alleen plan §4.3                                                           | n.v.t.                                                                                                       | **ontbreekt** (verhuis ná laatste stap)     |
 
 ---
 
@@ -370,6 +409,7 @@ eerder:
 | Kolomminima / surplus    | **E12** (§4.3): duur/punt/voorteken/lyrics/VSA-breedte; `SIGN_GAP`; surplus gelijk over alle noten                                                                                                 |
 | Variabele ELM-breedte    | **E13** (§4.3, gepland): lange/korte ELM t.o.v. lettergreep; EHM vast; alleen eigen schilder                                                                                                       |
 | VSA-strook / EHM-stapels | **E14** (§4.3, gepland, stap 9): vrije strook; wit ≥ 2× dikte tussen gestapelde EHM; strookhoogte stuk-breed, per systeem gelijk                                                                   |
+| Default VSA-breedte      | **E15** (§4.3): 1,5× zwarte nootkop (`DEFAULT_VSA_WIDTH`)                                                                                                                                          |
 
 Niet doen in de contract-hubs zolang fase 4 geen besluit is:
 

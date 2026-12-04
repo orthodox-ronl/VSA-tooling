@@ -803,13 +803,13 @@ def test_e10_lyric_glyphs_do_not_overlap_after_e6() -> None:
         assert gap + 1e-6 >= LYRIC_GAP * 0.85, (left_t, right_t, gap)
 
 
-def test_default_vsa_width_is_one_and_half_noteheads() -> None:
-    """Default EHM/ELM-breedte = 1,5× zwarte nootkop (geen magisch getal)."""
+def test_e15_default_vsa_width_is_one_and_half_noteheads() -> None:
+    """E15: default EHM/ELM-breedte = 1,5× zwarte nootkop (geen magisch getal)."""
     assert DEFAULT_VSA_WIDTH == pytest.approx(1.5 * _glyph_width("noteheadBlack"))
 
 
-def test_default_vsa_width_measured_on_ehm_and_elm() -> None:
-    """Default ``vsa_width``: gemeten EHM/ELM-x-span ≈ 1,5× kop; `_`/`__` gelijk."""
+def test_e15_default_vsa_width_measured_on_ehm_and_elm() -> None:
+    """E15: gemeten EHM/ELM-x-span ≈ 1,5× kop; `_`/`__` gelijke x-lengte."""
     from vsa.svg_glyphs import SVGGlyphRenderer
 
     head = _glyph_width("noteheadBlack")
