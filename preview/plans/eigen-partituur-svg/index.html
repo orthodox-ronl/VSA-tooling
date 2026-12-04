@@ -98,7 +98,7 @@
   
   <strong>Preview</strong>
    — branch <code>feat/eigen-partituur-svg</code>
-  , gebouwd 2026-12-04 20:41 CET.
+  , gebouwd 2026-12-04 20:58 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -926,6 +926,34 @@
     
   
     mvsa-SVG (koormap)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../formats/eigen-partituur-svg/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Eigen partituur-SVG (O1–O19)
   
 
     
@@ -7069,23 +7097,23 @@ welk beeld de pagina opent.</p>
   gestapelde lengtestrepen (<code>__</code>) hebben meer onderlinge ruimte dan EHMs.</li>
 <li>Hoogtestrepen (EHM) in <strong>oker</strong> (<code>#b86e00</code>); lengtestrepen (ELM) blijven
   rood — zo blijven ze leesbaar naast zwarte noten en stokken.</li>
-<li><strong>Gepland (O14, verbeterronde stap 9):</strong> EHM en ELM krijgen elk een
-  <strong>vrije strook</strong> (geen overlap met stokken, koppen, punten of bogen van
-  welke stem ook; tekstzone zo nodig hoger). Gestapelde EHM’s (2 t/m 5
-  strepen, <code>/2</code>…<code>/5</code> en <code>\\2</code>…<code>\\5</code>) moeten in één oogopslag te tellen
-  zijn: wit tussen twee strepen <strong>minstens 2×</strong> de streepdikte. De hoogte
-  van de EHM-strook én van de ELM-strook volgt de <strong>hoogste stapel in het
-  hele stuk</strong> en is in <strong>elk systeem gelijk</strong> (geen verspringende
-  balk-/tekstafstand). Niets mag <code>/5</code> of <code>\\5</code> raken. Meet-test: sprongen
-  1 t/m 5 omhoog en omlaag, plus lage altnoten.</li>
+<li><strong>O14 (verbeterronde stap 9):</strong> EHM en ELM krijgen elk een <strong>vrije
+  strook</strong> (geen overlap met stokken, koppen, punten of bogen van welke
+  stem ook; tekstzone zo nodig hoger). Gestapelde EHM’s (2 t/m 5 strepen,
+  <code>/2</code>…<code>/5</code> en <code>\\2</code>…<code>\\5</code>) zijn in één oogopslag te tellen: wit tussen
+  twee strepen <strong>minstens 2×</strong> de streepdikte. De hoogte van de EHM-strook
+  én van de ELM-strook volgt de <strong>hoogste stapel in het hele stuk</strong> en is
+  in <strong>elk systeem gelijk</strong> (geen verspringende balk-/tekstafstand).
+  Niets mag <code>/5</code> of <code>\\5</code> raken. Sprongen groter dan 5: één streep + cijfer.</li>
 <li>Breedte van EHM/ELM = lengte op de <strong>x-as</strong> (niet de lijndikte). De eigen
   schilder zet <code>glyph_width_cap</code> op <code>vsa_width</code>, anders blijft de kale-VSA-
   lettercap (~<code>unit×1,35</code>) A en D even kort. <strong>Nu:</strong> EHM en ELM delen
   default <strong><code>vsa_width</code> = 1,5× zwarte nootkop</strong> (<code>DEFAULT_VSA_WIDTH</code>,
-  <strong>O15</strong>); korte en lange ELM (<code>_</code> / <code>__</code>) hebben dezelfde x-lengte
-  (gestapelde <code>__</code> met vaste stack-gap). <strong>Gepland (O13, verbeterronde
-  stap 10, ná stap 9):</strong> alleen ELM variabel — zie O13 in §4.3; EHM blijft
-  één vaste maat (O15). De kale <code>.vsa</code>-SVG blijft ongewijzigd.</li>
+  <strong>O15</strong>) voor <strong>EHM</strong>. <strong>O13:</strong> alleen <strong>ELM</strong> variabel — lange streep
+  (<code>__</code>) volgt de lettergreepbreedte (klem 1,25×–2,4× kop; melisma 1,5×,
+  bij krapte tot 1,25×); korte (<code>_</code>) = helft van de lange in dezelfde
+  situatie; wit tussen naburige strepen (<code>SIGN_GAP</code>). Gestapelde <code>__</code>
+  houdt vaste stack-gap. De kale <code>.vsa</code>-SVG blijft ongewijzigd.</li>
 <li>Bij «VSA met noten» blijven melismabogen van alt en tenor weg (alleen
   sopraan en bas), zodat de strepen leesbaar blijven.</li>
 <li>Same-pitch hold (S13/M5a): in Score-IR als <code>tieStart</code>/<code>tieStop</code>; de
@@ -7132,138 +7160,31 @@ bestaande schakelaar met/zonder transliteratie. Eén SVG met verborgen
 lagen kan later, als de wissel zonder nieuw bestand moet. De pagina
 ziet hoe dan ook drie beelden van dezelfde bron, niet drie zangstukken.</p>
 <h3 id="43-horizontale-layout-eigen-schilder">4.3 Horizontale layout (eigen schilder)<a class="headerlink" href="#43-horizontale-layout-eigen-schilder" title="Permanent link">&para;</a></h3>
-<p>Geldt voor <code>mvsa svg --engine eigen</code> (nog geen standaardproduct). Norm
-hier; samenvatting op <a href="../../formats/mvsa-svg/">mvsa-svg</a> §Leesbaarheid.
-Soft hyphen blijft L3/K4 (hyphen ≠ melisma); onderstaande O*-regels (opmaak)
-gaan
-over <em>plaatsing en maatvulling</em>.</p>
-<table>
-<thead>
-<tr>
-<th>Id</th>
-<th>Stand</th>
-<th>Regel</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>O1</td>
-<td>gekozen</td>
-<td>Soft hyphen (<code>class="hyphen"</code>) staat <strong>in het midden van de witruimte tussen de glyph-randen</strong> van de twee lettergrepen (niet het midden van de ankerpunten/<code>x</code> van de lettergrepen). Als de linker greep een S13-extender heeft: midden tussen <strong>einde van die streep</strong> en de glyph-rand van de volgende greep.</td>
-</tr>
-<tr>
-<td>O2</td>
-<td>gekozen</td>
-<td>Als een maat breder is dan nodig voor noten+lyrics (bijv. door <code>@tekst</code>/cue), <strong>verdelen</strong> noten en bijbehorende lyrics die beschikbare breedte; ze blijven niet links opeengepakt.</td>
-</tr>
-<tr>
-<td>O3</td>
-<td>gekozen</td>
-<td>Tussen maatstreep en eerste/laatste <strong>inkt</strong> zit altijd zichtbare witruimte (kop, stok, punt, voorteken, lettergreep, EHM/ELM). Geen inkt «tegen» de streep.</td>
-</tr>
-<tr>
-<td>O4</td>
-<td>gekozen</td>
-<td>Systemen op één plaat hebben dezelfde regelbreedte (inhoudbreedte van het blad), <strong>inclusief het laatste</strong> (S7/L5 <code>lastSystemFill</code>).</td>
-</tr>
-<tr>
-<td>O5</td>
-<td>gekozen</td>
-<td>Voortekening (kruisen/mollen) staat <strong>gecentreerd</strong> tussen de rechterrand van de sleutel en de (al dan niet getekende) eerste maatstreep van het systeem. Altijd witruimte sleutel↔setje en setje↔maatstreep; genoeg ruimte voor het hele setje.</td>
-</tr>
-<tr>
-<td>O6</td>
-<td>gekozen</td>
-<td>Als een maat genoeg breedte heeft: witruimte maatstreep↔inkt <strong>vóór en na</strong> de streep <strong>gelijk</strong>, ≈ <strong>helft</strong> van de gewone nootafstand (centrum↔centrum); gemeten vanaf kop/stok/punt/voorteken/lettergreep/EHM/ELM.</td>
-</tr>
-<tr>
-<td>O7</td>
-<td>gekozen</td>
-<td><code>@tekst</code> (cue) boven de balk: de <strong>baseline</strong> van de onderste regel ligt op de denkbeeldige 6e balklijn (één spatium boven de bovenste zichtbare lijn).</td>
-</tr>
-<tr>
-<td>O8</td>
-<td>gekozen</td>
-<td>Systeemafbreuk alleen <strong>tussen complete maten</strong>. Geen knip midden in een maat. Past een maat niet meer op de regel, dan begint die maat op het volgende systeem; is die ene maat breder dan <code>--system-width</code>, dan is dat systeem zo breed als die maat.</td>
-</tr>
-<tr>
-<td>O9</td>
-<td>gekozen</td>
-<td>Een mol of kruis vóór een noot mag dicht op de eigen nootkop; tussen de <strong>voorafgaande</strong> noot en dat teken blijft zichtbare witruimte (zelfde idee als O5 voor het setje aan systeembegin).</td>
-</tr>
-<tr>
-<td>O10</td>
-<td>gekozen</td>
-<td>Opeenvolgende lettergrepen houden zichtbare witruimte tussen hun <strong>glyph-randen</strong> (<code>LYRIC_GAP</code>), ook ná O6. Gelijke nootverdeling mag tekst niet aan elkaar plakken (mscz-leesbaarheid reviewpunt 2 / P3a; zelfde eis als MuseScore-SVG-nabewerking).</td>
-</tr>
-<tr>
-<td>O11</td>
-<td>gekozen</td>
-<td>Unisono op één balk: <strong>gedeelde kop</strong> alleen bij gelijke kopvorm én stippen (zelfde notenwaarde-optiek). Bij verschillende notenwaarde staan de koppen (vrijwel) volledig naast elkaar; stippen blijven vrij zichtbaar; de kolom is breed genoeg voor offset + stip.</td>
-</tr>
-<tr>
-<td>O12</td>
-<td>gekozen</td>
-<td>Horizontale minima per nootkolom: duur (+ stip) en voorteken; lyrics en (in <code>vsa-notes</code>/<code>vsa</code>) EHM/ELM-breedte stellen daarnaast een minimum. Tussen naburige inkt blijft zichtbaar wit (<code>SIGN_GAP</code>). Surplusbreedte gaat <strong>gelijk</strong> over alle intervallen (ook melismanoten).</td>
-</tr>
-<tr>
-<td>O13</td>
-<td>gepland</td>
-<td>Alleen eigen schilder: <strong>ELM-breedte variabel</strong>. Lange streep (<code>__</code>) volgt de breedte van de eigen lettergreep, geklemd tussen <strong>1,25×</strong> en <strong>2,4×</strong> zwarte nootkop; zonder eigen lettergreep (melisma) <strong>1,5×</strong>, bij krapte tot <strong>1,25×</strong>. Korte streep (<code>_</code>) = <strong>helft</strong> van de lange in dezelfde situatie; de langste korte blijft altijd korter dan de kortste lange. Zichtbaar wit tussen naburige strepen (<code>SIGN_GAP</code>). <strong>EHM niet variabel</strong> — één vaste maat (<code>DEFAULT_VSA_WIDTH</code>). Kale <code>.vsa</code>-SVG ongemoeid. Verbeterronde <strong>stap 10</strong> (pas ná stap 9); bij uitvoering: meet-test op x-spans.</td>
-</tr>
-<tr>
-<td>O14</td>
-<td>gepland</td>
-<td>Verbeterronde <strong>stap 9</strong> (<code>vsa-notes</code>/<code>vsa</code>): <strong>vrije EHM- en ELM-strook</strong> — geen overlap met stokken, koppen, punten of bogen van welke stem ook; tekstzone zo nodig hoger. Gestapelde EHM (2–5): wit tussen strepen ≥ <strong>2× streepdikte</strong> (telbaar in één oogopslag). Strookhoogte EHM én ELM = hoogste stapel <strong>in het hele stuk</strong>, <strong>gelijk in elk systeem</strong> (geen verspringende balk-/tekstafstand). Niets mag <code>/5</code> of <code>\\5</code> raken. Meet-test: sprongen 1–5 omhoog/omlaag + lage altnoten.</td>
-</tr>
-<tr>
-<td>O15</td>
-<td>gekozen</td>
-<td>Default EHM/ELM-breedte (x-projectie) = <strong>1,5×</strong> zwarte nootkop (<code>DEFAULT_VSA_WIDTH</code>); geen vaste pt-waarde. Kale <code>.vsa</code>-SVG ongemoeid. Verbeterronde stap 2.</td>
-</tr>
-<tr>
-<td>O16</td>
-<td>gekozen</td>
-<td>Binnen elk segment tot <code>@nieuw-systeem</code>: maten zo verdelen over systemen dat (1) zo min mogelijk <strong>één-maat-systemen</strong>, (2) daarna zo gelijk mogelijke vulgraad, (3) daarna zo weinig mogelijk systemen. O8 blijft: alleen knippen tussen complete maten; één te brede maat mag alleen staan. Gelijke systeembreedte (O4) blijft. Verbeterronde stap 5.</td>
-</tr>
-<tr>
-<td>O17</td>
-<td>gekozen</td>
-<td>Afstand <strong>voortekening → eerste noot</strong> in elk systeem <strong>vast</strong>; die spleet rekt niet mee met surplusbreedte (O2/O4/O12). O5 (centrering sleutel↔setje↔maatstreep) blijft. Verbeterronde <strong>stap 6</strong>.</td>
-</tr>
-<tr>
-<td>O18</td>
-<td>gepland</td>
-<td>Melisma-<strong>slurs</strong> aan de <strong>stokzijde</strong>: begin en eind bij het stokuiteinde met een klein beetje wit; vrij van tussenstokken. Bij hele noot of kopzijde: midden van de kop. <strong>Ties</strong> niet wijzigen. Verbeterronde <strong>stap 7</strong>.</td>
-</tr>
-<tr>
-<td>O19</td>
-<td>gepland</td>
-<td>Lyrics: binnen een woord bij melisma alleen <strong>koppelteken(s)</strong>; <strong>verlengstreep</strong> alleen ná de laatste lettergreep van het woord. Bouwt op L3/K4 (welk streepje) en O1 (plaatsing soft hyphen). Verbeterronde <strong>stap 8</strong>.</td>
-</tr>
-</tbody>
-</table>
-<p>O1–O12, O15–O17 zijn geïmplementeerd in <code>eigen_svg</code>. O18–O19 = stappen 7–8
-(gepland); O14 = stap 9; O13 = stap 10 (ná 9).</p>
+<p><strong>Canonieke hub</strong> voor O1–O19:
+<a href="../../formats/eigen-partituur-svg/">formats/eigen-partituur-svg.md</a>
+(§Opmaakchecklist). Samenvatting ook op
+<a href="../../formats/mvsa-svg/">mvsa-svg</a> §Leesbaarheid.</p>
+<p>Dit plan houdt alleen nog context (drie beelden, proces, dekkingstabel).
+Nieuwe of gewijzigde O*-regels horen in die formatpagina, niet hier.</p>
 <h3 id="44-verbeterronde-vaste-procesregel">4.4 Verbeterronde — vaste procesregel<a class="headerlink" href="#44-verbeterronde-vaste-procesregel" title="Permanent link">&para;</a></h3>
 <p>Geldt voor <strong>elke</strong> stap van deze verbeterronde, ook voor al uitgevoerde
 stappen (naleving achteraf waar nog een gat staat). Zie
 <a href="../../formats/contract-index/#nieuwe-regel--contracten--naleving">contract-index §Nieuwe regel</a>.</p>
 <ol>
 <li><strong>Hub eerst</strong> — elke afgesproken opmaakregel krijgt een <strong>eigen
-   regel-id</strong> (<strong>O*</strong>, opmaak) in §4.3 (tijdelijke hub). Geen regel alleen
-   in chat of alleen in code. Letter <strong>E*</strong> is voorbehouden aan
-   <a href="../../formats/mvsa-vsa-contract/">mvsa-vsa-contract</a>.</li>
+   regel-id</strong> (<strong>O*</strong>, opmaak) in
+   <a href="../../formats/eigen-partituur-svg/">formats/eigen-partituur-svg.md</a>.
+   Geen regel alleen in chat of alleen in code. Letter <strong>E*</strong> is
+   voorbehouden aan <a href="../../formats/mvsa-vsa-contract/">mvsa-vsa-contract</a>.</li>
 <li><strong>Formatpagina’s + index</strong> — samenvatting + id + link op
    <a href="../../formats/mvsa-svg/">mvsa-svg</a> §Leesbaarheid en de hub-rij in de
    <a href="../../formats/contract-index/">contract-index</a>; bij wijziging alle
    toepasselijke formatcontracten.</li>
 <li><strong>Test met regel-id</strong> — minstens één test die faalt als de regel
    breekt; docstring/naam noemt het id (bijv. <code>test_o12_…</code>, <code>"""O12: …"""</code>).</li>
-<li><strong>Na de laatste stap</strong> — blijvende <strong>O*</strong>-opmaakregels verhuizen naar
-   een <strong>eigen contractpagina</strong> onder <code>docs/formats/</code> (bijv.
-   <code>eigen-partituur-svg.md</code>); dit plan verwijst daarna alleen nog; de
-   contract-index hub-rij wijst naar die pagina.</li>
+<li><strong>Eigen contractpagina</strong> — <strong>gedaan</strong>: O* wonen in
+   <a href="../../formats/eigen-partituur-svg/">formats/eigen-partituur-svg.md</a>;
+   dit plan verwijst alleen nog; de contract-index hub-rij wijst daarheen.</li>
 <li><strong>Afronding</strong> — dekkingstabel bijhouden (afspraak → id → docs → test);
    markeer wat nog ontbreekt.</li>
 </ol>
@@ -7282,79 +7203,79 @@ stappen (naleving achteraf waar nog een gat staat). Zie
 <tr>
 <td>Unisono offset / gedeelde kop</td>
 <td>O11</td>
-<td>§4.3; mvsa-svg §Leesbaarheid; contract-index hub</td>
+<td>formats/eigen-partituur-svg; mvsa-svg; contract-index</td>
 <td><code>test_o11_hemelum_m3_m12_unison_offset_measured</code> (+ M6-unit)</td>
 <td>ok</td>
 </tr>
 <tr>
-<td>Default EHM/ELM 1,5× nootkop</td>
+<td>Default EHM 1,5× nootkop</td>
 <td>O15</td>
-<td>§4.2–§4.3; mvsa-svg</td>
+<td>formats/eigen-partituur-svg; mvsa-svg</td>
 <td><code>test_o15_default_vsa_width_is_one_and_half_noteheads</code>; <code>test_o15_default_vsa_width_measured_on_ehm_and_elm</code></td>
 <td>ok</td>
 </tr>
 <tr>
 <td>Kolomminima / surplus / SIGN_GAP</td>
 <td>O12</td>
-<td>§4.3; mvsa-svg; contract-index</td>
+<td>formats/eigen-partituur-svg; mvsa-svg; contract-index</td>
 <td><code>test_o12_hemelum_column_gaps_notes_and_vsa_notes</code></td>
 <td>ok</td>
 </tr>
 <tr>
 <td>Wit maatstreep↔inkt ≈ ½ nootafstand, L=R</td>
 <td>O3 + O6</td>
-<td>§4.3; mvsa-svg</td>
+<td>formats/eigen-partituur-svg; mvsa-svg</td>
 <td><code>test_o6_hemelum_bar_side_half_note_gap_from_ink</code>; <code>test_o6_notes_evenly_spaced_with_o3_bar_pad</code></td>
 <td>ok</td>
 </tr>
 <tr>
 <td>Regelverdeling / systeembalans (stap 5)</td>
 <td>O16</td>
-<td>§4.3; mvsa-svg; contract-index</td>
+<td>formats/eigen-partituur-svg; mvsa-svg; contract-index</td>
 <td><code>test_o16_pack_avoids_lonely_when_pairing_possible</code></td>
 <td>ok</td>
 </tr>
 <tr>
 <td>Voortekening→eerste noot vast (stap 6)</td>
 <td>O17</td>
-<td>§4.3; mvsa-svg; contract-index</td>
+<td>formats/eigen-partituur-svg; mvsa-svg; contract-index</td>
 <td><code>test_o17_key_sig_to_first_note_gap_does_not_stretch</code></td>
 <td>ok</td>
 </tr>
 <tr>
 <td>Slurs stokzijde (stap 7)</td>
 <td>O18</td>
-<td>§4.3; mvsa-svg; contract-index</td>
-<td>—</td>
-<td><strong>gepland</strong> (code + meet-test bij stap 7)</td>
+<td>formats/eigen-partituur-svg; mvsa-svg; contract-index</td>
+<td><code>test_o18_slur_at_stem_tip_or_head_mid_ties_unchanged</code></td>
+<td>ok</td>
 </tr>
 <tr>
 <td>Lyrics: koppelteken vs verlengstreep (stap 8)</td>
 <td>O19</td>
-<td>§4.3; mvsa-svg; contract-index; L3/K4</td>
-<td>—</td>
-<td><strong>gepland</strong> (code + meet-test bij stap 8)</td>
+<td>formats/eigen-partituur-svg; mvsa-svg; L3/K4</td>
+<td><code>test_o19_extender_only_after_word_final_syllable</code></td>
+<td>ok</td>
 </tr>
 <tr>
 <td>Vrije VSA-strook + gestapelde EHM (stap 9)</td>
 <td>O14</td>
-<td>§4.2–§4.3; open punt; contract-index «O13–O14+O18–O19 gepland»</td>
-<td>—</td>
-<td><strong>ontbreekt</strong> (test + code bij stap 9)</td>
+<td>formats/eigen-partituur-svg; mvsa-svg; contract-index</td>
+<td><code>test_o14_ehm_stack_gap_at_least_two_stroke_widths</code>; <code>test_o14_strip_height_equal_across_systems</code>; <code>test_o14_low_alto_stem_clears_max_ehm_stack</code></td>
+<td>ok</td>
 </tr>
 <tr>
 <td>Variabele ELM-breedte (stap 10)</td>
 <td>O13</td>
-<td>§4.2–§4.3; open punt</td>
-<td>—</td>
-<td><strong>ontbreekt</strong> (test + code bij stap 10)</td>
+<td>formats/eigen-partituur-svg; mvsa-svg; contract-index</td>
+<td><code>test_o13_elm_width_follows_syllable_short_is_half</code></td>
+<td>ok</td>
 </tr>
 <tr>
 <td>Eigen format-contractpagina (ná laatste stap)</td>
-<td>O1–O19…</td>
-<td>gepland: <code>docs/formats/…</code> met <strong>O*</strong>; nu nog alleen plan §4.3</td>
+<td>O1–O19</td>
+<td><a href="../../formats/eigen-partituur-svg/">formats/eigen-partituur-svg.md</a></td>
 <td>n.v.t.</td>
-<td><strong>ontbreekt</strong> (verhuis ná laatste stap)</td>
+<td>ok</td>
 </tr>
 </tbody>
 </table>
@@ -7393,59 +7314,59 @@ eerder:</p>
 </tr>
 <tr>
 <td>Soft hyphen-plaatsing</td>
-<td>L3/K4 = welk streepje; <strong>O1</strong> (§4.3) = waar het staat (glyph-randen; na extender: streep-einde ↔ volgende greep)</td>
+<td>L3/K4 = welk streepje; <strong>O1</strong> = waar het staat; <strong>O19</strong> = verlengstreep alleen woord-eind — hub <a href="../../formats/eigen-partituur-svg/">eigen-partituur-svg</a></td>
 </tr>
 <tr>
 <td>Maatvulling / systemen</td>
-<td><strong>O2–O4</strong>, <strong>O8</strong>, <strong>O16</strong> (§4.3): verdeling over maatbreedte, witruimte bij strepen, gelijke systeembreedte (≥ <code>--system-width</code>), afbreken alleen tussen complete maten, dichtheidsbalans per segment</td>
+<td><strong>O2–O4</strong>, <strong>O8</strong>, <strong>O16</strong> — hub <a href="../../formats/eigen-partituur-svg/">eigen-partituur-svg</a></td>
 </tr>
 <tr>
 <td>Voortekening</td>
-<td><strong>O5</strong> (§4.3) systeembegin; <strong>O9</strong> (§4.3) mol/kruis vóór een noot met wit t.o.v. de vorige noot</td>
+<td><strong>O5</strong>, <strong>O9</strong>, <strong>O17</strong> — hub <a href="../../formats/eigen-partituur-svg/">eigen-partituur-svg</a></td>
 </tr>
 <tr>
 <td>Zijpad vs nootafstand</td>
-<td><strong>O6</strong> (§4.3): maatstreep↔inkt links = rechts ≈ ½ nootafstand (gemeten vanaf inkt)</td>
+<td><strong>O6</strong> — hub <a href="../../formats/eigen-partituur-svg/">eigen-partituur-svg</a></td>
 </tr>
 <tr>
 <td>Cue-hoogte</td>
-<td><strong>O7</strong> (§4.3): baseline onderste <code>@tekst</code>-regel = denkbeeldige 6e balklijn</td>
+<td><strong>O7</strong> — hub <a href="../../formats/eigen-partituur-svg/">eigen-partituur-svg</a></td>
 </tr>
 <tr>
 <td>Lettergreep-afstand</td>
-<td>mscz-leesbaarheid reviewpunt 2 / P3a; eigen: <strong>O10</strong> (§4.3) na O6 — geen aanelkaarplakken van lyric-glyphs</td>
+<td>mscz-leesbaarheid reviewpunt 2 / P3a; eigen: <strong>O10</strong> — hub <a href="../../formats/eigen-partituur-svg/">eigen-partituur-svg</a></td>
 </tr>
 <tr>
 <td>Kolomminima / surplus</td>
-<td><strong>O12</strong> (§4.3): duur/punt/voorteken/lyrics/VSA-breedte; <code>SIGN_GAP</code>; surplus gelijk over alle noten</td>
+<td><strong>O12</strong> — hub <a href="../../formats/eigen-partituur-svg/">eigen-partituur-svg</a></td>
 </tr>
 <tr>
 <td>Variabele ELM-breedte</td>
-<td><strong>O13</strong> (§4.3, gepland): lange/korte ELM t.o.v. lettergreep; EHM vast; alleen eigen schilder</td>
+<td><strong>O13</strong> — hub <a href="../../formats/eigen-partituur-svg/">eigen-partituur-svg</a></td>
 </tr>
 <tr>
 <td>VSA-strook / EHM-stapels</td>
-<td><strong>O14</strong> (§4.3, gepland, stap 9): vrije strook; wit ≥ 2× dikte tussen gestapelde EHM; strookhoogte stuk-breed, per systeem gelijk</td>
+<td><strong>O14</strong> — hub <a href="../../formats/eigen-partituur-svg/">eigen-partituur-svg</a></td>
 </tr>
 <tr>
-<td>Default VSA-breedte</td>
-<td><strong>O15</strong> (§4.3): 1,5× zwarte nootkop (<code>DEFAULT_VSA_WIDTH</code>)</td>
+<td>Default EHM-breedte</td>
+<td><strong>O15</strong> — hub <a href="../../formats/eigen-partituur-svg/">eigen-partituur-svg</a></td>
 </tr>
 <tr>
 <td>Systeembalans</td>
-<td><strong>O16</strong> (§4.3): min lonely → gelijke vulgraad → min systemen; hard break op <code>@nieuw-systeem</code></td>
+<td><strong>O16</strong> — hub <a href="../../formats/eigen-partituur-svg/">eigen-partituur-svg</a></td>
 </tr>
 <tr>
 <td>Voortekening→1e noot</td>
-<td><strong>O17</strong> (§4.3, stap 6): vaste spleet; niet mee uitrekken</td>
+<td><strong>O17</strong> — hub <a href="../../formats/eigen-partituur-svg/">eigen-partituur-svg</a></td>
 </tr>
 <tr>
 <td>Slurs stokzijde</td>
-<td><strong>O18</strong> (§4.3, gepland, stap 7): begin/eind stokuiteinde + wit; ties ongemoeid</td>
+<td><strong>O18</strong> — hub <a href="../../formats/eigen-partituur-svg/">eigen-partituur-svg</a></td>
 </tr>
 <tr>
 <td>Koppel vs verleng</td>
-<td><strong>O19</strong> (§4.3, gepland, stap 8): melisma in woord = koppeltekens; verlengstreep ná laatste greep</td>
+<td><strong>O19</strong> — hub <a href="../../formats/eigen-partituur-svg/">eigen-partituur-svg</a></td>
 </tr>
 </tbody>
 </table>
@@ -7838,23 +7759,27 @@ dan een ander programma bijsturen.</p>
 </tr>
 <tr>
 <td>Verbeterronde stap 6 — voortekening→eerste noot vast (O17)</td>
-<td><strong>Gedaan</strong> (§4.3 O17 gekozen; <code>test_o17_…</code>).</td>
+<td><strong>Gedaan</strong> (O17; <code>test_o17_…</code>; hub formats/eigen-partituur-svg).</td>
 </tr>
 <tr>
 <td>Verbeterronde stap 7 — slurs stokzijde (O18)</td>
-<td>§4.3 O18. Slurs aan stokuiteinde + wit; vrij van tussenstokken; ties ongemoeid. Meet-test.</td>
+<td><strong>Gedaan</strong> (O18; <code>test_o18_…</code>; hub formats/eigen-partituur-svg).</td>
 </tr>
 <tr>
 <td>Verbeterronde stap 8 — koppelteken vs verlengstreep (O19)</td>
-<td>§4.3 O19. Melisma in woord = koppeltekens; verlengstreep ná laatste greep. Meet-test.</td>
+<td><strong>Gedaan</strong> (O19; <code>test_o19_…</code>; hub formats/eigen-partituur-svg).</td>
 </tr>
 <tr>
 <td>Verbeterronde stap 9 — VSA-strook + gestapelde EHM (O14)</td>
-<td>§4.2–§4.3 O14. Vrije EHM/ELM-strook; wit ≥ 2× streepdikte tussen gestapelde EHM (2–5); strookhoogte = hoogste stapel in het stuk, gelijk per systeem; niets raakt <code>/5</code>/<code>\\5</code>. Meet-test: sprongen 1–5 omhoog/omlaag + lage altnoten. <strong>Uitvoeren ná stap 8.</strong></td>
+<td><strong>Gedaan</strong> (O14; <code>test_o14_…</code>; hub formats/eigen-partituur-svg).</td>
 </tr>
 <tr>
 <td>Verbeterronde stap 10 — variabele ELM (O13)</td>
-<td>§4.2–§4.3 O13. <strong>Pas uitvoeren ná stap 9.</strong> Code + meet-test (lange/korte spans, min/max × kop, wit tussen strepen); plan/contracten synchroon; geen kale <code>.vsa</code>-SVG</td>
+<td><strong>Gedaan</strong> (O13; <code>test_o13_…</code>; hub formats/eigen-partituur-svg).</td>
+</tr>
+<tr>
+<td>Eigen formatpagina O*</td>
+<td><strong>Gedaan</strong> — <a href="../../formats/eigen-partituur-svg/">formats/eigen-partituur-svg.md</a>.</td>
 </tr>
 </tbody>
 </table>
