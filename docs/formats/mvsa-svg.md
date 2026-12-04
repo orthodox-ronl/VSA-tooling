@@ -68,9 +68,11 @@ naburige inkt, surplus gelijk over alle noten (ook melisma); O6-zijpad tot de
 inkt ≈ ½ nootafstand (O3-vloer); ook na uitrekken (O4); regelafbreuk op
 `--system-width` (default 1200) of `@nieuw-systeem` (O8);
 binnen elk segment tot `@nieuw-systeem` dichtheidsbalans (**O16**: min.
-één-maat-systemen, daarna gelijke vulgraad); gepland **O17–O19** (vaste
-spleet voortekening→1e noot; slurs stokzijde; koppel vs verleng in woord)
-—
+één-maat-systemen, daarna gelijke vulgraad); **O17**: vaste spleet
+voortekening→eerste noot (rekt niet mee bij surplus); gepland **O18–O19**
+(slurs stokzijde; koppel vs verleng in woord) —
+
+
 [eigen-partituur-svg §4.3](../plans/eigen-partituur-svg.md).
 EHM/ELM volgen de melodiestem (`meta.melodie`, default `S`; §4.2);
 breedte default = **1,5×** zwarte nootkop (**O15**, geen vaste pt-waarde);

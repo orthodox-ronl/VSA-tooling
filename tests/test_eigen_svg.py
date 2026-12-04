@@ -413,6 +413,97 @@ def test_o5_key_signature_centered_between_clef_and_bar() -> None:
     assert sig_left > left + CLEF_INSET + 20.0
 
 
+def test_o17_key_sig_to_first_note_gap_does_not_stretch() -> None:
+    """O17: spleet voortekening→eerste noot blijft vast bij O4-uitrekken."""
+    from vsa.eigen_svg import (
+        _column_left_hang,
+        _measure_end,
+        _measure_left_clear,
+        _measure_visible_accidentals,
+        _repack_measure_columns,
+        _render_system,
+        _systems,
+        DEFAULT_SYSTEM_WIDTH,
+        DEFAULT_VSA_WIDTH,
+        soprano_vsa_plan,
+    )
+
+    assert HEMELUM.is_file()
+    doc = _doc(HEMELUM)
+    measure = doc["measures"][0]
+    voices, x_at, origin, end_x = _measure_end(
+        measure, 120.0, f_major=True, pin_system_left=True
+    )
+    lyrics = list(measure.get("lyrics") or [])
+    visible = _measure_visible_accidentals(voices, fifths=-1)
+    pin = _measure_left_clear(
+        voices, lyrics, x_at, origin, visible=visible
+    )
+    # Kunstmatig brede maat (alsof O4/cue surplus): linker zijpad mag niet groeien.
+    wide_bar = end_x + 280.0
+    stretched, _w = _repack_measure_columns(
+        x_at,
+        origin=origin,
+        right_bar=wide_bar,
+        voices=voices,
+        lyrics=lyrics,
+        visible=visible,
+        allow_widen=False,
+        fixed_left_clear=pin,
+    )
+    left_after = _measure_left_clear(
+        voices, lyrics, stretched, origin, visible=visible
+    )
+    assert abs(left_after - pin) <= 0.75, (pin, left_after)
+    # Eerste noot-inkt schuift niet mee naar rechts met de surplusbreedte.
+    starts = sorted(x_at.keys())
+    L0 = _column_left_hang(voices, lyrics, starts[0], visible=visible)
+    assert abs((stretched[starts[0]] - L0) - (x_at[starts[0]] - L0)) <= 0.75
+
+    def _sig_to_first_cx(body: str) -> float:
+        ks = re.search(
+            r'class="key-signature"[^>]*transform="translate\(([0-9.]+)',
+            body,
+        )
+        note = re.search(
+            r'<g class="note[^"]*"[^>]*data-voice="S"[^>]*data-cx="([0-9.]+)"',
+            body,
+        )
+        assert ks and note
+        return float(note.group(1)) - (
+            float(ks.group(1)) + _glyph_width("accidentalFlat")
+        )
+
+    groups = _systems(
+        list(doc["measures"]),
+        system_width=DEFAULT_SYSTEM_WIDTH,
+        show_music=True,
+        f_major=True,
+    )
+    marks, underlines = soprano_vsa_plan(doc)
+    nat_end, _h, body_nat = _render_system(
+        doc,
+        indexed=groups[0],
+        view="notes",
+        vsa_marks=marks,
+        vsa_underlines=underlines,
+        target_width=None,
+        vsa_width=DEFAULT_VSA_WIDTH,
+    )
+    _e2, _h2, body_wide = _render_system(
+        doc,
+        indexed=groups[0],
+        view="notes",
+        vsa_marks=marks,
+        vsa_underlines=underlines,
+        target_width=nat_end + 220.0,
+        vsa_width=DEFAULT_VSA_WIDTH,
+    )
+    gap_nat = _sig_to_first_cx(body_nat)
+    gap_wide = _sig_to_first_cx(body_wide)
+    assert abs(gap_wide - gap_nat) <= 1.0, (gap_nat, gap_wide)
+
+
 def test_o4_systems_share_page_width() -> None:
     """O4/S7/L5: alle systemen dezelfde regelbreedte, ook de laatste."""
     svg = render_score_ir_svg(_doc(LITANIE), view="notes", system_width=None)
