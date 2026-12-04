@@ -79,7 +79,7 @@ helft), EHM blijft 1,5× (O15) —
 
 
 
-[eigen-partituur-svg §4.3](../plans/eigen-partituur-svg.md).
+[eigen-partituur-svg (O1–O19)](eigen-partituur-svg.md).
 EHM/ELM volgen de melodiestem (`meta.melodie`, default `S`; §4.2);
 EHM-breedte = **1,5×** zwarte nootkop (**O15**); ELM-breedte variabel
 (**O13**: lange streep volgt lettergreep 1,25×–2,4×, korte = helft);
