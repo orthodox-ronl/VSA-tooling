@@ -1094,17 +1094,17 @@ Extraheert een **eenstemmige** `.vsa` uit een `.mvsa` (product, geen
 tweede canonieke bron). Contract:
 [mvsa-vsa-contract.md](../../formats/mvsa-vsa-contract.md) (E1–E6).
 
-| Onderdeel        | Betekenis                                                                                                                      |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `path`           | Eén `.mvsa` of een map (recursief; alleen kale bron-`.mvsa`, geen `*.mscz.mvsa` in batch). Expliciet `lied.mscz.mvsa` mag wél. |
-| Zonder `--voice` | Stem uit `@melodie`, anders `S` → sibling `{bronnaam}.vsa` (bijv. `lied.mvsa.vsa`)                                             |
-| `--voice ID`     | Die stem (case-insensitive); uitvoer blijft `{bronnaam}.vsa`                                                                   |
-| `--voice all`    | Alle niet-lyrics-stemmen; per stem `{bronnaam}.{stem}.vsa` (lowercase, ook `.s.vsa`; geen `-o`)                                |
-| `-o`             | Alleen bij precies één bron én één uitvoerbestand                                                                              |
-| Frontmatter      | `herkomst.generator: mvsa-vsa`, `herkomst.bron`, `herkomst.stem`                                                               |
-| Maten            | Elke MVSA-maat = één VSA-strofe (`*` tussen maten)                                                                             |
-| Controle         | Invoer én uitvoer moeten geldig zijn (E7); anders foutmeldingen en exitcode 1. Een ongeldige uitvoer blijft staan.             |
-| `--allow-noncanonical` | Controle overslaan (niet voor de catalogus)                                                                              |
+| Onderdeel              | Betekenis                                                                                                                      |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `path`                 | Eén `.mvsa` of een map (recursief; alleen kale bron-`.mvsa`, geen `*.mscz.mvsa` in batch). Expliciet `lied.mscz.mvsa` mag wél. |
+| Zonder `--voice`       | Stem uit `@melodie`, anders `S` → sibling `{bronnaam}.vsa` (bijv. `lied.mvsa.vsa`)                                             |
+| `--voice ID`           | Die stem (case-insensitive); uitvoer blijft `{bronnaam}.vsa`                                                                   |
+| `--voice all`          | Alle niet-lyrics-stemmen; per stem `{bronnaam}.{stem}.vsa` (lowercase, ook `.s.vsa`; geen `-o`)                                |
+| `-o`                   | Alleen bij precies één bron én één uitvoerbestand                                                                              |
+| Frontmatter            | `herkomst.generator: mvsa-vsa`, `herkomst.bron`, `herkomst.stem`                                                               |
+| Maten                  | Elke MVSA-maat = één VSA-strofe (`*` tussen maten)                                                                             |
+| Controle               | Invoer én uitvoer moeten geldig zijn (E7); anders foutmeldingen en exitcode 1. Een ongeldige uitvoer blijft staan.             |
+| `--allow-noncanonical` | Controle overslaan (niet voor de catalogus)                                                                                    |
 
 Ook via [`mvsa products`](#mvsa-products) (meta-key `vsa`; stem uit [`@melodie`](../../specification-mvsa/keywords.md#melodie), anders S).
 
