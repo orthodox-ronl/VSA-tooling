@@ -98,7 +98,7 @@
   
   <strong>Preview</strong>
    — branch <code>feat/eigen-partituur-svg</code>
-  , gebouwd 2026-12-04 20:58 CET.
+  , gebouwd 2026-12-04 21:27 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -6002,7 +6002,7 @@ streepje); O* regelt plaatsing en maatvulling.</p>
 </tr>
 <tr>
 <td><strong>O3</strong></td>
-<td>Tussen maatstreep en eerste/laatste <strong>inkt</strong> zit altijd zichtbare witruimte (kop, stok, punt, voorteken, lettergreep, EHM/ELM). Geen inkt «tegen» de streep.</td>
+<td>Tussen maatstreep en eerste/laatste <strong>inkt</strong> zit altijd zichtbare witruimte (kop, stok, punt, voorteken, lettergreep, EHM/ELM) — ook ná O4-rek tot vaste systeembreedte. Elke noot (ook zonder lyric) blijft in haar eigen maat met dat O6-wit; geen kop op of voorbij de streep.</td>
 </tr>
 <tr>
 <td><strong>O4</strong></td>
@@ -6042,11 +6042,11 @@ streepje); O* regelt plaatsing en maatvulling.</p>
 </tr>
 <tr>
 <td><strong>O13</strong></td>
-<td>Alleen eigen schilder: <strong>ELM-breedte variabel</strong>. Lange streep (<code>__</code>) volgt de breedte van de eigen lettergreep, geklemd tussen <strong>1,25×</strong> en <strong>2,4×</strong> zwarte nootkop; zonder eigen lettergreep (melisma) <strong>1,5×</strong>, bij krapte tot <strong>1,25×</strong>. Korte streep (<code>_</code>) = <strong>helft</strong> van de lange in dezelfde situatie; de langste korte blijft altijd korter dan de kortste lange. Wit tussen naburige strepen (<code>SIGN_GAP</code>). <strong>EHM niet variabel</strong> (O15). Kale <code>.vsa</code>-SVG ongemoeid.</td>
+<td>Alleen eigen schilder: <strong>ELM-breedte variabel</strong> (rendering.md §Rendering van ELMs). <code>_</code> en <code>__</code> zijn <strong>volle</strong> strepen (één resp. twee boven elkaar) met <strong>dezelfde</strong> breedte in dezelfde situatie: volgt de lettergreep, geklemd <strong>1,25×–2,4×</strong> zwarte nootkop; zonder greep <strong>1,5×</strong>, bij krapte tot <strong>1,25×</strong>. Alleen het deel uit een punt is <strong>half</strong>: tweede streep in <code>_.</code>, en <code>-.</code> / <code>~.</code>. Geen halve streep mag even lang of langer zijn dan de kortste volle. Wit tussen naburige strepen (<code>SIGN_GAP</code>). <strong>EHM niet variabel</strong> (O15). Kale <code>.vsa</code>-SVG ongemoeid.</td>
 </tr>
 <tr>
 <td><strong>O14</strong></td>
-<td>In <code>vsa-notes</code>/<code>vsa</code>: <strong>vrije EHM- en ELM-strook</strong> — geen overlap met stokken, koppen, punten of bogen van welke stem ook; tekstzone zo nodig hoger. Gestapelde EHM (2–5): wit tussen strepen ≥ <strong>2× streepdikte</strong>. Strookhoogte EHM én ELM = hoogste stapel <strong>in het hele stuk</strong>, <strong>gelijk in elk systeem</strong>. Niets mag <code>/5</code> of <code>\\5</code> raken; sprongen groter dan 5 → één streep + cijfer.</td>
+<td>In <code>vsa-notes</code>/<code>vsa</code>: <strong>vrije EHM- en ELM-strook</strong> — geen overlap met stokken, koppen, punten, bogen <strong>of de tekst-bbox</strong>. Hele EHM-stapel <strong>boven</strong> de bovenkant van de lettergreep en onder alle inkt van de bovenbalk; ELM <strong>onder</strong> de onderkant van de lettergreep en boven alle inkt van de onderbalk (ook bij <code>/5</code> en <code>\\5</code>). Gestapelde EHM (2–5): wit tussen strepen ≥ <strong>2× streepdikte</strong>. Strookhoogte = hoogste stapel <strong>in het hele stuk</strong>, <strong>gelijk in elk systeem</strong>. Sprongen groter dan 5 → één streep + cijfer.</td>
 </tr>
 <tr>
 <td><strong>O15</strong></td>

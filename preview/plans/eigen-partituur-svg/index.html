@@ -98,7 +98,7 @@
   
   <strong>Preview</strong>
    — branch <code>feat/eigen-partituur-svg</code>
-  , gebouwd 2026-12-04 20:58 CET.
+  , gebouwd 2026-12-04 21:27 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -7109,11 +7109,11 @@ welk beeld de pagina opent.</p>
   schilder zet <code>glyph_width_cap</code> op <code>vsa_width</code>, anders blijft de kale-VSA-
   lettercap (~<code>unit×1,35</code>) A en D even kort. <strong>Nu:</strong> EHM en ELM delen
   default <strong><code>vsa_width</code> = 1,5× zwarte nootkop</strong> (<code>DEFAULT_VSA_WIDTH</code>,
-  <strong>O15</strong>) voor <strong>EHM</strong>. <strong>O13:</strong> alleen <strong>ELM</strong> variabel — lange streep
-  (<code>__</code>) volgt de lettergreepbreedte (klem 1,25×–2,4× kop; melisma 1,5×,
-  bij krapte tot 1,25×); korte (<code>_</code>) = helft van de lange in dezelfde
-  situatie; wit tussen naburige strepen (<code>SIGN_GAP</code>). Gestapelde <code>__</code>
-  houdt vaste stack-gap. De kale <code>.vsa</code>-SVG blijft ongewijzigd.</li>
+  <strong>O15</strong>) voor <strong>EHM</strong>. <strong>O13:</strong> alleen <strong>ELM</strong> variabel — <code>_</code> en <code>__</code>
+  zijn volle strepen met dezelfde breedte (lettergreep, klem 1,25×–2,4×;
+  melisma 1,5×, bij krapte tot 1,25×); half alleen uit <code>.</code> (<code>_.</code> /
+  <code>-.</code> / <code>~.</code>); wit tussen naburige strepen (<code>SIGN_GAP</code>). Gestapelde
+  <code>__</code> houdt vaste stack-gap. De kale <code>.vsa</code>-SVG blijft ongewijzigd.</li>
 <li>Bij «VSA met noten» blijven melismabogen van alt en tenor weg (alleen
   sopraan en bas), zodat de strepen leesbaar blijven.</li>
 <li>Same-pitch hold (S13/M5a): in Score-IR als <code>tieStart</code>/<code>tieStop</code>; de
@@ -7267,7 +7267,7 @@ stappen (naleving achteraf waar nog een gat staat). Zie
 <td>Variabele ELM-breedte (stap 10)</td>
 <td>O13</td>
 <td>formats/eigen-partituur-svg; mvsa-svg; contract-index</td>
-<td><code>test_o13_elm_width_follows_syllable_short_is_half</code></td>
+<td><code>test_o13_full_underscore_same_width_half_only_from_dot</code></td>
 <td>ok</td>
 </tr>
 <tr>
