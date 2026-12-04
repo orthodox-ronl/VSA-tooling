@@ -27,7 +27,7 @@ from .svg_glyphs import SVGGlyphRenderer
 
 EIGEN_VIEWS: tuple[str, ...] = ("notes", "vsa-notes", "vsa")
 # Regelbreedte in tekening-eenheden (ongeveer CSS-pixels). Langere regels
-# breken af tussen complete maten (E8). None: alleen @nieuw-systeem.
+# breken af tussen complete maten (O8). None: alleen @nieuw-systeem.
 # Ruimer dan A4-kolom: getekende systemen mogen meer maten bevatten zolang
 # lettergrepen leesbaar blijven (≠ MVSA soft-wrap in de bron).
 DEFAULT_SYSTEM_WIDTH = 1200.0
@@ -45,10 +45,10 @@ LYRIC_FONT = LYRIC_PT * _PT
 # Gat tussen lettergrepen schaalt met de lettergrootte (voorkomt overlap).
 LYRIC_GAP = 10.0 * (LYRIC_PT / 13.0) * 1.25
 MEASURE_GLUE = 4.0
-# E3: minimale zichtbare witruimte maatstreep ↔ inkt (vloer).
-# E6: bij genoeg breedte wordt het zijpad ≈ ½ nootafstand (dynamisch).
+# O3: minimale zichtbare witruimte maatstreep ↔ inkt (vloer).
+# O6: bij genoeg breedte wordt het zijpad ≈ ½ nootafstand (dynamisch).
 BAR_PAD = 14.0
-# E12: zichtbaar wit tussen naburige inkt (kop/punt/voorteken/lyric/EHM/ELM).
+# O12: zichtbaar wit tussen naburige inkt (kop/punt/voorteken/lyric/EHM/ELM).
 SIGN_GAP = 4.0
 MIN_BAR_CLEAR = SIGN_GAP
 # Balklijn (S7): 0,11 spatium, zwart.
@@ -63,7 +63,7 @@ NOTE_HALF = 6.0
 # Unisono met verschillende kopvorm: centra ≈ één kopbreedte uit elkaar
 # («vrijwel volledig naast elkaar»); extra ruimte als de linker stippen heeft.
 UNISON_DOT_PAD = 7.0
-# E9: mol/kruis dicht op eigen kop; wel wit tussen vorige noot en het teken.
+# O9: mol/kruis dicht op eigen kop; wel wit tussen vorige noot en het teken.
 ACCIDENTAL_HEAD_GAP = 3.0
 ACCIDENTAL_PREV_GAP = 8.0
 _ACCIDENTAL_BRAVURA = {
@@ -71,7 +71,7 @@ _ACCIDENTAL_BRAVURA = {
     "flat": "accidentalFlat",
     "natural": "accidentalNatural",
 }
-# E5: sleutel → voortekening → (fictieve) eerste maatstreep.
+# O5: sleutel → voortekening → (fictieve) eerste maatstreep.
 # Ruimte beginstreep → sleutel (screenshot MuseScore: zichtbare spleet).
 CLEF_INSET = 10.0
 MIN_CLEF_SIG_GAP = 10.0
@@ -203,7 +203,7 @@ def _key_sig_width(*, flats: int = 0) -> float:
 
 
 def _system_preamble(left: float, *, flats: int = 0) -> tuple[float, float | None]:
-    """E5: x van de (fictieve) eerste maatstreep, en linker x van de voortekening.
+    """O5: x van de (fictieve) eerste maatstreep, en linker x van de voortekening.
 
     De voortekening staat **gecentreerd** tussen sleutelrand en die maatstreep,
     met minstens ``MIN_CLEF_SIG_GAP`` / ``MIN_SIG_BAR_GAP`` witruimte.
@@ -551,7 +551,7 @@ def _lyric_width(ev: Ev, lyrics: list[dict[str, Any]]) -> float:
 
 
 def _column_gap(starters: list[Ev]) -> float:
-    """Duur-vloer voor hartafstand (E12); stippen krijgen iets extra."""
+    """Duur-vloer voor hartafstand (O12); stippen krijgen iets extra."""
     return _duration_min_center_gap(starters)
 
 
@@ -670,7 +670,7 @@ def _apply_accidental_clearance(
     *,
     visible: dict[tuple[str, int], str | None],
 ) -> dict[float, float]:
-    """E9: schuif kolommen zodat vorige noot ↔ voorteken witruimte houdt."""
+    """O9: schuif kolommen zodat vorige noot ↔ voorteken witruimte houdt."""
     if not x_at:
         return x_at
     starts = sorted(x_at.keys())
@@ -700,7 +700,7 @@ def _min_center_gap(
     visible: dict[tuple[str, int], str | None],
     vsa_width: float,
 ) -> float:
-    """E12: minimum centrum↔centrum (duur, inkt+wit, lyrics)."""
+    """O12: minimum centrum↔centrum (duur, inkt+wit, lyrics)."""
     prev_s = _starters_at(voices, t_prev)
     curr_s = _starters_at(voices, t)
     music = (
@@ -729,10 +729,10 @@ def _layout_times(
     visible: dict[tuple[str, int], str | None] | None = None,
     vsa_width: float = 0.0,
 ) -> dict[float, float]:
-    """Hart van de noot per starttijd (E12-minima; nog geen surplus-verdeling).
+    """Hart van de noot per starttijd (O12-minima; nog geen surplus-verdeling).
 
-    E3: eerste kolom begint ná ``BAR_PAD`` vanaf de linker maatstreep (``x0``).
-    E9: voorteken zit in de linker hang van de kolom.
+    O3: eerste kolom begint ná ``BAR_PAD`` vanaf de linker maatstreep (``x0``).
+    O9: voorteken zit in de linker hang van de kolom.
     """
     visible = visible or {}
     starts = sorted({ev.start for evs in voices.values() for ev in evs})
@@ -763,9 +763,9 @@ def _ensure_lyric_clearance(
     voices: dict[str, list[Ev]],
     lyrics: list[dict[str, Any]],
 ) -> dict[float, float]:
-    """E10: glyph-randen van opeenvolgende lettergrepen houden ``LYRIC_GAP``.
+    """O10: glyph-randen van opeenvolgende lettergrepen houden ``LYRIC_GAP``.
 
-    Nodig na E6: gelijke nootverdeling mag lettergrepen niet aan elkaar plakken
+    Nodig na O6: gelijke nootverdeling mag lettergrepen niet aan elkaar plakken
     (mscz-leesbaarheid reviewpunt 2; mvsa-svg §Leesbaarheid).
     """
     if not x_at:
@@ -799,7 +799,7 @@ def _ensure_column_clearance(
     visible: dict[tuple[str, int], str | None],
     vsa_width: float = 0.0,
 ) -> dict[float, float]:
-    """E12: opeenvolgende kolommen houden duur-/inkt-/lyric-minima."""
+    """O12: opeenvolgende kolommen houden duur-/inkt-/lyric-minima."""
     if not x_at:
         return x_at
     starts = sorted(x_at.keys())
@@ -830,7 +830,7 @@ def _content_right(
     visible: dict[tuple[str, int], str | None] | None = None,
     vsa_width: float = 0.0,
 ) -> float:
-    """Rechter inkt-rand van noten/lyrics/VSA (zonder E3-``BAR_PAD``)."""
+    """Rechter inkt-rand van noten/lyrics/VSA (zonder O3-``BAR_PAD``)."""
     right = max(x_at.values(), default=0.0) + NOTE_HALF
     for t, cx in x_at.items():
         right = max(
@@ -939,7 +939,7 @@ def _column_hang(
     visible: dict[tuple[str, int], str | None] | None = None,
     vsa_width: float = 0.0,
 ) -> float:
-    """Uiterste inkt-halvebreedte van de kolom — voor E3-rand en E12."""
+    """Uiterste inkt-halvebreedte van de kolom — voor O3-rand en O12."""
     return max(
         _column_left_hang(
             voices, lyrics, t, visible=visible, vsa_width=vsa_width
@@ -955,7 +955,7 @@ def _e6_side_clear(
     right_hang: float,
     n: int,
 ) -> tuple[float, float, float]:
-    """E6: zijpad tot de inkt, links = rechts ≈ ½ centrumafstand.
+    """O6: zijpad tot de inkt, links = rechts ≈ ½ centrumafstand.
 
     Meet vanaf de inkt-rand (hang = kop/stok/punt/voorteken/lyric/EHM/ELM).
     Geeft ``(side_clear, c_lo, c_hi)``. Bij *n* gelijke centrumstappen is
@@ -990,7 +990,7 @@ def _natural_bar_side(
     visible: dict[tuple[str, int], str | None],
     vsa_width: float = 0.0,
 ) -> float:
-    """E6-schatting voor maatbreedte: ≈ ½ gemiddelde centrumafstand (≥ E3-vloer)."""
+    """O6-schatting voor maatbreedte: ≈ ½ gemiddelde centrumafstand (≥ O3-vloer)."""
     starts = sorted(x_at.keys())
     if len(starts) < 2:
         return max(MIN_BAR_CLEAR, BAR_PAD)
@@ -998,7 +998,7 @@ def _natural_bar_side(
         x_at[starts[i + 1]] - x_at[starts[i]] for i in range(len(starts) - 1)
     ]
     mean_g = sum(gaps) / len(gaps)
-    # Ook rekening met E12-minima (duur/lyric/VSA), niet alleen de huidige x.
+    # Ook rekening met O12-minima (duur/lyric/VSA), niet alleen de huidige x.
     min_gaps = [
         _min_center_gap(
             voices,
@@ -1024,7 +1024,7 @@ def _space_note_columns_e6(
     visible: dict[tuple[str, int], str | None] | None = None,
     vsa_width: float = 0.0,
 ) -> dict[float, float]:
-    """E6: gelijke nootafstand; zijpad links/rechts gelijk ≈ ½ die afstand (tot inkt)."""
+    """O6: gelijke nootafstand; zijpad links/rechts gelijk ≈ ½ die afstand (tot inkt)."""
     if not x_at or right <= left + 0.5:
         return x_at
     starts = sorted(x_at.keys())
@@ -1067,7 +1067,7 @@ def _spread_columns_min_plus_equal(
     visible: dict[tuple[str, int], str | None],
     vsa_width: float = 0.0,
 ) -> dict[float, float]:
-    """E12/E2/E6: minima behouden; surplus gelijk; zijpad ≈ ½ nootafstand.
+    """O12/O2/O6: minima behouden; surplus gelijk; zijpad ≈ ½ nootafstand.
 
     Ook melismanoten zonder eigen lettergreep krijgen een deel van de extra
     breedte (geen evenredige schaal die hun krappe natuurlijke gaten houdt).
@@ -1100,7 +1100,7 @@ def _spread_columns_min_plus_equal(
     ]
     need = sum(min_gaps)
     if c_hi < c_lo + 0.5 or (c_hi - c_lo) + 1e-6 < need:
-        # Te krap voor E6-zijpad + minima: pack vanaf E3-vloer; caller verbreedt.
+        # Te krap voor O6-zijpad + minima: pack vanaf O3-vloer; caller verbreedt.
         x = origin + MIN_BAR_CLEAR + L0
         out = {starts[0]: x}
         for i, gap in enumerate(min_gaps):
@@ -1128,9 +1128,9 @@ def _repack_measure_columns(
     vsa_width: float = 0.0,
     allow_widen: bool = True,
 ) -> tuple[dict[float, float], float]:
-    """E9/E10/E12-minima; E2/E6 vult surplus (gelijk over alle noten).
+    """O9/O10/O12-minima; O2/O6 vult surplus (gelijk over alle noten).
 
-    ``allow_widen=False`` (E4-stretch): blijft binnen de gegeven ``right_bar``.
+    ``allow_widen=False`` (O4-stretch): blijft binnen de gegeven ``right_bar``.
     """
     if not x_at:
         return x_at, right_bar
@@ -1149,7 +1149,7 @@ def _repack_measure_columns(
     )
     if allow_widen:
         right_bar = max(right_bar, need)
-    # E6-zijpad uit de *natuurlijke* gaten (geen feedbacklus die G en side
+    # O6-zijpad uit de *natuurlijke* gaten (geen feedbacklus die G en side
     # samen opblaast). Daarna plaatsen in die vaste breedte; alleen verbreden
     # als middelste inkt alsnog over de streep zou gaan.
     side_fixed = side
@@ -1283,7 +1283,7 @@ def _measure_end(
     natural_right = _content_right(
         voices, lyrics, x_at, visible=visible, vsa_width=vsa_width
     )
-    # E3/E6: zijpad tot inkt; bij ≥2 kolommen ≈ ½ gemiddelde centrumafstand.
+    # O3/O6: zijpad tot inkt; bij ≥2 kolommen ≈ ½ gemiddelde centrumafstand.
     side = _natural_bar_side(
         voices, lyrics, x_at, visible=visible, vsa_width=vsa_width
     )
@@ -1292,7 +1292,7 @@ def _measure_end(
         cue_w = max((_text_width(line, CUE_PT) for line in _cue_lines(measure)), default=0.0)
         if cue_w:
             right_bar = max(right_bar, origin + cue_w + 14.0)
-    # E2+E6: bij ruimte (cue of bredere maat) noten herverdelen; E3 houdt grepen uit de streep.
+    # O2+O6: bij ruimte (cue of bredere maat) noten herverdelen; O3 houdt grepen uit de streep.
     if x_at and right_bar > origin + 1.0:
         x_at, right_bar = _repack_measure_columns(
             x_at,
@@ -1326,11 +1326,11 @@ def _pack_segment_balanced(
     spans: list[float],
     capacity: float,
 ) -> list[list[int]]:
-    """E16: partitie van één segment (tot ``@nieuw-systeem``) in systemen.
+    """O16: partitie van één segment (tot ``@nieuw-systeem``) in systemen.
 
     Minimaliseert eerst het aantal één-maat-systemen, daarna de variantie van
     de vulgraad (natuurlijke breedte / capacity), daarna het aantal systemen.
-    E8: alleen knippen tussen complete maten; één te brede maat blijft alleen.
+    O8: alleen knippen tussen complete maten; één te brede maat blijft alleen.
     """
     n = len(spans)
     if n == 0:
@@ -1351,7 +1351,7 @@ def _pack_segment_balanced(
                 if too_wide:
                     break
                 continue
-            # Enige maat breder dan de regel: toch toestaan (E8).
+            # Enige maat breder dan de regel: toch toestaan (O8).
             fill = min(1.0, width / capacity) if capacity > 1e-9 else 1.0
             lonely = prev[0] + (1 if (i - j) == 1 else 0)
             nsys = prev[2] + 1
@@ -1386,7 +1386,7 @@ def _systems(
     f_major: bool,
     vsa_width: float = 0.0,
 ) -> list[list[tuple[int, dict[str, Any]]]]:
-    """Groepeer complete maten per systeem (E8 + E16 dichtheidsbalans)."""
+    """Groepeer complete maten per systeem (O8 + O16 dichtheidsbalans)."""
     left = 36.0 if show_music else 16.0
     if show_music:
         flats = 1 if f_major else 0
@@ -1497,7 +1497,7 @@ def _render_score_ir_svg(
         f_major=_f_major(doc),
         vsa_width=pack_vsa,
     )
-    # E4/S7/L5: alle systemen (ook de laatste) rekken tot bladbreedte.
+    # O4/S7/L5: alle systemen (ook de laatste) rekken tot bladbreedte.
     margin = 24.0
     natural: list[tuple[list[tuple[int, dict[str, Any]]], float]] = []
     draw_kw = dict(
@@ -1519,7 +1519,7 @@ def _render_score_ir_svg(
             **draw_kw,
         )
         natural.append((group, staff_end))
-    # E4: bladbreedte = ruimste natuurlijke systeem; met --system-width minstens die regel.
+    # O4: bladbreedte = ruimste natuurlijke systeem; met --system-width minstens die regel.
     page_end = max((w for _g, w in natural), default=width)
     if system_width is not None:
         page_end = max(page_end, float(system_width))
@@ -1589,7 +1589,7 @@ def _stretch_system_to_width(
     list[tuple[dict[str, Any], dict[str, list[Ev]], dict[float, float], float, float]],
     float,
 ]:
-    """E4: rek maten uit tot bladbreedte; per maat opnieuw E6 (zijpad = ½ nootafstand)."""
+    """O4: rek maten uit tot bladbreedte; per maat opnieuw O6 (zijpad = ½ nootafstand)."""
     del content_start
     if target_end <= natural_end + 0.5 or not prepared:
         return prepared, natural_end
@@ -1626,7 +1626,7 @@ def _stretch_system_to_width(
         acc += share
     if out:
         measure, voices, x_at, origin, old_end = out[-1]
-        # Laatste maat van dit systeem: tot target_end, niet smaller dan E3/E10.
+        # Laatste maat van dit systeem: tot target_end, niet smaller dan O3/O10.
         right_style = _effective_right_bar_style(
             measure, measure_index=ids[-1], last_index=last_measure_index
         )
@@ -1667,7 +1667,7 @@ def _render_system(
 ) -> tuple[float, float, str]:
     """Eén systeem. Kale VSA slaat de notenbalk over.
 
-    ``target_width`` (E4): rek dit systeem uit tot die eind-x (staffrechts).
+    ``target_width`` (O4): rek dit systeem uit tot die eind-x (staffrechts).
     """
     show_music = view != "vsa"
     show_vsa = view != "notes"
@@ -1755,7 +1755,7 @@ def _render_system(
             vsa_width=pack_vsa,
         )
 
-    # Breedte voor E4 / viewBox-marge: staff-einde (end_x), caller telt marge.
+    # Breedte voor O4 / viewBox-marge: staff-einde (end_x), caller telt marge.
     width = max(end_x, 216.0)
     if show_music:
         y_top = treble_bottom - 4 * SP
@@ -1917,7 +1917,7 @@ def _draw_clefs_and_signature(
     if not f_major or sig_left is None:
         return
     # F-groot: één mol op de b-lijn. Toon B met alter -1 krijgt dan geen tweede mol.
-    # E5: mol gecentreerd tussen sleutel en (fictieve) eerste maatstreep.
+    # O5: mol gecentreerd tussen sleutel en (fictieve) eerste maatstreep.
     for staff, bottom, dia, step, octave in (
         ("treble", treble_bottom, _diatonic("E", 4), "B", 4),
         ("bass", bass_bottom, _diatonic("G", 2), "B", 2),
@@ -2448,7 +2448,7 @@ def _unison_heads_compatible(a: Ev, b: Ev) -> bool:
 
 
 def _unison_center_separation(left: Ev, right: Ev) -> float:
-    """Afstand tussen kopcentra bij offset-unisono (E11).
+    """Afstand tussen kopcentra bij offset-unisono (O11).
 
     Koppen (vrijwel) volledig naast elkaar; als de linker stippen heeft,
     extra wit zodat die stippen vrij blijven naast de rechter kop.
@@ -2495,7 +2495,7 @@ def _resolve_unison_noteheads(
     voices: dict[str, list[Ev]],
     note_centers: dict[tuple[str, int], tuple[float, float]],
 ) -> set[tuple[str, int]]:
-    """Unisono: gedeelde kop (M6) of naast elkaar zonder overlap (E11).
+    """Unisono: gedeelde kop (M6) of naast elkaar zonder overlap (O11).
 
     Geeft de sleutels terug waarvan de kop (en stippen) onderdrukt worden
     omdat de partner de gedeelde kop tekent.
@@ -2643,7 +2643,7 @@ def _cue_lines(measure: dict[str, Any]) -> list[str]:
 
 
 def _cue_bottom_baseline(treble_bottom: float) -> float:
-    """E7: baseline van de onderste @tekst-regel = denkbeeldige 6e balklijn."""
+    """O7: baseline van de onderste @tekst-regel = denkbeeldige 6e balklijn."""
     return treble_bottom - 5 * SP
 
 
@@ -2658,7 +2658,7 @@ def _cue_top(measure: dict[str, Any], treble_bottom: float) -> float:
 
 
 def _draw_cues(svg: _Svg, measure: dict[str, Any], x: float, treble_bottom: float) -> None:
-    """E7: onderste regel op de denkbeeldige lijn één spatium boven de balk."""
+    """O7: onderste regel op de denkbeeldige lijn één spatium boven de balk."""
     lines = _cue_lines(measure)
     step = CUE_PT * _PT + 2.0
     y = _cue_bottom_baseline(treble_bottom) - step * (len(lines) - 1)
@@ -2775,7 +2775,7 @@ def _draw_lyrics(
             continue
         if index not in centers:
             continue
-        # E1: midden tussen glyph-randen, niet tussen ankerpunten.
+        # O1: midden tussen glyph-randen, niet tussen ankerpunten.
         # Met S13-extender: midden tussen einde van de streep en de volgende greep.
         left_text = _lyric_text(lyric)
         left_right = centers[index] + _text_width(left_text) / 2.0

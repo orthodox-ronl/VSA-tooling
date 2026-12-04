@@ -78,7 +78,7 @@ mvsa vsa [-h] [-o OUTPUT] [--allow-noncanonical] [--voice ID|all] path
 | Subcommando                            | Doel                                                                                                              |
 | -------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
 | [`validate`](#mvsa-validate)           | Structuur + sync-telling van `.mvsa` controleren; L-lyrics vs syllable-dictionary.                                |
-| [`vsa`](#mvsa-vsa)                     | Extraheer eenstemmige `.mvsa.vsa` (E1–E6; stem `@melodie`, anders S). Ook via `mvsa products` (key `vsa`).                   |
+| [`vsa`](#mvsa-vsa)                     | Extraheer eenstemmige `.mvsa.vsa` (E1–E6; stem `@melodie`, anders S). Ook via `mvsa products` (key `vsa`).        |
 | [`mxl`](#mvsa-mxl)                     | Exporteer `.mvsa` naar playback-``.mxl`` (straat-puur). Merget key `mxl` in products-meta.                        |
 | [`score-ir`](#mvsa-score-ir)           | Exporteer `.mvsa` naar Score-IR JSON (partituur; scherm/CoriB). Merget `score-ir` (+ `from-ir` bij `--musicxml`). |
 | [`mscz`](#mvsa-mscz)                   | Exporteer `.mvsa` naar MuseScore (`.mscz`).                                                                       |
@@ -613,33 +613,33 @@ default bij `musescore`; andere Style-vlaggen winnen. Heb je al een
 
 ### Argumenten
 
-| Naam                         | Betekenis                                                                                                |
-| ---------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `path`                       | Bron-``.mvsa``, of map met ``.mvsa``-bestanden.                                                          |
-| `-o` / `--output`            | Uitvoer-``.svg``. Default: sibling ``lied.mvsa.svg`` (`musescore`/`osmd`) of ``…eigen-….svg``.           |
-| `--section`                  | Deze ``@sectie``-id (niet ``@blok``).                                                                    |
-| `--engine`                   | `musescore` (default), `osmd` of `eigen`.                                                                |
-| `--view`                     | Alleen `eigen`: `notes` (default), `vsa-notes` of `vsa`.                                                 |
-| `--system-width PX`          | Alleen `eigen`. Regelbreedte (default 1200); breekt tussen complete maten (E8). `none`: alleen `@nieuw-systeem`. |
-| `--musescore`                | MuseScore-executable (alleen `musescore`-engine).                                                        |
-| `--keep-mscz`                | Bewaar tussenliggende ``.mscz`` (alleen `musescore`).                                                    |
-| `--keep-mxl`                 | `musescore`: partituur-``.mxl``; `osmd`: from-ir ``.musicxml``.                                          |
-| `--translit`                 | Tweede lyric-laag (koormap «met translit»; `musescore` en `eigen`, niet `osmd`).                         |
-| `--translit-modus`           | Schrift van lyric 2: `latn` of `cyrl` (`musescore` en `eigen`; impliceert `--translit`).                 |
-| `--no-trim`                  | Sla viewBox-trim over (alleen `musescore`).                                                              |
-| `--transparent`              | Geen witte achtergrond na trim (alleen `musescore`). `osmd` schrijft altijd witte `vsa-page-bg`.         |
-| `--bibliotheek-id`           | Genegeerd voor layout ``muziek`` / OSMD-chrome.                                                          |
-| `--compact`                  | Compact-baseline (alleen `musescore`; default voor die engine).                                          |
-| `--min-system-distance SP`   | Min. systeemafstand (alleen `musescore`).                                                                |
-| `--max-system-distance SP`   | Max. systeemafstand (alleen `musescore`).                                                                |
-| `--staff-distance SP`        | Stafafstand in één systeem (alleen `musescore`).                                                         |
-| `--page-margin-top MM`       | Bovenmarge in mm (alleen `musescore`).                                                                   |
-| `--page-margin-bottom MM`    | Ondermarge in mm (alleen `musescore`).                                                                   |
-| `--lyrics-font FACE`         | Lettertype zangtekst. `musescore`: vrij. `eigen`: alleen Source Sans 3.                                  |
-| `--lyrics-font-size PT`      | Puntgrootte zangtekst (`musescore` en `eigen`).                                                          |
-| `--cue-font FACE`            | Lettertype cues/`@tekst`. `musescore`: vrij. `eigen`: alleen Source Sans 3.                              |
-| `--cue-font-size PT`         | Puntgrootte cues (`musescore` en `eigen`).                                                               |
-| `--measure-spacing F`        | Maat-spreiding (alleen `musescore`).                                                                     |
+| Naam                         | Betekenis                                                                                                        |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `path`                       | Bron-``.mvsa``, of map met ``.mvsa``-bestanden.                                                                  |
+| `-o` / `--output`            | Uitvoer-``.svg``. Default: sibling ``lied.mvsa.svg`` (`musescore`/`osmd`) of ``…eigen-….svg``.                   |
+| `--section`                  | Deze ``@sectie``-id (niet ``@blok``).                                                                            |
+| `--engine`                   | `musescore` (default), `osmd` of `eigen`.                                                                        |
+| `--view`                     | Alleen `eigen`: `notes` (default), `vsa-notes` of `vsa`.                                                         |
+| `--system-width PX`          | Alleen `eigen`. Regelbreedte (default 1200); breekt tussen complete maten (O8). `none`: alleen `@nieuw-systeem`. |
+| `--musescore`                | MuseScore-executable (alleen `musescore`-engine).                                                                |
+| `--keep-mscz`                | Bewaar tussenliggende ``.mscz`` (alleen `musescore`).                                                            |
+| `--keep-mxl`                 | `musescore`: partituur-``.mxl``; `osmd`: from-ir ``.musicxml``.                                                  |
+| `--translit`                 | Tweede lyric-laag (koormap «met translit»; `musescore` en `eigen`, niet `osmd`).                                 |
+| `--translit-modus`           | Schrift van lyric 2: `latn` of `cyrl` (`musescore` en `eigen`; impliceert `--translit`).                         |
+| `--no-trim`                  | Sla viewBox-trim over (alleen `musescore`).                                                                      |
+| `--transparent`              | Geen witte achtergrond na trim (alleen `musescore`). `osmd` schrijft altijd witte `vsa-page-bg`.                 |
+| `--bibliotheek-id`           | Genegeerd voor layout ``muziek`` / OSMD-chrome.                                                                  |
+| `--compact`                  | Compact-baseline (alleen `musescore`; default voor die engine).                                                  |
+| `--min-system-distance SP`   | Min. systeemafstand (alleen `musescore`).                                                                        |
+| `--max-system-distance SP`   | Max. systeemafstand (alleen `musescore`).                                                                        |
+| `--staff-distance SP`        | Stafafstand in één systeem (alleen `musescore`).                                                                 |
+| `--page-margin-top MM`       | Bovenmarge in mm (alleen `musescore`).                                                                           |
+| `--page-margin-bottom MM`    | Ondermarge in mm (alleen `musescore`).                                                                           |
+| `--lyrics-font FACE`         | Lettertype zangtekst. `musescore`: vrij. `eigen`: alleen Source Sans 3.                                          |
+| `--lyrics-font-size PT`      | Puntgrootte zangtekst (`musescore` en `eigen`).                                                                  |
+| `--cue-font FACE`            | Lettertype cues/`@tekst`. `musescore`: vrij. `eigen`: alleen Source Sans 3.                                      |
+| `--cue-font-size PT`         | Puntgrootte cues (`musescore` en `eigen`).                                                                       |
+| `--measure-spacing F`        | Maat-spreiding (alleen `musescore`).                                                                             |
 
 ### Voorbeelden
 
@@ -1161,7 +1161,7 @@ Schrijft voor elke `.mvsa` onder `path`:
 | Preview-mp3               | `{stam}.mvsa.mp3`                                                |
 | Gezongen tekst            | `{stam}.mvsa.lyrics.txt`                                         |
 | SVG (tenzij `--skip-svg`) | `{stam}.mvsa.svg` (tall, compact)                                |
-| Eenstemmige VSA (E*)      | `{stam}.mvsa.vsa` (`@melodie`, anders S; key `vsa`)                  |
+| Eenstemmige VSA (E*)      | `{stam}.mvsa.vsa` (`@melodie`, anders S; key `vsa`)              |
 | Meta                      | `{stam}.mvsa.products-meta.json`                                 |
 
 Geen `{stam}.mvsa.pdf`. Die maak je alleen met [`mvsa pdf`](#mvsa-pdf)

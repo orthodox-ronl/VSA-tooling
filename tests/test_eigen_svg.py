@@ -41,6 +41,12 @@ COMMUNIEVERS = (
     / "bug-cases"
     / "communievers-looft-de-heer-in-de-hemelen-groningen.mvsa"
 )
+HEMELUM = (
+    ROOT
+    / "examples"
+    / "bug-cases"
+    / "communievers-looft-de-heer-in-de-hemelen-hemelum.mvsa"
+)
 TRISAGION = ROOT / "examples" / "bug-cases" / "trisagion-8a-hemelum.mvsa"
 SLAV = ROOT / "examples" / "bug-cases" / "trisagion-8a-slav-hemelum.mvsa"
 
@@ -135,7 +141,7 @@ def test_alleluia_melisma_slur_and_extender() -> None:
     assert "melisma-extend" in t8
     assert t2.count('class="melisma-slur"') >= 1
     assert t2.count("melisma-extend") >= 1
-    # Soft hyphen blijft zichtbaar naast melisma (L3/E1).
+    # Soft hyphen blijft zichtbaar naast melisma (L3/O1).
     assert t8.count('class="hyphen"') >= 1
     assert t2.count('class="hyphen"') >= 1
 
@@ -164,8 +170,8 @@ def test_litanie_systems_repeats_and_cues() -> None:
     assert svg.count('class="hyphen"') >= 4
 
 
-def test_e1_hyphen_centered_between_glyph_edges() -> None:
-    """E1: streepje midden tussen glyph-randen (niet tussen ankerpunten)."""
+def test_o1_hyphen_centered_between_glyph_edges() -> None:
+    """O1: streepje midden tussen glyph-randen (niet tussen ankerpunten)."""
     svg = render_score_ir_svg(_doc(LITANIE), view="notes", system_width=None)
     # Eerste systeem: A-men
     m = re.search(
@@ -331,7 +337,7 @@ B: do&re mi&fa ||
 
 
 def test_long_line_breaks_between_whole_measures() -> None:
-    """E8: smalle breedte breekt tussen maten; één te brede maat blijft heel."""
+    """O8: smalle breedte breekt tussen maten; één te brede maat blijft heel."""
     litanie = _doc(LITANIE)
     wide = render_score_ir_svg(litanie, view="notes", system_width=None)
     narrow = render_score_ir_svg(litanie, view="notes", system_width=420)
@@ -392,8 +398,8 @@ def test_vsa_marks_sit_near_the_lyric() -> None:
     assert 0.6 * em <= delta <= 1.4 * em
 
 
-def test_e5_key_signature_centered_between_clef_and_bar() -> None:
-    """E5: mol gecentreerd tussen sleutelrand en (fictieve) eerste maatstreep."""
+def test_o5_key_signature_centered_between_clef_and_bar() -> None:
+    """O5: mol gecentreerd tussen sleutelrand en (fictieve) eerste maatstreep."""
     left = 36.0
     bar_x, sig_left = _system_preamble(left, flats=1)
     assert sig_left is not None
@@ -407,8 +413,8 @@ def test_e5_key_signature_centered_between_clef_and_bar() -> None:
     assert sig_left > left + CLEF_INSET + 20.0
 
 
-def test_e4_systems_share_page_width() -> None:
-    """E4/S7/L5: alle systemen dezelfde regelbreedte, ook de laatste."""
+def test_o4_systems_share_page_width() -> None:
+    """O4/S7/L5: alle systemen dezelfde regelbreedte, ook de laatste."""
     svg = render_score_ir_svg(_doc(LITANIE), view="notes", system_width=None)
     parts = re.split(r'<g class="system"', svg)[1:]
     assert len(parts) == 3
@@ -441,13 +447,13 @@ def test_s7_staff_line_width_and_last_system_fill() -> None:
 
 
 def test_packing_avoids_lonely_inflated_measure() -> None:
-    """Indeling: natuurlijke packing; geen E6/E10-feedback die één maat opblaast."""
+    """Indeling: natuurlijke packing; geen O6/O10-feedback die één maat opblaast."""
     from vsa.eigen_svg import DEFAULT_SYSTEM_WIDTH, _measure_end, _systems
 
     doc = _doc(COMMUNIEVERS)
     m0 = doc["measures"][0]
     _v, _x, _o, end = _measure_end(m0, 0.0, f_major=True)
-    # Communievers maat 1 past onder system_width (geen E6-feedback-explosie).
+    # Communievers maat 1 past onder system_width (geen O6-feedback-explosie).
     assert end < 700.0
     groups = _systems(
         list(doc["measures"]),
@@ -459,8 +465,8 @@ def test_packing_avoids_lonely_inflated_measure() -> None:
     assert len(groups[0]) >= 2
 
 
-def test_e16_pack_avoids_lonely_when_pairing_possible() -> None:
-    """E16: liever 6+7 samen dan maat 7 alleen (greedy zou die alleen laten)."""
+def test_o16_pack_avoids_lonely_when_pairing_possible() -> None:
+    """O16: liever 6+7 samen dan maat 7 alleen (greedy zou die alleen laten)."""
     from vsa.eigen_svg import _pack_segment_balanced
 
     # Hemelum-segment vóór @nieuw-systeem: natuurlijke breedtes + glue.
@@ -475,8 +481,8 @@ def test_e16_pack_avoids_lonely_when_pairing_possible() -> None:
     assert groups[-1] == [5, 6]
 
 
-def test_e7_cue_baseline_on_sixth_staff_line() -> None:
-    """E7: onderste @tekst-regel op denkbeeldige 6e balklijn."""
+def test_o7_cue_baseline_on_sixth_staff_line() -> None:
+    """O7: onderste @tekst-regel op denkbeeldige 6e balklijn."""
     svg = render_score_ir_svg(_doc(LITANIE), view="notes", system_width=None)
     # Eerste systeem: treble_bottom uit staff y2 van bovenste lijn + 4*SP.
     m = re.search(
@@ -506,8 +512,8 @@ def test_e7_cue_baseline_on_sixth_staff_line() -> None:
     assert abs(max(gez) - expected) <= 0.6
 
 
-def test_e6_notes_evenly_spaced_with_e3_bar_pad() -> None:
-    """E6: gelijke nootafstand; zijpad links/rechts gelijk ≈ ½ gap (tot lyric-inkt)."""
+def test_o6_notes_evenly_spaced_with_o3_bar_pad() -> None:
+    """O6: gelijke nootafstand; zijpad links/rechts gelijk ≈ ½ gap (tot lyric-inkt)."""
     svg = render_score_ir_svg(_doc(LITANIE), view="notes", system_width=None)
     m = re.search(
         r'<g class="system"[^>]*>(.*?)</g>\s*<g class="system"',
@@ -539,8 +545,8 @@ def test_e6_notes_evenly_spaced_with_e3_bar_pad() -> None:
     assert left_clear == pytest.approx(mean_g / 2.0, rel=0.35, abs=6.0)
 
 
-def test_e3_barline_padding() -> None:
-    """E3: lettergreep blijft uit de maatstreep; symmetrie van noten is E6."""
+def test_o3_barline_padding() -> None:
+    """O3: lettergreep blijft uit de maatstreep; symmetrie van noten is O6."""
     svg = render_score_ir_svg(_doc(LITANIE), view="notes", system_width=None)
     m = re.search(
         r'<g class="system"[^>]*>(.*?)</g>\s*<g class="system"',
@@ -566,8 +572,8 @@ def test_e3_barline_padding() -> None:
     assert right_gap >= 2.0
 
 
-def test_e6_hemelum_bar_side_half_note_gap_from_ink() -> None:
-    """E6: Hemelum — wit maatstreep↔inkt links ≈ rechts ≈ ½ gemiddelde nootafstand."""
+def test_o6_hemelum_bar_side_half_note_gap_from_ink() -> None:
+    """O6: Hemelum — wit maatstreep↔inkt links ≈ rechts ≈ ½ gemiddelde nootafstand."""
     from vsa.eigen_svg import (
         _bar_tail,
         _column_left_hang,
@@ -576,17 +582,8 @@ def test_e6_hemelum_bar_side_half_note_gap_from_ink() -> None:
         _measure_visible_accidentals,
     )
 
-    hemelum = Path(
-        r"C:\Git\orthodox-ronl\bibliotheek\content-source\catalogus"
-        r"\communievers\looft-de-heer-in-de-hemelen\hemelum"
-        r"\communievers-looft-de-heer-in-de-hemelen-hemelum.mvsa"
-    )
-    assert hemelum.is_file()
-    doc = export_mvsa_to_score_ir(
-        hemelum.read_text(encoding="utf-8"),
-        title=hemelum.stem,
-        source_path=hemelum,
-    )
+    assert HEMELUM.is_file()
+    doc = _doc(HEMELUM)
     checked = 0
     for mi in (0, 2, 8, 9, 11, 14):  # maten 1, 3, 9, 10, 12, 15
         measure = doc["measures"][mi]
@@ -618,8 +615,8 @@ def test_e6_hemelum_bar_side_half_note_gap_from_ink() -> None:
     assert checked >= 4
 
 
-def test_e2_notes_fill_cue_width() -> None:
-    """E2: korte inhoud onder lange @tekst vult de maatbreedte, blijft niet links."""
+def test_o2_notes_fill_cue_width() -> None:
+    """O2: korte inhoud onder lange @tekst vult de maatbreedte, blijft niet links."""
     svg = render_score_ir_svg(_doc(LITANIE), view="notes", system_width=None)
     m = re.search(
         r'<g class="system"[^>]*>(.*?)</g>\s*<g class="system"',
@@ -719,7 +716,7 @@ def test_system_starts_with_bracket_barline_and_measure_number() -> None:
 
 
 def test_communievers_notes_stay_inside_barlines() -> None:
-    """E3 na E4/E10: laatste noot vóór een maatstreep steekt niet door die streep."""
+    """O3 na O4/O10: laatste noot vóór een maatstreep steekt niet door die streep."""
     from vsa.eigen_svg import NOTE_HALF
 
     svg = render_score_ir_svg(_doc(COMMUNIEVERS), view="notes")
@@ -762,7 +759,7 @@ def test_communievers_has_barline_after_looft_de_heer() -> None:
 
 
 def test_communievers_breaks_into_readable_systems() -> None:
-    """E8: default regelbreedte breekt het communievers in meerdere systemen (leesbaar)."""
+    """O8: default regelbreedte breekt het communievers in meerdere systemen (leesbaar)."""
     from vsa.eigen_svg import DEFAULT_SYSTEM_WIDTH, _f_major, _systems
 
     doc = _doc(COMMUNIEVERS)
@@ -800,14 +797,14 @@ def test_accidental_inheritance_suppresses_repeat_and_adds_natural() -> None:
     assert vis2.get(("T", 4)) == "accidentalNatural"
 
 
-def test_e10_lyric_glyphs_do_not_overlap_after_e6() -> None:
-    """E10: na E6 blijven glyph-randen van opeenvolgende lettergrepen vrij (LYRIC_GAP)."""
+def test_o10_lyric_glyphs_do_not_overlap_after_o6() -> None:
+    """O10: na O6 blijven glyph-randen van opeenvolgende lettergrepen vrij (LYRIC_GAP)."""
     svg = render_score_ir_svg(_doc(COMMUNIEVERS), view="notes")
     centers = [
         (float(x), text)
         for x, text in re.findall(r'class="lyric"[^>]*x="([0-9.]+)"[^>]*>([^<]+)', svg)
     ]
-    # Eerste maat: Looft de Heer — eerder aan elkaar geplakt door E6.
+    # Eerste maat: Looft de Heer — eerder aan elkaar geplakt door O6.
     words = ["Looft", "de", "Heer"]
     xs = []
     for want in words:
@@ -819,13 +816,13 @@ def test_e10_lyric_glyphs_do_not_overlap_after_e6() -> None:
         assert gap + 1e-6 >= LYRIC_GAP * 0.85, (left_t, right_t, gap)
 
 
-def test_e15_default_vsa_width_is_one_and_half_noteheads() -> None:
-    """E15: default EHM/ELM-breedte = 1,5× zwarte nootkop (geen magisch getal)."""
+def test_o15_default_vsa_width_is_one_and_half_noteheads() -> None:
+    """O15: default EHM/ELM-breedte = 1,5× zwarte nootkop (geen magisch getal)."""
     assert DEFAULT_VSA_WIDTH == pytest.approx(1.5 * _glyph_width("noteheadBlack"))
 
 
-def test_e15_default_vsa_width_measured_on_ehm_and_elm() -> None:
-    """E15: gemeten EHM/ELM-x-span ≈ 1,5× kop; `_`/`__` gelijke x-lengte."""
+def test_o15_default_vsa_width_measured_on_ehm_and_elm() -> None:
+    """O15: gemeten EHM/ELM-x-span ≈ 1,5× kop; `_`/`__` gelijke x-lengte."""
     from vsa.svg_glyphs import SVGGlyphRenderer
 
     head = _glyph_width("noteheadBlack")
@@ -1095,8 +1092,8 @@ def test_eigen_vsa_width_actually_changes_x_span() -> None:
     assert max(sd) > max(sa) * 1.5
 
 
-def test_e9_accidental_keeps_gap_from_previous_note() -> None:
-    """E9: kruis dicht op eigen kop, niet tegen de vorige noot."""
+def test_o9_accidental_keeps_gap_from_previous_note() -> None:
+    """O9: kruis dicht op eigen kop, niet tegen de vorige noot."""
     text = """\
 @do F4
 @mode major
@@ -1130,8 +1127,8 @@ B: fa so ||
     assert acc_x > prev_x + 10.0
 
 
-def test_e1_hyphen_after_extender_sits_between_strip_and_next() -> None:
-    """E1+S13: hyphen halverwege extender-einde en volgende lettergreep."""
+def test_o1_hyphen_after_extender_sits_between_strip_and_next() -> None:
+    """O1+S13: hyphen halverwege extender-einde en volgende lettergreep."""
     svg = render_score_ir_svg(_doc(TOON2), view="notes", system_width=None)
     # Gezongen «lu» / «ja» (niet de cue «ja,»).
     lu = re.search(r'class="lyric"[^>]*x="([0-9.]+)"[^>]*>lu</text>', svg)
@@ -1280,25 +1277,16 @@ def test_m6_unison_shares_head_when_compatible() -> None:
     )
 
 
-def test_e11_hemelum_m3_m12_unison_offset_measured() -> None:
-    """E11: Hemelum maat 3 en 12 — S/A G4 verschillende waarde: koppen naast elkaar.
+def test_o11_hemelum_m3_m12_unison_offset_measured() -> None:
+    """O11: Hemelum maat 3 en 12 — S/A G4 verschillende waarde: koppen naast elkaar.
 
     Meet ``data-cx``/``data-cy`` in de SVG (niet alleen de resolver). Gedeelde
     kop blijft bij gelijke waarde (maat 12, latere G4-unisono).
     """
     from vsa.eigen_svg import UNISON_DOT_PAD, _glyph_width, _half_width
 
-    hemelum = Path(
-        r"C:\Git\orthodox-ronl\bibliotheek\content-source\catalogus"
-        r"\communievers\looft-de-heer-in-de-hemelen\hemelum"
-        r"\communievers-looft-de-heer-in-de-hemelen-hemelum.mvsa"
-    )
-    assert hemelum.is_file()
-    doc = export_mvsa_to_score_ir(
-        hemelum.read_text(encoding="utf-8"),
-        title=hemelum.stem,
-        source_path=hemelum,
-    )
+    assert HEMELUM.is_file()
+    doc = _doc(HEMELUM)
     # Maat 3 t=6 en maat 12 t=0: S __ / A _. op G4.
     for mi in (2, 11):
         events = doc["measures"][mi]["voices"]
@@ -1374,19 +1362,10 @@ def test_e11_hemelum_m3_m12_unison_offset_measured() -> None:
     assert matched, "gedeelde A-kop deelt centrum met S"
 
 
-def test_e12_hemelum_column_gaps_notes_and_vsa_notes() -> None:
-    """E12: Hemelum maten 1/3/9/10/12/15 — kolomcentra houden inkt+wit; VSA breder."""
-    hemelum = Path(
-        r"C:\Git\orthodox-ronl\bibliotheek\content-source\catalogus"
-        r"\communievers\looft-de-heer-in-de-hemelen\hemelum"
-        r"\communievers-looft-de-heer-in-de-hemelen-hemelum.mvsa"
-    )
-    assert hemelum.is_file()
-    doc = export_mvsa_to_score_ir(
-        hemelum.read_text(encoding="utf-8"),
-        title=hemelum.stem,
-        source_path=hemelum,
-    )
+def test_o12_hemelum_column_gaps_notes_and_vsa_notes() -> None:
+    """O12: Hemelum maten 1/3/9/10/12/15 — kolomcentra houden inkt+wit; VSA breder."""
+    assert HEMELUM.is_file()
+    doc = _doc(HEMELUM)
     head = _glyph_width("noteheadBlack")
     # Zwarte koppen: randen + SIGN_GAP; VSA: volle streepbreedte + SIGN_GAP.
     min_notes = head + SIGN_GAP - 0.5

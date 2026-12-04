@@ -53,25 +53,27 @@ SA/TB zoals partituur-bron.
 Trim `viewBox` op getekende inhoud; lyric-spacing ~0,45 spatium na export.
 OSMD: S8 A1-adapter — [osmd-s8-recite](../plans/osmd-s8-recite.md).
 Eigen schilder: Source Sans 3; letterhoogte ≈ 2,6 × balkstap (L2/K1;
-default ≈ 23 pt zangtekst / 22 pt cues bij `SP=12`). Horizontaal (E1–E10):
+default ≈ 23 pt zangtekst / 22 pt cues bij `SP=12`). Horizontaal (O1–O10):
 soft hyphen midden tussen glyph-randen (na extender: tussen streep-einde en
 volgende greep); noten/lyrics verdelen beschikbare maatbreedte; witruimte
-bij maatstrepen; systemen even breed **inclusief de laatste** (E4/S7/L5);
+bij maatstrepen; systemen even breed **inclusief de laatste** (O4/S7/L5);
 balklijnen zwart 0,11 sp; voortekening gecentreerd tussen sleutel en eerste
 maatstreep; zijpad links=rechts ≈ ½ nootafstand (gemeten vanaf inkt);
 `@tekst`-baseline op denkbeeldige 6e balklijn; systeemafbreuk alleen tussen
 complete maten; mol/kruis met witruimte t.o.v. de vorige noot;
 lettergreep-glyphs houden `LYRIC_GAP` tussen randen ook ná die verdeling
-(E10; mscz-leesbaarheid reviewpunt 2 / P3a); E12: kolomminima uit duur/punt/
+(O10; mscz-leesbaarheid reviewpunt 2 / P3a); O12: kolomminima uit duur/punt/
 voorteken (+ lyrics en EHM/ELM-breedte in VSA-beelden), zichtbaar wit tussen
-naburige inkt, surplus gelijk over alle noten (ook melisma); E6-zijpad tot de
-inkt ≈ ½ nootafstand (E3-vloer); ook na uitrekken (E4); regelafbreuk op
-`--system-width` (default 1200) of `@nieuw-systeem` (E8);
-binnen elk segment tot `@nieuw-systeem` dichtheidsbalans (**E16**: min.
-één-maat-systemen, daarna gelijke vulgraad) —
+naburige inkt, surplus gelijk over alle noten (ook melisma); O6-zijpad tot de
+inkt ≈ ½ nootafstand (O3-vloer); ook na uitrekken (O4); regelafbreuk op
+`--system-width` (default 1200) of `@nieuw-systeem` (O8);
+binnen elk segment tot `@nieuw-systeem` dichtheidsbalans (**O16**: min.
+één-maat-systemen, daarna gelijke vulgraad); gepland **O17–O19** (vaste
+spleet voortekening→1e noot; slurs stokzijde; koppel vs verleng in woord)
+—
 [eigen-partituur-svg §4.3](../plans/eigen-partituur-svg.md).
 EHM/ELM volgen de melodiestem (`meta.melodie`, default `S`; §4.2);
-breedte default = **1,5×** zwarte nootkop (**E15**, geen vaste pt-waarde);
+breedte default = **1,5×** zwarte nootkop (**O15**, geen vaste pt-waarde);
 korte en lange ELM houden hun onderlinge verhouding; ruimte
 boven/onder de zangtekst groeit mee zodat strepen niet overlappen.
 (Kale `.vsa`-SVG ongewijzigd.)
@@ -81,7 +83,7 @@ in Edwin Italic links op die streep (baseline `yTop - 1,90 sp`).
 Muziektekens: alle Leland-contouren (K2: koppen, sleutels, vlaggen,
 punten, herhaalpunten, voortekens, haak).
 Slotstreep dun+dik aan het eind (S9). Overbindingen volgen Score-IR
-`tieStart`/`tieStop` inclusief ketens (S1). Unisono (E11/M6): gedeelde kop alleen bij gelijke kopvorm+stippen;
+`tieStart`/`tieStop` inclusief ketens (S1). Unisono (O11/M6): gedeelde kop alleen bij gelijke kopvorm+stippen;
 anders koppen (vrijwel) volledig naast elkaar, stip vrij, kolom breed
 genoeg. Melisma-slur en tie: gevulde boog, spits, midden
 ~0,2 sp (S13/L4/S2); slur tilt tot tussenstokken vrij blijven; tie dichter
@@ -116,7 +118,7 @@ Visueel + versheid; S8 bij `--engine osmd`; eigen: `tests/test_eigen_svg.py`.
 
 `--engine eigen`: Score-IR → `vsa.eigen_svg` met `--view notes` /
 `vsa-notes` / `vsa`. Sibling `lied.mvsa.eigen-….svg`. Geen vervanging van
-`lied.mvsa.svg`. Soft hyphen: L3/K4 (welk streepje) + **E1** (midden tussen
+`lied.mvsa.svg`. Soft hyphen: L3/K4 (welk streepje) + **O1** (midden tussen
 glyph-randen).
 
 ```cmd
