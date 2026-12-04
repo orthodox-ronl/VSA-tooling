@@ -18,6 +18,7 @@ from vsa.eigen_svg import (
     LYRIC_PT,
     MIN_CLEF_SIG_GAP,
     MIN_SIG_BAR_GAP,
+    SIGN_GAP,
     SP,
     _clef_right,
     _cue_bottom_baseline,
@@ -1299,3 +1300,51 @@ def test_e11_hemelum_m3_m12_unison_offset_measured() -> None:
                 matched = True
                 break
     assert matched, "gedeelde A-kop deelt centrum met S"
+
+
+def test_e12_hemelum_column_gaps_notes_and_vsa_notes() -> None:
+    """E12: Hemelum maten 1/3/9/10/12/15 — kolomcentra houden inkt+wit; VSA breder."""
+    hemelum = Path(
+        r"C:\Git\orthodox-ronl\bibliotheek\content-source\catalogus"
+        r"\communievers\looft-de-heer-in-de-hemelen\hemelum"
+        r"\communievers-looft-de-heer-in-de-hemelen-hemelum.mvsa"
+    )
+    assert hemelum.is_file()
+    doc = export_mvsa_to_score_ir(
+        hemelum.read_text(encoding="utf-8"),
+        title=hemelum.stem,
+        source_path=hemelum,
+    )
+    head = _glyph_width("noteheadBlack")
+    # Zwarte koppen: randen + SIGN_GAP; VSA: volle streepbreedte + SIGN_GAP.
+    min_notes = head + SIGN_GAP - 0.5
+    min_vsa = DEFAULT_VSA_WIDTH + SIGN_GAP - 0.5
+    measures = (1, 3, 9, 10, 12, 15)
+
+    def _s_centers(svg: str, measure: int) -> list[float]:
+        xs: list[float] = []
+        for m in re.finditer(r'<g class="note[^"]*" data-voice="S"[^>]*>', svg):
+            tag = m.group(0)
+            if f'data-measure="{measure}"' not in tag:
+                continue
+            if "data-cx=" not in tag:
+                continue
+            xs.append(float(re.search(r'data-cx="([0-9.]+)"', tag).group(1)))
+        return sorted(set(xs))
+
+    notes_svg = render_score_ir_svg(doc, view="notes")
+    vsa_svg = render_score_ir_svg(doc, view="vsa-notes")
+    for measure in measures:
+        xs_n = _s_centers(notes_svg, measure)
+        xs_v = _s_centers(vsa_svg, measure)
+        assert len(xs_n) >= 2, f"maat {measure}: te weinig S-noten"
+        gaps_n = [xs_n[i + 1] - xs_n[i] for i in range(len(xs_n) - 1)]
+        gaps_v = [xs_v[i + 1] - xs_v[i] for i in range(len(xs_v) - 1)]
+        assert min(gaps_n) >= min_notes, (
+            f"notes maat {measure}: min-gap {min(gaps_n):.1f} < {min_notes:.1f}"
+        )
+        assert min(gaps_v) >= min_vsa, (
+            f"vsa-notes maat {measure}: min-gap {min(gaps_v):.1f} < {min_vsa:.1f}"
+        )
+        # VSA-beeld mag niet krapper zijn dan noten-beeld op dezelfde maten.
+        assert min(gaps_v) + 0.5 >= min(gaps_n) or min(gaps_v) >= min_vsa

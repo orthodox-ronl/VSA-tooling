@@ -326,8 +326,9 @@ over *plaatsing en maatvulling*.
 | E9  | gekozen | Een mol of kruis vóór een noot mag dicht op de eigen nootkop; tussen de **voorafgaande** noot en dat teken blijft zichtbare witruimte (zelfde idee als E5 voor het setje aan systeembegin).                                                                                                                      |
 | E10 | gekozen | Opeenvolgende lettergrepen houden zichtbare witruimte tussen hun **glyph-randen** (`LYRIC_GAP`), ook ná E6. Gelijke nootverdeling mag tekst niet aan elkaar plakken (mscz-leesbaarheid reviewpunt 2 / P3a; zelfde eis als MuseScore-SVG-nabewerking).                                                            |
 | E11 | gekozen | Unisono op één balk: **gedeelde kop** alleen bij gelijke kopvorm én stippen (zelfde notenwaarde-optiek). Bij verschillende notenwaarde staan de koppen (vrijwel) volledig naast elkaar; stippen blijven vrij zichtbaar; de kolom is breed genoeg voor offset + stip.                                             |
+| E12 | gekozen | Horizontale minima per nootkolom: duur (+ stip) en voorteken; lyrics en (in `vsa-notes`/`vsa`) EHM/ELM-breedte stellen daarnaast een minimum. Tussen naburige inkt blijft zichtbaar wit (`SIGN_GAP`). Surplusbreedte gaat **gelijk** over alle intervallen (ook melismanoten).                                   |
 
-E1–E11 zijn geïmplementeerd in `eigen_svg`.
+E1–E12 zijn geïmplementeerd in `eigen_svg`.
 
 ---
 
@@ -354,6 +355,7 @@ eerder:
 | Zijpad vs nootafstand   | **E6** (§4.3): maatstreep↔noot ≈ ½ noot↔noot bij voldoende maatbreedte                                                                                                                             |
 | Cue-hoogte              | **E7** (§4.3): baseline onderste `@tekst`-regel = denkbeeldige 6e balklijn                                                                                                                         |
 | Lettergreep-afstand     | mscz-leesbaarheid reviewpunt 2 / P3a; eigen: **E10** (§4.3) na E6 — geen aanelkaarplakken van lyric-glyphs                                                                                         |
+| Kolomminima / surplus   | **E12** (§4.3): duur/punt/voorteken/lyrics/VSA-breedte; `SIGN_GAP`; surplus gelijk over alle noten                                                                                                 |
 
 Niet doen in de contract-hubs zolang fase 4 geen besluit is:
 

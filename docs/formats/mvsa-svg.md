@@ -62,8 +62,10 @@ maatstreep; zijpad ≈ ½ nootafstand;
 `@tekst`-baseline op denkbeeldige 6e balklijn; systeemafbreuk alleen tussen
 complete maten; mol/kruis met witruimte t.o.v. de vorige noot;
 lettergreep-glyphs houden `LYRIC_GAP` tussen randen ook ná die verdeling
-(E10; mscz-leesbaarheid reviewpunt 2 / P3a); E6 houdt grepen binnen
-`BAR_PAD` van de maatstreep (E3) ook na uitrekken (E4); regelafbreuk op
+(E10; mscz-leesbaarheid reviewpunt 2 / P3a); E12: kolomminima uit duur/punt/
+voorteken (+ lyrics en EHM/ELM-breedte in VSA-beelden), zichtbaar wit tussen
+naburige inkt, surplus gelijk over alle noten (ook melisma); E6 houdt grepen
+binnen `BAR_PAD` van de maatstreep (E3) ook na uitrekken (E4); regelafbreuk op
 `--system-width` (default 1200) of `@nieuw-systeem` (E8) —
 [eigen-partituur-svg §4.3](../plans/eigen-partituur-svg.md).
 EHM/ELM volgen de melodiestem (`meta.melodie`, default `S`; §4.2);
