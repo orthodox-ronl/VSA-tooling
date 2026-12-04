@@ -96,7 +96,7 @@ standaardproduct.
 Regressie: `tests/test_eigen_svg.py` (testnamen `test_o…` noemen het
 regel-id). Visueel steekproef op Hemelum-/Alleluia-fixtures.
 
-## Opmaakchecklist (O1–O21)
+## Opmaakchecklist (O1–O22)
 
 Geldt voor `mvsa svg --engine eigen`. Soft hyphen blijft L3/K4 (welk
 streepje); O\* regelt plaatsing en maatvulling.
@@ -124,6 +124,7 @@ streepje); O\* regelt plaatsing en maatvulling.
 | **O19** | Lyrics: binnen een woord bij melisma alleen **koppelteken(s)**; **verlengstreep** alleen ná de laatste lettergreep van het woord. Bouwt op L3/K4 en O1.                                                                                                                                                                                                                                                                                                                     |
 | **O20** | **Verticale ruimte** op werkelijke inkt (kop, stok, punt, voorteken, hulplijn, boog, EHM, lyrics incl. stok-/staartletters, ELM), in spatium (`SP`). Wit **laagste inkt bovenbalk → EHM-strook** = wit **ELM-strook → hoogste inkt onderbalk**: streef **0,75 SP** (tolerantie 1 eenheid). EHM–tekst en tekst–ELM even krap, zonder overlap. De krapste plek in het **hele stuk** bepaalt de balkafstand; die is in **elk systeem gelijk** (O14 blijft). Beeld `notes`: geen lege EHM/ELM-strook reserveren. Wit tussen systemen op werkelijke inkt, minimaal **1,5 SP**. |
 | **O21** | **Alt- en tenorstokken** zijn minimaal **2,5 SP** lang. Tekst of EHM/ELM-strook mag die stokken niet inkorten; in dat geval wordt de balkafstand groter. **Sopraan- en basstokken blijven ongewijzigd**. |
+| **O22** | **Tekstbreedte** gebruikt de echte Source Sans 3 advance-widths (weight 400), uit een versieerde tabel in de repo; geen `len × factor`-schatting. O6/O12-regressietests meten onafhankelijk met dezelfde fontdata, niet via de schilderfunctie `_text_width`. |
 
 ### VSA-strepen (beelden `vsa` / `vsa-notes`)
 

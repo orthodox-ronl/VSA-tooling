@@ -23,6 +23,11 @@ from .bravura_glyphs import GLYPHS, STAFF_UNITS
 from .music import Pitch
 from .mvsa_normalize import format_ehm
 from .pitch_resolver import _SCALE_INTERVALS, pitch_to_degree_and_chrom
+from .source_sans3_advances import (
+    SOURCE_SANS3_ADVANCES,
+    SOURCE_SANS3_DEFAULT_ADVANCE,
+    SOURCE_SANS3_UNITS_PER_EM,
+)
 from .svg_glyphs import SVGGlyphRenderer
 
 EIGEN_VIEWS: tuple[str, ...] = ("notes", "vsa-notes", "vsa")
@@ -689,10 +694,16 @@ def _layer_text(lyric: dict[str, Any], number: str) -> str:
 
 
 def _text_width(text: str, pt: float | None = None) -> float:
-    """Geschatte breedte voor Source Sans 3 (iets ruimer dan 0,5 em → minder overlap)."""
+    """Tekstbreedte uit Source Sans 3 advance-widths (weight 400)."""
+    if not text:
+        return 0.0
     use = LYRIC_PT if pt is None else pt
     px = use * _PT
-    return max(px * 0.55, len(text) * px * 0.58)
+    units = sum(
+        SOURCE_SANS3_ADVANCES.get(ord(ch), SOURCE_SANS3_DEFAULT_ADVANCE)
+        for ch in text
+    )
+    return (units / SOURCE_SANS3_UNITS_PER_EM) * px
 
 
 def _f_major(doc: dict[str, Any]) -> bool:

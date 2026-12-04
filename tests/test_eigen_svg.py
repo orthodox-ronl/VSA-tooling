@@ -29,6 +29,7 @@ from vsa.eigen_svg import (
     _cue_bottom_baseline,
     _elm_x_width,
     _glyph_width,
+    _lyric_text,
     _system_preamble,
     _text_width,
     _vsa_strip_layout,
@@ -2018,6 +2019,12 @@ def test_o11_hemelum_m3_m12_unison_offset_measured() -> None:
 
 def test_o12_hemelum_column_gaps_notes_and_vsa_notes() -> None:
     """O12: Hemelum maten 1/3/9/10/12/15 — kolomcentra houden inkt+wit; VSA breder."""
+    from vsa.source_sans3_advances import (
+        SOURCE_SANS3_ADVANCES,
+        SOURCE_SANS3_DEFAULT_ADVANCE,
+        SOURCE_SANS3_UNITS_PER_EM,
+    )
+
     assert HEMELUM.is_file()
     doc = _doc(HEMELUM)
     head = _glyph_width("noteheadBlack")
@@ -2025,6 +2032,13 @@ def test_o12_hemelum_column_gaps_notes_and_vsa_notes() -> None:
     min_notes = head + SIGN_GAP - 0.5
     min_vsa = DEFAULT_VSA_WIDTH + SIGN_GAP - 0.5
     measures = (1, 3, 9, 10, 12, 15)
+
+    def _text_width_real(text: str, pt: float = LYRIC_PT) -> float:
+        units = sum(
+            SOURCE_SANS3_ADVANCES.get(ord(ch), SOURCE_SANS3_DEFAULT_ADVANCE)
+            for ch in text
+        )
+        return (units / SOURCE_SANS3_UNITS_PER_EM) * (pt * (96.0 / 72.0))
 
     def _s_centers(svg: str, measure: int) -> list[float]:
         xs: list[float] = []
@@ -2053,6 +2067,33 @@ def test_o12_hemelum_column_gaps_notes_and_vsa_notes() -> None:
         )
         # VSA-beeld mag niet krapper zijn dan noten-beeld op dezelfde maten.
         assert min(gaps_v) + 0.5 >= min(gaps_n) or min(gaps_v) >= min_vsa
+
+    # Onafhankelijke lyric-minima met echte advance-widths (niet via _text_width).
+    # Parse: S-noten met lyric-index geven de ankercentra per maat.
+    anchors: dict[int, dict[int, float]] = {}
+    for m in re.finditer(
+        r'<g class="note[^"]*" data-voice="S"[^>]*data-measure="(\d+)"[^>]*'
+        r'data-cx="([0-9.]+)"[^>]*data-lyric-index="(\d+)"',
+        vsa_svg,
+    ):
+        measure = int(m.group(1))
+        cx = float(m.group(2))
+        li = int(m.group(3))
+        anchors.setdefault(measure, {}).setdefault(li, cx)
+    for measure in measures:
+        row = anchors.get(measure, {})
+        if len(row) < 2:
+            continue
+        lyrics = list((doc["measures"][measure - 1].get("lyrics") or []))
+        idxs = sorted(i for i in row if i < len(lyrics))
+        for i0, i1 in zip(idxs, idxs[1:]):
+            t0 = _lyric_text(lyrics[i0])
+            t1 = _lyric_text(lyrics[i1])
+            need = (
+                _text_width_real(t0) / 2.0 + LYRIC_GAP * 0.85 + _text_width_real(t1) / 2.0
+            )
+            gap = row[i1] - row[i0]
+            assert gap + 1e-6 >= need, (measure, i0, i1, t0, t1, gap, need)
 
 
 def test_o20_vertical_gaps_balanced_on_ink() -> None:
@@ -2217,13 +2258,25 @@ def test_o6_barline_L_equals_R_on_painted_svg() -> None:
 
     Inkt: noten/lyrics/EHM/ELM/punten/voortekens — geen bogen/ties/extenders.
     """
-    from vsa.eigen_svg import DEFAULT_SYSTEM_WIDTH, _half_width, _text_width
+    from vsa.eigen_svg import DEFAULT_SYSTEM_WIDTH, _half_width
+    from vsa.source_sans3_advances import (
+        SOURCE_SANS3_ADVANCES,
+        SOURCE_SANS3_DEFAULT_ADVANCE,
+        SOURCE_SANS3_UNITS_PER_EM,
+    )
 
     assert HEMELUM.is_file()
     doc = _doc(HEMELUM)
     report: list[tuple[str, int, float, float | None, float | None]] = []
     head_black = _half_width("noteheadBlack")
     head_whole = _half_width("noteheadWhole")
+
+    def _text_width_real(text: str, pt: float = LYRIC_PT) -> float:
+        units = sum(
+            SOURCE_SANS3_ADVANCES.get(ord(ch), SOURCE_SANS3_DEFAULT_ADVANCE)
+            for ch in text
+        )
+        return (units / SOURCE_SANS3_UNITS_PER_EM) * (pt * (96.0 / 72.0))
 
     def _boxes(body: str) -> list[tuple[float, float]]:
         boxes: list[tuple[float, float]] = []
@@ -2243,7 +2296,7 @@ def test_o6_barline_L_equals_R_on_painted_svg() -> None:
             r'class="lyric"[^>]*x="([0-9.]+)"[^>]*>([^<]*)', body
         ):
             x = float(m.group(1))
-            w = _text_width(m.group(2))
+            w = _text_width_real(m.group(2))
             boxes.append((x - w / 2.0, x + w / 2.0))
         for block in re.findall(r'class="vsa-mark"[^>]*>(.*?)</g>', body, re.S):
             xs = [float(v) for v in re.findall(r'x[12]="([0-9.]+)"', block)]

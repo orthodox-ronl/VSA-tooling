@@ -81,7 +81,7 @@ breedte 1,25×–2,4×; half alleen uit `.` in `_.`/`-.`/`~.`), EHM blijft 1,5×
 
 
 
-[eigen-partituur-svg (O1–O21)](eigen-partituur-svg.md).
+[eigen-partituur-svg (O1–O22)](eigen-partituur-svg.md).
 EHM/ELM volgen de melodiestem (`meta.melodie`, default `S`; §4.2);
 EHM-breedte = **1,5×** zwarte nootkop (**O15**); ELM-breedte variabel
 (**O13**: `_`/`__` volle streep zelfde breedte 1,25×–2,4×; half alleen uit `.`);
@@ -89,7 +89,8 @@ EHM-breedte = **1,5×** zwarte nootkop (**O15**); ELM-breedte variabel
 stapel in het stuk, gelijk in elk systeem; stokken/koppen/bogen raken
 `/5`/`\\5` niet); **O20** balanseert verticale witruimte op werkelijke
 inkt (balk↔strook ≈ 0,75 SP, systeemspleet ≥ 1,5 SP); **O21** houdt
-alt/tenor-stokken minimaal 2,5 SP (S/B ongewijzigd). (Kale `.vsa`-SVG
+alt/tenor-stokken minimaal 2,5 SP (S/B ongewijzigd); **O22** gebruikt
+echte Source Sans 3 advance-widths voor tekstbreedtes. (Kale `.vsa`-SVG
 ongewijzigd.)
 Systeembegin (S18/S10): rechte **haak** (Leland `bracketTop`/`bracketBottom`,
 geen accolade-brace), beginmaatstreep 0,18 sp over beide balken, maatnummer
