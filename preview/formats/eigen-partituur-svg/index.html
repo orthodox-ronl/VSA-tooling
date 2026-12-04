@@ -98,7 +98,7 @@
   
   <strong>Preview</strong>
    — branch <code>feat/eigen-partituur-svg</code>
-  , gebouwd 2026-12-04 23:04 CET.
+  , gebouwd 2026-12-04 23:11 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -1133,15 +1133,15 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#opmaakchecklist-o1o21" class="md-nav__link">
+  <a href="#opmaakchecklist-o1o22" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Opmaakchecklist (O1–O21)
+        Opmaakchecklist (O1–O22)
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Opmaakchecklist (O1–O21)">
+    <nav class="md-nav" aria-label="Opmaakchecklist (O1–O22)">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -5800,15 +5800,15 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#opmaakchecklist-o1o21" class="md-nav__link">
+  <a href="#opmaakchecklist-o1o22" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Opmaakchecklist (O1–O21)
+        Opmaakchecklist (O1–O22)
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Opmaakchecklist (O1–O21)">
+    <nav class="md-nav" aria-label="Opmaakchecklist (O1–O22)">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -5981,7 +5981,7 @@ standaardproduct.</p>
 <h2 id="validatie">Validatie<a class="headerlink" href="#validatie" title="Permanent link">&para;</a></h2>
 <p>Regressie: <code>tests/test_eigen_svg.py</code> (testnamen <code>test_o…</code> noemen het
 regel-id). Visueel steekproef op Hemelum-/Alleluia-fixtures.</p>
-<h2 id="opmaakchecklist-o1o21">Opmaakchecklist (O1–O21)<a class="headerlink" href="#opmaakchecklist-o1o21" title="Permanent link">&para;</a></h2>
+<h2 id="opmaakchecklist-o1o22">Opmaakchecklist (O1–O22)<a class="headerlink" href="#opmaakchecklist-o1o22" title="Permanent link">&para;</a></h2>
 <p>Geldt voor <code>mvsa svg --engine eigen</code>. Soft hyphen blijft L3/K4 (welk
 streepje); O* regelt plaatsing en maatvulling.</p>
 <table>
@@ -6075,6 +6075,10 @@ streepje); O* regelt plaatsing en maatvulling.</p>
 <tr>
 <td><strong>O21</strong></td>
 <td><strong>Alt- en tenorstokken</strong> zijn minimaal <strong>2,5 SP</strong> lang. Tekst of EHM/ELM-strook mag die stokken niet inkorten; in dat geval wordt de balkafstand groter. <strong>Sopraan- en basstokken blijven ongewijzigd</strong>.</td>
+</tr>
+<tr>
+<td><strong>O22</strong></td>
+<td><strong>Tekstbreedte</strong> gebruikt de echte Source Sans 3 advance-widths (weight 400), uit een versieerde tabel in de repo; geen <code>len × factor</code>-schatting. O6/O12-regressietests meten onafhankelijk met dezelfde fontdata, niet via de schilderfunctie <code>_text_width</code>.</td>
 </tr>
 </tbody>
 </table>
