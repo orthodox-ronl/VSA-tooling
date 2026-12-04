@@ -52,6 +52,10 @@ lyric-laag 2 in de IR (schrift `latn` / `cyrl`). Gebruikt door
 
 Structuur van de notatiebron (SATB e.d.).
 
+Staat in de bron [`@melodie`](../specification-mvsa/keywords.md#melodie), dan
+noemt `meta.melodie` die stem (`S`, `A`, `T` of `B`; een cijfer achter de
+letter vervalt). Ontbreekt de sleutel, dan is de melodiestem **S**.
+
 ## Leesbaarheid
 
 Bedoelde printvorm = checklists; scherm-emit:

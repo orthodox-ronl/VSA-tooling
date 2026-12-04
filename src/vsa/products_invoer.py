@@ -22,7 +22,7 @@ from pathlib import Path
 from typing import Any
 
 #: Ophogen in dezelfde PR die de uitkomst van een export bewust wijzigt.
-RECEPT_VERSIE: dict[str, int] = {"vsa": 1, "mvsa": 1, "mscz": 1}
+RECEPT_VERSIE: dict[str, int] = {"vsa": 2, "mvsa": 1, "mscz": 1}
 
 _ONBEKEND = "onbekend"
 _FOUT = "fout"

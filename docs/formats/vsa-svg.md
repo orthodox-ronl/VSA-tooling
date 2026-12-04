@@ -49,7 +49,8 @@ Norm: [rendering — kolombreedtes](../specification/rendering.md#kolombreedtes-
 
 ## Transliteratie
 
-n.v.t. op standaard `.vsa.svg`. Tweede schrift: [translit-svg](translit-svg.md).
+n.v.t. op standaard `.vsa.svg`. Ander schrift (naast of in plaats van de
+brontekst): [translit-svg](translit-svg.md).
 
 ## Stemmen en partijen
 

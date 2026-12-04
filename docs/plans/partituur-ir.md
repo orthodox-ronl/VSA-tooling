@@ -182,6 +182,7 @@ anders kwijt raken of op de verkeerde noot landen.
 | `bibliotheekId` / pad-ids    | ja  | zangstuk / variant / uitvoeringsvorm           |
 | `title` (korte UI-string)    | ja  | niet verplicht tekenen als kop op de SVG       |
 | `sourceLabel`                | ja  | herkomst; geen colofon-layout                  |
+| `melodie`                    | ja  | melodiestem uit `@melodie`; ontbreekt = `S`    |
 | `page`, `margins`, `colofon` | nee | hoort bij print/compositie in bibliotheek      |
 
 ---

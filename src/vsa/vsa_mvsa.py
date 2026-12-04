@@ -1008,6 +1008,10 @@ def emit_mapped_document(
         parts.append(f'@title "{title}"')
     parts.append(f"@do {do}")
     parts.append(f"@mode {mode}")
+    # T2: een andere melodiestem dan S hoort in de bron te staan.
+    melody = next((n.melody_voice for _, notes in mapped for n in notes), "S")
+    if melody != "S":
+        parts.append(f"@melodie {melody}")
     if tempo is not None:
         parts.append(f"@tempo {tempo}")
     parts.append(oct_line)

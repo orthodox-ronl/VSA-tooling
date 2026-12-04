@@ -18,6 +18,31 @@ from typing import Literal
 from xml.sax.saxutils import escape
 
 from .duration_model import elm_to_duration
+# Cue-tekst-helpers: eigen module (migratieplan stap 9); namen blijven hier importeerbaar.
+from .mvsa_cue_tekst import (  # noqa: F401
+    _CUE_SPACE,
+    _CUE_WIDTH_BASE,
+    _CUE_WIDTH_CAP,
+    _CUE_WIDTH_FLOOR,
+    _CUE_WIDTH_PER_CHAR,
+    _prepare_partituur_tekst_frames,
+    cue_text_for_score,
+    estimate_cue_width_tenths,
+    osmd_width_factor_for_cues,
+    wrap_tekst_at_ellipsis,
+)
+from .mvsa_barlines import (  # noqa: F401  (stap 9: eigen module; namen blijven hier importeerbaar)
+    _emit_measure_barlines,
+    _is_section_end_bar,
+    _mvsa_bar_to_style,
+    _right_bar_style,
+)
+from .mvsa_nav_marks import (  # noqa: F401
+    _NAV_END_MARKS,
+    _NAV_START_MARKS,
+    _emit_nav_marks,
+    _split_nav_marks,
+)
 from .music import Duration, Pitch
 from .musicxml_package import write_musicxml_output
 from .mvsa_parse import (
@@ -1971,197 +1996,6 @@ def _apply_ds_al_coda(
     nav_marks[rc[0]].append("coda")
 
 
-# MuseScore-conventie: Segno/Coda begin maat; Fine/To Coda/D.S.|D.C. eind maat.
-_NAV_START_MARKS = frozenset({"segno", "coda"})
-_NAV_END_MARKS = frozenset(
-    {
-        "fine",
-        "to_coda",
-        "ds_al_fine",
-        "dc_al_fine",
-        "ds_al_coda",
-        "dc_al_coda",
-    }
-)
-
-
-def _split_nav_marks(marks: list[str]) -> tuple[list[str], list[str]]:
-    """Splits navigatiemarkeringen in begin- vs eind-van-maat."""
-    start = [m for m in marks if m in _NAV_START_MARKS]
-    end = [m for m in marks if m in _NAV_END_MARKS]
-    return start, end
-
-
-def _emit_nav_marks(out: list[str], marks: list[str]) -> None:
-    """MusicXML-directions voor segno / Fine / Coda / D.S.|D.C. jumps."""
-    for mark in marks:
-        if mark == "segno":
-            out.append(
-                '<direction placement="above">'
-                "<direction-type><segno/></direction-type>"
-                '<sound segno="segno"/>'
-                "</direction>"
-            )
-        elif mark == "fine":
-            out.append(
-                '<direction placement="above">'
-                '<direction-type>'
-                '<words font-weight="bold" justify="right" halign="right">'
-                "Fine</words>"
-                "</direction-type>"
-                '<sound fine="yes"/>'
-                "</direction>"
-            )
-        elif mark == "ds_al_fine":
-            out.append(
-                '<direction placement="above">'
-                '<direction-type>'
-                '<words font-weight="bold" justify="right" halign="right">'
-                "D.S. al Fine</words>"
-                "</direction-type>"
-                '<sound dalsegno="segno"/>'
-                "</direction>"
-            )
-        elif mark == "dc_al_fine":
-            out.append(
-                '<direction placement="above">'
-                '<direction-type>'
-                '<words font-weight="bold" justify="right" halign="right">'
-                "D.C. al Fine</words>"
-                "</direction-type>"
-                '<sound dacapo="yes"/>'
-                "</direction>"
-            )
-        elif mark == "to_coda":
-            out.append(
-                '<direction placement="above">'
-                '<direction-type>'
-                '<words font-weight="bold" justify="right" halign="right">'
-                "To Coda</words>"
-                "</direction-type>"
-                '<sound tocoda="coda"/>'
-                "</direction>"
-            )
-        elif mark == "coda":
-            out.append(
-                '<direction placement="above">'
-                "<direction-type><coda/></direction-type>"
-                '<sound coda="coda"/>'
-                "</direction>"
-            )
-        elif mark == "ds_al_coda":
-            out.append(
-                '<direction placement="above">'
-                '<direction-type>'
-                '<words font-weight="bold" justify="right" halign="right">'
-                "D.S. al Coda</words>"
-                "</direction-type>"
-                '<sound dalsegno="segno"/>'
-                "</direction>"
-            )
-        elif mark == "dc_al_coda":
-            out.append(
-                '<direction placement="above">'
-                '<direction-type>'
-                '<words font-weight="bold" justify="right" halign="right">'
-                "D.C. al Coda</words>"
-                "</direction-type>"
-                '<sound dacapo="yes"/>'
-                "</direction>"
-            )
-
-
-def _mvsa_bar_to_style(token: str) -> str:
-    """MVSA-maatstreep → interne bar-code voor MusicXML-export.
-
-    Codes:
-    - ``regular`` / ``light-light`` / ``none`` — alleen streepstijl
-    - ``repeat-start`` — ``|:`` (forward-repeat als *linker* streep van de volgende maat)
-    - ``repeat-end`` — ``:|`` (backward-repeat rechts)
-    - ``repeat-end-section`` — ``:||`` (dubbele streep + backward-repeat)
-    """
-    t = (token or "|").strip()
-    if t == "|:":
-        return "repeat-start"
-    if t == ":|":
-        return "repeat-end"
-    if t == ":||":
-        return "repeat-end-section"
-    if t == "||":
-        return "light-light"
-    return "regular"
-
-
-def _is_section_end_bar(style: str) -> bool:
-    """``||`` / ``:||`` (en afgeleide pauzestrepen) — dubbele streep / Coria-pauze."""
-    return style in ("light-light", "repeat-end-section")
-
-
-def _right_bar_style(mi: int, n_measures: int, bar_styles: list[str]) -> str:
-    """``||`` → ``light-light``; cue-spacer → ``none``; slot = ``light-heavy``."""
-    raw = bar_styles[mi] if 0 <= mi < len(bar_styles) else "regular"
-    if raw == "repeat-start":
-        # Start-herhaling hoort links op de *volgende* maat; rechts hier gewoon.
-        raw = "regular"
-    elif raw == "repeat-end":
-        return "light-heavy"
-    elif raw == "repeat-end-section":
-        return "light-light"
-    if raw in ("light-light", "none"):
-        return raw
-    if mi == n_measures - 1:
-        return "light-heavy"
-    return raw
-
-
-def _emit_measure_barlines(
-    out: list[str],
-    mi: int,
-    n_measures: int,
-    bar_styles: list[str],
-    *,
-    left_style: str | None = None,
-    pauzes: list[bool] | None = None,
-    ending_start: str | None = None,
-    ending_stop: str | None = None,
-    repeat_times: int | None = None,
-) -> None:
-    """Linker forward-repeat (na ``|:``) + rechter streep (eventueel backward).
-
-    Linker streep komt van ``start_bar`` (leidende ``|:`` zonder lege maat) of
-    van de vorige maat die op ``|:`` eindigde. Pauzematen tussen ``|:`` en de
-    koormaat worden overgeslagen. Optioneel MusicXML-``<ending>`` (volta).
-    """
-    need_forward = left_style == "repeat-start"
-    if not need_forward:
-        j = mi - 1
-        while j >= 0 and pauzes and j < len(pauzes) and pauzes[j]:
-            j -= 1
-        prev = bar_styles[j] if j >= 0 and j < len(bar_styles) else None
-        need_forward = prev == "repeat-start"
-    left_bits: list[str] = []
-    if need_forward:
-        left_bits.append("<bar-style>heavy-light</bar-style>")
-        left_bits.append('<repeat direction="forward"/>')
-    if ending_start:
-        left_bits.append(f'<ending number="{ending_start}" type="start"/>')
-    if left_bits:
-        out.append(f'<barline location="left">{"".join(left_bits)}</barline>')
-    raw = bar_styles[mi] if 0 <= mi < len(bar_styles) else "regular"
-    style = _right_bar_style(mi, n_measures, bar_styles)
-    right_bits: list[str] = [f"<bar-style>{style}</bar-style>"]
-    if raw in ("repeat-end", "repeat-end-section"):
-        if repeat_times and repeat_times > 2:
-            right_bits.append(
-                f'<repeat direction="backward" times="{repeat_times}"/>'
-            )
-        else:
-            right_bits.append('<repeat direction="backward"/>')
-    if ending_stop:
-        right_bits.append(f'<ending number="{ending_stop}" type="stop"/>')
-    out.append(f'<barline location="right">{"".join(right_bits)}</barline>')
-
-
 def _resolve_slot(
     token: str,
     resolver: PitchResolver,
@@ -2265,121 +2099,6 @@ def _resolve_slot(
         ) from exc
 
 
-# NBSP: MuseScore/OSMD trimmen leidende/eindspaties en comprimeren runs;
-# single spaties tussen woorden blijven ASCII (S19).
-_CUE_SPACE = "\u00a0"
-
-
-def cue_text_for_score(text: str) -> str:
-    """Bewaar leidende/eind-/meervoudige spaties als NBSP; single spaties intact."""
-    if not text or " " not in text:
-        return text
-    i = 0
-    while i < len(text) and text[i] == " ":
-        i += 1
-    j = len(text)
-    while j > i and text[j - 1] == " ":
-        j -= 1
-    mid = text[i:j]
-    # Runs van 2+ spaties middenin → NBSP (zelfde breedte, niet gecomprimeerd).
-    mid = re.sub(r" {2,}", lambda m: _CUE_SPACE * len(m.group(0)), mid)
-    return (_CUE_SPACE * i) + mid + (_CUE_SPACE * (len(text) - j))
-
-
-def wrap_tekst_at_ellipsis(text: str) -> str:
-    """Lange cue: vanaf eerste ``...`` een nieuwe regel (``...`` op regel 2)."""
-    idx = text.find("...")
-    if idx <= 0:
-        return text
-    before = text[:idx].rstrip()
-    after = text[idx:].lstrip()
-    if not before:
-        return text
-    return f"{before}\n{after}"
-
-
-# Cue-maatbreedte (MusicXML ``width``, tenths). Milder dan *14/char zonder
-# plafond: lange ``@tekst`` blies maten op → noten links geclusterd (C3b).
-_CUE_WIDTH_FLOOR = 80
-_CUE_WIDTH_CAP = 240
-_CUE_WIDTH_BASE = 40
-_CUE_WIDTH_PER_CHAR = 9
-
-
-def estimate_cue_width_tenths(texts: list[str]) -> int:
-    """MusicXML measure ``width`` in tenths for ``@tekst`` cues.
-
-    Floor/cap so the measure is wide enough for short cues but long cues do
-    not force a cavernous bar (notes stuck left). Multi-line: longest line.
-    """
-    lines: list[str] = []
-    for t in texts:
-        lines.extend(t.splitlines() or [t])
-    max_len = max((len(line) for line in lines), default=0)
-    raw = _CUE_WIDTH_BASE + max_len * _CUE_WIDTH_PER_CHAR
-    return max(_CUE_WIDTH_FLOOR, min(_CUE_WIDTH_CAP, raw))
-
-
-def _prepare_partituur_tekst_frames(
-    bar_styles: list[str],
-    measure_staff_texts: list[list[str]],
-    measure_new_system: list[bool],
-    measure_widths: list[int | None],
-) -> None:
-    """Mid-flow ``@tekst``: vorige maat dubbele streep; maatbreedte voor de cue.
-
-    Herhalingen (``:|``) blijven ``repeat-end`` (light-heavy + backward).
-    Geen HBox/spacermaat: MuseScore tekent daar mid-systeem-accolades of
-    lege balklijnen. Scheiding = ``‖`` + SystemText (+ optioneel ``@nieuw-systeem``).
-    """
-    n = len(measure_staff_texts)
-    while len(bar_styles) < n:
-        bar_styles.append("regular")
-    while len(measure_new_system) < n:
-        measure_new_system.append(False)
-    while len(measure_widths) < n:
-        measure_widths.append(None)
-
-    for i in range(n):
-        texts = measure_staff_texts[i]
-        if not texts:
-            continue
-        measure_widths[i] = estimate_cue_width_tenths(texts)
-        starts_system = i == 0 or measure_new_system[i]
-        if starts_system:
-            continue
-        if i > 0:
-            prev = bar_styles[i - 1]
-            if prev not in (
-                "repeat-start",
-                "repeat-end",
-                "repeat-end-section",
-                "light-light",
-                "none",
-            ):
-                bar_styles[i - 1] = "light-light"
-
-
-def osmd_width_factor_for_cues(texts: list[str]) -> float | None:
-    """OSMD ``osmdWidthFactor`` zodat lange ``@tekst``-cues in de maat passen.
-
-    OSMD negeert MusicXML ``width``; wel ``osmdWidthFactor`` op ``<measure>``.
-    """
-    if not texts:
-        return None
-    lines: list[str] = []
-    for t in texts:
-        lines.extend(str(t).splitlines() or [str(t)])
-    max_len = max((len(line) for line in lines), default=0)
-    if max_len < 8:
-        return None
-    # Lichte verbreding: OSMD past de factor echt toe (1.8.9+). Te hoog
-    # (bijv. 2.5) → één maat per regel en cues die links van de sleutel
-    # buiten het SVG vallen. Doel: iets ruimer, niet een hele regel.
-    factor = max(1.05, min(1.28, 1.0 + (max_len - 8) / 80.0))
-    if len(lines) >= 2:
-        factor = max(factor, 1.1)
-    return round(factor, 2)
 
 
 def _emit_staff_text_directions(

@@ -49,6 +49,7 @@ ALLOWED_DIRECTIVES = frozenset(
         "do",
         "mode",
         "oct",
+        "melodie",
         "sectie",
         "blok",
         "speelplan",
@@ -339,6 +340,7 @@ def validate_mvsa_text(
         "MVSA-SPEELPLAN-JUMP-MARK",
         "MVSA-SPEELPLAN-UNUSED",
         "MVSA-BLOK-EMPTY",
+        "MVSA-MELODIE",
     )
     for d in doc.diagnostics:
         if d.code in _MERGE_FROM_PARSE:

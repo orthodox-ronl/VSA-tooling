@@ -10,6 +10,8 @@ Bevroren keuzes (expert-review + K&K): zie
 
 from __future__ import annotations
 
+import re
+from dataclasses import replace
 from pathlib import Path
 from typing import Literal
 
@@ -288,6 +290,36 @@ def _lyric_text_for_translit(path: Path) -> str:
                 for position in measure.lyrics.get(primary) or []:
                     parts.extend(position.syllables)
     return " ".join(parts)
+
+
+def transliterate_document(document, modus: str):
+    """VSA-document met de transliteratie op de plaats van de brontekst.
+
+    *modus* is ``latn`` of ``cyrl``. Tekst die al in dat schrift staat, of in een
+    taal zonder transliteratie, blijft gelijk. Lettergreeptekens (``-`` en ``=``)
+    blijven staan; de renderer verwerkt ze zoals in de brontekst.
+    """
+    from .ast import Document, ScopeNode, TextNode
+
+    if normalize_translit_modus(modus) == "both":
+        raise ValueError("alleen één schrift kan de brontekst vervangen (latn of cyrl)")
+
+    def token(text: str, taal: str | None) -> str:
+        direction = detect_direction(text)
+        if not taal_allows_translit(taal) or not modus_allows_direction(modus, direction):
+            return text
+        return render_syllable(text, direction=direction)
+
+    def convert(node):
+        if isinstance(node, ScopeNode):
+            return replace(node, text=token(node.text, node.taal))
+        if isinstance(node, TextNode):
+            # Per woord, want de richting kan binnen vrije tekst wisselen.
+            parts = re.split(r"(\s+)", node.text)
+            return replace(node, text="".join(token(p, node.taal) for p in parts))
+        return node
+
+    return Document(nodes=[convert(node) for node in document.nodes])
 
 
 def translit_schriften_for_source(path: Path | str) -> tuple[str, ...]:

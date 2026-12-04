@@ -116,6 +116,10 @@ vsa mvsa --list-templates
 Implementatie: `vsa.vsa_mvsa` + `vsa.template_library`. Praktijklessen:
 [conversion-lessons.md](conversion-lessons.md).
 
+Is de melodiestem niet `S`, dan schrijft de emit
+[`@melodie`](../specification-mvsa/keywords.md#melodie) in de `@`-kop, zodat
+latere conversies dezelfde stem kiezen.
+
 ## T5 — recite (detail)
 
 | Situatie                                                       | Emit                                                                         |
