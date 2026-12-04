@@ -77,7 +77,7 @@ mvsa vsa [-h] [-o OUTPUT] [--allow-noncanonical] [--voice ID|all] path
 | Subcommando                            | Doel                                                                                                              |
 | -------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
 | [`validate`](#mvsa-validate)           | Structuur + sync-telling van `.mvsa` controleren; L-lyrics vs syllable-dictionary.                                |
-| [`vsa`](#mvsa-vsa)                     | Extraheer eenstemmige `.mvsa.vsa` (E1–E6; default stem S). Ook via `mvsa products` (key `vsa`).                   |
+| [`vsa`](#mvsa-vsa)                     | Extraheer eenstemmige `.mvsa.vsa` (E1–E6; stem `@melodie`, anders S). Ook via `mvsa products` (key `vsa`).                   |
 | [`mxl`](#mvsa-mxl)                     | Exporteer `.mvsa` naar playback-``.mxl`` (straat-puur). Merget key `mxl` in products-meta.                        |
 | [`score-ir`](#mvsa-score-ir)           | Exporteer `.mvsa` naar Score-IR JSON (partituur; scherm/CoriB). Merget `score-ir` (+ `from-ir` bij `--musicxml`). |
 | [`mscz`](#mvsa-mscz)                   | Exporteer `.mvsa` naar MuseScore (`.mscz`).                                                                       |
@@ -1097,7 +1097,7 @@ tweede canonieke bron). Contract:
 | Onderdeel        | Betekenis                                                                                                                      |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | `path`           | Eén `.mvsa` of een map (recursief; alleen kale bron-`.mvsa`, geen `*.mscz.mvsa` in batch). Expliciet `lied.mscz.mvsa` mag wél. |
-| Zonder `--voice` | Stem `S` → sibling `{bronnaam}.vsa` (bijv. `lied.mvsa.vsa`)                                                                    |
+| Zonder `--voice` | Stem uit `@melodie`, anders `S` → sibling `{bronnaam}.vsa` (bijv. `lied.mvsa.vsa`)                                             |
 | `--voice ID`     | Die stem (case-insensitive); uitvoer blijft `{bronnaam}.vsa`                                                                   |
 | `--voice all`    | Alle niet-lyrics-stemmen; per stem `{bronnaam}.{stem}.vsa` (lowercase, ook `.s.vsa`; geen `-o`)                                |
 | `-o`             | Alleen bij precies één bron én één uitvoerbestand                                                                              |
@@ -1106,7 +1106,7 @@ tweede canonieke bron). Contract:
 | Controle         | Invoer én uitvoer moeten geldig zijn (E7); anders foutmeldingen en exitcode 1. Een ongeldige uitvoer blijft staan.             |
 | `--allow-noncanonical` | Controle overslaan (niet voor de catalogus)                                                                              |
 
-Ook via [`mvsa products`](#mvsa-products) (meta-key `vsa`, default-stem S).
+Ook via [`mvsa products`](#mvsa-products) (meta-key `vsa`; stem uit [`@melodie`](../../specification-mvsa/keywords.md#melodie), anders S).
 
 ### Voorbeelden
 
@@ -1140,7 +1140,7 @@ Schrijft voor elke `.mvsa` onder `path`:
 | Preview-mp3               | `{stam}.mvsa.mp3`                                                |
 | Gezongen tekst            | `{stam}.mvsa.lyrics.txt`                                         |
 | SVG (tenzij `--skip-svg`) | `{stam}.mvsa.svg` (tall, compact)                                |
-| Eenstemmige VSA (E*)      | `{stam}.mvsa.vsa` (default-stem S; key `vsa`)                    |
+| Eenstemmige VSA (E*)      | `{stam}.mvsa.vsa` (`@melodie`, anders S; key `vsa`)                  |
 | Meta                      | `{stam}.mvsa.products-meta.json`                                 |
 
 Geen `{stam}.mvsa.pdf`. Die maak je alleen met [`mvsa pdf`](#mvsa-pdf)

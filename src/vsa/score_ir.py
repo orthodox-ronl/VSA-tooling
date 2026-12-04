@@ -7,6 +7,7 @@ Draft contract: ``docs/plans/partituur-ir.md``. Layout profile is always
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -410,6 +411,10 @@ def export_mvsa_to_score_ir(
         meta["sourceLabel"] = doc.bron
     if getattr(doc, "tempo", None) is not None:
         meta["tempo"] = str(doc.tempo)
+    # Alleen bij ``@melodie`` in de bron; ontbreekt de sleutel, dan is het S.
+    if doc.melodie and re.fullmatch(r"[SATBsatb]\d*", doc.melodie):
+        letter = doc.melodie[0].upper()
+        meta["melodie"] = letter
 
     return {
         "format": SCORE_IR_FORMAT,

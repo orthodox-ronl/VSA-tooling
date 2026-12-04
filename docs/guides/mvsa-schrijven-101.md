@@ -396,7 +396,9 @@ Man-pagina: [`mvsa transpose`](../reference/cli/mvsa.md#mvsa-transpose).
    relatief met `S-:` + EHM’s zoals in de VSA-hoogtemarkers.
 3. Vul A/T/B in (harmonie). Gebruik `@oct` zodat bas/tenor comfortabel typen.
 4. Houd maatstrepen en slot-telling gelijk aan L.
-5. Valideer; exporteer een sectie om te beluisteren:
+5. Ligt de melodie niet in de sopraan, zet dan bovenaan bijvoorbeeld
+   [`@melodie A`](../specification-mvsa/keywords.md#melodie).
+6. Valideer; exporteer een sectie om te beluisteren:
    ```cmd
    mvsa mscz lied.mvsa -o generated\lied.mscz --section mijn-sectie
    ```

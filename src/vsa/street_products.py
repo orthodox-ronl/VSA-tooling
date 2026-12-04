@@ -266,7 +266,7 @@ def products_mvsa_one(
         return 0
 
     try:
-        convert_mvsa_to_vsa(bron, products[MVSA_VSA_KEY], voice="S")
+        convert_mvsa_to_vsa(bron, products[MVSA_VSA_KEY])
         export_bron_to_mxl(
             bron,
             products["mxl"],

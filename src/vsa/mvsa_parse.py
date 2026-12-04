@@ -104,6 +104,10 @@ def escape_lyric_periods_for_mvsa(text: str) -> str:
     return text.replace(".", "\\.")
 
 
+# ``@melodie``-waarde: één stem-id (zelfde tekens als op de stemregels).
+MELODIE_RE = re.compile(r"[A-Za-z][A-Za-z0-9_-]*")
+
+
 @dataclass
 class StickyContext:
     do: str = "F4"
@@ -232,6 +236,8 @@ class ParsedDocument:
     opmerkingen: str | None = None
     speelplan: list[str] | None = None
     speelplan_line: int | None = None
+    # ``@melodie``: stem-id van de melodiestem; None = niet gezet (default S).
+    melodie: str | None = None
     # Optionele YAML-kop (o.a. ``zoektekst``); leeg als geen geldige frontmatter.
     frontmatter: dict[str, Any] = field(default_factory=dict)
 
@@ -257,6 +263,8 @@ def parse_mvsa(text: str) -> ParsedDocument:
     doc_meta: dict[str, str] = {}
     speelplan: list[str] | None = None
     speelplan_line: int | None = None
+    melodie: str | None = None
+    melodie_line: int | None = None
     ctx = StickyContext()
     i = 0
     n = len(lines)
@@ -335,6 +343,19 @@ def parse_mvsa(text: str) -> ParsedDocument:
                 else:
                     speelplan = ids
                     speelplan_line = line_no
+            elif name == "melodie":
+                # Documentbreed: eenmaal, voor het eerste LSATB-systeem.
+                fout = None
+                if not MELODIE_RE.fullmatch(rest):
+                    fout = f"ongeldige @melodie {rest!r} (een stem-id, bv. S of A)"
+                elif melodie_line is not None:
+                    fout = f"@melodie staat al op regel {melodie_line}"
+                elif any(s.systems for s in sections):
+                    fout = "@melodie moet vóór het eerste LSATB-systeem staan"
+                if fout:
+                    diagnostics.append(MvsaDiagnostic("MVSA-MELODIE", fout, line_no))
+                else:
+                    melodie, melodie_line = rest, line_no
             elif name in ALLOWED_DIRECTIVES:
                 _validate_directive_value(name, rest, line_no, diagnostics)
                 if name == "taal":
@@ -553,6 +574,7 @@ def parse_mvsa(text: str) -> ParsedDocument:
         opmerkingen=doc_meta.get("opmerkingen"),
         speelplan=speelplan,
         speelplan_line=speelplan_line,
+        melodie=melodie,
         frontmatter=frontmatter,
     )
     from .mvsa_bar_anchors import collect_bar_anchor_diagnostics
@@ -560,6 +582,23 @@ def parse_mvsa(text: str) -> ParsedDocument:
 
     diagnostics.extend(collect_bar_anchor_diagnostics(doc))
     diagnostics.extend(collect_speelplan_diagnostics(doc))
+    if melodie is not None:
+        stems = {
+            m: m
+            for section in sections
+            for system in section.systems
+            for m in system.markers
+            if not is_lyrics_stem(m)
+        }
+        if stems and resolve_stem_map_key(stems, melodie) is None:
+            diagnostics.append(
+                MvsaDiagnostic(
+                    "MVSA-MELODIE",
+                    f"@melodie {melodie}: die stem komt niet voor "
+                    f"(wel: {', '.join(stems)})",
+                    melodie_line,
+                )
+            )
     return doc
 
 
