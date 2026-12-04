@@ -971,9 +971,10 @@ def _build_mvsa_parser() -> argparse.ArgumentParser:
     m_vsa.add_argument(
         "--voice",
         metavar="ID",
-        default="S",
+        default=None,
         help=(
-            "Stem-id in de MVSA (default: S). Eén stem → altijd "
+            "Stem-id in de MVSA (default: @melodie uit het bestand, anders S). "
+            "Eén stem → altijd "
             "sibling <bronnaam>.vsa. Met 'all': per stem "
             "<bronnaam>.{stem}.vsa (stem lowercase, ook .s.vsa)."
         ),
@@ -3751,7 +3752,7 @@ def _cmd_mvsa_vsa(args) -> int:
     files = _cli_collect_sources(args.path, (".mvsa",))
     if files is None:
         return 1
-    voice = str(getattr(args, "voice", "S") or "S").strip()
+    voice = str(getattr(args, "voice", None) or "").strip()
     all_voices = voice.lower() == "all"
     if all_voices and getattr(args, "output", None):
         print(

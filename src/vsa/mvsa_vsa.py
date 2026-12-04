@@ -659,9 +659,12 @@ def convert_mvsa_to_vsa_text(
     text: str,
     *,
     source_name: str,
-    voice: str = "S",
+    voice: str | None = None,
 ) -> str:
-    """Converteer MVSA-brontekst → VSA-brontekst (E3–E5)."""
+    """Converteer MVSA-brontekst → VSA-brontekst (E3–E5).
+
+    Zonder ``voice``: de stem uit ``@melodie``, anders ``S``.
+    """
     doc = parse_mvsa(text)
     errors = [d for d in doc.diagnostics if d.severity == "error"]
     if errors:
@@ -678,7 +681,8 @@ def convert_mvsa_to_vsa_text(
             hint="Verwacht minstens één stem (bijv. S: …).",
         )
 
-    voice_key = voice.strip() or "S"
+    explicit = (voice or "").strip()
+    voice_key = explicit or doc.melodie or "S"
     # Controleer dat de stem ergens voorkomt.
     probe = {m: m for m in voices}
     resolved = resolve_stem_map_key(probe, voice_key)
@@ -690,7 +694,7 @@ def convert_mvsa_to_vsa_text(
         reden = (
             f"Zonder --voice wordt de sopraan (stem 'S') gebruikt, en die staat "
             f"niet in dit bestand."
-            if voice_key == "S"
+            if not explicit
             else f"Stem {voice_key!r} komt niet voor in dit bestand."
         )
         raise MvsaVsaError(
@@ -851,7 +855,7 @@ def convert_mvsa_to_vsa(
     source: Path | str,
     output: Path | str | None = None,
     *,
-    voice: str = "S",
+    voice: str | None = None,
 ) -> Path:
     """Lees ``source``, schrijf VSA naar ``output`` (default ``.mvsa.vsa``)."""
     src = Path(source)

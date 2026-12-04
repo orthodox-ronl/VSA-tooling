@@ -13,14 +13,14 @@ vsa mvsa [--template ID] [-o OUT] [--melody S|A|T|B] [--tempo N] [--allow-noncan
 vsa mvsa --list-templates
 ```
 
-| Onderdeel          | Betekenis                                                                                          |
-| ------------------ | -------------------------------------------------------------------------------------------------- |
-| `bestand.vsa`      | Bron: melodie + tekst + frasen; frontmatter met **`soort`** en **`toon`** (T1); optioneel **`formule`** als de melodieformule ≠ `soort` |
+| Onderdeel          | Betekenis                                                                                                                                       |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bestand.vsa`      | Bron: melodie + tekst + frasen; frontmatter met **`soort`** en **`toon`** (T1); optioneel **`formule`** als de melodieformule ≠ `soort`         |
 | `--template`       | Library-id of alias; zonder vlag: `template:` uit de .vsa-frontmatter, anders `formule`+`toon` of `soort`+`toon` (T1); ontbrekend/ambigu → fout |
-| `-o OUT`           | Uitvoerpad; default sibling `<stam>.vsa.mvsa` (naamgeving stem.brontype.doeltype); bij hergeneratie telt bestaande MVSA-`template` |
-| `--melody`         | Melodiestem (T2); default `S`                                                                      |
-| `--tempo`          | BPM in de MVSA; default **180** (tropaar/kondak); VSA-frontmatter negeert de converter             |
-| `--list-templates` | Toon ids onder de library-map                                                                      |
+| `-o OUT`           | Uitvoerpad; default sibling `<stam>.vsa.mvsa` (naamgeving stem.brontype.doeltype); bij hergeneratie telt bestaande MVSA-`template`              |
+| `--melody`         | Melodiestem (T2); default `S`; anders dan `S` schrijft de uitvoer `@melodie`                                                                    |
+| `--tempo`          | BPM in de MVSA; default **180** (tropaar/kondak); VSA-frontmatter negeert de converter                                                          |
+| `--list-templates` | Toon ids onder de library-map                                                                                                                   |
 
 ## Validatie van invoer en uitvoer
 

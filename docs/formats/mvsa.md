@@ -57,8 +57,10 @@ n.v.t. in `.mvsa` als tweede L-laag. Translit = apart product
 
 ## Stemmen en partijen
 
-Typisch L + S/A/T/B. Melodiestem-default bij VSA→MVSA: **S** (T2). Extractie
-naar `.vsa`: [mvsa-vsa-contract](mvsa-vsa-contract.md) (E\*; default S).
+Typisch L + S/A/T/B. De melodiestem staat in
+[`@melodie`](../specification-mvsa/keywords.md#melodie); zonder dat keyword is
+het **S**. Bij VSA→MVSA kiest `--melody` de stem (T2). Extractie naar `.vsa`:
+[mvsa-vsa-contract](mvsa-vsa-contract.md) (E\*).
 
 ## Leesbaarheid
 
