@@ -459,6 +459,22 @@ def test_packing_avoids_lonely_inflated_measure() -> None:
     assert len(groups[0]) >= 2
 
 
+def test_e16_pack_avoids_lonely_when_pairing_possible() -> None:
+    """E16: liever 6+7 samen dan maat 7 alleen (greedy zou die alleen laten)."""
+    from vsa.eigen_svg import _pack_segment_balanced
+
+    # Hemelum-segment vóór @nieuw-systeem: natuurlijke breedtes + glue.
+    # Capaciteit ≈ DEFAULT_SYSTEM_WIDTH − preamble; greedy: [1,2][3,4][5,6][7].
+    spans = [651.0, 355.0, 679.0, 355.0, 510.0, 544.0, 510.0]
+    capacity = 1080.0
+    groups = _pack_segment_balanced(spans, capacity)
+    sizes = [len(g) for g in groups]
+    assert 1 in sizes  # maat 3 (679) past niet naast een buur zonder lonely
+    assert sizes.count(1) == 1
+    # Laatste twee maten samen (geen uitgerekte eenzame maat 7).
+    assert groups[-1] == [5, 6]
+
+
 def test_e7_cue_baseline_on_sixth_staff_line() -> None:
     """E7: onderste @tekst-regel op denkbeeldige 6e balklijn."""
     svg = render_score_ir_svg(_doc(LITANIE), view="notes", system_width=None)

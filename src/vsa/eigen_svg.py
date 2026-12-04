@@ -1322,6 +1322,62 @@ def _measure_end(
     return voices, x_at, origin, end_x
 
 
+def _pack_segment_balanced(
+    spans: list[float],
+    capacity: float,
+) -> list[list[int]]:
+    """E16: partitie van één segment (tot ``@nieuw-systeem``) in systemen.
+
+    Minimaliseert eerst het aantal één-maat-systemen, daarna de variantie van
+    de vulgraad (natuurlijke breedte / capacity), daarna het aantal systemen.
+    E8: alleen knippen tussen complete maten; één te brede maat blijft alleen.
+    """
+    n = len(spans)
+    if n == 0:
+        return []
+    # dp[i] = (lonely, var, nsys, sum_f, sum_f2, prev_j) voor maten [0, i).
+    inf = (10**9, 1e18, 10**9, 0.0, 0.0, -1)
+    dp: list[tuple[int, float, int, float, float, int]] = [inf] * (n + 1)
+    dp[0] = (0, 0.0, 0, 0.0, 0.0, -1)
+    for i in range(1, n + 1):
+        width = 0.0
+        for j in range(i - 1, -1, -1):
+            width += spans[j]
+            too_wide = width > capacity + 1e-6
+            if too_wide and j < i - 1:
+                break
+            prev = dp[j]
+            if prev[0] >= 10**9:
+                if too_wide:
+                    break
+                continue
+            # Enige maat breder dan de regel: toch toestaan (E8).
+            fill = min(1.0, width / capacity) if capacity > 1e-9 else 1.0
+            lonely = prev[0] + (1 if (i - j) == 1 else 0)
+            nsys = prev[2] + 1
+            sum_f = prev[3] + fill
+            sum_f2 = prev[4] + fill * fill
+            mean = sum_f / nsys
+            var = max(0.0, sum_f2 / nsys - mean * mean)
+            cand = (lonely, var, nsys, sum_f, sum_f2, j)
+            cur = dp[i]
+            if (cand[0], cand[1], cand[2]) < (cur[0], cur[1], cur[2]):
+                dp[i] = cand
+            if too_wide:
+                break
+    groups: list[list[int]] = []
+    i = n
+    while i > 0:
+        j = dp[i][5]
+        if j < 0:
+            groups.append(list(range(i)))
+            break
+        groups.append(list(range(j, i)))
+        i = j
+    groups.reverse()
+    return groups
+
+
 def _systems(
     measures: list[dict[str, Any]],
     *,
@@ -1330,7 +1386,7 @@ def _systems(
     f_major: bool,
     vsa_width: float = 0.0,
 ) -> list[list[tuple[int, dict[str, Any]]]]:
-    """Groepeer complete maten per systeem (E8: geen knip midden in een maat)."""
+    """Groepeer complete maten per systeem (E8 + E16 dichtheidsbalans)."""
     left = 36.0 if show_music else 16.0
     if show_music:
         flats = 1 if f_major else 0
@@ -1338,31 +1394,34 @@ def _systems(
         prefix = content_start
     else:
         prefix = left + 8.0
-    groups: list[list[tuple[int, dict[str, Any]]]] = []
+
+    # Segmenten op harde ``@nieuw-systeem``-grenzen.
+    segments: list[list[tuple[int, dict[str, Any]]]] = []
     current: list[tuple[int, dict[str, Any]]] = []
-    used = prefix
-
-    def flush() -> None:
-        nonlocal current, used
-        if current:
-            groups.append(current)
-            current = []
-            used = prefix
-
     for index, measure in enumerate(measures):
         if measure.get("newSystem") and current:
-            flush()
-        span = (
-            _measure_end(measure, 0.0, f_major=f_major, vsa_width=vsa_width)[3]
-            + MEASURE_GLUE
-        )
-        # E8: hele maat meenemen; te breed voor de rest van de regel → nieuw systeem.
-        # Eén maat die zelf breder is dan system_width blijft één systeem.
-        if current and system_width is not None and used + span > system_width:
-            flush()
+            segments.append(current)
+            current = []
         current.append((index, measure))
-        used += span
-    flush()
+    if current:
+        segments.append(current)
+
+    if system_width is None:
+        return segments or [[]]
+
+    capacity = float(system_width) - prefix
+    if capacity < 1.0:
+        capacity = float(system_width)
+
+    groups: list[list[tuple[int, dict[str, Any]]]] = []
+    for segment in segments:
+        spans = [
+            _measure_end(m, 0.0, f_major=f_major, vsa_width=vsa_width)[3]
+            + MEASURE_GLUE
+            for _i, m in segment
+        ]
+        for local_group in _pack_segment_balanced(spans, capacity):
+            groups.append([segment[k] for k in local_group])
     return groups or [[]]
 
 

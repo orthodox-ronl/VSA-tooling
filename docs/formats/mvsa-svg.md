@@ -66,7 +66,9 @@ lettergreep-glyphs houden `LYRIC_GAP` tussen randen ook ná die verdeling
 voorteken (+ lyrics en EHM/ELM-breedte in VSA-beelden), zichtbaar wit tussen
 naburige inkt, surplus gelijk over alle noten (ook melisma); E6-zijpad tot de
 inkt ≈ ½ nootafstand (E3-vloer); ook na uitrekken (E4); regelafbreuk op
-`--system-width` (default 1200) of `@nieuw-systeem` (E8) —
+`--system-width` (default 1200) of `@nieuw-systeem` (E8);
+binnen elk segment tot `@nieuw-systeem` dichtheidsbalans (**E16**: min.
+één-maat-systemen, daarna gelijke vulgraad) —
 [eigen-partituur-svg §4.3](../plans/eigen-partituur-svg.md).
 EHM/ELM volgen de melodiestem (`meta.melodie`, default `S`; §4.2);
 breedte default = **1,5×** zwarte nootkop (**E15**, geen vaste pt-waarde);
