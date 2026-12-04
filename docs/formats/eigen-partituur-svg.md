@@ -96,7 +96,7 @@ standaardproduct.
 Regressie: `tests/test_eigen_svg.py` (testnamen `test_o…` noemen het
 regel-id). Visueel steekproef op Hemelum-/Alleluia-fixtures.
 
-## Opmaakchecklist (O1–O20)
+## Opmaakchecklist (O1–O21)
 
 Geldt voor `mvsa svg --engine eigen`. Soft hyphen blijft L3/K4 (welk
 streepje); O\* regelt plaatsing en maatvulling.
@@ -123,6 +123,7 @@ streepje); O\* regelt plaatsing en maatvulling.
 | **O18** | Melisma-**slurs** aan de **stokzijde**: begin en eind bij het stokuiteinde (x én y) met een klein beetje wit; vrij van tussenstokken. Bij hele noot of kopzijde: midden van de kop. **Ties** niet wijzigen.                                                                                                                                                                                                                                                                 |
 | **O19** | Lyrics: binnen een woord bij melisma alleen **koppelteken(s)**; **verlengstreep** alleen ná de laatste lettergreep van het woord. Bouwt op L3/K4 en O1.                                                                                                                                                                                                                                                                                                                     |
 | **O20** | **Verticale ruimte** op werkelijke inkt (kop, stok, punt, voorteken, hulplijn, boog, EHM, lyrics incl. stok-/staartletters, ELM), in spatium (`SP`). Wit **laagste inkt bovenbalk → EHM-strook** = wit **ELM-strook → hoogste inkt onderbalk**: streef **0,75 SP** (tolerantie 1 eenheid). EHM–tekst en tekst–ELM even krap, zonder overlap. De krapste plek in het **hele stuk** bepaalt de balkafstand; die is in **elk systeem gelijk** (O14 blijft). Beeld `notes`: geen lege EHM/ELM-strook reserveren. Wit tussen systemen op werkelijke inkt, minimaal **1,5 SP**. |
+| **O21** | **Alt- en tenorstokken** zijn minimaal **2,5 SP** lang. Tekst of EHM/ELM-strook mag die stokken niet inkorten; in dat geval wordt de balkafstand groter. **Sopraan- en basstokken blijven ongewijzigd**. |
 
 ### VSA-strepen (beelden `vsa` / `vsa-notes`)
 

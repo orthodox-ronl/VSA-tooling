@@ -67,6 +67,7 @@ NOTE_HALF = 6.0
 # O20: verticale witruimte op werkelijke inkt (spatium).
 STAFF_STRIP_GAP = 0.75 * SP
 SYSTEM_INK_GAP_MIN = 1.5 * SP
+ALT_TENOR_STEM_MIN = 2.5 * SP
 STRIP_TEXT_PAD = 2.0
 # Unisono met verschillende kopvorm: centra ≈ één kopbreedte uit elkaar
 # («vrijwel volledig naast elkaar»); extra ruimte als de linker stippen heeft.
@@ -407,9 +408,6 @@ def _piece_staff_protrusions(doc: dict[str, Any]) -> tuple[float, float]:
     """O20: max uitsteek onder de bovenbalk / boven de onderbalk (hele stuk).
 
     Maatgevend voor de 0,75 SP-spleet: kop, punt, hulplijn (+ boogmarge).
-    Stokken mogen die spleet inkorten tot de strook (clip bij EHM/ELM); ze
-    tellen daarom niet mee als volle 3 SP-bereik — anders ontstaat juist de
-    oude asymmetrie (veel wit boven, stokclip onder).
     """
     scale = SP / 12.0
     treble_bottom = TREBLE_TOP_PAD * scale
@@ -439,11 +437,17 @@ def _piece_staff_protrusions(doc: dict[str, Any]) -> tuple[float, float]:
                     head_hi -= 1.0
                 if staff == "treble":
                     drop = max(drop, head_lo - treble_bottom)
+                    if letter == "A":
+                        # O21: alt-stok omlaag minimaal 2,5 SP vanaf nootcentrum.
+                        drop = max(drop, (cy + ALT_TENOR_STEM_MIN) - treble_bottom)
                     for lp in _ledger_positions(pos):
                         ly = treble_bottom - lp * (SP / 2.0)
                         drop = max(drop, ly + 1.0 - treble_bottom)
                 else:
                     rise = max(rise, bass_top - head_hi)
+                    if letter == "T":
+                        # O21: tenor-stok omhoog minimaal 2,5 SP vanaf nootcentrum.
+                        rise = max(rise, bass_top - (cy - ALT_TENOR_STEM_MIN))
                     for lp in _ledger_positions(pos):
                         ly = bass_bottom - lp * (SP / 2.0)
                         rise = max(rise, bass_top - (ly - 1.0))
@@ -2759,12 +2763,12 @@ def _stem_end(
         if _STAFF_OF[voice] == "bass":
             # Niet door de lettergreep/ELM-strook.
             y2 = max(y2, lyric_y + below_lyric_clear)
-            return min(y2, cy - 8.0)
+            return min(y2, cy - ALT_TENOR_STEM_MIN)
         return min(y2, cy - short)
     y2 = cy + reach
     if _STAFF_OF[voice] == "treble":
         y2 = min(y2, lyric_y - above_lyric_clear)
-        return max(y2, cy + 8.0)
+        return max(y2, cy + ALT_TENOR_STEM_MIN)
     return max(y2, cy + short)
 
 

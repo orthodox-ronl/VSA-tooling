@@ -1760,6 +1760,52 @@ B: do       la ||
                 )
 
 
+def test_o21_alt_tenor_stems_are_at_least_2_5sp() -> None:
+    """O21: alt/tenor-stokken minimaal 2,5 SP; S/B behouden hun 2 SP-vloer."""
+    from vsa.eigen_svg import ALT_TENOR_STEM_MIN
+
+    assert HEMELUM.is_file()
+    svg = render_score_ir_svg(_doc(HEMELUM), view="vsa-notes", system_width=None)
+    # A (down): lengte = y2 - y1
+    a_lengths = [
+        float(y2) - float(y1)
+        for y1, y2 in re.findall(
+            r'class="stem stem-down voice-A"[^>]*y1="([-\d.]+)"[^>]*y2="([-\d.]+)"',
+            svg,
+        )
+    ]
+    # T (up): lengte = y1 - y2
+    t_lengths = [
+        float(y1) - float(y2)
+        for y1, y2 in re.findall(
+            r'class="stem stem-up voice-T"[^>]*y1="([-\d.]+)"[^>]*y2="([-\d.]+)"',
+            svg,
+        )
+    ]
+    assert a_lengths and t_lengths
+    assert min(a_lengths) >= ALT_TENOR_STEM_MIN - 0.2, min(a_lengths)
+    assert min(t_lengths) >= ALT_TENOR_STEM_MIN - 0.2, min(t_lengths)
+
+    # S/B ongewijzigd: basisvloer 2 SP (8 px) blijft geldig.
+    s_lengths = [
+        float(y1) - float(y2)
+        for y1, y2 in re.findall(
+            r'class="stem stem-up voice-S"[^>]*y1="([-\d.]+)"[^>]*y2="([-\d.]+)"',
+            svg,
+        )
+    ]
+    b_lengths = [
+        float(y2) - float(y1)
+        for y1, y2 in re.findall(
+            r'class="stem stem-down voice-B"[^>]*y1="([-\d.]+)"[^>]*y2="([-\d.]+)"',
+            svg,
+        )
+    ]
+    assert s_lengths and b_lengths
+    assert min(s_lengths) >= 7.8, min(s_lengths)
+    assert min(b_lengths) >= 7.8, min(b_lengths)
+
+
 def test_cli_rejects_a_different_lyric_font(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     src = tmp_path / "lied.mvsa"
     src.write_text(ALLELUIA.read_text(encoding="utf-8"), encoding="utf-8")
