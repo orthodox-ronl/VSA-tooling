@@ -751,6 +751,38 @@ def test_default_vsa_width_is_two_noteheads() -> None:
     assert DEFAULT_VSA_WIDTH == pytest.approx(2.0 * _glyph_width("noteheadBlack"))
 
 
+def test_k2_music_glyphs_are_leland() -> None:
+    """K2: alle muziekglyphs in GLYPHS komen uit Leland (geen Bravura-rest)."""
+    from vsa.bravura_glyphs import GLYPHS
+
+    required = {
+        "noteheadBlack",
+        "noteheadHalf",
+        "noteheadWhole",
+        "noteheadDoubleWhole",
+        "gClef",
+        "fClef",
+        "accidentalFlat",
+        "accidentalNatural",
+        "accidentalSharp",
+        "augmentationDot",
+        "repeatDot",
+        "flag8thUp",
+        "flag8thDown",
+        "flag16thUp",
+        "flag16thDown",
+    }
+    assert required <= set(GLYPHS)
+    assert "brace" not in GLYPHS
+    assert "repeatDots" not in GLYPHS  # twee losse Leland-dots
+    # Leland zwarte kop is breder dan de oude Bravura-kop (295).
+    _d, x0, _y0, x1, _y1 = GLYPHS["noteheadBlack"]
+    assert x0 == 0.0 and x1 >= 320.0
+    svg = render_score_ir_svg(_doc(LITANIE), view="notes", system_width=None)
+    assert 'class="repeat-dots"' in svg
+    assert svg.count('class="repeat-dots"') >= 4  # minstens twee staven × twee dots
+
+
 def test_vsa_marks_default_to_soprano_without_meta_melodie() -> None:
     """§4.2: zonder meta.melodie blijven EHM/ELM op S."""
     svg = render_score_ir_svg(_doc(ALLELUIA), view="vsa-notes", system_width=None)
@@ -839,6 +871,29 @@ def test_s13_filled_bow_thickness_and_tie_slur_separation() -> None:
     svg = render_score_ir_svg(_doc(COMMUNIEVERS), view="notes")
     assert re.search(r'class="melisma-slur"[^>]*fill="#000"', svg)
     assert re.search(r'class="tie"[^>]*fill="#000"', svg)
+
+
+def test_s13_slur_clears_intermediate_stem_tips() -> None:
+    """S13: melismaboog tilts tot de binnenrand tussenstokken vrijlaat."""
+    from vsa.eigen_svg import SLUR_TIP_CLEAR_SP, _filled_bow
+
+    tip_y = 70.0
+    path, _top = _filled_bow(
+        0.0,
+        100.0,
+        200.0,
+        100.0,
+        up=True,
+        obstacles=[(100.0, tip_y)],
+    )
+    nums = [float(x) for x in re.findall(r"[-0-9.]+", path)]
+    outer_cy, inner_cy = nums[3], nums[7]
+    mid = 100.0
+    y_inner = (mid + inner_cy) / 2.0
+    assert y_inner <= tip_y - SLUR_TIP_CLEAR_SP * SP + 0.05
+    path0, _ = _filled_bow(0.0, 100.0, 200.0, 100.0, up=True)
+    nums0 = [float(x) for x in re.findall(r"[-0-9.]+", path0)]
+    assert outer_cy <= nums0[3]  # up: kleiner y = hoger
 
 
 def test_alleluia_toon8_has_hyphens_lu_i_a() -> None:

@@ -157,10 +157,9 @@ Muziektekens (koppen, sleutels, voortekens, vlaggen, punten,
 herhaalpunten, systeemhaak) komen uit **Leland** (SMuFL, SIL OFL;
 `assets/fonts/leland/`). Dat zijn contouren in het SVG, geen font op
 de pc. Maatnummers: **Edwin Italic** (OFL, embedded). Zangtekst: Source
-Sans 3. Voortekens en de systeemhaak gebruiken al Leland-paden; overige
-glyphs migreren van Bravura naar Leland (zelfde staff-space 250).
-Een gewone maatstreep, een dubbele streep en een slotstreep blijven
-lijnen.
+Sans 3. Alle gebruikte muziekglyphs in `bravura_glyphs.py` zijn Leland
+(zelfde staff-space 250). Een gewone maatstreep, een dubbele streep en
+een slotstreep blijven lijnen.
 
 ### 3.3 Recite, melisma, strepen
 
@@ -169,7 +168,7 @@ lijnen.
 | Checklist S8, leesbaarheid R2–R6                   | Lange recite: randnoten, stokloze `\|\|O\|\|`, overige middenlettergrepen alleen als tekst            | ja op de twee alleluia's                                                   | 2    |
 | Checklist S8                                       | Geen breve als niet élke klinkende stem de recite deelt                                               | niet apart getest                                                          | 2    |
 | Checklist S9, S16, leesbaarheid M6, M9, M10        | Enkele streep, dubbele streep, slotstreep, herhaling met puntjes, geen lege maat vóór `\|:`           | litanie: enkel, herhaling, dubbel                                          | 2    |
-| Checklist S13, leesbaarheid L4, leesbaarheid S2–S4 | Lyric op de eerste noot, extender ná die lettergreep, slur alleen over de noten die van toon wisselen; gevulde boog (spits, midden ~0,2 sp), vrij van kop/stok; tie dichter bij de kop dan de melismaboog | gevulde boog + tie-scheiding; extender aanwezig | 2    |
+| Checklist S13, leesbaarheid L4, leesbaarheid S2–S4 | Lyric op de eerste noot, extender ná die lettergreep, slur alleen over de noten die van toon wisselen; gevulde boog (spits, midden ~0,2 sp), vrij van kop/stok/tussenstokken; tie dichter bij de kop dan de melismaboog | gevulde boog + stokvrij + tie-scheiding; extender aanwezig | 2    |
 | Leesbaarheid R4                                    | Geen extender en geen fraseslur onder de recite                                                       | ja (geen extender gezet)                                                   | 2    |
 | Leesbaarheid R7                                    | Same-pitch melisma al compact in Score-IR, inclusief stip                                             | de schilder tekent de noot die de IR geeft                                 | 2    |
 | Leesbaarheid L3                                    | Koppelteken tussen lettergrepen is geen melisma                                                       | ja, waar Score-IR `begin`/`middle`/`end` zet                               | 2    |
@@ -343,7 +342,7 @@ eerder:
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Spacer van checklist S8 | De schilder zet geen nootkop. OSMD heeft daar een marker plus een adapter voor nodig (`notehead none`). Die adapter is een OSMD-oplossing, geen eigenschap van de partituur |
 | Extender en VSA         | Twee lagen in het beeld «VSA met noten». De extender hoort bij checklist S13. De strepen horen bij het beeld uit §4.2, niet bij een aparte checklist.                       |
-| Maatstreep              | Lijn plus, bij herhaling, Bravura-puntjes. Geen aparte glyph-norm                                                                                                           |
+| Maatstreep              | Lijn plus, bij herhaling, twee Leland-`repeatDot`. Geen aparte glyph-norm                                                                                                   |
 | Systeemhaak             | Rechte Leland-bracket (verticale balk + `bracketTop`/`bracketBottom`) + beginmaatstreep 0,18 sp; alleen aan systeembegin (S18). Maatnummer (S10) Edwin Italic, links op x=0, baseline yTop-1,90 sp |
 | Soft hyphen-plaatsing   | L3/K4 = welk streepje; **E1** (§4.3) = waar het staat (glyph-randen; na extender: streep-einde ↔ volgende greep)                                                             |
 | Maatvulling / systemen  | **E2–E4**, **E8** (§4.3): verdeling over maatbreedte, witruimte bij strepen, gelijke systeembreedte (≥ `--system-width`), afbreken alleen tussen complete maten             |
@@ -421,7 +420,7 @@ K1 is gekozen: Source Sans 3, gewicht 400; optische L2-verhouding
 (letterhoogte ≈ 2,6 × spatium), niet star 13 pt naast een willekeurige balkstap.
 Het weergavemodel is gekozen: drie beelden, schrift als aparte as,
 startbeeld in de pagina-Markdown, wissel in de UI (§4.2).
-K2 is gekozen: Leland voor muziektekens (migratie van rest-glyphs loopt).
+K2 is gekozen: Leland voor alle muziektekens in de eigen SVG.
 K4 blijft het uitgangspunt. Deze fase is daarmee klaar. Fase 2 hoeft
 niet op een extra ja te wachten.
 
@@ -559,7 +558,7 @@ noten, geen tweede partituur.
 | Onderdeel         | Nu                                                                        | Later                                              |
 | ---------         | --                                                                        | -----                                              |
 | Schilder          | `src/vsa/eigen_svg.py` (`render_score_ir_svg`, `mvsa svg --engine eigen`) | Blijft één codepad voor de drie beelden            |
-| Bravura-contouren | `src/vsa/bravura_glyphs.py` (paden, niet het fontbestand)                 | Het OTF blijft buiten de repo                      |
+| Leland-contouren  | `src/vsa/bravura_glyphs.py` + `assets/fonts/leland/` (OFL)                | Contouren in SVG; OTF alleen als extractiebron     |
 | Source Sans 3     | `scripts/osmd-svg/fonts/*.woff2`                                          | Hergebruiken. Geen tweede kopie van het lettertype |
 | OSMD-adapter S8   | `scripts/osmd-svg/`                                                       | Blijft zolang OSMD het scherm is                   |
 | MuseScore Style   | `vsa.mscz_partituur`                                                      | Blijft het afdruk- en bewerkpad                    |
@@ -630,8 +629,8 @@ in fase 4.
 Daarboven wordt het duur, en dat hoort niet in deze ronde:
 
 - noten die elkaar per kop ontwijken, voorbij het kleine gat tussen lettergrepen;
-- een boog die om elke tussenstok heen slaat
-  (de schilder zet één boog van de eerste stok naar de laatste);
+- een boog die per tussenstok een knik maakt (de schilder zet één boog
+  van eerste naar laatste en tilt die tot de stokpunten vrij blijven);
 - een balk die de helling per noot optisch bijstelt
   (achtsten en korter delen al één balk);
 - een venster dat de regel opnieuw afbreekt zonder het bestand opnieuw

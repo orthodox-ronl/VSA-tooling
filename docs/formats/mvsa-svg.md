@@ -72,11 +72,13 @@ boven/onder de zangtekst groeit mee zodat strepen niet overlappen.
 Systeembegin (S18/S10): rechte **haak** (Leland `bracketTop`/`bracketBottom`,
 geen accolade-brace), beginmaatstreep 0,18 sp over beide balken, maatnummer
 in Edwin Italic links op die streep (baseline `yTop - 1,90 sp`).
-Muziektekens: Leland-contouren (K2); voortekens al Leland (S9 herstel).
+Muziektekens: alle Leland-contouren (K2: koppen, sleutels, vlaggen,
+punten, herhaalpunten, voortekens, haak).
 Slotstreep dun+dik aan het eind (S9). Overbindingen volgen Score-IR
 `tieStart`/`tieStop` inclusief ketens (S1). Unisono: gedeelde kop bij
 gelijke vorm (M6). Melisma-slur en tie: gevulde boog, spits, midden
-~0,2 sp (S13/L4/S2); tie dichter bij de kop zodat ze elkaar niet raken.
+~0,2 sp (S13/L4/S2); slur tilt tot tussenstokken vrij blijven; tie dichter
+bij de kop zodat ze elkaar niet raken.
 
 ## Herkomst
 

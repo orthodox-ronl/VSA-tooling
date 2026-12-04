@@ -98,7 +98,7 @@ SIG_INNER_GAP = 2.0
 # MuseScore beamWidth is 0,5 spatium. De balk was 2,4 px; dit zit daar tegenaan.
 BEAM_WIDTH = 6.0
 BEAM_SHIFT = 9.0
-# Bravura: één staff space = 250 font-eenheden.
+# Leland/SMuFL: één staff space = 250 font-eenheden.
 GLYPH_SCALE = SP / STAFF_UNITS
 
 
@@ -156,7 +156,7 @@ def _paint_glyph(
     *,
     center: bool = False,
 ) -> str:
-    """Zet een Bravura-contour op (x, y). Zonder center ligt font-oorsprong (0, 0) daar."""
+    """Zet een Leland-contour op (x, y). Zonder center ligt font-oorsprong (0, 0) daar."""
     d, x0, y0, x1, y1 = GLYPHS[name]
     if center:
         ox = x - (x0 + x1) / 2.0 * GLYPH_SCALE
@@ -429,7 +429,7 @@ def _measure_visible_accidentals(
     *,
     fifths: int,
 ) -> dict[tuple[str, int], str | None]:
-    """Bravura-voortekens per (stem, index); maat-lokale overerving per balk."""
+    """Leland-voortekens per (stem, index); maat-lokale overerving per balk."""
     from .musicxml_renderer import _visible_accidental
 
     alters_by_staff: dict[str, dict[str, int]] = {"treble": {}, "bass": {}}
@@ -1758,6 +1758,7 @@ def _beam_segments(
 BOW_MID_THICK_SP = 0.20
 BOW_HEIGHT_MIN_SP = 0.35
 BOW_HEIGHT_MAX_SP = 1.25
+BOW_HEIGHT_CLEAR_MAX_SP = 4.0  # mag hoger om tussenstokken te ontwijken
 BOW_HEIGHT_PER_SPAN = 0.18
 SLUR_TIP_CLEAR_SP = 0.40  # voorbij stokpunt, vrij van stok/kop
 TIE_FROM_HEAD_SP = 0.28  # dichter bij de kop dan de melismaboog
@@ -1784,19 +1785,72 @@ def _slur_anchor(
     return cx, tip - clear if up else tip + clear
 
 
+def _bow_height_clearing_obstacles(
+    x1: float,
+    y1: float,
+    x2: float,
+    y2: float,
+    *,
+    up: bool,
+    obstacles: list[tuple[float, float]],
+    thick: float,
+) -> float:
+    """Minimale booghoogte zodat de binnenrand alle ``(x, tip_y)`` vrijlaat."""
+    dx = x2 - x1
+    if abs(dx) < 1.0 or not obstacles:
+        return 0.0
+    mid_y = (y1 + y2) / 2.0
+    clear = SLUR_TIP_CLEAR_SP * SP
+    need_inner = 0.0
+    for ox, tip_y in obstacles:
+        t = (ox - x1) / dx
+        if t <= 0.05 or t >= 0.95:
+            continue
+        t = max(0.05, min(0.95, t))
+        denom = 4.0 * t * (1.0 - t)
+        if denom < 1e-6:
+            continue
+        # Zelfde mid_x-controle: x(t) is lineair; y-basis zonder kromming.
+        base = (1.0 - t) ** 2 * y1 + 2.0 * (1.0 - t) * t * mid_y + t**2 * y2
+        if up:
+            # Binnenrand: base - denom*inner_h; moet <= tip_y - clear.
+            need_inner = max(need_inner, (base - (tip_y - clear)) / denom)
+        else:
+            need_inner = max(need_inner, ((tip_y + clear) - base) / denom)
+    if need_inner <= 0.0:
+        return 0.0
+    return need_inner + thick
+
+
 def _filled_bow(
-    x1: float, y1: float, x2: float, y2: float, *, up: bool
+    x1: float,
+    y1: float,
+    x2: float,
+    y2: float,
+    *,
+    up: bool,
+    obstacles: list[tuple[float, float]] | None = None,
 ) -> tuple[str, float]:
     """Gevulde boog: spits aan beide einden, in het midden ``BOW_MID_THICK_SP`` dik.
 
-    Hoogte groeit met de spannwijdte tot ``BOW_HEIGHT_MAX_SP``.
+    Hoogte groeit met de spannwijdte tot ``BOW_HEIGHT_MAX_SP``. Optionele
+    ``obstacles`` (stokpunten onder de boog) tillen de boog tot de binnenrand
+    vrij blijft (S13: niet door tussenstokken).
     """
     span = max(1.0, abs(x2 - x1))
+    thick = BOW_MID_THICK_SP * SP
     height = min(
         BOW_HEIGHT_MAX_SP * SP,
         max(BOW_HEIGHT_MIN_SP * SP, span * BOW_HEIGHT_PER_SPAN),
     )
-    thick = BOW_MID_THICK_SP * SP
+    if obstacles:
+        height = max(
+            height,
+            _bow_height_clearing_obstacles(
+                x1, y1, x2, y2, up=up, obstacles=obstacles, thick=thick
+            ),
+        )
+        height = min(height, BOW_HEIGHT_CLEAR_MAX_SP * SP)
     # Binnenboog minstens een klein beetje; nooit dikker dan de hoogte.
     inner_h = max(height - thick, height * 0.15)
     mid_x = (x1 + x2) / 2.0
@@ -1816,6 +1870,23 @@ def _filled_bow(
 def _one_slur(x1: float, y1: float, x2: float, y2: float, *, up: bool) -> tuple[str, float]:
     """Alias: gevulde boog (melisma en overbinding)."""
     return _filled_bow(x1, y1, x2, y2, up=up)
+
+
+def _slur_obstacles(
+    letter: str,
+    indices: list[int],
+    centers: dict[tuple[str, int], tuple[float, float]],
+    tips: dict[tuple[str, int], float],
+) -> list[tuple[float, float]]:
+    """Stokpunten (of koppen zonder stok) onder de melismaboog."""
+    out: list[tuple[float, float]] = []
+    for index in indices:
+        center = centers.get((letter, index))
+        if center is None:
+            continue
+        tip = tips.get((letter, index))
+        out.append((center[0], tip if tip is not None else center[1]))
+    return out
 
 
 def _draw_slurs(
@@ -1849,7 +1920,10 @@ def _draw_slurs(
             b = _slur_anchor(letter, present[-1], centers, tips, up=up)
             if a is None or b is None:
                 continue
-            path, top = _filled_bow(a[0], a[1], b[0], b[1], up=up)
+            obstacles = _slur_obstacles(letter, present, centers, tips)
+            path, top = _filled_bow(
+                a[0], a[1], b[0], b[1], up=up, obstacles=obstacles
+            )
             svg.add(
                 f'<path class="melisma-slur" data-voice="{letter}" data-from="{start}" '
                 f'data-to="{stop}" d="{path}" fill="#000" stroke="none"/>'
@@ -2050,9 +2124,14 @@ def _draw_barline(
         dot_x = x - 12.0
     else:
         return
+    # Leland: twee losse repeatDot in de middelste spaties (SMuFL heeft geen
+    # gecombineerde repeatDots-glyph zoals Bravura).
     for bottom in staff_bottom.values():
         mid = bottom - 2 * SP
-        svg.add(_paint_glyph("repeatDots", dot_x, mid, "repeat-dots", center=True))
+        for dy in (-0.5 * SP, 0.5 * SP):
+            svg.add(
+                _paint_glyph("repeatDot", dot_x, mid + dy, "repeat-dots", center=True)
+            )
 
 
 def _cue_lines(measure: dict[str, Any]) -> list[str]:
