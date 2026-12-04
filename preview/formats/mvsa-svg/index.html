@@ -98,7 +98,7 @@
   
   <strong>Preview</strong>
    — branch <code>feat/eigen-partituur-svg</code>
-  , gebouwd 2026-12-04 20:02 CET.
+  , gebouwd 2026-12-04 20:41 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -5858,30 +5858,39 @@ Lyric-bboxes niet aan elkaar plakken (trailing space / postprocess).</p>
 <p>Trim <code>viewBox</code> op getekende inhoud; lyric-spacing ~0,45 spatium na export.
 OSMD: S8 A1-adapter — <a href="../../plans/osmd-s8-recite/">osmd-s8-recite</a>.
 Eigen schilder: Source Sans 3; letterhoogte ≈ 2,6 × balkstap (L2/K1;
-default ≈ 23 pt zangtekst / 22 pt cues bij <code>SP=12</code>). Horizontaal (E1–E10):
+default ≈ 23 pt zangtekst / 22 pt cues bij <code>SP=12</code>). Horizontaal (O1–O10):
 soft hyphen midden tussen glyph-randen (na extender: tussen streep-einde en
 volgende greep); noten/lyrics verdelen beschikbare maatbreedte; witruimte
-bij maatstrepen; systemen even breed <strong>inclusief de laatste</strong> (E4/S7/L5);
+bij maatstrepen; systemen even breed <strong>inclusief de laatste</strong> (O4/S7/L5);
 balklijnen zwart 0,11 sp; voortekening gecentreerd tussen sleutel en eerste
-maatstreep; zijpad ≈ ½ nootafstand;
+maatstreep; zijpad links=rechts ≈ ½ nootafstand (gemeten vanaf inkt);
 <code>@tekst</code>-baseline op denkbeeldige 6e balklijn; systeemafbreuk alleen tussen
 complete maten; mol/kruis met witruimte t.o.v. de vorige noot;
 lettergreep-glyphs houden <code>LYRIC_GAP</code> tussen randen ook ná die verdeling
-(E10; mscz-leesbaarheid reviewpunt 2 / P3a); E6 houdt grepen binnen
-<code>BAR_PAD</code> van de maatstreep (E3) ook na uitrekken (E4); regelafbreuk op
-<code>--system-width</code> (default 1200) of <code>@nieuw-systeem</code> (E8) —
-<a href="../../plans/eigen-partituur-svg/">eigen-partituur-svg §4.3</a>.
+(O10; mscz-leesbaarheid reviewpunt 2 / P3a); O12: kolomminima uit duur/punt/
+voorteken (+ lyrics en EHM/ELM-breedte in VSA-beelden), zichtbaar wit tussen
+naburige inkt, surplus gelijk over alle noten (ook melisma); O6-zijpad tot de
+inkt ≈ ½ nootafstand (O3-vloer); ook na uitrekken (O4); regelafbreuk op
+<code>--system-width</code> (default 1200) of <code>@nieuw-systeem</code> (O8);
+binnen elk segment tot <code>@nieuw-systeem</code> dichtheidsbalans (<strong>O16</strong>: min.
+één-maat-systemen, daarna gelijke vulgraad); <strong>O17</strong>: vaste spleet
+voortekening→eerste noot (rekt niet mee bij surplus); gepland <strong>O18–O19</strong>
+(slurs stokzijde; koppel vs verleng in woord) —</p>
+<p><a href="../../plans/eigen-partituur-svg/">eigen-partituur-svg §4.3</a>.
 EHM/ELM volgen de melodiestem (<code>meta.melodie</code>, default <code>S</code>; §4.2);
-breedte default = <strong>2×</strong> zwarte nootkop (geen vaste pt-waarde); ruimte
+breedte default = <strong>1,5×</strong> zwarte nootkop (<strong>O15</strong>, geen vaste pt-waarde);
+korte en lange ELM houden hun onderlinge verhouding; ruimte
 boven/onder de zangtekst groeit mee zodat strepen niet overlappen.
+(Kale <code>.vsa</code>-SVG ongewijzigd.)
 Systeembegin (S18/S10): rechte <strong>haak</strong> (Leland <code>bracketTop</code>/<code>bracketBottom</code>,
 geen accolade-brace), beginmaatstreep 0,18 sp over beide balken, maatnummer
 in Edwin Italic links op die streep (baseline <code>yTop - 1,90 sp</code>).
 Muziektekens: alle Leland-contouren (K2: koppen, sleutels, vlaggen,
 punten, herhaalpunten, voortekens, haak).
 Slotstreep dun+dik aan het eind (S9). Overbindingen volgen Score-IR
-<code>tieStart</code>/<code>tieStop</code> inclusief ketens (S1). Unisono: gedeelde kop bij
-gelijke vorm (M6). Melisma-slur en tie: gevulde boog, spits, midden
+<code>tieStart</code>/<code>tieStop</code> inclusief ketens (S1). Unisono (O11/M6): gedeelde kop alleen bij gelijke kopvorm+stippen;
+anders koppen (vrijwel) volledig naast elkaar, stip vrij, kolom breed
+genoeg. Melisma-slur en tie: gevulde boog, spits, midden
 ~0,2 sp (S13/L4/S2); slur tilt tot tussenstokken vrij blijven; tie dichter
 bij de kop zodat ze elkaar niet raken.</p>
 <h2 id="herkomst">Herkomst<a class="headerlink" href="#herkomst" title="Permanent link">&para;</a></h2>
@@ -5924,7 +5933,7 @@ bij de kop zodat ze elkaar niet raken.</p>
 (<a href="../../plans/kale-muziek-svg-en-uitgaven/">kale-muziek-svg</a> §4).</p>
 <p><code>--engine eigen</code>: Score-IR → <code>vsa.eigen_svg</code> met <code>--view notes</code> /
 <code>vsa-notes</code> / <code>vsa</code>. Sibling <code>lied.mvsa.eigen-….svg</code>. Geen vervanging van
-<code>lied.mvsa.svg</code>. Soft hyphen: L3/K4 (welk streepje) + <strong>E1</strong> (midden tussen
+<code>lied.mvsa.svg</code>. Soft hyphen: L3/K4 (welk streepje) + <strong>O1</strong> (midden tussen
 glyph-randen).</p>
 <div class="highlight"><pre><span></span><code>cd /d C:\Git\orthodox-ronl\VSA-tooling
 scripts\mvsa.cmd svg examples\mvsa\1a-vredeslitanie.mvsa -o generated\spike-svg\1a-muziek.svg
