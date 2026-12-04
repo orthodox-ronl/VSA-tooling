@@ -53,8 +53,22 @@ SA/TB zoals partituur-bron.
 Trim `viewBox` op getekende inhoud; lyric-spacing ~0,45 spatium na export.
 OSMD: S8 A1-adapter — [osmd-s8-recite](../plans/osmd-s8-recite.md).
 Eigen schilder: Source Sans 3; letterhoogte ≈ 2,6 × balkstap (L2/K1;
-default ≈ 23 pt zangtekst / 22 pt cues bij `SP=12`); zie
-[eigen-partituur-svg](../plans/eigen-partituur-svg.md).
+default ≈ 23 pt zangtekst / 22 pt cues bij `SP=12`). Horizontaal (E1–E10):
+soft hyphen midden tussen glyph-randen (na extender: tussen streep-einde en
+volgende greep); noten/lyrics verdelen beschikbare maatbreedte; witruimte
+bij maatstrepen; systemen even breed (laatste mag korter); voortekening
+gecentreerd tussen sleutel en eerste maatstreep; zijpad ≈ ½ nootafstand;
+`@tekst`-baseline op denkbeeldige 6e balklijn; systeemafbreuk alleen tussen
+complete maten; mol/kruis met witruimte t.o.v. de vorige noot;
+lettergreep-glyphs houden `LYRIC_GAP` tussen randen ook ná die verdeling
+(E10; mscz-leesbaarheid reviewpunt 2 / P3a); E6 houdt grepen binnen
+`BAR_PAD` van de maatstreep (E3) ook na uitrekken (E4); regelafbreuk op
+`--system-width` (default 1200) of `@nieuw-systeem` (E8) —
+[eigen-partituur-svg §4.3](../plans/eigen-partituur-svg.md).
+EHM/ELM-breedte default = **2×** zwarte nootkop (geen vaste pt-waarde).
+Systeembegin (S18/S10): rechte **haak** (Leland `bracketTop`/`bracketBottom`,
+geen accolade-brace), beginmaatstreep 0,18 sp over beide balken, maatnummer
+in Edwin Italic links op die streep (baseline `yTop - 1,90 sp`).
 
 ## Herkomst
 
@@ -85,7 +99,8 @@ Visueel + versheid; S8 bij `--engine osmd`; eigen: `tests/test_eigen_svg.py`.
 
 `--engine eigen`: Score-IR → `vsa.eigen_svg` met `--view notes` /
 `vsa-notes` / `vsa`. Sibling `lied.mvsa.eigen-….svg`. Geen vervanging van
-`lied.mvsa.svg`. Soft hyphen (L3/K4) volgt Score-IR-syllabic.
+`lied.mvsa.svg`. Soft hyphen: L3/K4 (welk streepje) + **E1** (midden tussen
+glyph-randen).
 
 ```cmd
 cd /d C:\Git\orthodox-ronl\VSA-tooling

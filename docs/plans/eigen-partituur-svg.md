@@ -75,8 +75,8 @@ melismaboog van de eerste stok naar de laatste. Maten plakken aan
 elkaar tot de regel vol is of `@nieuw-systeem` zegt. Tussen
 lettergrepen blijft een klein gat, zodat ze niet op elkaar vallen.
 VSA-strepen staan op één em boven de tekst, zoals de kale VSA.
-Een regel die langer is dan `--system-width` (default 760) breekt af,
-ook midden in een maat.
+Een regel die langer is dan `--system-width` (default 1200) breekt af
+tussen complete maten (E8); nooit midden in een maat.
 Het koppelteken in «ont-ferm» volgt het woordstreepje in de bron
 (`syllabic` begin/end), ook als die lettergreep één noot is.
 
@@ -190,8 +190,8 @@ die VSA-laag. In het beeld «kale VSA» ontbreken de balken. Zie §4.2.
 | Checklist S15, S19, leesbaarheid C1 | `@tekst` boven de gecue-de maat; meer regels als de bron een regeleinde heeft; spaties blijven | litanie: ja, nog grof                      | 2    |
 | Leesbaarheid C6                     | Cue mag de maat iets verbreden; een holle maat met de noten links is slechter                  | deels (maat wordt breder dan de tekst)     | 2    |
 | Checklist S14, S18, leesbaarheid C5 | Accolade alleen aan het begin van een systeem                                                  | ja zolang er één systeem is                | 2    |
-| `@nieuw-systeem`                    | Nieuwe regel. `@tekst` dwingt zelf geen nieuwe regel af (leesbaarheid C2)                      | nee: de litanie blijft één lange regel     | 2    |
-| Schermeis O7                        | Tekst aan een systeemovergang niet afkappen                                                    | n.v.t. tot er meer systemen zijn           | 2    |
+| `@nieuw-systeem`                    | Nieuwe regel. `@tekst` dwingt zelf geen nieuwe regel af (leesbaarheid C2)                      | ja (`newSystem` + E8 `--system-width`)     | 2    |
+| Schermeis O7                        | Tekst aan een systeemovergang niet afkappen                                                    | deels (afbreken tussen maten; geen mid-lyric-knip) | 2    |
 | Schermeis O8–O9                     | Cue blijft bij de maat; lange cue mag naar één regel als die past                              | nee                                        | 2    |
 | Schermeis O10                       | Noten en lettergrepen in de maat centreren waar dat de leesbaarheid dient                      | nee (tijd-raster)                          | 5    |
 
@@ -264,6 +264,18 @@ Regels voor de strepen, in de twee beelden die ze tonen:
   stijgt of daalt (`-&/` of `-&\`).
 - Een onderstreping staat op de nootpositie waar de bron een lengteteken
   heeft (`_`, `__`). Bij «lu_&~&~&_» zijn dat de eerste en de laatste noot.
+- De strepen zijn dikker en langer dan de kale-VSA-default van de spike;
+  gestapelde lengtestrepen (`__`) hebben meer onderlinge ruimte dan EHMs.
+- Hoogtestrepen (EHM) in **oker** (`#b86e00`); lengtestrepen (ELM) blijven
+  rood — zo blijven ze leesbaar naast zwarte noten en stokken.
+- Breedte van EHM/ELM = lengte op de **x-as** (niet de lijndikte). De eigen
+  schilder zet `glyph_width_cap` op `vsa_width`, anders blijft de kale-VSA-
+  lettercap (~`unit×1,35`) A en D even kort. Default **`vsa_width` =
+  2× zwarte nootkop** (`DEFAULT_VSA_WIDTH`, geen magisch getal).
+- Bij «VSA met noten» blijven melismabogen van alt en tenor weg (alleen
+  sopraan en bas), zodat de strepen leesbaar blijven.
+- Same-pitch hold (S13/M5a): in Score-IR als `tieStart`/`tieStop`; de
+  schilder tekent een tie, geen melisma-slur. Slur alleen bij toonwissel.
 - De strepen vervangen de extender van checklist S13 niet. Die extender
   hoort bij «noten zonder strepen» en bij «VSA met noten».
 
@@ -292,6 +304,28 @@ bestaande schakelaar met/zonder transliteratie. Eén SVG met verborgen
 lagen kan later, als de wissel zonder nieuw bestand moet. De pagina
 ziet hoe dan ook drie beelden van dezelfde bron, niet drie zangstukken.
 
+### 4.3 Horizontale layout (eigen schilder)
+
+Geldt voor `mvsa svg --engine eigen` (nog geen standaardproduct). Norm
+hier; samenvatting op [mvsa-svg](../formats/mvsa-svg.md) §Leesbaarheid.
+Soft hyphen blijft L3/K4 (hyphen ≠ melisma); onderstaande E*-regels gaan
+over *plaatsing en maatvulling*.
+
+| Id  | Stand   | Regel                                                                                                                                                                                                                                            |
+| --- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| E1  | gekozen | Soft hyphen (`class="hyphen"`) staat **in het midden van de witruimte tussen de glyph-randen** van de twee lettergrepen (niet het midden van de ankerpunten/`x` van de lettergrepen). Als de linker greep een S13-extender heeft: midden tussen **einde van die streep** en de glyph-rand van de volgende greep. |
+| E2  | gekozen | Als een maat breder is dan nodig voor noten+lyrics (bijv. door `@tekst`/cue), **verdelen** noten en bijbehorende lyrics die beschikbare breedte; ze blijven niet links opeengepakt.                                                              |
+| E3  | gekozen | Tussen maatstreep en eerste/laatste noot+lyric zit altijd zichtbare witruimte. Geen lettergreep of nootkop «tegen» de streep.                                                                                                                    |
+| E4  | gekozen | Systemen op één plaat hebben dezelfde regelbreedte (inhoudbreedte van het blad). Het **laatste** systeem mag korter zijn als de rest van het stuk daar eindigt.                                                                                  |
+| E5  | gekozen | Voortekening (kruisen/mollen) staat **gecentreerd** tussen de rechterrand van de sleutel en de (al dan niet getekende) eerste maatstreep van het systeem. Altijd witruimte sleutel↔setje en setje↔maatstreep; genoeg ruimte voor het hele setje. |
+| E6  | gekozen | Als een maat genoeg breedte heeft: witruimte maatstreep↔noot ≈ **helft** van de afstand tussen twee opeenvolgende noten (zelfde aan begin en eind van de maat).                                                                                  |
+| E7  | gekozen | `@tekst` (cue) boven de balk: de **baseline** van de onderste regel ligt op de denkbeeldige 6e balklijn (één spatium boven de bovenste zichtbare lijn).                                                                                          |
+| E8  | gekozen | Systeemafbreuk alleen **tussen complete maten**. Geen knip midden in een maat. Past een maat niet meer op de regel, dan begint die maat op het volgende systeem; is die ene maat breder dan `--system-width`, dan is dat systeem zo breed als die maat. |
+| E9  | gekozen | Een mol of kruis vóór een noot mag dicht op de eigen nootkop; tussen de **voorafgaande** noot en dat teken blijft zichtbare witruimte (zelfde idee als E5 voor het setje aan systeembegin). |
+| E10 | gekozen | Opeenvolgende lettergrepen houden zichtbare witruimte tussen hun **glyph-randen** (`LYRIC_GAP`), ook ná E6. Gelijke nootverdeling mag tekst niet aan elkaar plakken (mscz-leesbaarheid reviewpunt 2 / P3a; zelfde eis als MuseScore-SVG-nabewerking). |
+
+E1–E10 zijn geïmplementeerd in `eigen_svg`.
+
 ---
 
 ## 5. Contracten
@@ -310,7 +344,13 @@ eerder:
 | Spacer van checklist S8 | De schilder zet geen nootkop. OSMD heeft daar een marker plus een adapter voor nodig (`notehead none`). Die adapter is een OSMD-oplossing, geen eigenschap van de partituur |
 | Extender en VSA         | Twee lagen in het beeld «VSA met noten». De extender hoort bij checklist S13. De strepen horen bij het beeld uit §4.2, niet bij een aparte checklist.                       |
 | Maatstreep              | Lijn plus, bij herhaling, Bravura-puntjes. Geen aparte glyph-norm                                                                                                           |
-| Accolade                | Bravura-teken, opgerekt over de twee balken, alleen aan het systeembegin (checklist S18)                                                                                    |
+| Systeemhaak             | Rechte Leland-bracket (verticale balk + `bracketTop`/`bracketBottom`) + beginmaatstreep 0,18 sp; alleen aan systeembegin (S18). Maatnummer (S10) Edwin Italic, links op x=0, baseline yTop-1,90 sp |
+| Soft hyphen-plaatsing   | L3/K4 = welk streepje; **E1** (§4.3) = waar het staat (glyph-randen; na extender: streep-einde ↔ volgende greep)                                                             |
+| Maatvulling / systemen  | **E2–E4**, **E8** (§4.3): verdeling over maatbreedte, witruimte bij strepen, gelijke systeembreedte (≥ `--system-width`), afbreken alleen tussen complete maten             |
+| Voortekening            | **E5** (§4.3) systeembegin; **E9** (§4.3) mol/kruis vóór een noot met wit t.o.v. de vorige noot                                                                              |
+| Zijpad vs nootafstand   | **E6** (§4.3): maatstreep↔noot ≈ ½ noot↔noot bij voldoende maatbreedte                                                                                                      |
+| Cue-hoogte              | **E7** (§4.3): baseline onderste `@tekst`-regel = denkbeeldige 6e balklijn                                                                                                  |
+| Lettergreep-afstand     | mscz-leesbaarheid reviewpunt 2 / P3a; eigen: **E10** (§4.3) na E6 — geen aanelkaarplakken van lyric-glyphs                                                                  |
 
 Niet doen in de contract-hubs zolang fase 4 geen besluit is:
 
@@ -420,7 +460,7 @@ De default blijft MuseScore. `--view` is `notes` (default),
 Met `--translit` komt daar het bestaande translit-stuk bij, bijvoorbeeld
 `lied.mvsa.eigen-notes.translit-nls.svg`.
 `--lyrics-font-size` en `--cue-font-size` gelden.
-`--system-width` zet de regelbreedte (default 760). `none` breekt
+`--system-width` zet de regelbreedte (default 1200). `none` breekt
 alleen op `@nieuw-systeem`. Het SVG heeft de eigen breedte; een pagina
 mag het verkleinen met `max-width: 100%`. Het rekt niet meer uit tot
 de volle vensterbreedte.

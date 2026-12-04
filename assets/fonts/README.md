@@ -1,22 +1,17 @@
 # Fonts
 
-Plaats hier het projectfont:
+| Map / bestand                                      | Gebruik                                      | Licentie                          |
+| -------------------------------------------------- | -------------------------------------------- | --------------------------------- |
+| `DejaVuSans.ttf` / `dejavu-sans-ttf-2.37/`         | Metrics / legacy                             | DejaVu (zie `LICENSE` in die map) |
+| `leland/Leland.otf`                                | Muziekfont (SMuFL); haakpaden in eigen SVG   | OFL 1.1 (`leland/LICENSE.txt`)    |
+| `edwin/Edwin-Italic.otf`                           | Maatnummers in eigen partituur-SVG           | OFL 1.1 (`edwin/LICENSE.txt`)     |
 
-```text
-assets/fonts/DejaVuSans.ttf
-```
+Bronnen:
 
-Dit fontbestand wordt niet automatisch door deze patch meegeleverd.
+- Leland: https://github.com/MuseScoreFonts/Leland
+- Edwin: https://github.com/MuseScoreFonts/Edwin
 
-Gebruik alleen fontbestanden waarvan de licentie distributie in deze repo toestaat.
-Voor DejaVu Sans hoort de licentie-informatie in:
-
-```text
-licenses/DejaVu-Fonts.txt
-```
-
-Controleer de actieve metrics-backend met:
-
-```cmd
-python scripts\debug-font-metrics.py
-```
+De eigen SVG-embed (`eigen_svg`) zet Edwin Italic als `@font-face` in de
+uitvoer. De systeemhaak gebruikt de Leland-contouren `bracketTop` /
+`bracketBottom` als vaste paden (schaal `0.004 * sp`); het `.otf`-bestand
+hoort bij het project voor herkomst en eventuele latere glyphs.

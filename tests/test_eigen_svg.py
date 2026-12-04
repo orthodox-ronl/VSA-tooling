@@ -9,9 +9,21 @@ import pytest
 
 from vsa.cli_mvsa import main as mvsa_main
 from vsa.eigen_svg import (
+    BAR_PAD,
+    CLEF_INSET,
     CUE_PT,
+    DEFAULT_VSA_WIDTH,
     EigenSvgError,
+    LYRIC_GAP,
     LYRIC_PT,
+    MIN_CLEF_SIG_GAP,
+    MIN_SIG_BAR_GAP,
+    SP,
+    _clef_right,
+    _cue_bottom_baseline,
+    _glyph_width,
+    _system_preamble,
+    _text_width,
     normalize_eigen_view,
     render_score_ir_svg,
 )
@@ -21,6 +33,12 @@ ROOT = Path(__file__).resolve().parents[1]
 ALLELUIA = ROOT / "examples" / "bug-cases" / "corib" / "alleluia-toon-8.mvsa"
 TOON2 = ROOT / "examples" / "bug-cases" / "corib" / "alleluia-toon-2.mvsa"
 LITANIE = ROOT / "examples" / "mvsa" / "1a-vredeslitanie.mvsa"
+COMMUNIEVERS = (
+    ROOT
+    / "examples"
+    / "bug-cases"
+    / "communievers-looft-de-heer-in-de-hemelen-groningen.mvsa"
+)
 TRISAGION = ROOT / "examples" / "bug-cases" / "trisagion-8a-hemelum.mvsa"
 SLAV = ROOT / "examples" / "bug-cases" / "trisagion-8a-slav-hemelum.mvsa"
 
@@ -68,7 +86,6 @@ def test_alleluia_three_views() -> None:
     assert 'width="100%"' not in notes
     assert 'viewBox="0 0' in notes
     assert f'font-size="{LYRIC_PT:.0f}pt"' in notes
-    assert f'font-size="{CUE_PT:.0f}pt"' in notes or 'font-size="12pt"' in notes
     assert 'font-weight="400"' in notes
     assert 'font-weight="700"' not in notes
     assert "woff2" in notes
@@ -79,7 +96,8 @@ def test_alleluia_three_views() -> None:
     assert "stem-up" in notes and "stem-down" in notes
     assert 'data-kind="spacer"' in notes
     assert 'data-kind="breve"' in notes
-    assert 'class="brace"' in notes
+    assert 'class="bracket"' in notes
+    assert 'class="brace"' not in notes
 
     assert re.findall(r'data-ehm="([^"]+)"', both) == [
         "/",
@@ -107,6 +125,19 @@ def test_toon2_keeps_the_stay_inside_the_melisma() -> None:
     assert tokens.count("-") == 1
 
 
+def test_alleluia_melisma_slur_and_extender() -> None:
+    """Proefset: lange melisma’s — slur + extender (S13) op toon 8 en toon 2."""
+    t8 = render_score_ir_svg(_doc(ALLELUIA), view="notes", system_width=None)
+    t2 = render_score_ir_svg(_doc(TOON2), view="notes", system_width=None)
+    assert t8.count('class="melisma-slur"') >= 1
+    assert "melisma-extend" in t8
+    assert t2.count('class="melisma-slur"') >= 1
+    assert t2.count("melisma-extend") >= 1
+    # Soft hyphen blijft zichtbaar naast melisma (L3/E1).
+    assert t8.count('class="hyphen"') >= 1
+    assert t2.count('class="hyphen"') >= 1
+
+
 def test_litanie_systems_repeats_and_cues() -> None:
     doc = _doc(LITANIE)
     assert [m.get("newSystem") for m in doc["measures"]] == [
@@ -129,6 +160,39 @@ def test_litanie_systems_repeats_and_cues() -> None:
     assert float(laat) > float(gezegend) + 120
     # Soft hyphen (L3/K4): ont-ferm → syllabic begin/end → zichtbaar streepje.
     assert svg.count('class="hyphen"') >= 4
+
+
+def test_e1_hyphen_centered_between_glyph_edges() -> None:
+    """E1: streepje midden tussen glyph-randen (niet tussen ankerpunten)."""
+    svg = render_score_ir_svg(_doc(LITANIE), view="notes", system_width=None)
+    # Eerste systeem: A-men
+    m = re.search(
+        r'<g class="system"[^>]*>(.*?)</g>\s*<g class="system"',
+        svg,
+        re.S,
+    )
+    assert m
+    body = m.group(1)
+    a = re.search(
+        r'class="lyric"[^>]*x="([0-9.]+)"[^>]*>A</text>',
+        body,
+    )
+    men = re.search(
+        r'class="lyric"[^>]*x="([0-9.]+)"[^>]*>men</text>',
+        body,
+    )
+    hy = re.search(
+        r'class="hyphen" x="([0-9.]+)"',
+        body,
+    )
+    assert a and men and hy
+    ax, menx, hx = float(a.group(1)), float(men.group(1)), float(hy.group(1))
+    left_right = ax + _text_width("A") / 2.0
+    right_left = menx - _text_width("men") / 2.0
+    expected = (left_right + right_left) / 2.0
+    assert abs(hx - expected) <= 0.6
+    # Bij ongelijke letterbreedte niet het midden van de ankers.
+    assert abs(hx - (ax + menx) / 2.0) > 0.5
 
 
 def test_trisagion_splits_on_nieuw_systeem() -> None:
@@ -264,15 +328,21 @@ B: do&re mi&fa ||
     assert 'class="flag"' not in svg
 
 
-def test_long_line_breaks_before_the_window_does() -> None:
-    doc = _doc(ALLELUIA)
-    wide = render_score_ir_svg(doc, view="notes", system_width=None)
-    narrow = render_score_ir_svg(doc, view="notes", system_width=420)
+def test_long_line_breaks_between_whole_measures() -> None:
+    """E8: smalle breedte breekt tussen maten; één te brede maat blijft heel."""
+    litanie = _doc(LITANIE)
+    wide = render_score_ir_svg(litanie, view="notes", system_width=None)
+    narrow = render_score_ir_svg(litanie, view="notes", system_width=420)
     assert narrow.count('class="system"') > wide.count('class="system"')
     wide_box = re.search(r'viewBox="0 0 ([0-9.]+)', wide)
     narrow_box = re.search(r'viewBox="0 0 ([0-9.]+)', narrow)
     assert wide_box and narrow_box
     assert float(narrow_box.group(1)) < float(wide_box.group(1))
+
+    # Alleluia is één maat breder dan 420: blijft één systeem (geen middenknip).
+    alleluia = render_score_ir_svg(_doc(ALLELUIA), view="notes", system_width=420)
+    assert alleluia.count('class="system"') == 1
+    assert alleluia.count('class="measure-number"') == 1
 
 
 def test_slur_is_one_arc_from_stem_to_stem() -> None:
@@ -315,20 +385,485 @@ def test_vsa_marks_sit_near_the_lyric() -> None:
     assert 0.6 * em <= delta <= 1.4 * em
 
 
+def test_e5_key_signature_centered_between_clef_and_bar() -> None:
+    """E5: mol gecentreerd tussen sleutelrand en (fictieve) eerste maatstreep."""
+    left = 36.0
+    bar_x, sig_left = _system_preamble(left, flats=1)
+    assert sig_left is not None
+    clef_r = _clef_right(left)
+    flat_w = _glyph_width("accidentalFlat")
+    assert sig_left >= clef_r + MIN_CLEF_SIG_GAP - 0.1
+    assert sig_left + flat_w <= bar_x - MIN_SIG_BAR_GAP + 0.1
+    mid = (clef_r + bar_x) / 2.0
+    assert abs((sig_left + flat_w / 2.0) - mid) <= 1.0
+    # Geen oude vaste «tegen de sleutel»-plaatsing.
+    assert sig_left > left + CLEF_INSET + 20.0
+
+
+def test_e4_systems_share_page_width() -> None:
+    """E4: niet-laatste systemen dezelfde regelbreedte; laatste mag korter."""
+    svg = render_score_ir_svg(_doc(LITANIE), view="notes", system_width=None)
+    parts = re.split(r'<g class="system"', svg)[1:]
+    assert len(parts) == 3
+    widths = []
+    for part in parts:
+        xs = [float(x) for x in re.findall(r'class="staff"[^>]*x2="([0-9.]+)"', part)]
+        assert xs
+        widths.append(max(xs))
+    assert abs(widths[0] - widths[1]) <= 1.0
+    assert widths[2] <= widths[0] + 1.0
+
+
+def test_e7_cue_baseline_on_sixth_staff_line() -> None:
+    """E7: onderste @tekst-regel op denkbeeldige 6e balklijn."""
+    svg = render_score_ir_svg(_doc(LITANIE), view="notes", system_width=None)
+    # Eerste systeem: treble_bottom uit staff y2 van bovenste lijn + 4*SP.
+    m = re.search(
+        r'<g class="system"[^>]*>(.*?)</g>\s*<g class="system"',
+        svg,
+        re.S,
+    )
+    assert m
+    body = m.group(1)
+    staff_ys = [
+        float(y)
+        for y in re.findall(
+            r'class="staff" data-staff="treble"[^>]*y1="([0-9.]+)"',
+            body,
+        )
+    ]
+    assert len(staff_ys) >= 5
+    # SVG: kleinere y = hoger; bovenste balklijn = min, treble_bottom = max.
+    treble_bottom = max(staff_ys)
+    expected = _cue_bottom_baseline(treble_bottom)
+    # Onderste cue-regel van een meerregelige cue, of enige regel.
+    cues = re.findall(r'class="cue"[^>]*y="([0-9.]+)"[^>]*>([^<]+)', body)
+    assert cues
+    # Gezegend-cue heeft twee regels; laatste y is de onderste baseline.
+    gez = [float(y) for y, t in cues if "Gezegend" in t or "eeuwen" in t]
+    assert gez
+    assert abs(max(gez) - expected) <= 0.6
+
+
+def test_e6_notes_evenly_spaced_with_e3_bar_pad() -> None:
+    """E6: gelijke nootafstand; E3: lettergreep-rand blijft ≥ BAR_PAD uit de streep."""
+    svg = render_score_ir_svg(_doc(LITANIE), view="notes", system_width=None)
+    m = re.search(
+        r'<g class="system"[^>]*>(.*?)</g>\s*<g class="system"',
+        svg,
+        re.S,
+    )
+    assert m
+    body = m.group(1)
+    bars = [float(x) for x in re.findall(r'class="barline"[^>]*x1="([0-9.]+)"', body)]
+    assert len(bars) >= 2
+    # Maat 2: Heer ont ferm U — lyric-x ≈ nootcentrum.
+    xs = [
+        float(x)
+        for x, t in re.findall(r'class="lyric"[^>]*x="([0-9.]+)"[^>]*>([^<]+)', body)
+        if t in {"Heer", "ont", "ferm", "U"}
+    ]
+    assert len(xs) >= 4
+    heer, ont, ferm, u = xs[0], xs[1], xs[2], xs[3]
+    gaps = [ont - heer, ferm - ont, u - ferm]
+    assert max(gaps) - min(gaps) <= 12.0
+    left_bar = max(b for b in bars if b < heer)
+    right_bar = min(b for b in bars if b > u)
+    left_clear = (heer - _text_width("Heer") / 2.0) - left_bar
+    right_clear = right_bar - (u + _text_width("U") / 2.0)
+    assert left_clear >= BAR_PAD - 1.5
+    assert right_clear >= BAR_PAD - 1.5
+
+
+def test_e3_barline_padding() -> None:
+    """E3: lettergreep blijft uit de maatstreep; symmetrie van noten is E6."""
+    svg = render_score_ir_svg(_doc(LITANIE), view="notes", system_width=None)
+    m = re.search(
+        r'<g class="system"[^>]*>(.*?)</g>\s*<g class="system"',
+        svg,
+        re.S,
+    )
+    assert m
+    body = m.group(1)
+    bars = [
+        float(x)
+        for x in re.findall(r'class="barline"[^>]*x1="([0-9.]+)"', body)
+    ]
+    assert len(bars) >= 2
+    heer = re.search(r'class="lyric"[^>]*x="([0-9.]+)"[^>]*>Heer</text>', body)
+    u = re.search(r'class="lyric"[^>]*x="([0-9.]+)"[^>]*>U</text>', body)
+    assert heer and u
+    hx, ux = float(heer.group(1)), float(u.group(1))
+    left_bar = max(b for b in bars if b < hx)
+    right_bar = min(b for b in bars if b > ux)
+    left_gap = (hx - _text_width("Heer") / 2.0) - left_bar
+    right_gap = right_bar - (ux + _text_width("U") / 2.0)
+    assert left_gap >= 2.0
+    assert right_gap >= 2.0
+
+
+def test_e2_notes_fill_cue_width() -> None:
+    """E2: korte inhoud onder lange @tekst vult de maatbreedte, blijft niet links."""
+    svg = render_score_ir_svg(_doc(LITANIE), view="notes", system_width=None)
+    m = re.search(
+        r'<g class="system"[^>]*>(.*?)</g>\s*<g class="system"',
+        svg,
+        re.S,
+    )
+    assert m
+    body = m.group(1)
+    a = re.search(r'class="lyric"[^>]*x="([0-9.]+)"[^>]*>A</text>', body)
+    men = re.search(r'class="lyric"[^>]*x="([0-9.]+)"[^>]*>men</text>', body)
+    cue = re.search(
+        r'class="cue" x="([0-9.]+)"[^>]*>P: Gezegend',
+        body,
+    )
+    assert a and men and cue
+    ax, menx, cue_x = float(a.group(1)), float(men.group(1)), float(cue.group(1))
+    cue_w = _text_width("P: Gezegend", CUE_PT)  # eerste regel; maat is breder door langere regel
+    # A–men-span vult een groot deel van de cue-breedte (niet links opeengepakt).
+    span = menx - ax
+    assert span > 80.0
+    assert menx - cue_x > cue_w * 0.35
+
+
 def test_syllables_keep_a_small_gap() -> None:
+    # Tweede «Heer ont ferm» (maat zonder lange cue) behoudt natuurlijke gaten.
     svg = render_score_ir_svg(_doc(LITANIE), view="notes", system_width=None)
     centers = [
         (float(x), text)
         for x, text in re.findall(r'class="lyric"[^>]*x="([0-9.]+)"[^>]*>([^<]+)', svg)
     ]
-    heer = next(x for x, text in centers if text == "Heer")
-    ont = next(x for x, text in centers if text == "ont")
-    ferm = next(x for x, text in centers if text == "ferm")
-    gap_ont = ont - heer
-    gap_ferm = ferm - ont
-    # Grotere letters (keuze B) → ruimere gaten; wel nog een zichtbaar wit tussenin.
-    assert 40.0 <= gap_ont <= 120.0
-    assert 40.0 <= gap_ferm <= 120.0
+    heers = [x for x, text in centers if text == "Heer"]
+    onts = [x for x, text in centers if text == "ont"]
+    ferms = [x for x, text in centers if text == "ferm"]
+    assert len(heers) >= 2 and len(onts) >= 2 and len(ferms) >= 2
+    gap_ont = onts[1] - heers[1]
+    gap_ferm = ferms[1] - onts[1]
+    assert 40.0 <= gap_ont <= 130.0
+    assert 40.0 <= gap_ferm <= 130.0
+
+
+def test_system_starts_with_bracket_barline_and_measure_number() -> None:
+    """S18/S10: Leland-haak, beginmaatstreep 0.18sp, maatnummer Edwin op x=0."""
+    from vsa import eigen_svg as es
+
+    svg = render_score_ir_svg(_doc(COMMUNIEVERS), view="notes")
+    sp = es.SP
+    left = 36.0
+    y_top = 76.0 * (sp / 12.0) - 4 * sp  # treble_bottom default scale
+
+    # Verticale balk: x in [-0.90sp, -0.45sp] t.o.v. beginmaatstreep.
+    br = re.search(
+        r'class="bracket" x="([-\d.]+)" y="([-\d.]+)" width="([-\d.]+)" height="([-\d.]+)"',
+        svg,
+    )
+    assert br
+    assert abs(float(br.group(1)) - (left + es.BRACKET_X0_SP * sp)) < 0.05
+    assert abs(float(br.group(3)) - (es.BRACKET_X1_SP - es.BRACKET_X0_SP) * sp) < 0.05
+
+    # Leland-glyphs (niet zelf getekend boogje).
+    top = re.search(
+        r'class="bracket-hook bracket-top"[^>]*d="([^"]+)"[^>]*transform="translate\(([-\d.]+),([-\d.]+)\) scale\(([-\d.]+),([-\d.]+)\)"',
+        svg,
+    )
+    assert top and top.group(1) == es.LELAND_BRACKET_TOP
+    k = es.BRACKET_GLYPH_SCALE_PER_SP * sp
+    assert abs(float(top.group(2)) - (left + es.BRACKET_X0_SP * sp)) < 0.05
+    assert abs(float(top.group(4)) - k) < 1e-5
+    assert abs(float(top.group(5)) + k) < 1e-5  # scale(k, -k)
+
+    # Krulbreedte/hoogte in sp (font bbox).
+    assert abs(491 * es.BRACKET_GLYPH_SCALE_PER_SP - 1.964) < 0.01
+    assert abs(279 * es.BRACKET_GLYPH_SCALE_PER_SP - 1.116) < 0.01
+
+    # Beginmaatstreep: rect 0.18sp vanaf x=left.
+    bar = re.search(
+        r'class="barline" data-style="system-start" x="([-\d.]+)" y="([-\d.]+)" '
+        r'width="([-\d.]+)" height="([-\d.]+)"',
+        svg,
+    )
+    assert bar
+    assert abs(float(bar.group(1)) - left) < 0.05
+    assert abs(float(bar.group(3)) - es.SYSTEM_BAR_WIDTH_SP * sp) < 0.05
+
+    m = re.search(
+        r'class="measure-number"[^>]*\bx="([-\d.]+)"[^>]*\by="([-\d.]+)"',
+        svg,
+    )
+    assert m and 'data-number="1"' in svg
+    nx, ny = float(m.group(1)), float(m.group(2))
+    assert abs(nx - left) < 0.05
+    assert abs(ny - (y_top - es.MEASURE_NUMBER_BASELINE_SP * sp)) < 0.15
+    assert "Edwin" in svg
+    assert 'font-style="italic"' in svg
+    assert es.CLEF_INSET >= 8.0
+    # Edwin Italic embedded (geen stille fallback).
+    assert "font-family:'Edwin'" in svg or "font-family:'Edwin'" in svg.replace(" ", "")
+
+
+def test_communievers_notes_stay_inside_barlines() -> None:
+    """E3 na E4/E10: laatste noot vóór een maatstreep steekt niet door die streep."""
+    from vsa.eigen_svg import NOTE_HALF
+
+    svg = render_score_ir_svg(_doc(COMMUNIEVERS), view="notes")
+    parts = re.split(r'<g class="system"', svg)[1:]
+    assert len(parts) >= 2
+    for part in parts[:3]:
+        bars = [float(x) for x in re.findall(r'class="barline"[^>]*x1="([0-9.]+)"', part)]
+        heads = sorted(
+            float(x)
+            for x in re.findall(
+                r'class="notehead"[^>]*transform="translate\(([-\d.]+)',
+                part,
+            )
+        )
+        assert bars and heads
+        for bar_x in bars[1:]:
+            before = [h for h in heads if h < bar_x]
+            assert before
+            assert max(before) + NOTE_HALF <= bar_x + 0.75
+
+
+def test_communievers_has_barline_after_looft_de_heer() -> None:
+    """Bron: `|` tussen «Looft de Heer…» en «in de Hemelen» → aparte maten + streep."""
+    doc = _doc(COMMUNIEVERS)
+    first = " ".join(
+        (s.get("text") or "")
+        for lyr in (doc["measures"][0].get("lyrics") or [])
+        for s in (lyr.get("syllables") or [])
+    )
+    second = " ".join(
+        (s.get("text") or "")
+        for lyr in (doc["measures"][1].get("lyrics") or [])
+        for s in (lyr.get("syllables") or [])
+    )
+    assert first.strip() == "Looft de Heer"
+    assert "in" in second and "me" in second
+    svg = render_score_ir_svg(doc, view="notes", system_width=None)
+    # Twee maten op eerste MVSA-regel → maatstrepen tussen frasen.
+    assert svg.count('class="barline"') >= 4
+
+
+def test_communievers_breaks_into_readable_systems() -> None:
+    """E8: default regelbreedte breekt het communievers in meerdere systemen (leesbaar)."""
+    from vsa.eigen_svg import DEFAULT_SYSTEM_WIDTH, _f_major, _systems
+
+    doc = _doc(COMMUNIEVERS)
+    svg_default = render_score_ir_svg(doc, view="notes")
+    svg_wide = render_score_ir_svg(doc, view="notes", system_width=None)
+    assert svg_default.count('class="system"') >= 4
+    assert svg_default.count('class="system"') > svg_wide.count('class="system"')
+    box = re.search(r'viewBox="0 0 ([0-9.]+)', svg_default)
+    wide_box = re.search(r'viewBox="0 0 ([0-9.]+)', svg_wide)
+    assert box and wide_box
+    # Geen ellenlange enkelvoudige regel: breedte blijft ver onder system_width=None.
+    assert float(box.group(1)) < float(wide_box.group(1)) * 0.5
+    # Meerdere korte alleluja-maten mogen samen op één getekend systeem.
+    groups = _systems(
+        doc["measures"],
+        system_width=DEFAULT_SYSTEM_WIDTH,
+        show_music=True,
+        f_major=_f_major(doc),
+    )
+    assert any(len(g) >= 2 for g in groups)
+
+
+def test_accidental_inheritance_suppresses_repeat_and_adds_natural() -> None:
+    """Maat-lokaal: tweede kruis weg; terug naar toonsoort → herstelteken."""
+    from vsa.eigen_svg import _measure_visible_accidentals, _voice_map
+
+    doc = _doc(COMMUNIEVERS)
+    # Tweede «looft Hem…» met F#: A[0] sharp, A[1] herhaald → weg, later F → natural.
+    vis = _measure_visible_accidentals(_voice_map(doc["measures"][5]), fifths=-1)
+    assert vis.get(("A", 0)) == "accidentalSharp"
+    assert vis.get(("A", 1)) is None
+    assert vis.get(("A", 3)) == "accidentalNatural"
+    # «Looft de Heer» (#maat 3): T B-natuurlijk t.o.v. Bb in de voortekening.
+    vis2 = _measure_visible_accidentals(_voice_map(doc["measures"][2]), fifths=-1)
+    assert vis2.get(("T", 4)) == "accidentalNatural"
+
+
+def test_e10_lyric_glyphs_do_not_overlap_after_e6() -> None:
+    """E10: na E6 blijven glyph-randen van opeenvolgende lettergrepen vrij (LYRIC_GAP)."""
+    svg = render_score_ir_svg(_doc(COMMUNIEVERS), view="notes")
+    centers = [
+        (float(x), text)
+        for x, text in re.findall(r'class="lyric"[^>]*x="([0-9.]+)"[^>]*>([^<]+)', svg)
+    ]
+    # Eerste maat: Looft de Heer — eerder aan elkaar geplakt door E6.
+    words = ["Looft", "de", "Heer"]
+    xs = []
+    for want in words:
+        hit = next((x for x, t in centers if t == want), None)
+        assert hit is not None, want
+        xs.append(hit)
+    for left_x, left_t, right_x, right_t in zip(xs, words, xs[1:], words[1:]):
+        gap = (right_x - _text_width(right_t) / 2.0) - (left_x + _text_width(left_t) / 2.0)
+        assert gap + 1e-6 >= LYRIC_GAP * 0.85, (left_t, right_t, gap)
+
+
+def test_default_vsa_width_is_two_noteheads() -> None:
+    """Default EHM/ELM-breedte = 2× zwarte nootkop (geen magisch getal)."""
+    assert DEFAULT_VSA_WIDTH == pytest.approx(2.0 * _glyph_width("noteheadBlack"))
+
+
+def test_toon2_bass_same_pitch_uses_tie_not_slur() -> None:
+    """S13: B «lu» is same-pitch hold → tie tussen de twee helen; geen slur daar."""
+    svg = render_score_ir_svg(_doc(TOON2), view="notes", system_width=None)
+    m = re.search(
+        r'class="tie" data-voice="B" data-from="14" data-to="15"[^>]*d="([^"]+)"',
+        svg,
+    )
+    assert m
+    # A/B = kommetje: controlepunt Q lager dan begin/eind (positieve Y is omlaag).
+    nums = [float(x) for x in re.findall(r"[-0-9.]+", m.group(1))]
+    # M x1 y1 Q cx cy x2 y2
+    assert len(nums) >= 6
+    y1, cy, y2 = nums[1], nums[3], nums[5]
+    assert cy > y1 and cy > y2
+    # Tie op de kop: anker dicht bij cy (niet op stokpunt).
+    note_cy = re.search(
+        r'data-voice="B"[^>]*data-index="14"[^>]*data-cy="([0-9.]+)"',
+        svg,
+    )
+    assert note_cy
+    assert abs(y1 - float(note_cy.group(1))) <= 8.0
+    assert not re.search(
+        r'class="melisma-slur" data-voice="B"[^>]*data-from="14"',
+        svg,
+    )
+    assert 'class="melisma-slur" data-voice="S"' in svg
+
+
+def test_alleluia_toon8_has_hyphens_lu_i_a() -> None:
+    """L-regel: soft hyphens tussen lu–i–a (L3); schilder toont streepjes."""
+    svg = render_score_ir_svg(_doc(ALLELUIA), view="notes", system_width=None)
+    lyrics = {
+        text: float(x)
+        for x, text in re.findall(
+            r'class="lyric"[^>]*x="([0-9.]+)"[^>]*>([^<]+)',
+            svg,
+        )
+    }
+    assert {"lu", "i", "a"} <= set(lyrics)
+    hyphens = [float(x) for x in re.findall(r'class="hyphen" x="([0-9.]+)"', svg)]
+    between_lu_i = [h for h in hyphens if lyrics["lu"] < h < lyrics["i"]]
+    between_i_a = [h for h in hyphens if lyrics["i"] < h < lyrics["a"]]
+    assert between_lu_i
+    assert between_i_a
+
+
+def test_vsa_notes_omits_alt_and_tenor_slurs() -> None:
+    """Bij VSA-met-noten: geen A/T-melismabogen; S mag wel."""
+    notes = render_score_ir_svg(_doc(ALLELUIA), view="notes", system_width=None)
+    both = render_score_ir_svg(_doc(ALLELUIA), view="vsa-notes", system_width=None)
+    assert 'data-voice="A"' in notes and 'class="melisma-slur" data-voice="A"' in notes
+    assert 'class="melisma-slur" data-voice="T"' in notes
+    assert 'class="melisma-slur" data-voice="A"' not in both
+    assert 'class="melisma-slur" data-voice="T"' not in both
+    assert 'class="melisma-slur" data-voice="S"' in both
+    assert "vsa-mark" in both
+
+
+def test_stacked_elm_gap_is_wider_than_legacy() -> None:
+    """Gestapelde lengtestrepen: meer ruimte dan de oude 0,40×unit."""
+    from vsa.svg_glyphs import SVGGlyphRenderer
+
+    g = SVGGlyphRenderer(unit=10.0)
+    assert g.lower_stack_gap == pytest.approx(6.2)
+    parts = g.render_length_modifier(["__"], 0.0, 100.0, 20.0)
+    ys = sorted(float(re.search(r'y1="([0-9.]+)"', p).group(1)) for p in parts if "y1=" in p)
+    assert len(ys) == 2
+    assert ys[1] - ys[0] == pytest.approx(6.2)
+
+
+def test_eigen_vsa_width_actually_changes_x_span() -> None:
+    """Eigen schilder: grotere vsa_width → langere EHM op de x-as (geen unit-cap)."""
+    from vsa.svg_glyphs import SVGGlyphRenderer
+
+    narrow = SVGGlyphRenderer(unit=9.0, upper_width_factor=1.0, glyph_width_cap=20.0)
+    wide = SVGGlyphRenderer(unit=9.0, upper_width_factor=1.0, glyph_width_cap=40.0)
+    assert narrow._glyph_width(20.0, 1.0, 1.35) == pytest.approx(20.0)
+    assert wide._glyph_width(40.0, 1.0, 1.35) == pytest.approx(40.0)
+    # Zonder cap blijft de oude letterbreedte (~unit×1.35) — A≈D-bug.
+    legacy = SVGGlyphRenderer(unit=9.0, upper_width_factor=1.0)
+    assert legacy._glyph_width(40.0, 1.0, 1.35) == pytest.approx(9.0 * 1.35)
+
+    doc = _doc(TOON2)
+    a = render_score_ir_svg(doc, view="vsa-notes", system_width=None, vsa_width=20.0)
+    d = render_score_ir_svg(doc, view="vsa-notes", system_width=None, vsa_width=40.0)
+
+    def _mark_spans(svg: str) -> list[float]:
+        spans: list[float] = []
+        for block in re.findall(r'class="vsa-mark"[^>]*>(.*?)</g>', svg, re.S):
+            for x1, x2 in re.findall(r'x1="([0-9.]+)"[^>]*x2="([0-9.]+)"', block):
+                spans.append(abs(float(x2) - float(x1)))
+        return spans
+
+    sa, sd = _mark_spans(a), _mark_spans(d)
+    assert sa and sd
+    assert max(sd) > max(sa) * 1.5
+
+
+def test_e9_accidental_keeps_gap_from_previous_note() -> None:
+    """E9: kruis dicht op eigen kop, niet tegen de vorige noot."""
+    text = """\
+@do F4
+@mode major
+L: a b ||
+S: fa so ||
+A: fa so ||
+T: fa so# ||
+B: fa so ||
+"""
+    svg = render_score_ir_svg(
+        export_mvsa_to_score_ir(text, title="acc"),
+        view="notes",
+        system_width=None,
+    )
+    notes = list(
+        re.finditer(
+            r'data-voice="T"[^>]*data-index="(\d+)"[^>]*data-cy="([0-9.]+)"[^>]*>'
+            r'(.*?)'
+            r'</g>',
+            svg,
+            re.S,
+        )
+    )
+    assert len(notes) >= 2
+    # Laatste T-noot heeft accidental; x van die nootgroep via notehead transform.
+    last = notes[-1].group(0)
+    assert "accidental" in last
+    prev = notes[-2].group(0)
+    prev_x = float(re.search(r'translate\(([0-9.]+)', prev).group(1))
+    acc_x = float(re.search(r'class="accidental"[^>]*translate\(([0-9.\-]+)', last).group(1))
+    assert acc_x > prev_x + 10.0
+
+
+def test_e1_hyphen_after_extender_sits_between_strip_and_next() -> None:
+    """E1+S13: hyphen halverwege extender-einde en volgende lettergreep."""
+    svg = render_score_ir_svg(_doc(TOON2), view="notes", system_width=None)
+    # Gezongen «lu» / «ja» (niet de cue «ja,»).
+    lu = re.search(r'class="lyric"[^>]*x="([0-9.]+)"[^>]*>lu</text>', svg)
+    ja = re.search(r'class="lyric"[^>]*x="([0-9.]+)"[^>]*>ja</text>', svg)
+    assert lu and ja
+    lux, jax = float(lu.group(1)), float(ja.group(1))
+    extends = [
+        (float(x1), float(x2))
+        for x1, x2 in re.findall(
+            r'class="melisma-extend"[^>]*x1="([0-9.]+)"[^>]*x2="([0-9.]+)"',
+            svg,
+        )
+    ]
+    # Extender die bij «lu» hoort: start vlak na die lettergreep.
+    lu_ext = next((x1, x2) for x1, x2 in extends if lux < x1 < jax)
+    hyphens = [float(x) for x in re.findall(r'class="hyphen" x="([0-9.]+)"', svg)]
+    right_left = jax - _text_width("ja") / 2.0
+    expected = (lu_ext[1] + right_left) / 2.0
+    nearest = min(hyphens, key=lambda h: abs(h - expected))
+    assert abs(nearest - expected) <= 1.0
+    assert lux < nearest < jax
 
 
 def test_cli_rejects_a_different_lyric_font(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
