@@ -2936,6 +2936,26 @@ def _melisma_groups(sop: list[Ev]) -> list[list[Ev]]:
     return groups
 
 
+def _lyric_syllabic(lyric: dict[str, Any]) -> str:
+    return str((lyric.get("syllables") or [{}])[0].get("syllabic") or "")
+
+
+def _is_word_final_lyric(lyrics: list[dict[str, Any]], index: int) -> bool:
+    """O19: verlengstreep alleen ná de laatste lettergreep van het woord."""
+    if index < 0 or index >= len(lyrics):
+        return False
+    syll = _lyric_syllabic(lyrics[index])
+    if syll in {"end", "single"}:
+        return True
+    if syll in {"begin", "middle"}:
+        if index + 1 >= len(lyrics):
+            return True
+        nxt = _lyric_syllabic(lyrics[index + 1])
+        return nxt not in {"middle", "end"}
+    # Onbekend/leeg: wel extender toestaan (S13).
+    return True
+
+
 def _extend_end_x(
     melody: list[Ev],
     lyrics: list[dict[str, Any]],
@@ -2945,6 +2965,8 @@ def _extend_end_x(
     melodie: str = "S",
 ) -> float | None:
     """Rechteruiteinde van de S13-extender bij deze lettergreep, of ``None``."""
+    if not _is_word_final_lyric(lyrics, lyric_index):
+        return None
     for group in _melisma_groups(melody):
         start = group[0]
         if start.lyric_index != lyric_index:
@@ -2973,11 +2995,13 @@ def _draw_extenders(
     *,
     melodie: str = "S",
 ) -> None:
-    """S13: streep onder de lettergreep tot de laatste noot van die greep."""
+    """S13 + O19: verlengstreep alleen op de laatste lettergreep van het woord."""
     y = lyric_y - 5.0
     for group in _melisma_groups(melody):
         start = group[0]
         if start.lyric_index is None:
+            continue
+        if not _is_word_final_lyric(lyrics, start.lyric_index):
             continue
         if not any(event.extend for event in group) or len(group) < 2:
             continue

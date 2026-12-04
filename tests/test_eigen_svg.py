@@ -82,12 +82,14 @@ def test_alleluia_three_views() -> None:
     both = render_score_ir_svg(doc, view="vsa-notes", system_width=None)
     bare = render_score_ir_svg(doc, view="vsa", system_width=None)
 
-    # S4 stok, S8 spacer/breve, S13 extender, L2 Source Sans 3
+    # S4 stok, S8 spacer/breve, L2 Source Sans 3
     # (optische verhouding ~2,6× spatium; default ≈ 23/22 pt bij SP=12).
+    # O19: Allelúia-melisma mid-woord → hyphen, geen verlengstreep.
     assert 'data-view="notes"' in notes
     assert "vsa-mark" not in notes
     assert "vsa-underline" not in notes
-    assert "melisma-extend" in notes
+    assert 'class="hyphen"' in notes
+    assert 'class="melisma-extend"' not in notes
     assert 'class="staff"' in notes
     assert "Source Sans 3" in notes
     assert "font-family=\"'Source Sans 3', sans-serif\"" in notes
@@ -117,7 +119,8 @@ def test_alleluia_three_views() -> None:
         "\\",
     ]
     assert re.findall(r'data-elm="([^"]+)"', both) == ["_", "_", "_", "__"]
-    assert "melisma-extend" in both
+    assert 'class="hyphen"' in both
+    assert 'class="melisma-extend"' not in both
 
     assert 'class="staff"' not in bare
     assert 'class="clef"' not in bare
@@ -134,16 +137,17 @@ def test_toon2_keeps_the_stay_inside_the_melisma() -> None:
 
 
 def test_alleluia_melisma_slur_and_extender() -> None:
-    """Proefset: lange melisma’s — slur + extender (S13) op toon 8 en toon 2."""
+    """Proefset: lange melisma’s — slur (S13); hyphen binnen woord (O19/L3)."""
     t8 = render_score_ir_svg(_doc(ALLELUIA), view="notes", system_width=None)
     t2 = render_score_ir_svg(_doc(TOON2), view="notes", system_width=None)
     assert t8.count('class="melisma-slur"') >= 1
-    assert "melisma-extend" in t8
     assert t2.count('class="melisma-slur"') >= 1
-    assert t2.count("melisma-extend") >= 1
-    # Soft hyphen blijft zichtbaar naast melisma (L3/O1).
+    # Soft hyphen blijft zichtbaar naast melisma (L3/O1/O19).
     assert t8.count('class="hyphen"') >= 1
     assert t2.count('class="hyphen"') >= 1
+    # Toon 8/2: melisma op begin/middle → geen verlengstreep (O19).
+    assert t8.count('class="melisma-extend"') == 0
+    assert t2.count('class="melisma-extend"') == 0
 
 
 def test_litanie_systems_repeats_and_cues() -> None:
@@ -1303,29 +1307,93 @@ B: fa so ||
     assert acc_x > prev_x + 10.0
 
 
-def test_o1_hyphen_after_extender_sits_between_strip_and_next() -> None:
-    """O1+S13: hyphen halverwege extender-einde en volgende lettergreep."""
-    svg = render_score_ir_svg(_doc(TOON2), view="notes", system_width=None)
-    # Gezongen «lu» / «ja» (niet de cue «ja,»).
-    lu = re.search(r'class="lyric"[^>]*x="([0-9.]+)"[^>]*>lu</text>', svg)
-    ja = re.search(r'class="lyric"[^>]*x="([0-9.]+)"[^>]*>ja</text>', svg)
-    assert lu and ja
-    lux, jax = float(lu.group(1)), float(ja.group(1))
-    extends = [
+def test_o1_hyphen_uses_glyph_edges_when_no_extender_mid_word() -> None:
+    """O1+O19: mid-woord melisma → geen extender; hyphen midden tussen glyph-randen."""
+    text = """\
+@do F4
+@mode major
+@sectie x
+L: He_&~&~&-lijk ||
+S: do&re&mi     fa ||
+A: do&re&mi     fa ||
+T: do&re&mi     fa ||
+B: do&re&mi     fa ||
+"""
+    svg = render_score_ir_svg(
+        export_mvsa_to_score_ir(text, title="o1-mid-no-ext"),
+        view="notes",
+        system_width=None,
+    )
+    assert 'class="melisma-extend"' not in svg
+    he = re.search(r'class="lyric"[^>]*x="([0-9.]+)"[^>]*>He</text>', svg)
+    lijk = re.search(r'class="lyric"[^>]*x="([0-9.]+)"[^>]*>lijk</text>', svg)
+    hx = re.search(r'class="hyphen" x="([0-9.]+)"', svg)
+    assert he and lijk and hx
+    left_right = float(he.group(1)) + _text_width("He") / 2.0
+    right_left = float(lijk.group(1)) - _text_width("lijk") / 2.0
+    expected = (left_right + right_left) / 2.0
+    assert abs(float(hx.group(1)) - expected) <= 1.0
+
+
+def test_o19_extender_only_after_word_final_syllable() -> None:
+    """O19: binnen woord alleen koppelteken; verlengstreep alleen ná laatste greep."""
+    mid = """\
+@do F4
+@mode major
+@sectie x
+L: He_&~&~&-lijk ||
+S: do&re&mi     fa ||
+A: do&re&mi     fa ||
+T: do&re&mi     fa ||
+B: do&re&mi     fa ||
+"""
+    end = """\
+@do F4
+@mode major
+@sectie x
+L: Al-le_&~&~& ||
+S: do   re&mi&fa ||
+A: do   re&mi&fa ||
+T: do   re&mi&fa ||
+B: do   re&mi&fa ||
+"""
+    svg_mid = render_score_ir_svg(
+        export_mvsa_to_score_ir(mid, title="o19-mid"),
+        view="notes",
+        system_width=None,
+    )
+    svg_end = render_score_ir_svg(
+        export_mvsa_to_score_ir(end, title="o19-end"),
+        view="notes",
+        system_width=None,
+    )
+    # Mid-woord melisma op «He»: hyphen naar «lijk», geen verlengstreep.
+    assert svg_mid.count('class="hyphen"') >= 1
+    assert svg_mid.count('class="melisma-extend"') == 0
+    he = re.search(r'class="lyric"[^>]*x="([0-9.]+)"[^>]*>He</text>', svg_mid)
+    lijk = re.search(r'class="lyric"[^>]*x="([0-9.]+)"[^>]*>lijk</text>', svg_mid)
+    assert he and lijk
+    hx = float(
+        re.search(
+            r'class="hyphen" x="([0-9.]+)"',
+            svg_mid,
+        ).group(1)
+    )
+    assert float(he.group(1)) < hx < float(lijk.group(1))
+
+    # Woord-eind melisma op «le»: verlengstreep aanwezig.
+    assert svg_end.count('class="melisma-extend"') >= 1
+    le = re.search(r'class="lyric"[^>]*x="([0-9.]+)"[^>]*>le</text>', svg_end)
+    assert le
+    lex = float(le.group(1))
+    ext = [
         (float(x1), float(x2))
         for x1, x2 in re.findall(
             r'class="melisma-extend"[^>]*x1="([0-9.]+)"[^>]*x2="([0-9.]+)"',
-            svg,
+            svg_end,
         )
     ]
-    # Extender die bij «lu» hoort: start vlak na die lettergreep.
-    lu_ext = next((x1, x2) for x1, x2 in extends if lux < x1 < jax)
-    hyphens = [float(x) for x in re.findall(r'class="hyphen" x="([0-9.]+)"', svg)]
-    right_left = jax - _text_width("ja") / 2.0
-    expected = (lu_ext[1] + right_left) / 2.0
-    nearest = min(hyphens, key=lambda h: abs(h - expected))
-    assert abs(nearest - expected) <= 1.0
-    assert lux < nearest < jax
+    assert any(x1 > lex for x1, _x2 in ext)
 
 
 def test_cli_rejects_a_different_lyric_font(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
