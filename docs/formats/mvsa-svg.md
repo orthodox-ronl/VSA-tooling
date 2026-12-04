@@ -74,8 +74,10 @@ stokuiteinde (+ wit) of midden kop, ties ongemoeid; **O19**: binnen een
 woord bij melisma alleen koppelteken(s), verlengstreep alleen ná de
 laatste lettergreep van het woord; **O14**: vrije EHM/ELM-strook
 (stuk-brede hoogte, gelijk per systeem; gestapelde EHM wit ≥ 2× dikte);
-**O13**: ELM-x-breedte variabel (`_`/`__` volle streep zelfde breedte
-1,25×–2,4×; half alleen uit `.` in `_.`/`-.`/`~.`), EHM blijft 1,5× (O15) —
+**O6**: L=R per maatstreep (inkt zonder bogen/ties/extenders), ≈½
+nootafstand; **O13**: ELM-x-breedte variabel (`_`/`__` volle streep zelfde
+breedte 1,25×–2,4×; half alleen uit `.` in `_.`/`-.`/`~.`), EHM blijft 1,5×
+(O15) —
 
 
 

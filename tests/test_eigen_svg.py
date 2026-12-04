@@ -2164,3 +2164,121 @@ def test_o20_vertical_gaps_balanced_on_ink() -> None:
     # Totale hoogte: na O20 lager dan de oude vaste marges (vóór: ~2812 / ~2268).
     assert vsa_h < 2400.0, vsa_h
     assert notes_h < 2150.0, notes_h
+
+
+def test_o6_barline_L_equals_R_on_painted_svg() -> None:
+    """O6: per maatstreep L=R (tol. 1) op getekende SVG; meld L/R.
+
+    Inkt: noten/lyrics/EHM/ELM/punten/voortekens — geen bogen/ties/extenders.
+    """
+    from vsa.eigen_svg import DEFAULT_SYSTEM_WIDTH, _half_width, _text_width
+
+    assert HEMELUM.is_file()
+    doc = _doc(HEMELUM)
+    report: list[tuple[str, int, float, float | None, float | None]] = []
+    head_black = _half_width("noteheadBlack")
+    head_whole = _half_width("noteheadWhole")
+
+    def _boxes(body: str) -> list[tuple[float, float]]:
+        boxes: list[tuple[float, float]] = []
+        for m in re.finditer(
+            r'<g class="note([^"]*)"[^>]*data-cx="([0-9.]+)"[^>]*>(.*?)</g>',
+            body,
+            re.S,
+        ):
+            kind, cx_s, inner = m.group(1), m.group(2), m.group(3)
+            cx = float(cx_s)
+            half = head_whole if "whole" in kind or "breve" in kind else head_black
+            boxes.append((cx - half, cx + half))
+            # Stip rechts van de kop (telt mee voor O6).
+            if 'class="dot"' in inner or "augmentationDot" in inner:
+                boxes.append((cx + half, cx + half + 6.0))
+        for m in re.finditer(
+            r'class="lyric"[^>]*x="([0-9.]+)"[^>]*>([^<]*)', body
+        ):
+            x = float(m.group(1))
+            w = _text_width(m.group(2))
+            boxes.append((x - w / 2.0, x + w / 2.0))
+        for block in re.findall(r'class="vsa-mark"[^>]*>(.*?)</g>', body, re.S):
+            xs = [float(v) for v in re.findall(r'x[12]="([0-9.]+)"', block)]
+            if xs:
+                boxes.append((min(xs), max(xs)))
+        for block in re.findall(
+            r'class="vsa-underline"[^>]*>(.*?)</g>', body, re.S
+        ):
+            xs = [float(v) for v in re.findall(r'x[12]="([0-9.]+)"', block)]
+            if xs:
+                boxes.append((min(xs), max(xs)))
+        # Voorteken: translate = linkerrand van de glyph (zie _paint_glyph).
+        from vsa.eigen_svg import _glyph_width
+
+        acc_w = max(
+            _glyph_width("accidentalSharp"),
+            _glyph_width("accidentalFlat"),
+            _glyph_width("accidentalNatural"),
+        )
+        for m in re.finditer(
+            r'class="accidental"[^>]*transform="translate\(([-\d.]+)', body
+        ):
+            x = float(m.group(1))
+            boxes.append((x, x + acc_w))
+        # Ook path-eerst-dan-class (Leland-volgorde).
+        for m in re.finditer(
+            r'transform="translate\(([-\d.]+)[^"]*"[^>]*class="accidental"',
+            body,
+        ):
+            x = float(m.group(1))
+            boxes.append((x, x + acc_w))
+        return boxes
+
+    for view in ("vsa-notes", "notes"):
+        svg = render_score_ir_svg(
+            doc, view=view, system_width=DEFAULT_SYSTEM_WIDTH
+        )
+        checked = 0
+        for si, body in enumerate(re.split(r'<g class="system"', svg)[1:], 1):
+            bars = sorted(
+                {
+                    float(x)
+                    for x in re.findall(
+                        r'class="barline[^"]*"[^>]*\bx1="([0-9.]+)"', body
+                    )
+                }
+                | {
+                    float(x)
+                    for x in re.findall(
+                        r'class="barline[^"]*"[^>]*\bx="([0-9.]+)"', body
+                    )
+                }
+            )
+            if len(bars) < 2:
+                continue
+            boxes = _boxes(body)
+            # Interieur + eindstreep: sla systeembegin (bars[0]) over.
+            for bx in bars[1:]:
+                left_ink = [r for _l, r in boxes if r < bx - 0.5]
+                right_ink = [l for l, _r in boxes if l > bx + 0.5]
+                L = (bx - max(left_ink)) if left_ink else None
+                R = (min(right_ink) - bx) if right_ink else None
+                report.append((view, si, bx, L, R))
+                assert L is not None and L + 1e-6 >= MIN_BAR_CLEAR - 0.5, (
+                    view,
+                    si,
+                    bx,
+                    L,
+                )
+                if R is not None:
+                    assert abs(L - R) <= 1.0 + 1e-6, (view, si, bx, L, R)
+                    checked += 1
+                else:
+                    # Laatste streep: alleen L (zelfde orde als overige L's).
+                    checked += 1
+        assert checked >= 8, (view, checked)
+    # Meld L/R per streep (zichtbaar bij falen / pytest -s).
+    assert report
+    for view, si, bx, L, R in report:
+        assert L is not None
+        print(
+            f"O6 {view} sys{si} bar={bx:.1f} L={L:.2f} "
+            f"R={('n/a' if R is None else f'{R:.2f}')}"
+        )

@@ -47,7 +47,8 @@ LYRIC_ASCENT = 0.80 * LYRIC_FONT
 LYRIC_DESCENT = 0.28 * LYRIC_FONT
 # Gat tussen lettergrepen schaalt met de lettergrootte (voorkomt overlap).
 LYRIC_GAP = 10.0 * (LYRIC_PT / 13.0) * 1.25
-MEASURE_GLUE = 4.0
+# Historisch; O6 deelt de maatstreep — geen extra spleet tussen maten.
+MEASURE_GLUE = 0.0
 # O3: minimale zichtbare witruimte maatstreep ↔ inkt (vloer).
 # O6: bij genoeg breedte wordt het zijpad ≈ ½ nootafstand (dynamisch).
 BAR_PAD = 14.0
@@ -867,6 +868,38 @@ def _starters_at(voices: dict[str, list[Ev]], t: float) -> list[Ev]:
     return [ev for evs in voices.values() for ev in evs if abs(ev.start - t) < 1e-9]
 
 
+def _column_vsa_half(
+    voices: dict[str, list[Ev]],
+    lyrics: list[dict[str, Any]],
+    t: float,
+    *,
+    vsa_width: float,
+    ehm_indices: frozenset[int] | None = None,
+    melodie: str = "S",
+) -> float:
+    """O6/O12/O13: halve EHM/ELM-breedte van de melodiestem op deze kolom.
+
+    Geen streep reserveren waar ``soprano_vsa_plan`` niets schildert.
+    ``ehm_indices`` = indices met zichtbare EHM in *deze* maat; ``None`` =
+    nog geen plan (schatting): EHM op elke gepitchte melodie-noot.
+    ELM volgt ``_elm_x_width`` (O13), niet de vaste EHM-breedte.
+    """
+    if vsa_width <= 0.0:
+        return 0.0
+    half = 0.0
+    for ev in _starters_at(voices, t):
+        if ev.voice != melodie or ev.rest or ev.spacer or ev.step is None:
+            continue
+        if _shows_length(ev.elm):
+            lyric = None
+            if ev.lyric_index is not None and 0 <= ev.lyric_index < len(lyrics):
+                lyric = _lyric_text(lyrics[ev.lyric_index])
+            half = max(half, _elm_x_width(ev.elm, lyric) / 2.0)
+        if ehm_indices is None or ev.index in ehm_indices:
+            half = max(half, vsa_width / 2.0)
+    return half
+
+
 def _column_left_hang(
     voices: dict[str, list[Ev]],
     lyrics: list[dict[str, Any]],
@@ -874,6 +907,8 @@ def _column_left_hang(
     *,
     visible: dict[tuple[str, int], str | None] | None = None,
     vsa_width: float = 0.0,
+    ehm_indices: frozenset[int] | None = None,
+    melodie: str = "S",
 ) -> float:
     """Inkt links van het kolomcentrum (voorteken, kop, lyric, EHM/ELM, unisono)."""
     visible = visible or {}
@@ -895,8 +930,16 @@ def _column_left_hang(
     spread = _unison_spread_at(voices, t)
     if spread > 0.0:
         hangs.append(spread / 2.0 + head_rx)
-    if vsa_width > 0.0:
-        hangs.append(vsa_width / 2.0)
+    vsa_half = _column_vsa_half(
+        voices,
+        lyrics,
+        t,
+        vsa_width=vsa_width,
+        ehm_indices=ehm_indices,
+        melodie=melodie,
+    )
+    if vsa_half > 0.0:
+        hangs.append(vsa_half)
     return max(hangs)
 
 
@@ -906,6 +949,8 @@ def _column_right_hang(
     t: float,
     *,
     vsa_width: float = 0.0,
+    ehm_indices: frozenset[int] | None = None,
+    melodie: str = "S",
 ) -> float:
     """Inkt rechts van het kolomcentrum (kop, stip, lyric, EHM/ELM, unisono)."""
     starters = _starters_at(voices, t)
@@ -933,8 +978,16 @@ def _column_right_hang(
             + UNISON_DOT_PAD
             + _glyph_width("augmentationDot") / 2.0
         )
-    if vsa_width > 0.0:
-        hangs.append(vsa_width / 2.0)
+    vsa_half = _column_vsa_half(
+        voices,
+        lyrics,
+        t,
+        vsa_width=vsa_width,
+        ehm_indices=ehm_indices,
+        melodie=melodie,
+    )
+    if vsa_half > 0.0:
+        hangs.append(vsa_half)
     return max(hangs)
 
 
@@ -973,15 +1026,30 @@ def _min_center_gap(
     *,
     visible: dict[tuple[str, int], str | None],
     vsa_width: float,
+    ehm_indices: frozenset[int] | None = None,
+    melodie: str = "S",
 ) -> float:
     """O12: minimum centrum↔centrum (duur, inkt+wit, lyrics)."""
     prev_s = _starters_at(voices, t_prev)
     curr_s = _starters_at(voices, t)
     music = (
-        _column_right_hang(voices, lyrics, t_prev, vsa_width=vsa_width)
+        _column_right_hang(
+            voices,
+            lyrics,
+            t_prev,
+            vsa_width=vsa_width,
+            ehm_indices=ehm_indices,
+            melodie=melodie,
+        )
         + SIGN_GAP
         + _column_left_hang(
-            voices, lyrics, t, visible=visible, vsa_width=vsa_width
+            voices,
+            lyrics,
+            t,
+            visible=visible,
+            vsa_width=vsa_width,
+            ehm_indices=ehm_indices,
+            melodie=melodie,
         )
     )
     dur = _duration_min_center_gap(prev_s)
@@ -1002,6 +1070,8 @@ def _layout_times(
     *,
     visible: dict[tuple[str, int], str | None] | None = None,
     vsa_width: float = 0.0,
+    ehm_indices: frozenset[int] | None = None,
+    melodie: str = "S",
 ) -> dict[float, float]:
     """Hart van de noot per starttijd (O12-minima; nog geen surplus-verdeling).
 
@@ -1014,7 +1084,13 @@ def _layout_times(
     prev_t: float | None = None
     for t0 in starts:
         left_hang = _column_left_hang(
-            voices, lyrics, t0, visible=visible, vsa_width=vsa_width
+            voices,
+            lyrics,
+            t0,
+            visible=visible,
+            vsa_width=vsa_width,
+            ehm_indices=ehm_indices,
+            melodie=melodie,
         )
         if prev_t is None:
             x = x0 + BAR_PAD + left_hang
@@ -1026,6 +1102,8 @@ def _layout_times(
                 t0,
                 visible=visible,
                 vsa_width=vsa_width,
+                ehm_indices=ehm_indices,
+                melodie=melodie,
             )
         x_at[t0] = x
         prev_t = t0
@@ -1072,6 +1150,8 @@ def _ensure_column_clearance(
     *,
     visible: dict[tuple[str, int], str | None],
     vsa_width: float = 0.0,
+    ehm_indices: frozenset[int] | None = None,
+    melodie: str = "S",
 ) -> dict[float, float]:
     """O12: opeenvolgende kolommen houden duur-/inkt-/lyric-minima."""
     if not x_at:
@@ -1087,6 +1167,8 @@ def _ensure_column_clearance(
             t,
             visible=visible,
             vsa_width=vsa_width,
+            ehm_indices=ehm_indices,
+            melodie=melodie,
         )
         if out[t] + 1e-6 >= need:
             continue
@@ -1103,15 +1185,23 @@ def _content_right(
     *,
     visible: dict[tuple[str, int], str | None] | None = None,
     vsa_width: float = 0.0,
+    ehm_indices: frozenset[int] | None = None,
+    melodie: str = "S",
 ) -> float:
-    """Rechter inkt-rand van noten/lyrics/VSA (zonder O3-``BAR_PAD``)."""
+    """Rechter inkt-rand van noten/lyrics/VSA (alleen rechter hang, O6)."""
+    del visible  # voortekens zitten links; tellen niet mee aan de rechterrand
     right = max(x_at.values(), default=0.0) + NOTE_HALF
     for t, cx in x_at.items():
         right = max(
             right,
             cx
-            + _column_hang(
-                voices, lyrics, t, visible=visible, vsa_width=vsa_width
+            + _column_right_hang(
+                voices,
+                lyrics,
+                t,
+                vsa_width=vsa_width,
+                ehm_indices=ehm_indices,
+                melodie=melodie,
             ),
         )
     return right
@@ -1212,13 +1302,28 @@ def _column_hang(
     *,
     visible: dict[tuple[str, int], str | None] | None = None,
     vsa_width: float = 0.0,
+    ehm_indices: frozenset[int] | None = None,
+    melodie: str = "S",
 ) -> float:
     """Uiterste inkt-halvebreedte van de kolom — voor O3-rand en O12."""
     return max(
         _column_left_hang(
-            voices, lyrics, t, visible=visible, vsa_width=vsa_width
+            voices,
+            lyrics,
+            t,
+            visible=visible,
+            vsa_width=vsa_width,
+            ehm_indices=ehm_indices,
+            melodie=melodie,
         ),
-        _column_right_hang(voices, lyrics, t, vsa_width=vsa_width),
+        _column_right_hang(
+            voices,
+            lyrics,
+            t,
+            vsa_width=vsa_width,
+            ehm_indices=ehm_indices,
+            melodie=melodie,
+        ),
     )
 
 
@@ -1230,6 +1335,7 @@ def _e6_side_clear(
     n: int,
     *,
     fixed_left_clear: float | None = None,
+    fixed_right_clear: float | None = None,
 ) -> tuple[float, float, float]:
     """O6: zijpad tot de inkt, links = rechts ≈ ½ centrumafstand.
 
@@ -1239,21 +1345,32 @@ def _e6_side_clear(
 
     ``fixed_left_clear`` (O17): pin het linker zijpad; surplus gaat naar rechts
     en tussen de noten, niet naar de spleet voortekening→eerste noot.
+    ``fixed_right_clear`` (O6 gedeelde L=R): pin het rechter zijpad evenzo.
     """
     if n < 1:
         mid = (left + right) / 2.0
         return MIN_BAR_CLEAR, mid, mid
-    if fixed_left_clear is not None:
-        s_left = max(MIN_BAR_CLEAR, float(fixed_left_clear))
+    if fixed_left_clear is not None or fixed_right_clear is not None:
+        s_left = (
+            max(MIN_BAR_CLEAR, float(fixed_left_clear))
+            if fixed_left_clear is not None
+            else None
+        )
+        s_right = (
+            max(MIN_BAR_CLEAR, float(fixed_right_clear))
+            if fixed_right_clear is not None
+            else None
+        )
+        if s_left is None and s_right is not None:
+            s_left = s_right
+        if s_right is None and s_left is not None:
+            s_right = s_left
+        assert s_left is not None and s_right is not None
         c_lo = left + s_left + left_hang
-        rest = right - c_lo - right_hang
-        if rest <= 0.0:
-            return s_left, c_lo, c_lo
-        # Liever rechts ≈ vast links; rest van de breedte zit in de nootgaten.
-        s_right = s_left if rest >= s_left else MIN_BAR_CLEAR
         c_hi = right - s_right - right_hang
         if c_hi < c_lo:
-            c_hi = c_lo
+            mid = (left + right) / 2.0
+            return s_left, mid, mid
         return s_left, c_lo, c_hi
     inner = right - left - left_hang - right_hang
     if inner <= 0.0:
@@ -1281,13 +1398,21 @@ def _measure_left_clear(
     *,
     visible: dict[tuple[str, int], str | None],
     vsa_width: float = 0.0,
+    ehm_indices: frozenset[int] | None = None,
+    melodie: str = "S",
 ) -> float:
     """O17: witruimte maatbegin (origin) → linker inkt van de eerste kolom."""
     starts = sorted(x_at.keys())
     if not starts:
         return MIN_BAR_CLEAR
     L0 = _column_left_hang(
-        voices, lyrics, starts[0], visible=visible, vsa_width=vsa_width
+        voices,
+        lyrics,
+        starts[0],
+        visible=visible,
+        vsa_width=vsa_width,
+        ehm_indices=ehm_indices,
+        melodie=melodie,
     )
     return max(MIN_BAR_CLEAR, (x_at[starts[0]] - L0) - origin)
 
@@ -1299,6 +1424,8 @@ def _natural_bar_side(
     *,
     visible: dict[tuple[str, int], str | None],
     vsa_width: float = 0.0,
+    ehm_indices: frozenset[int] | None = None,
+    melodie: str = "S",
 ) -> float:
     """O6-schatting voor maatbreedte: ≈ ½ gemiddelde centrumafstand (≥ O3-vloer)."""
     starts = sorted(x_at.keys())
@@ -1317,6 +1444,8 @@ def _natural_bar_side(
             starts[i + 1],
             visible=visible,
             vsa_width=vsa_width,
+            ehm_indices=ehm_indices,
+            melodie=melodie,
         )
         for i in range(len(starts) - 1)
     ]
@@ -1334,6 +1463,9 @@ def _space_note_columns_e6(
     visible: dict[tuple[str, int], str | None] | None = None,
     vsa_width: float = 0.0,
     fixed_left_clear: float | None = None,
+    fixed_right_clear: float | None = None,
+    ehm_indices: frozenset[int] | None = None,
+    melodie: str = "S",
 ) -> dict[float, float]:
     """O6: gelijke nootafstand; zijpad links/rechts gelijk ≈ ½ die afstand (tot inkt)."""
     if not x_at or right <= left + 0.5:
@@ -1356,13 +1488,30 @@ def _space_note_columns_e6(
 
     lyrics = list(lyrics or [])
     L0 = _column_left_hang(
-        voices, lyrics, starts[0], visible=visible, vsa_width=vsa_width
+        voices,
+        lyrics,
+        starts[0],
+        visible=visible,
+        vsa_width=vsa_width,
+        ehm_indices=ehm_indices,
+        melodie=melodie,
     )
     Rn = _column_right_hang(
-        voices, lyrics, starts[-1], vsa_width=vsa_width
+        voices,
+        lyrics,
+        starts[-1],
+        vsa_width=vsa_width,
+        ehm_indices=ehm_indices,
+        melodie=melodie,
     )
     _s, c_lo, c_hi = _e6_side_clear(
-        left, right, L0, Rn, n, fixed_left_clear=fixed_left_clear
+        left,
+        right,
+        L0,
+        Rn,
+        n,
+        fixed_left_clear=fixed_left_clear,
+        fixed_right_clear=fixed_right_clear,
     )
     if c_hi < c_lo + 0.5:
         if fixed_left_clear is not None:
@@ -1391,6 +1540,9 @@ def _spread_columns_min_plus_equal(
     visible: dict[tuple[str, int], str | None],
     vsa_width: float = 0.0,
     fixed_left_clear: float | None = None,
+    fixed_right_clear: float | None = None,
+    ehm_indices: frozenset[int] | None = None,
+    melodie: str = "S",
 ) -> dict[float, float]:
     """O12/O2/O6: minima behouden; surplus gelijk; zijpad ≈ ½ nootafstand.
 
@@ -1402,13 +1554,30 @@ def _spread_columns_min_plus_equal(
     starts = sorted(x_at.keys())
     n = len(starts)
     L0 = _column_left_hang(
-        voices, lyrics, starts[0], visible=visible, vsa_width=vsa_width
+        voices,
+        lyrics,
+        starts[0],
+        visible=visible,
+        vsa_width=vsa_width,
+        ehm_indices=ehm_indices,
+        melodie=melodie,
     )
     Rn = _column_right_hang(
-        voices, lyrics, starts[-1], vsa_width=vsa_width
+        voices,
+        lyrics,
+        starts[-1],
+        vsa_width=vsa_width,
+        ehm_indices=ehm_indices,
+        melodie=melodie,
     )
     _s, c_lo, c_hi = _e6_side_clear(
-        origin, right_bar, L0, Rn, n, fixed_left_clear=fixed_left_clear
+        origin,
+        right_bar,
+        L0,
+        Rn,
+        n,
+        fixed_left_clear=fixed_left_clear,
+        fixed_right_clear=fixed_right_clear,
     )
     if n == 1:
         if fixed_left_clear is not None:
@@ -1424,6 +1593,8 @@ def _spread_columns_min_plus_equal(
             starts[i + 1],
             visible=visible,
             vsa_width=vsa_width,
+            ehm_indices=ehm_indices,
+            melodie=melodie,
         )
         for i in range(n - 1)
     ]
@@ -1461,60 +1632,55 @@ def _repack_measure_columns(
     vsa_width: float = 0.0,
     allow_widen: bool = True,
     fixed_left_clear: float | None = None,
+    fixed_right_clear: float | None = None,
+    ehm_indices: frozenset[int] | None = None,
+    melodie: str = "S",
 ) -> tuple[dict[float, float], float]:
     """O9/O10/O12-minima; O2/O6 vult surplus (gelijk over alle noten).
 
     ``allow_widen=False`` (O4-stretch): blijft binnen de gegeven ``right_bar``.
     ``fixed_left_clear`` (O17): linker zijpad vast (systeembegin na voortekening).
+    ``fixed_right_clear`` (O6): rechter zijpad vast (gedeelde L=R per streep).
     """
     if not x_at:
         return x_at, right_bar
-    packed = _ensure_column_clearance(
-        dict(x_at), voices, lyrics, visible=visible, vsa_width=vsa_width
+    pack_kw = dict(
+        visible=visible,
+        vsa_width=vsa_width,
+        ehm_indices=ehm_indices,
+        melodie=melodie,
     )
+    packed = _ensure_column_clearance(dict(x_at), voices, lyrics, **pack_kw)
     packed = _ensure_lyric_clearance(packed, voices, lyrics)
-    side = _natural_bar_side(
-        voices, lyrics, packed, visible=visible, vsa_width=vsa_width
-    )
+    side = _natural_bar_side(voices, lyrics, packed, **pack_kw)
     pin = (
         max(MIN_BAR_CLEAR, float(fixed_left_clear))
         if fixed_left_clear is not None
         else None
     )
-    need = (
-        _content_right(
-            voices, lyrics, packed, visible=visible, vsa_width=vsa_width
-        )
-        + side
+    pin_r = (
+        max(MIN_BAR_CLEAR, float(fixed_right_clear))
+        if fixed_right_clear is not None
+        else None
     )
+    side_right = pin_r if pin_r is not None else side
+    need = _content_right(voices, lyrics, packed, **pack_kw) + side_right
     if allow_widen:
         right_bar = max(right_bar, need)
-    # O6-zijpad uit de *natuurlijke* gaten (geen feedbacklus die G en side
-    # samen opblaast). Daarna plaatsen in die vaste breedte; alleen verbreden
-    # als middelste inkt alsnog over de streep zou gaan.
-    side_fixed = side
+    # O6-zijpad: vaste L/R of uit natuurlijke gaten; surplus alleen tussen noten.
+    side_fixed = side_right
 
     def _finalize(placed: dict[float, float]) -> dict[float, float]:
-        placed = _ensure_column_clearance(
-            placed, voices, lyrics, visible=visible, vsa_width=vsa_width
-        )
+        placed = _ensure_column_clearance(placed, voices, lyrics, **pack_kw)
         return _ensure_lyric_clearance(placed, voices, lyrics)
 
     def _width_for(placed: dict[float, float]) -> float:
-        return (
-            _content_right(
-                voices, lyrics, placed, visible=visible, vsa_width=vsa_width
-            )
-            + side_fixed
-        )
+        return _content_right(voices, lyrics, placed, **pack_kw) + side_fixed
 
     def _fits_bar(placed: dict[float, float], width: float) -> bool:
         """O3: rechter inkt + O6-vloer blijft links van de maatstreep."""
         return (
-            _content_right(
-                voices, lyrics, placed, visible=visible, vsa_width=vsa_width
-            )
-            + MIN_BAR_CLEAR
+            _content_right(voices, lyrics, placed, **pack_kw) + MIN_BAR_CLEAR
             <= width + 0.5
         )
 
@@ -1528,6 +1694,9 @@ def _repack_measure_columns(
             visible=visible,
             vsa_width=vsa_width,
             fixed_left_clear=pin,
+            fixed_right_clear=pin_r,
+            ehm_indices=ehm_indices,
+            melodie=melodie,
         )
 
     def _spread_raw(width: float) -> dict[float, float]:
@@ -1540,18 +1709,75 @@ def _repack_measure_columns(
             visible=visible,
             vsa_width=vsa_width,
             fixed_left_clear=pin,
+            fixed_right_clear=pin_r,
+            ehm_indices=ehm_indices,
+            melodie=melodie,
         )
+
+    def _snap_fixed_sides(placed: dict[float, float], width: float) -> dict[float, float]:
+        """O6: L én R tegelijk vast t.o.v. hang; surplus blijft tussen de noten."""
+        if not placed or (pin is None and pin_r is None):
+            return placed
+        starts = sorted(placed.keys())
+        out = dict(placed)
+        L0 = _column_left_hang(
+            voices,
+            lyrics,
+            starts[0],
+            visible=visible,
+            vsa_width=vsa_width,
+            ehm_indices=ehm_indices,
+            melodie=melodie,
+        )
+        Rn = _column_right_hang(
+            voices,
+            lyrics,
+            starts[-1],
+            vsa_width=vsa_width,
+            ehm_indices=ehm_indices,
+            melodie=melodie,
+        )
+        target_first = (
+            origin + pin + L0 if pin is not None else out[starts[0]]
+        )
+        target_last = (
+            width - pin_r - Rn if pin_r is not None else out[starts[-1]]
+        )
+        if len(starts) == 1:
+            if pin is not None and pin_r is not None:
+                # Beide pinnen: midden van het toegestane vak.
+                lo = origin + pin + L0
+                hi = width - pin_r - Rn
+                out[starts[0]] = 0.5 * (lo + hi) if hi >= lo else lo
+            elif pin is not None:
+                out[starts[0]] = target_first
+            else:
+                out[starts[0]] = target_last
+            return out
+        old_first = out[starts[0]]
+        old_last = out[starts[-1]]
+        span_old = old_last - old_first
+        span_new = target_last - target_first
+        if span_old <= 1e-6:
+            return {t: target_first for t in starts}
+        if span_new < 0.0:
+            mid = 0.5 * (target_first + target_last)
+            return {t: mid for t in starts}
+        return {
+            t: target_first + (out[t] - old_first) / span_old * span_new
+            for t in starts
+        }
 
     width = right_bar if not allow_widen else max(right_bar, _width_for(packed))
     # Ruwe gelijke plaatsing vs. finalize: als O12/O10 de kolommen verschuift,
     # of (bij O4 zonder verbreden) de inkt over de streep gaat → spread (O12).
     equal_raw = _equal_raw(width)
-    equal = _finalize(equal_raw)
+    equal = _snap_fixed_sides(_finalize(equal_raw), width)
     need_w = _width_for(equal)
     if allow_widen and need_w > width + 0.5:
         width = need_w
         equal_raw = _equal_raw(width)
-        equal = _finalize(equal_raw)
+        equal = _snap_fixed_sides(_finalize(equal_raw), width)
     equal_stable = all(
         abs(equal[t] - equal_raw[t]) <= 0.75 for t in equal_raw
     )
@@ -1565,30 +1791,22 @@ def _repack_measure_columns(
                     lyrics,
                     equal,
                     origin,
-                    visible=visible,
-                    vsa_width=vsa_width,
+                    **pack_kw,
                 )
             )
             width = max(
                 width,
-                _content_right(
-                    voices,
-                    lyrics,
-                    equal,
-                    visible=visible,
-                    vsa_width=vsa_width,
-                )
-                + left_clear,
+                _content_right(voices, lyrics, equal, **pack_kw) + left_clear,
             )
         return equal, width
 
     spread_raw = _spread_raw(width)
-    spread = _finalize(spread_raw)
+    spread = _snap_fixed_sides(_finalize(spread_raw), width)
     need_w = _width_for(spread)
     if allow_widen and need_w > width + 0.5:
         width = need_w
         spread_raw = _spread_raw(width)
-        spread = _finalize(spread_raw)
+        spread = _snap_fixed_sides(_finalize(spread_raw), width)
     if allow_widen:
         left_clear = (
             pin
@@ -1598,20 +1816,12 @@ def _repack_measure_columns(
                 lyrics,
                 spread,
                 origin,
-                visible=visible,
-                vsa_width=vsa_width,
+                **pack_kw,
             )
         )
         width = max(
             width,
-            _content_right(
-                voices,
-                lyrics,
-                spread,
-                visible=visible,
-                vsa_width=vsa_width,
-            )
-            + left_clear,
+            _content_right(voices, lyrics, spread, **pack_kw) + left_clear,
         )
     elif not _fits_bar(spread, width):
         # Laatste redmiddel O3: pack vanaf linkervloer; rechterkolom klem binnen
@@ -1619,7 +1829,12 @@ def _repack_measure_columns(
         starts = sorted(spread.keys())
         if starts:
             Rn = _column_right_hang(
-                voices, lyrics, starts[-1], vsa_width=vsa_width
+                voices,
+                lyrics,
+                starts[-1],
+                vsa_width=vsa_width,
+                ehm_indices=ehm_indices,
+                melodie=melodie,
             )
             max_cx = width - MIN_BAR_CLEAR - Rn
             if spread[starts[-1]] > max_cx + 0.5:
@@ -1634,6 +1849,7 @@ def _repack_measure_columns(
                     }
                 else:
                     spread = {t: min(spread[t], max_cx) for t in starts}
+        spread = _snap_fixed_sides(spread, width)
     return spread, width
 
 
@@ -1644,6 +1860,8 @@ def _measure_end(
     f_major: bool = False,
     vsa_width: float = 0.0,
     pin_system_left: bool = False,
+    ehm_indices: frozenset[int] | None = None,
+    melodie: str = "S",
 ) -> tuple[dict[str, list[Ev]], dict[float, float], float, float]:
     """Stemmen, x per tijd, x van de eerste noot, x van de rechterstreep.
 
@@ -1657,18 +1875,18 @@ def _measure_end(
     left_style = str((measure.get("bar") or {}).get("left") or "")
     # Herhaal-/zware beginstreep: ruimte voor streep+puntjes, in balans met _bar_tail rechts.
     origin = x + (18.0 if left_style in {"repeat-start", "heavy-light", "heavy-heavy"} else 0.0)
-    x_at = _layout_times(
-        voices, lyrics, origin, visible=visible, vsa_width=vsa_width
+    pack_kw = dict(
+        visible=visible,
+        vsa_width=vsa_width,
+        ehm_indices=ehm_indices,
+        melodie=melodie,
     )
+    x_at = _layout_times(voices, lyrics, origin, **pack_kw)
     right_style = str((measure.get("bar") or {}).get("right") or "")
     tail = _bar_tail(right_style)
-    natural_right = _content_right(
-        voices, lyrics, x_at, visible=visible, vsa_width=vsa_width
-    )
+    natural_right = _content_right(voices, lyrics, x_at, **pack_kw)
     # O3/O6: zijpad tot inkt; bij ≥2 kolommen ≈ ½ gemiddelde centrumafstand.
-    side = _natural_bar_side(
-        voices, lyrics, x_at, visible=visible, vsa_width=vsa_width
-    )
+    side = _natural_bar_side(voices, lyrics, x_at, **pack_kw)
     pin = side if pin_system_left else None
     right_bar = natural_right + side
     if not measure.get("_continuation"):
@@ -1686,21 +1904,16 @@ def _measure_end(
             visible=visible,
             vsa_width=vsa_width,
             fixed_left_clear=pin,
+            ehm_indices=ehm_indices,
+            melodie=melodie,
         )
     else:
-        x_at = _ensure_column_clearance(
-            x_at, voices, lyrics, visible=visible, vsa_width=vsa_width
-        )
+        x_at = _ensure_column_clearance(x_at, voices, lyrics, **pack_kw)
         x_at = _ensure_lyric_clearance(x_at, voices, lyrics)
-        side = _natural_bar_side(
-            voices, lyrics, x_at, visible=visible, vsa_width=vsa_width
-        )
+        side = _natural_bar_side(voices, lyrics, x_at, **pack_kw)
         right_bar = max(
             right_bar,
-            _content_right(
-                voices, lyrics, x_at, visible=visible, vsa_width=vsa_width
-            )
-            + side,
+            _content_right(voices, lyrics, x_at, **pack_kw) + side,
         )
     end_x = right_bar + tail
     return voices, x_at, origin, end_x
@@ -1990,6 +2203,94 @@ def _render_score_ir_svg(
     )
 
 
+def _system_shared_bar_side(
+    prepared: list[tuple[dict[str, Any], dict[str, list[Ev]], dict[float, float], float, float]],
+) -> float:
+    """O6: ≈½ gemiddelde nootafstand over alle maten van dit systeem."""
+    gaps: list[float] = []
+    for _m, _v, x_at, _o, _e in prepared:
+        starts = sorted(x_at.keys())
+        for i in range(len(starts) - 1):
+            gaps.append(x_at[starts[i + 1]] - x_at[starts[i]])
+    if not gaps:
+        return max(MIN_BAR_CLEAR, BAR_PAD)
+    return max(MIN_BAR_CLEAR, 0.5 * (sum(gaps) / len(gaps)))
+
+
+def _ehm_indices_for_measure(
+    measure_id: int,
+    vsa_marks: list[tuple[int, int, str, str]] | None,
+) -> frozenset[int] | None:
+    """Zichtbare EHM-indices in één maat; ``None`` als er geen plan is."""
+    if vsa_marks is None:
+        return None
+    return frozenset(
+        index for mi, index, _token, _glyph in vsa_marks if mi == measure_id
+    )
+
+
+def _apply_shared_bar_sides(
+    prepared: list[tuple[dict[str, Any], dict[str, list[Ev]], dict[float, float], float, float]],
+    *,
+    f_major: bool,
+    vsa_width: float,
+    measure_ids: list[int],
+    last_measure_index: int,
+    vsa_marks: list[tuple[int, int, str, str]] | None = None,
+    melodie: str = "S",
+) -> list[tuple[dict[str, Any], dict[str, list[Ev]], dict[float, float], float, float]]:
+    """O6: zet L=R=shared per maatstreep; O17 pin op eerste maat links."""
+    if not prepared:
+        return prepared
+    shared = _system_shared_bar_side(prepared)
+    out: list[
+        tuple[dict[str, Any], dict[str, list[Ev]], dict[float, float], float, float]
+    ] = []
+    for index, (measure, voices, x_at, origin, m_end) in enumerate(prepared):
+        lyrics = list(measure.get("lyrics") or [])
+        visible = _measure_visible_accidentals(
+            voices, fifths=(-1 if f_major else 0)
+        )
+        ehm = _ehm_indices_for_measure(measure_ids[index], vsa_marks)
+        right_style = _effective_right_bar_style(
+            measure,
+            measure_index=measure_ids[index],
+            last_index=last_measure_index,
+        )
+        tail = _bar_tail(right_style)
+        right_bar = m_end - tail
+        pin_left = (
+            _measure_left_clear(
+                voices,
+                lyrics,
+                x_at,
+                origin,
+                visible=visible,
+                vsa_width=vsa_width,
+                ehm_indices=ehm,
+                melodie=melodie,
+            )
+            if index == 0
+            else shared
+        )
+        new_x, _fitted = _repack_measure_columns(
+            x_at,
+            origin=origin,
+            right_bar=right_bar,
+            voices=voices,
+            lyrics=lyrics,
+            visible=visible,
+            vsa_width=vsa_width,
+            allow_widen=False,
+            fixed_left_clear=pin_left,
+            fixed_right_clear=shared,
+            ehm_indices=ehm,
+            melodie=melodie,
+        )
+        out.append((measure, voices, new_x, origin, m_end))
+    return out
+
+
 def _stretch_system_to_width(
     prepared: list[tuple[dict[str, Any], dict[str, list[Ev]], dict[float, float], float, float]],
     *,
@@ -2000,15 +2301,18 @@ def _stretch_system_to_width(
     measure_ids: list[int] | None = None,
     last_measure_index: int = -1,
     vsa_width: float = 0.0,
+    vsa_marks: list[tuple[int, int, str, str]] | None = None,
+    melodie: str = "S",
 ) -> tuple[
     list[tuple[dict[str, Any], dict[str, list[Ev]], dict[float, float], float, float]],
     float,
 ]:
-    """O4: rek maten uit tot bladbreedte; per maat opnieuw O6 (zijpad = ½ nootafstand)."""
+    """O4: rek maten uit tot bladbreedte; O6 L=R eerst vast (gedeelde S), dan noten."""
     del content_start
     if target_end <= natural_end + 0.5 or not prepared:
         return prepared, natural_end
     ids = list(measure_ids or range(len(prepared)))
+    shared = _system_shared_bar_side(prepared)
     extra = target_end - natural_end
     widths = [max(1.0, m_end - origin) for _m, _v, _x, origin, m_end in prepared]
     total_w = sum(widths) or 1.0
@@ -2025,7 +2329,8 @@ def _stretch_system_to_width(
         right_bar = new_end - tail
         lyrics = list(measure.get("lyrics") or [])
         visible = _measure_visible_accidentals(voices, fifths=(-1 if f_major else 0))
-        # O17: eerste maat van het systeem houdt het natuurlijke linker zijpad.
+        ehm = _ehm_indices_for_measure(ids[index], vsa_marks)
+        # O17: eerste maat houdt natuurlijke linker spleet; overige L=R=shared.
         pin = (
             _measure_left_clear(
                 voices,
@@ -2034,12 +2339,14 @@ def _stretch_system_to_width(
                 origin,
                 visible=visible,
                 vsa_width=vsa_width,
+                ehm_indices=ehm,
+                melodie=melodie,
             )
             if index == 0
-            else None
+            else shared
         )
         shifted = {t: cx + acc for t, cx in x_at.items()}
-        new_x_at, fitted_bar = _repack_measure_columns(
+        new_x_at, _fitted = _repack_measure_columns(
             shifted,
             origin=new_origin,
             right_bar=right_bar,
@@ -2049,19 +2356,22 @@ def _stretch_system_to_width(
             vsa_width=vsa_width,
             allow_widen=False,
             fixed_left_clear=pin,
+            fixed_right_clear=shared,
+            ehm_indices=ehm,
+            melodie=melodie,
         )
         new_end = right_bar + tail
         out.append((measure, voices, new_x_at, new_origin, new_end))
         acc += share
     if out:
         measure, voices, x_at, origin, old_end = out[-1]
-        # Laatste maat van dit systeem: tot target_end, niet smaller dan O3/O10.
         right_style = _effective_right_bar_style(
             measure, measure_index=ids[-1], last_index=last_measure_index
         )
         tail = _bar_tail(right_style)
         lyrics = list(measure.get("lyrics") or [])
         visible = _measure_visible_accidentals(voices, fifths=(-1 if f_major else 0))
+        ehm = _ehm_indices_for_measure(ids[-1], vsa_marks)
         end = max(old_end, target_end)
         right_bar = end - tail
         pin_last = (
@@ -2072,9 +2382,11 @@ def _stretch_system_to_width(
                 origin,
                 visible=visible,
                 vsa_width=vsa_width,
+                ehm_indices=ehm,
+                melodie=melodie,
             )
             if len(out) == 1
-            else None
+            else shared
         )
         x_at, _fitted = _repack_measure_columns(
             x_at,
@@ -2086,6 +2398,9 @@ def _stretch_system_to_width(
             vsa_width=vsa_width,
             allow_widen=False,
             fixed_left_clear=pin_last,
+            fixed_right_clear=shared,
+            ehm_indices=ehm,
+            melodie=melodie,
         )
         out[-1] = (measure, voices, x_at, origin, end)
         return out, end
@@ -2185,13 +2500,17 @@ def _render_system(
 
     prepared: list[tuple[dict[str, Any], dict[str, list[Ev]], dict[float, float], float, float]] = []
     last_doc_i = len(doc.get("measures") or []) - 1
+    marks_for_pack = vsa_marks if show_vsa else None
     for local_i, measure in enumerate(measures):
+        ehm = _ehm_indices_for_measure(measure_ids[local_i], marks_for_pack)
         voices, x_at, origin, end_x = _measure_end(
             measure,
             x,
             f_major=f_major,
             vsa_width=pack_vsa,
             pin_system_left=(local_i == 0 and show_music),
+            ehm_indices=ehm,
+            melodie=voice,
         )
         # S9: laatste maat van het stuk → ruimte voor slotstreep (dun+dik).
         eff = _effective_right_bar_style(
@@ -2212,6 +2531,19 @@ def _render_system(
             measure_ids=measure_ids,
             last_measure_index=last_doc_i,
             vsa_width=pack_vsa,
+            vsa_marks=marks_for_pack,
+            melodie=voice,
+        )
+    elif show_music and len(prepared) >= 1:
+        # O6 zonder O4-rek: toch gedeelde L=R per streep in dit systeem.
+        prepared = _apply_shared_bar_sides(
+            prepared,
+            f_major=f_major,
+            vsa_width=pack_vsa,
+            measure_ids=measure_ids,
+            last_measure_index=last_doc_i,
+            vsa_marks=marks_for_pack,
+            melodie=voice,
         )
 
     # Breedte voor O4 / viewBox-marge: staff-einde (end_x), caller telt marge.
@@ -2276,6 +2608,11 @@ def _render_system(
                 if letter == voice and ev.lyric_index is not None:
                     lyric_centers[ev.lyric_index] = cx
         if show_music:
+            # O6: EHM/ELM blijven op de kolomas (x_at); unisono (O11) mag
+            # alleen de koppen verschuiven, niet de VSA-strepen richting de streep.
+            vsa_centers = {
+                key: (cx, cy) for key, (cx, cy) in note_centers.items()
+            }
             suppress_head = _resolve_unison_noteheads(voices, note_centers)
             for letter, evs in voices.items():
                 for ev in evs:
@@ -2353,6 +2690,7 @@ def _render_system(
             vsa_width=vsa_width,
             vsa_em_mul=vsa_em_mul,
             vsa_strip=strip,
+            vsa_centers=vsa_centers if show_music else note_centers,
         )
 
     if show_music:
@@ -3262,9 +3600,11 @@ def _draw_lyrics(
     vsa_width: float = DEFAULT_VSA_WIDTH,
     vsa_em_mul: float = 1.0,
     vsa_strip: _VsaStripLayout | None = None,
+    vsa_centers: dict[tuple[str, int], tuple[float, float]] | None = None,
 ) -> None:
     face = _font_attrs(LYRIC_PT)
     melody = voices.get(melodie) or []
+    mark_centers = vsa_centers if vsa_centers is not None else note_centers
     for index, lyric in enumerate(lyrics):
         if index not in centers:
             continue
@@ -3310,7 +3650,7 @@ def _draw_lyrics(
         _draw_melodie_vsa(
             svg,
             glyphs,
-            note_centers,
+            mark_centers,
             lyric_y,
             vsa_marks,
             vsa_underlines,
