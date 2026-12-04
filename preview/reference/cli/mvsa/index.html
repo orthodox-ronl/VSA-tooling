@@ -97,8 +97,8 @@
             
   
   <strong>Preview</strong>
-   — branch <code>development</code>
-  , gebouwd 2026-12-03 23:04 CET.
+   — branch <code>feat/mvsa-melodie</code>
+  , gebouwd 2026-12-04 16:16 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -8638,7 +8638,7 @@ mvsa vsa [-h] [-o OUTPUT] [--allow-noncanonical] [--voice ID|all] path
 </tr>
 <tr>
 <td><a href="#mvsa-vsa"><code>vsa</code></a></td>
-<td>Extraheer eenstemmige <code>.mvsa.vsa</code> (E1–E6; default stem S). Ook via <code>mvsa products</code> (key <code>vsa</code>).</td>
+<td>Extraheer eenstemmige <code>.mvsa.vsa</code> (E1–E6; stem <code>@melodie</code>, anders S). Ook via <code>mvsa products</code> (key <code>vsa</code>).</td>
 </tr>
 <tr>
 <td><a href="#mvsa-mxl"><code>mxl</code></a></td>
@@ -10437,7 +10437,7 @@ tweede canonieke bron). Contract:
 </tr>
 <tr>
 <td>Zonder <code>--voice</code></td>
-<td>Stem <code>S</code> → sibling <code>{bronnaam}.vsa</code> (bijv. <code>lied.mvsa.vsa</code>)</td>
+<td>Stem uit <code>@melodie</code>, anders <code>S</code> → sibling <code>{bronnaam}.vsa</code> (bijv. <code>lied.mvsa.vsa</code>)</td>
 </tr>
 <tr>
 <td><code>--voice ID</code></td>
@@ -10469,7 +10469,7 @@ tweede canonieke bron). Contract:
 </tr>
 </tbody>
 </table>
-<p>Ook via <a href="#mvsa-products"><code>mvsa products</code></a> (meta-key <code>vsa</code>, default-stem S).</p>
+<p>Ook via <a href="#mvsa-products"><code>mvsa products</code></a> (meta-key <code>vsa</code>; stem uit <a href="../../../specification-mvsa/keywords/#melodie"><code>@melodie</code></a>, anders S).</p>
 <h3 id="voorbeelden_11">Voorbeelden<a class="headerlink" href="#voorbeelden_11" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code>cd /d C:\Git\orthodox-ronl\VSA-tooling
 mvsa vsa tests\fixtures\mvsa_vsa_mini.mvsa
@@ -10521,7 +10521,7 @@ mvsa vsa catalogus\tropaar\uw-heilig-kruis
 </tr>
 <tr>
 <td>Eenstemmige VSA (E*)</td>
-<td><code>{stam}.mvsa.vsa</code> (default-stem S; key <code>vsa</code>)</td>
+<td><code>{stam}.mvsa.vsa</code> (<code>@melodie</code>, anders S; key <code>vsa</code>)</td>
 </tr>
 <tr>
 <td>Meta</td>
@@ -10589,7 +10589,7 @@ mvsa products examples\mvsa --dry-run --skip-svg
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-12-01
+        Bijgewerkt: 2026-12-04
         
       </p>
       
