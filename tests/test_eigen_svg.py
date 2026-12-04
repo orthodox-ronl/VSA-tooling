@@ -13,6 +13,8 @@ from vsa.eigen_svg import (
     CLEF_INSET,
     CUE_PT,
     DEFAULT_VSA_WIDTH,
+    ELM_LONG_MAX,
+    ELM_LONG_MIN,
     EigenSvgError,
     LYRIC_GAP,
     LYRIC_PT,
@@ -23,6 +25,7 @@ from vsa.eigen_svg import (
     SP,
     _clef_right,
     _cue_bottom_baseline,
+    _elm_x_width,
     _glyph_width,
     _system_preamble,
     _text_width,
@@ -930,7 +933,7 @@ def test_o15_default_vsa_width_is_one_and_half_noteheads() -> None:
 
 
 def test_o15_default_vsa_width_measured_on_ehm_and_elm() -> None:
-    """O15: gemeten EHM/ELM-x-span ≈ 1,5× kop; `_`/`__` gelijke x-lengte."""
+    """O15: gemeten EHM-x-span ≈ 1,5× kop; gestapelde `__` houdt stack-gap."""
     from vsa.svg_glyphs import SVGGlyphRenderer
 
     head = _glyph_width("noteheadBlack")
@@ -950,13 +953,9 @@ def test_o15_default_vsa_width_measured_on_ehm_and_elm() -> None:
         return spans
 
     ehm = _spans("vsa-mark")
-    elm = _spans("vsa-underline")
     assert ehm, "verwacht minstens één EHM"
-    assert elm, "verwacht minstens één ELM"
     assert max(ehm) == pytest.approx(expect, abs=0.6)
-    assert max(elm) == pytest.approx(expect, abs=0.6)
-
-    # Korte en lange ELM: zelfde x-lengte; gestapelde `__` houdt stack-gap.
+    # ELM-breedte: O13 (variabel); kale glyph-pad blijft vaste breedte + stack-gap.
     unit = max(6.0, LYRIC_PT * 0.40)
     g = SVGGlyphRenderer(
         unit=unit,
@@ -1407,6 +1406,88 @@ B: do   re&mi&fa ||
         )
     ]
     assert any(x1 > lex for x1, _x2 in ext)
+
+
+def test_o13_elm_width_follows_syllable_short_is_half() -> None:
+    """O13: lange ELM volgt greep (1,25×–2,4× kop); korte = helft; EHM vast."""
+    head = _glyph_width("noteheadBlack")
+    assert _elm_x_width("__", "a") == pytest.approx(ELM_LONG_MIN)
+    wide = "Heiligheilig"
+    assert _elm_x_width("__", wide) == pytest.approx(
+        min(ELM_LONG_MAX, _text_width(wide))
+    )
+    assert _elm_x_width("__", None) == pytest.approx(DEFAULT_VSA_WIDTH)
+    assert _elm_x_width("__", None, cramped=True) == pytest.approx(ELM_LONG_MIN)
+    long_w = _elm_x_width("__", "Heer")
+    short_w = _elm_x_width("_", "Heer")
+    assert short_w == pytest.approx(long_w / 2.0)
+    assert short_w < ELM_LONG_MIN <= long_w or short_w < long_w
+    # Langste korte < kortste lange (constructie: max/2 = 1,2× < 1,25×).
+    assert ELM_LONG_MAX / 2.0 < ELM_LONG_MIN
+
+    text = """\
+@do F4
+@mode major
+@sectie x
+L: a_ Heilig__ ||
+S: do   so ||
+A: do   so ||
+T: do   so ||
+B: do   so ||
+"""
+    svg = render_score_ir_svg(
+        export_mvsa_to_score_ir(text, title="o13-elm"),
+        view="vsa-notes",
+        system_width=None,
+    )
+    ehm_spans = [
+        abs(float(x2) - float(x1))
+        for block in re.findall(r'class="vsa-mark"[^>]*>(.*?)</g>', svg, re.S)
+        for x1, x2 in re.findall(r'x1="([0-9.]+)"[^>]*x2="([0-9.]+)"', block)
+    ]
+    assert ehm_spans
+    assert max(ehm_spans) == pytest.approx(DEFAULT_VSA_WIDTH, abs=0.6)
+
+    by_elm: dict[str, list[float]] = {"_": [], "__": []}
+    for block in re.findall(
+        r'class="vsa-underline"[^>]*data-elm="([^"]+)"[^>]*>(.*?)</g>',
+        svg,
+        re.S,
+    ):
+        elm, body = block[0], block[1]
+        spans = [
+            abs(float(x2) - float(x1))
+            for x1, x2 in re.findall(r'x1="([0-9.]+)"[^>]*x2="([0-9.]+)"', body)
+        ]
+        if not spans:
+            continue
+        key = "__" if elm.startswith("__") else "_"
+        by_elm[key].append(max(spans))
+    assert by_elm["_"] and by_elm["__"]
+    short = max(by_elm["_"])
+    long = max(by_elm["__"])
+    assert short < long
+    assert ELM_LONG_MIN - 0.6 <= long <= ELM_LONG_MAX + 0.6
+    assert short <= ELM_LONG_MAX / 2.0 + 0.6
+    # Naburige strepen: zichtbaar wit (SIGN_GAP) tussen randen.
+    under = list(
+        re.finditer(
+            r'class="vsa-underline"[^>]*data-elm="([^"]+)"[^>]*>(.*?)</g>',
+            svg,
+            re.S,
+        )
+    )
+    boxes: list[tuple[float, float]] = []
+    for m in under:
+        xs = [
+            (float(x1), float(x2))
+            for x1, x2 in re.findall(r'x1="([0-9.]+)"[^>]*x2="([0-9.]+)"', m.group(2))
+        ]
+        if xs:
+            boxes.append((min(a for a, _b in xs), max(b for _a, b in xs)))
+    boxes.sort()
+    for (_l0, r0), (l1, _r1) in zip(boxes, boxes[1:]):
+        assert l1 - r0 + 1e-6 >= SIGN_GAP * 0.5
 
 
 def test_o14_ehm_stack_gap_at_least_two_stroke_widths() -> None:

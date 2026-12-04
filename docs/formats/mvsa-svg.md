@@ -73,17 +73,19 @@ voortekening→eerste noot (rekt niet mee bij surplus); **O18**: slurs op
 stokuiteinde (+ wit) of midden kop, ties ongemoeid; **O19**: binnen een
 woord bij melisma alleen koppelteken(s), verlengstreep alleen ná de
 laatste lettergreep van het woord; **O14**: vrije EHM/ELM-strook
-(stuk-brede hoogte, gelijk per systeem; gestapelde EHM wit ≥ 2× dikte) —
+(stuk-brede hoogte, gelijk per systeem; gestapelde EHM wit ≥ 2× dikte);
+**O13**: ELM-x-breedte volgt lettergreep (klem 1,25×–2,4× kop; korte =
+helft), EHM blijft 1,5× (O15) —
 
 
 
 [eigen-partituur-svg §4.3](../plans/eigen-partituur-svg.md).
 EHM/ELM volgen de melodiestem (`meta.melodie`, default `S`; §4.2);
-breedte default = **1,5×** zwarte nootkop (**O15**, geen vaste pt-waarde);
-korte en lange ELM houden hun onderlinge verhouding; **O14** reserveert
-boven/onder de zangtekst een vrije strook (hoogste stapel in het stuk,
-gelijk in elk systeem; stokken/koppen/bogen raken `/5`/`\\5` niet).
-(Kale `.vsa`-SVG ongewijzigd.)
+EHM-breedte = **1,5×** zwarte nootkop (**O15**); ELM-breedte variabel
+(**O13**: lange streep volgt lettergreep 1,25×–2,4×, korte = helft);
+**O14** reserveert boven/onder de zangtekst een vrije strook (hoogste
+stapel in het stuk, gelijk in elk systeem; stokken/koppen/bogen raken
+`/5`/`\\5` niet). (Kale `.vsa`-SVG ongewijzigd.)
 Systeembegin (S18/S10): rechte **haak** (Leland `bracketTop`/`bracketBottom`,
 geen accolade-brace), beginmaatstreep 0,18 sp over beide balken, maatnummer
 in Edwin Italic links op die streep (baseline `yTop - 1,90 sp`).

@@ -180,8 +180,34 @@ def _glyph_width(name: str) -> float:
     return (x1 - x0) * GLYPH_SCALE
 
 
-# EHM/ELM-breedte (x-projectie): 1,5× zwarte nootkop — niet een magisch getal.
-DEFAULT_VSA_WIDTH = 1.5 * _glyph_width("noteheadBlack")
+# EHM-breedte (x-projectie): 1,5× zwarte nootkop — niet een magisch getal (O15).
+# O13: lange ELM volgt lettergreep, geklemd tussen 1,25× en 2,4×; korte = helft.
+_NOTEHEAD_BLACK_W = _glyph_width("noteheadBlack")
+DEFAULT_VSA_WIDTH = 1.5 * _NOTEHEAD_BLACK_W
+ELM_LONG_MIN = 1.25 * _NOTEHEAD_BLACK_W
+ELM_LONG_MAX = 2.4 * _NOTEHEAD_BLACK_W
+
+
+def _elm_is_long(elm: str) -> bool:
+    """Lange lengtestreep: ``__`` (gestapeld of als geheel)."""
+    return elm.startswith("__") or (set(elm) <= {"_"} and len(elm) >= 2)
+
+
+def _elm_long_width(lyric: str | None, *, cramped: bool = False) -> float:
+    """O13: x-breedte van een lange ELM (vóór helft voor korte)."""
+    if not lyric:
+        return ELM_LONG_MIN if cramped else DEFAULT_VSA_WIDTH
+    return max(ELM_LONG_MIN, min(ELM_LONG_MAX, _text_width(lyric)))
+
+
+def _elm_x_width(elm: str, lyric: str | None, *, cramped: bool = False) -> float:
+    """O13: x-breedte van één ELM; korte = helft van de lange in dezelfde situatie."""
+    long_w = _elm_long_width(lyric, cramped=cramped)
+    if _elm_is_long(elm):
+        return long_w
+    if _shows_length(elm):
+        return long_w / 2.0
+    return DEFAULT_VSA_WIDTH
 
 
 def _clef_right(left: float) -> float:
@@ -1903,7 +1929,8 @@ def _render_system(
         lower_stack_gap_factor=0.62,
         upper_stack_gap_factor=upper_gap_factor,
         upper_color="#b86e00",
-        glyph_width_cap=float(vsa_width),
+        # O13: ELM mag tot ELM_LONG_MAX; EHM blijft vsa_width (O15) per aanroep.
+        glyph_width_cap=float(max(vsa_width, ELM_LONG_MAX)),
     )
 
     # Verticale gaten schalen met SP; bij VSA groeit ruimte boven/onder lyrics.
@@ -3085,6 +3112,8 @@ def _draw_lyrics(
             vsa_underlines,
             measure_i,
             melodie=melodie,
+            voices=voices,
+            lyrics=lyrics,
             vsa_width=vsa_width,
             vsa_em_mul=vsa_em_mul,
             vsa_strip=vsa_strip,
@@ -3195,6 +3224,23 @@ def _draw_extenders(
         )
 
 
+def _melody_lyric_at(
+    voices: dict[str, list[Ev]],
+    lyrics: list[dict[str, Any]],
+    melodie: str,
+    note_index: int,
+) -> str | None:
+    """Lettergreeptekst bij een melodiestem-noot, of ``None`` (melisma/geen greep)."""
+    for ev in voices.get(melodie) or []:
+        if ev.index != note_index:
+            continue
+        if ev.lyric_index is None or ev.lyric_index >= len(lyrics):
+            return None
+        text = _lyric_text(lyrics[ev.lyric_index]).strip()
+        return text or None
+    return None
+
+
 def _draw_melodie_vsa(
     svg: _Svg,
     glyphs: SVGGlyphRenderer,
@@ -3205,6 +3251,8 @@ def _draw_melodie_vsa(
     measure_i: int,
     *,
     melodie: str = "S",
+    voices: dict[str, list[Ev]] | None = None,
+    lyrics: list[dict[str, Any]] | None = None,
     vsa_width: float = DEFAULT_VSA_WIDTH,
     vsa_em_mul: float = 1.0,
     vsa_strip: _VsaStripLayout | None = None,
@@ -3213,8 +3261,9 @@ def _draw_melodie_vsa(
 
     O14: EHM/ELM in vaste stroken (pad vanaf lyric); stacks groeien van de
     lyric af binnen de stuk-brede strookhoogte.
+    O13: ELM-x-breedte variabel (lettergreep); EHM blijft ``vsa_width`` (O15).
     """
-    width = vsa_width
+    ehm_width = vsa_width
     em = LYRIC_PT * _PT * vsa_em_mul
     if vsa_strip is not None:
         ehm_y = lyric_y - vsa_strip.pad
@@ -3228,21 +3277,54 @@ def _draw_melodie_vsa(
         center = note_centers.get((melodie, index))
         if center is None:
             continue
-        x = center[0] - width / 2.0
+        x = center[0] - ehm_width / 2.0
         svg.add(
             f'<g class="vsa-mark" data-voice="{melodie}" data-index="{index}" '
             f'data-ehm="{html.escape(token, quote=True)}">'
         )
-        for fragment in glyphs.render_height_modifier([glyph], x, ehm_y, width):
+        for fragment in glyphs.render_height_modifier([glyph], x, ehm_y, ehm_width):
             svg.add(fragment)
         svg.add("</g>")
+
+    voice_map = voices or {}
+    lyric_rows = lyrics or []
+    elm_jobs: list[tuple[int, str, float, str | None]] = []
     for mark_measure, index, elm in vsa_underlines:
         if mark_measure != measure_i:
             continue
         center = note_centers.get((melodie, index))
         if center is None:
             continue
-        x = center[0] - width / 2.0
+        lyric = _melody_lyric_at(voice_map, lyric_rows, melodie, index)
+        elm_jobs.append((index, elm, center[0], lyric))
+    elm_jobs.sort(key=lambda row: row[2])
+    widths = [_elm_x_width(elm, lyric) for _i, elm, _x, lyric in elm_jobs]
+
+    # O13: naburige ELM houden SIGN_GAP; melisma zonder greep mag krimpen tot min.
+    for _pass in range(8):
+        changed = False
+        for i in range(len(elm_jobs) - 1):
+            _i0, elm0, x0, lyric0 = elm_jobs[i]
+            _i1, elm1, x1, lyric1 = elm_jobs[i + 1]
+            w0, w1 = widths[i], widths[i + 1]
+            gap = (x1 - w1 / 2.0) - (x0 + w0 / 2.0)
+            if gap + 1e-6 >= SIGN_GAP:
+                continue
+            need = SIGN_GAP - gap
+            for idx, elm, lyric in ((i, elm0, lyric0), (i + 1, elm1, lyric1)):
+                if lyric is not None or need <= 1e-6:
+                    continue
+                floor = ELM_LONG_MIN if _elm_is_long(elm) else ELM_LONG_MIN / 2.0
+                shrink = min(need, widths[idx] - floor)
+                if shrink > 1e-6:
+                    widths[idx] -= shrink
+                    need -= shrink
+                    changed = True
+        if not changed:
+            break
+
+    for (index, elm, cx, _lyric), width in zip(elm_jobs, widths):
+        x = cx - width / 2.0
         svg.add(
             f'<g class="vsa-underline" data-voice="{melodie}" data-index="{index}" '
             f'data-elm="{html.escape(elm, quote=True)}">'
@@ -3261,6 +3343,8 @@ def _draw_soprano_vsa(
     vsa_underlines: list[tuple[int, int, str]],
     measure_i: int,
     *,
+    voices: dict[str, list[Ev]] | None = None,
+    lyrics: list[dict[str, Any]] | None = None,
     vsa_width: float = DEFAULT_VSA_WIDTH,
     vsa_em_mul: float = 1.0,
     vsa_strip: _VsaStripLayout | None = None,
@@ -3275,6 +3359,8 @@ def _draw_soprano_vsa(
         vsa_underlines,
         measure_i,
         melodie="S",
+        voices=voices,
+        lyrics=lyrics,
         vsa_width=vsa_width,
         vsa_em_mul=vsa_em_mul,
         vsa_strip=vsa_strip,
