@@ -16,6 +16,8 @@ from vsa.eigen_svg import (
     ELM_LONG_MAX,
     ELM_LONG_MIN,
     EigenSvgError,
+    LYRIC_ASCENT,
+    LYRIC_DESCENT,
     LYRIC_GAP,
     LYRIC_PT,
     MIN_BAR_CLEAR,
@@ -396,7 +398,7 @@ B: sol&la&si&do ||
 
 
 def test_vsa_marks_sit_near_the_lyric() -> None:
-    """O14: EHM in de strook direct boven de lettergreep (pad), niet één em-gok."""
+    """O14: EHM-anker boven tekst-bbox (ascent + pad), niet door de letters."""
     doc = _doc(ALLELUIA)
     svg = render_score_ir_svg(doc, view="vsa-notes", system_width=None)
     lyric = re.search(r'class="lyric"[^>]*y="([0-9.]+)"', svg)
@@ -413,9 +415,11 @@ def test_vsa_marks_sit_near_the_lyric() -> None:
         vsa_width=DEFAULT_VSA_WIDTH,
         vsa_stroke_mul=1.9,
     )
-    delta = float(lyric.group(1)) - float(mark.group(1))
-    # Eerste streep rond lyric_y − pad (± half_height).
-    assert strip.pad - strip.half_height - 2.0 <= delta <= strip.pad + strip.half_height + 2.0
+    lyric_y = float(lyric.group(1))
+    expected = strip.ehm_anchor_y(lyric_y)
+    # y1 van een diagonale streep ≈ anker ± half_height.
+    assert abs(float(mark.group(1)) - expected) <= strip.half_height + 2.0
+    assert float(mark.group(1)) <= lyric_y - LYRIC_ASCENT - 0.5
 
 
 def test_o5_key_signature_centered_between_clef_and_bar() -> None:
@@ -847,6 +851,90 @@ def test_communievers_notes_stay_inside_barlines() -> None:
             before = [h for h in heads if h < bar_x]
             assert before
             assert max(before) + NOTE_HALF <= bar_x + 0.75
+
+
+def test_o3_o12_every_note_inside_own_measure_with_o6_pad() -> None:
+    """O3/O12: elke noot (ook zonder lyric) blijft in haar maat met O6-wit.
+
+    Hemelum maat 1 tenor data-index 7 (overgebonden kwart) mag niet op/na de
+    maatstreep staan — geldt voor alle stemmen en alle maten.
+    """
+    from vsa.eigen_svg import DEFAULT_SYSTEM_WIDTH, NOTE_HALF
+
+    assert HEMELUM.is_file()
+    svg = render_score_ir_svg(
+        _doc(HEMELUM),
+        view="vsa-notes",
+        system_width=DEFAULT_SYSTEM_WIDTH,
+    )
+    checked = 0
+    for part in re.split(r'<g class="system"', svg)[1:]:
+        bars = sorted(
+            {
+                float(x)
+                for x in re.findall(
+                    r'class="barline[^"]*"[^>]*\bx1="([0-9.]+)"', part
+                )
+            }
+            | {
+                float(x)
+                for x in re.findall(
+                    r'class="barline[^"]*"[^>]*\bx="([0-9.]+)"', part
+                )
+            }
+        )
+        assert len(bars) >= 2
+        # Maatnummers in dit systeem → opeenvolgende streep-intervallen.
+        measure_nos = sorted(
+            {
+                int(n)
+                for n in re.findall(
+                    r'class="note[^"]*"[^>]*data-measure="(\d+)"', part
+                )
+            }
+        )
+        assert measure_nos
+        assert len(bars) >= len(measure_nos) + 1
+        bounds = {
+            mi: (bars[i], bars[i + 1]) for i, mi in enumerate(measure_nos)
+        }
+        for m in re.finditer(
+            r'class="note voice-([SATB])[^"]*"[^>]*data-index="(\d+)"'
+            r'[^>]*data-measure="(\d+)"[^>]*data-cx="([0-9.]+)"',
+            part,
+        ):
+            voice, idx, mi, cx = (
+                m.group(1),
+                int(m.group(2)),
+                int(m.group(3)),
+                float(m.group(4)),
+            )
+            left, right = bounds[mi]
+            left_clear = (cx - NOTE_HALF) - left
+            right_clear = right - (cx + NOTE_HALF)
+            assert left_clear >= MIN_BAR_CLEAR - 0.5, (
+                f"systeem maat {mi} {voice}#{idx}: links {left_clear:.1f} "
+                f"(cx={cx}, streep={left})"
+            )
+            assert right_clear >= MIN_BAR_CLEAR - 0.5, (
+                f"systeem maat {mi} {voice}#{idx}: rechts {right_clear:.1f} "
+                f"(cx={cx}, streep={right})"
+            )
+            checked += 1
+    assert checked >= 40
+    # Specifieke regressie: overgebonden tenor-kwart in maat 1.
+    t7 = re.search(
+        r'class="note voice-T[^"]*"[^>]*data-index="7"'
+        r'[^>]*data-measure="1"[^>]*data-cx="([0-9.]+)"',
+        svg,
+    )
+    assert t7
+    body = re.split(r'<g class="system"', svg)[1]
+    bar1 = min(
+        float(x)
+        for x in re.findall(r'class="barline[^"]*"[^>]*x1="([0-9.]+)"', body)
+    )
+    assert float(t7.group(1)) + NOTE_HALF <= bar1 - MIN_BAR_CLEAR + 0.5
 
 
 def test_communievers_has_barline_after_looft_de_heer() -> None:
@@ -1408,32 +1496,42 @@ B: do   re&mi&fa ||
     assert any(x1 > lex for x1, _x2 in ext)
 
 
-def test_o13_elm_width_follows_syllable_short_is_half() -> None:
-    """O13: lange ELM volgt greep (1,25×–2,4× kop); korte = helft; EHM vast."""
-    head = _glyph_width("noteheadBlack")
-    assert _elm_x_width("__", "a") == pytest.approx(ELM_LONG_MIN)
-    wide = "Heiligheilig"
-    assert _elm_x_width("__", wide) == pytest.approx(
-        min(ELM_LONG_MAX, _text_width(wide))
-    )
-    assert _elm_x_width("__", None) == pytest.approx(DEFAULT_VSA_WIDTH)
-    assert _elm_x_width("__", None, cramped=True) == pytest.approx(ELM_LONG_MIN)
-    long_w = _elm_x_width("__", "Heer")
-    short_w = _elm_x_width("_", "Heer")
-    assert short_w == pytest.approx(long_w / 2.0)
-    assert short_w < ELM_LONG_MIN <= long_w or short_w < long_w
-    # Langste korte < kortste lange (constructie: max/2 = 1,2× < 1,25×).
-    assert ELM_LONG_MAX / 2.0 < ELM_LONG_MIN
+def test_o13_full_underscore_same_width_half_only_from_dot() -> None:
+    """O13: `_` en `__` volle streep (zelfde breedte); half alleen uit `.`.
 
+    Zie rendering.md §Rendering van ELMs: volle streep 1,25×–2,4× kop
+    (zonder greep 1,5×); geen halve streep ≥ kortste volle.
+    """
+    full_a = _elm_x_width("_", "a")
+    full_aa = _elm_x_width("__", "a")
+    assert full_a == pytest.approx(ELM_LONG_MIN)
+    assert full_aa == pytest.approx(full_a)
+    wide = "Heiligheilig"
+    full_wide = _elm_x_width("_", wide)
+    assert full_wide == pytest.approx(min(ELM_LONG_MAX, _text_width(wide)))
+    assert _elm_x_width("__", wide) == pytest.approx(full_wide)
+    assert _elm_x_width("_", None) == pytest.approx(DEFAULT_VSA_WIDTH)
+    assert _elm_x_width("__", None) == pytest.approx(DEFAULT_VSA_WIDTH)
+    assert _elm_x_width("_", None, cramped=True) == pytest.approx(ELM_LONG_MIN)
+    # `_.` heeft een volle streep → volle breedte; `-.` / `~.` alleen half.
+    assert _elm_x_width("_.", "Heer") == pytest.approx(_elm_x_width("_", "Heer"))
+    half_w = _elm_x_width("-.", "Heer")
+    assert half_w == pytest.approx(_elm_x_width("_", "Heer") / 2.0)
+    assert _elm_x_width("~.", "Heer") == pytest.approx(half_w)
+    # Geen halve ≥ kortste volle (max half = 1,2× < 1,25× min vol).
+    assert ELM_LONG_MAX / 2.0 < ELM_LONG_MIN
+    assert half_w < ELM_LONG_MIN
+
+    # Zelfde greepbreedte «Heer» → `_` en `__` moeten even breed schilderen.
     text = """\
 @do F4
 @mode major
 @sectie x
-L: a_ Heilig__ ||
-S: do   so ||
-A: do   so ||
-T: do   so ||
-B: do   so ||
+L: Heer_ Heer__ Heer_. Heer-. ||
+S: do    so     mi     fa ||
+A: do    so     mi     fa ||
+T: do    so     mi     fa ||
+B: do    so     mi     fa ||
 """
     svg = render_score_ir_svg(
         export_mvsa_to_score_ir(text, title="o13-elm"),
@@ -1448,37 +1546,40 @@ B: do   so ||
     assert ehm_spans
     assert max(ehm_spans) == pytest.approx(DEFAULT_VSA_WIDTH, abs=0.6)
 
-    by_elm: dict[str, list[float]] = {"_": [], "__": []}
-    for block in re.findall(
+    by_elm: dict[str, list[float]] = {}
+    for m in re.finditer(
         r'class="vsa-underline"[^>]*data-elm="([^"]+)"[^>]*>(.*?)</g>',
         svg,
         re.S,
     ):
-        elm, body = block[0], block[1]
-        spans = [
+        elm, body = m.group(1), m.group(2)
+        spans = sorted(
             abs(float(x2) - float(x1))
             for x1, x2 in re.findall(r'x1="([0-9.]+)"[^>]*x2="([0-9.]+)"', body)
-        ]
-        if not spans:
-            continue
-        key = "__" if elm.startswith("__") else "_"
-        by_elm[key].append(max(spans))
-    assert by_elm["_"] and by_elm["__"]
-    short = max(by_elm["_"])
-    long = max(by_elm["__"])
-    assert short < long
-    assert ELM_LONG_MIN - 0.6 <= long <= ELM_LONG_MAX + 0.6
-    assert short <= ELM_LONG_MAX / 2.0 + 0.6
-    # Naburige strepen: zichtbaar wit (SIGN_GAP) tussen randen.
-    under = list(
-        re.finditer(
-            r'class="vsa-underline"[^>]*data-elm="([^"]+)"[^>]*>(.*?)</g>',
-            svg,
-            re.S,
         )
-    )
+        if spans:
+            by_elm.setdefault(elm, []).extend(spans)
+    assert "_" in by_elm and "__" in by_elm
+    w_single = max(by_elm["_"])
+    w_double = max(by_elm["__"])
+    assert w_single == pytest.approx(w_double, abs=0.8)
+    assert ELM_LONG_MIN - 0.6 <= w_single <= ELM_LONG_MAX + 0.6
+    if "_." in by_elm:
+        dotted = sorted(by_elm["_."])
+        # Volle bovenstreep ≈ `_`; halve onderstreep ≈ helft.
+        assert dotted[-1] == pytest.approx(w_single, abs=0.8)
+        assert dotted[0] == pytest.approx(w_single / 2.0, abs=0.8)
+        assert dotted[0] < ELM_LONG_MIN
+    if "-." in by_elm:
+        assert max(by_elm["-."]) == pytest.approx(w_single / 2.0, abs=0.8)
+        assert max(by_elm["-."]) < ELM_LONG_MIN
+    # Naburige strepen: zichtbaar wit (SIGN_GAP) tussen randen.
     boxes: list[tuple[float, float]] = []
-    for m in under:
+    for m in re.finditer(
+        r'class="vsa-underline"[^>]*data-elm="([^"]+)"[^>]*>(.*?)</g>',
+        svg,
+        re.S,
+    ):
         xs = [
             (float(x1), float(x2))
             for x1, x2 in re.findall(r'x1="([0-9.]+)"[^>]*x2="([0-9.]+)"', m.group(2))
@@ -1595,6 +1696,68 @@ B: do la ||
     assert alto_tips and ehm_ys
     # Stok komt van boven (kleinere y) en moet vóór de EHM-strook stoppen.
     assert max(alto_tips) <= min(ehm_ys) - 1.0
+
+
+def test_o14_ehm_elm_clear_of_lyric_bbox_including_stack5() -> None:
+    """O14: hele EHM-stapel boven tekst-bbox; ELM eronder — ook bij /5 en \\5."""
+    assert HEMELUM.is_file()
+    docs = [
+        _doc(HEMELUM),
+        export_mvsa_to_score_ir(
+            """\
+@do F4
+@mode major
+@sectie x
+L: Heilig_ Heilig__ ||
+S: do       la ||
+A: do       la ||
+T: do       la ||
+B: do       la ||
+""",
+            title="o14-bbox-stack",
+        ),
+    ]
+    for doc in docs:
+        svg = render_score_ir_svg(doc, view="vsa-notes", system_width=None)
+        for body in re.split(
+            r'<g class="system" transform="translate\(0,[0-9.]+\)">', svg
+        )[1:]:
+            lyric_ys = [
+                float(y)
+                for y in re.findall(r'class="lyric"[^>]*y="([0-9.]+)"', body)
+            ]
+            if not lyric_ys:
+                continue
+            lyric_y = lyric_ys[0]
+            text_top = lyric_y - LYRIC_ASCENT
+            text_bot = lyric_y + LYRIC_DESCENT
+            ehm_ys: list[float] = []
+            for block in re.findall(r'class="vsa-mark"[^>]*>(.*?)</g>', body, re.S):
+                for y1, y2 in re.findall(
+                    r'y1="([0-9.]+)"[^>]*y2="([0-9.]+)"', block
+                ):
+                    ehm_ys.extend([float(y1), float(y2)])
+            elm_ys: list[float] = []
+            for block in re.findall(
+                r'class="vsa-underline"[^>]*>(.*?)</g>', body, re.S
+            ):
+                for y1, y2 in re.findall(
+                    r'y1="([0-9.]+)"[^>]*y2="([0-9.]+)"', block
+                ):
+                    elm_ys.extend([float(y1), float(y2)])
+            if ehm_ys:
+                # Grotere y = lager op de pagina; EHM-onderkant < tekst-bovenkant.
+                assert max(ehm_ys) <= text_top - 0.5, (
+                    max(ehm_ys),
+                    text_top,
+                    lyric_y,
+                )
+            if elm_ys:
+                assert min(elm_ys) >= text_bot + 0.5, (
+                    min(elm_ys),
+                    text_bot,
+                    lyric_y,
+                )
 
 
 def test_cli_rejects_a_different_lyric_font(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:

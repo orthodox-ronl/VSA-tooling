@@ -279,11 +279,11 @@ Regels voor de strepen, in de twee beelden die ze tonen:
   schilder zet `glyph_width_cap` op `vsa_width`, anders blijft de kale-VSA-
   lettercap (~`unit×1,35`) A en D even kort. **Nu:** EHM en ELM delen
   default **`vsa_width` = 1,5× zwarte nootkop** (`DEFAULT_VSA_WIDTH`,
-  **O15**) voor **EHM**. **O13:** alleen **ELM** variabel — lange streep
-  (`__`) volgt de lettergreepbreedte (klem 1,25×–2,4× kop; melisma 1,5×,
-  bij krapte tot 1,25×); korte (`_`) = helft van de lange in dezelfde
-  situatie; wit tussen naburige strepen (`SIGN_GAP`). Gestapelde `__`
-  houdt vaste stack-gap. De kale `.vsa`-SVG blijft ongewijzigd.
+  **O15**) voor **EHM**. **O13:** alleen **ELM** variabel — `_` en `__`
+  zijn volle strepen met dezelfde breedte (lettergreep, klem 1,25×–2,4×;
+  melisma 1,5×, bij krapte tot 1,25×); half alleen uit `.` (`_.` /
+  `-.` / `~.`); wit tussen naburige strepen (`SIGN_GAP`). Gestapelde
+  `__` houdt vaste stack-gap. De kale `.vsa`-SVG blijft ongewijzigd.
 - Bij «VSA met noten» blijven melismabogen van alt en tenor weg (alleen
   sopraan en bas), zodat de strepen leesbaar blijven.
 - Same-pitch hold (S13/M5a): in Score-IR als `tieStart`/`tieStop`; de
@@ -362,7 +362,7 @@ stappen (naleving achteraf waar nog een gat staat). Zie
 | Slurs stokzijde (stap 7)                         | O18        | formats/eigen-partituur-svg; mvsa-svg; contract-index                                                        | `test_o18_slur_at_stem_tip_or_head_mid_ties_unchanged`                                                                                           | ok                                          |
 | Lyrics: koppelteken vs verlengstreep (stap 8)    | O19        | formats/eigen-partituur-svg; mvsa-svg; L3/K4                                                                 | `test_o19_extender_only_after_word_final_syllable`                                                                                               | ok                                          |
 | Vrije VSA-strook + gestapelde EHM (stap 9)       | O14        | formats/eigen-partituur-svg; mvsa-svg; contract-index                                                        | `test_o14_ehm_stack_gap_at_least_two_stroke_widths`; `test_o14_strip_height_equal_across_systems`; `test_o14_low_alto_stem_clears_max_ehm_stack` | ok                                          |
-| Variabele ELM-breedte (stap 10)                  | O13        | formats/eigen-partituur-svg; mvsa-svg; contract-index                                                        | `test_o13_elm_width_follows_syllable_short_is_half`                                                                                              | ok                                          |
+| Variabele ELM-breedte (stap 10)                  | O13        | formats/eigen-partituur-svg; mvsa-svg; contract-index                                                        | `test_o13_full_underscore_same_width_half_only_from_dot`                                                                                         | ok                                          |
 | Eigen format-contractpagina (ná laatste stap)    | O1–O19     | [formats/eigen-partituur-svg.md](../formats/eigen-partituur-svg.md)                                          | n.v.t.                                                                                                                                           | ok                                          |
 
 ---

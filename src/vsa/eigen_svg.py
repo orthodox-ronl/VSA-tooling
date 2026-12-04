@@ -42,6 +42,9 @@ LYRIC_TO_SPATIUM = 2.60
 LYRIC_PT = LYRIC_TO_SPATIUM * SP / _PT
 CUE_PT = LYRIC_PT * (12.0 / 13.0)
 LYRIC_FONT = LYRIC_PT * _PT
+# O14: tekst-bbox t.o.v. baseline (Source Sans 3, bij benadering).
+LYRIC_ASCENT = 0.80 * LYRIC_FONT
+LYRIC_DESCENT = 0.28 * LYRIC_FONT
 # Gat tussen lettergrepen schaalt met de lettergrootte (voorkomt overlap).
 LYRIC_GAP = 10.0 * (LYRIC_PT / 13.0) * 1.25
 MEASURE_GLUE = 4.0
@@ -117,10 +120,12 @@ def _font_attrs(pt: float) -> str:
 
 
 def _sync_lyric_metrics() -> None:
-    """Houd LYRIC_FONT en LYRIC_GAP gelijk met LYRIC_PT (na CLI-override)."""
-    global LYRIC_FONT, LYRIC_GAP
+    """Houd LYRIC_FONT/GAP/ascent gelijk met LYRIC_PT (na CLI-override)."""
+    global LYRIC_FONT, LYRIC_GAP, LYRIC_ASCENT, LYRIC_DESCENT
     LYRIC_FONT = LYRIC_PT * _PT
     LYRIC_GAP = 10.0 * (LYRIC_PT / 13.0) * 1.25
+    LYRIC_ASCENT = 0.80 * LYRIC_FONT
+    LYRIC_DESCENT = 0.28 * LYRIC_FONT
 
 _NAV_LABEL = {
     "segno": "Segno",
@@ -181,32 +186,41 @@ def _glyph_width(name: str) -> float:
 
 
 # EHM-breedte (x-projectie): 1,5× zwarte nootkop — niet een magisch getal (O15).
-# O13: lange ELM volgt lettergreep, geklemd tussen 1,25× en 2,4×; korte = helft.
+# O13: volle ELM (`_` / `__` / volle deel van `_.`) volgt lettergreep,
+# geklemd 1,25×–2,4×; zonder greep 1,5×. Halve streep alleen uit `.`
+# (`-.` / `~.` / tweede streep in `_.`) = helft van die volle breedte.
 _NOTEHEAD_BLACK_W = _glyph_width("noteheadBlack")
 DEFAULT_VSA_WIDTH = 1.5 * _NOTEHEAD_BLACK_W
 ELM_LONG_MIN = 1.25 * _NOTEHEAD_BLACK_W
 ELM_LONG_MAX = 2.4 * _NOTEHEAD_BLACK_W
 
 
-def _elm_is_long(elm: str) -> bool:
-    """Lange lengtestreep: ``__`` (gestapeld of als geheel)."""
-    return elm.startswith("__") or (set(elm) <= {"_"} and len(elm) >= 2)
+def _elm_is_half_only(elm: str) -> bool:
+    """Alleen een halve lengtestreep: ``-.`` / ``~.`` (rendering.md ELMs)."""
+    return elm in {"-.", "~."}
+
+
+def _elm_is_full(elm: str) -> bool:
+    """Volle lengtestreep (één of gestapeld): ``_``, ``__``, ``_.``, …"""
+    if _elm_is_half_only(elm):
+        return False
+    return bool(elm) and ("_" in elm or elm.startswith("_"))
 
 
 def _elm_long_width(lyric: str | None, *, cramped: bool = False) -> float:
-    """O13: x-breedte van een lange ELM (vóór helft voor korte)."""
+    """O13: x-breedte van een *volle* ELM-streep."""
     if not lyric:
         return ELM_LONG_MIN if cramped else DEFAULT_VSA_WIDTH
     return max(ELM_LONG_MIN, min(ELM_LONG_MAX, _text_width(lyric)))
 
 
 def _elm_x_width(elm: str, lyric: str | None, *, cramped: bool = False) -> float:
-    """O13: x-breedte van één ELM; korte = helft van de lange in dezelfde situatie."""
-    long_w = _elm_long_width(lyric, cramped=cramped)
-    if _elm_is_long(elm):
-        return long_w
-    if _shows_length(elm):
-        return long_w / 2.0
+    """O13: layout-breedte; `_`/`__`/`_.` vol, `-.`/`~.` half (zelfde situatie)."""
+    full_w = _elm_long_width(lyric, cramped=cramped)
+    if _elm_is_half_only(elm):
+        return full_w / 2.0
+    if _elm_is_full(elm) or _shows_length(elm):
+        return full_w
     return DEFAULT_VSA_WIDTH
 
 
@@ -315,16 +329,27 @@ class _VsaStripLayout:
     upper_stroke: float
     lower_stack_gap: float
     lower_stroke: float
+    text_ascent: float = LYRIC_ASCENT
+    text_descent: float = LYRIC_DESCENT
 
     @property
     def above_lyric_clear(self) -> float:
-        """Ruimte lyric-baseline → muziek (EHM-strook + pads)."""
-        return self.pad + self.ehm_height + self.pad
+        """Ruimte lyric-baseline → muziek (tekstbovenkant + EHM-strook + pads)."""
+        return self.text_ascent + self.pad + self.ehm_height + self.pad
 
     @property
     def below_lyric_clear(self) -> float:
-        """Ruimte lyric-baseline → basmuziek (ELM-strook + pads)."""
-        return self.pad + self.elm_height + self.pad
+        """Ruimte lyric-baseline → basmuziek (tekstonderkant + ELM-strook + pads)."""
+        return self.text_descent + self.pad + self.elm_height + self.pad
+
+    def ehm_anchor_y(self, lyric_y: float) -> float:
+        """Y van de onderste EHM-streep (dichtst bij de tekst)."""
+        # Onderkant stapel = lyric_y − ascent − pad; anker = centrum van die streep.
+        return lyric_y - self.text_ascent - self.pad - self.half_height
+
+    def elm_anchor_y(self, lyric_y: float) -> float:
+        """Y van de bovenste ELM-streep (dichtst bij de tekst)."""
+        return lyric_y + self.text_descent + self.pad + self.lower_stroke / 2.0
 
 
 def _vsa_strip_layout(
@@ -1342,42 +1367,54 @@ def _repack_measure_columns(
             + side_fixed
         )
 
-    def _place_equal(width: float) -> dict[float, float]:
-        return _finalize(
-            _space_note_columns_e6(
-                packed,
-                left=origin,
-                right=width,
-                voices=voices,
-                lyrics=lyrics,
-                visible=visible,
-                vsa_width=vsa_width,
-                fixed_left_clear=pin,
+    def _fits_bar(placed: dict[float, float], width: float) -> bool:
+        """O3: rechter inkt + O6-vloer blijft links van de maatstreep."""
+        return (
+            _content_right(
+                voices, lyrics, placed, visible=visible, vsa_width=vsa_width
             )
+            + MIN_BAR_CLEAR
+            <= width + 0.5
         )
 
-    def _place_spread(width: float) -> dict[float, float]:
-        return _finalize(
-            _spread_columns_min_plus_equal(
-                packed,
-                origin=origin,
-                right_bar=width,
-                voices=voices,
-                lyrics=lyrics,
-                visible=visible,
-                vsa_width=vsa_width,
-                fixed_left_clear=pin,
-            )
+    def _equal_raw(width: float) -> dict[float, float]:
+        return _space_note_columns_e6(
+            packed,
+            left=origin,
+            right=width,
+            voices=voices,
+            lyrics=lyrics,
+            visible=visible,
+            vsa_width=vsa_width,
+            fixed_left_clear=pin,
+        )
+
+    def _spread_raw(width: float) -> dict[float, float]:
+        return _spread_columns_min_plus_equal(
+            packed,
+            origin=origin,
+            right_bar=width,
+            voices=voices,
+            lyrics=lyrics,
+            visible=visible,
+            vsa_width=vsa_width,
+            fixed_left_clear=pin,
         )
 
     width = right_bar if not allow_widen else max(right_bar, _width_for(packed))
-    equal = _place_equal(width)
+    # Ruwe gelijke plaatsing vs. finalize: als O12/O10 de kolommen verschuift,
+    # of (bij O4 zonder verbreden) de inkt over de streep gaat → spread (O12).
+    equal_raw = _equal_raw(width)
+    equal = _finalize(equal_raw)
     need_w = _width_for(equal)
     if allow_widen and need_w > width + 0.5:
         width = need_w
-        equal = _place_equal(width)
-    equal_clear = _finalize(equal)
-    if all(abs(equal_clear[t] - equal[t]) <= 0.75 for t in equal):
+        equal_raw = _equal_raw(width)
+        equal = _finalize(equal_raw)
+    equal_stable = all(
+        abs(equal[t] - equal_raw[t]) <= 0.75 for t in equal_raw
+    )
+    if equal_stable and (allow_widen or _fits_bar(equal, width)):
         if allow_widen:
             left_clear = (
                 pin
@@ -1404,11 +1441,13 @@ def _repack_measure_columns(
             )
         return equal, width
 
-    spread = _place_spread(width)
+    spread_raw = _spread_raw(width)
+    spread = _finalize(spread_raw)
     need_w = _width_for(spread)
     if allow_widen and need_w > width + 0.5:
         width = need_w
-        spread = _place_spread(width)
+        spread_raw = _spread_raw(width)
+        spread = _finalize(spread_raw)
     if allow_widen:
         left_clear = (
             pin
@@ -1433,6 +1472,27 @@ def _repack_measure_columns(
             )
             + left_clear,
         )
+    elif not _fits_bar(spread, width):
+        # Laatste redmiddel O3: pack vanaf linkervloer; rechterkolom klem binnen
+        # de streep (O4 mag de maat niet verbreden).
+        starts = sorted(spread.keys())
+        if starts:
+            Rn = _column_right_hang(
+                voices, lyrics, starts[-1], vsa_width=vsa_width
+            )
+            max_cx = width - MIN_BAR_CLEAR - Rn
+            if spread[starts[-1]] > max_cx + 0.5:
+                overflow = spread[starts[-1]] - max_cx
+                first_cx = spread[starts[0]]
+                span = spread[starts[-1]] - first_cx
+                if span > 1.0 and len(starts) > 1:
+                    scale = max(0.0, (span - overflow) / span)
+                    spread = {
+                        t: first_cx + (spread[t] - first_cx) * scale
+                        for t in starts
+                    }
+                else:
+                    spread = {t: min(spread[t], max_cx) for t in starts}
     return spread, width
 
 
@@ -3266,8 +3326,9 @@ def _draw_melodie_vsa(
     ehm_width = vsa_width
     em = LYRIC_PT * _PT * vsa_em_mul
     if vsa_strip is not None:
-        ehm_y = lyric_y - vsa_strip.pad
-        elm_y = lyric_y + vsa_strip.pad
+        # O14: hele EHM-stapel boven de tekst-bbox; ELM eronder.
+        ehm_y = vsa_strip.ehm_anchor_y(lyric_y)
+        elm_y = vsa_strip.elm_anchor_y(lyric_y)
     else:
         ehm_y = lyric_y - em
         elm_y = lyric_y + em * 0.25
@@ -3314,7 +3375,11 @@ def _draw_melodie_vsa(
             for idx, elm, lyric in ((i, elm0, lyric0), (i + 1, elm1, lyric1)):
                 if lyric is not None or need <= 1e-6:
                     continue
-                floor = ELM_LONG_MIN if _elm_is_long(elm) else ELM_LONG_MIN / 2.0
+                floor = (
+                    ELM_LONG_MIN / 2.0
+                    if _elm_is_half_only(elm)
+                    else ELM_LONG_MIN
+                )
                 shrink = min(need, widths[idx] - floor)
                 if shrink > 1e-6:
                     widths[idx] -= shrink
