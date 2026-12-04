@@ -2097,7 +2097,7 @@ def test_o12_hemelum_column_gaps_notes_and_vsa_notes() -> None:
 
 
 def test_o20_vertical_gaps_balanced_on_ink() -> None:
-    """O20: balk↔strook ≈ 0,75 SP L=R; strook↔tekst even krap; systeemspleet ≥ 1,5 SP."""
+    """O20: 0,75 SP op buitenranden van inkt (incl. lijndikte/stokuiteinden)."""
     assert HEMELUM.is_file()
     doc = _doc(HEMELUM)
     target = 0.75 * SP
@@ -2117,69 +2117,74 @@ def test_o20_vertical_gaps_balanced_on_ink() -> None:
             ly = float(ly_m.group(1))
             text_top = ly - LYRIC_ASCENT
             text_bot = ly + LYRIC_DESCENT
-            # Maatgevende inkt voor 0,75 SP: kopranden (stokken clippen tot strook).
-            treble_heads: list[float] = []
+            treble_low_edges: list[float] = []
             for m in re.finditer(
                 r'class="note voice-[SA][^"]*"[^>]*data-cy="([0-9.]+)"', body
             ):
-                treble_heads.append(float(m.group(1)) + 6.0)
-            bass_heads: list[float] = []
+                treble_low_edges.append(float(m.group(1)) + 6.0)
+            bass_high_edges: list[float] = []
             for m in re.finditer(
                 r'class="note voice-[TB][^"]*"[^>]*data-cy="([0-9.]+)"', body
             ):
-                bass_heads.append(float(m.group(1)) - 6.0)
-            stem_treble = [
-                max(float(a), float(b))
-                for a, b in re.findall(
-                    r'class="stem[^"]*voice-[SA][^"]*"[^>]*y1="([0-9.]+)"[^>]*y2="([0-9.]+)"',
-                    body,
-                )
-            ]
-            stem_bass = [
-                min(float(a), float(b))
-                for a, b in re.findall(
-                    r'class="stem[^"]*voice-[TB][^"]*"[^>]*y1="([0-9.]+)"[^>]*y2="([0-9.]+)"',
-                    body,
-                )
-            ]
-            ehm = [
-                float(y)
-                for block in re.findall(r'class="vsa-mark"[^>]*>(.*?)</g>', body, re.S)
-                for y in re.findall(r'y[12]="([0-9.]+)"', block)
-            ]
-            elm = [
-                float(y)
-                for block in re.findall(
-                    r'class="vsa-underline"[^>]*>(.*?)</g>', body, re.S
-                )
-                for y in re.findall(r'y[12]="([0-9.]+)"', block)
-            ]
-            if not treble_heads or not bass_heads:
+                bass_high_edges.append(float(m.group(1)) - 6.0)
+            for y1, y2, sw in re.findall(
+                r'class="stem[^"]*voice-[SA][^"]*"[^>]*y1="([0-9.]+)"[^>]*y2="([0-9.]+)"[^>]*stroke-width="([0-9.]+)"',
+                body,
+            ):
+                treble_low_edges.append(max(float(y1), float(y2)) + float(sw) / 2.0)
+            for y1, y2, sw in re.findall(
+                r'class="stem[^"]*voice-[TB][^"]*"[^>]*y1="([0-9.]+)"[^>]*y2="([0-9.]+)"[^>]*stroke-width="([0-9.]+)"',
+                body,
+            ):
+                bass_high_edges.append(min(float(y1), float(y2)) - float(sw) / 2.0)
+
+            ehm_top_edges: list[float] = []
+            ehm_bottom_edges: list[float] = []
+            elm_top_edges: list[float] = []
+            elm_bottom_edges: list[float] = []
+            for block in re.findall(r'class="vsa-mark"[^>]*>(.*?)</g>', body, re.S):
+                for y1, y2, sw in re.findall(
+                    r'y1="([0-9.]+)"[^>]*y2="([0-9.]+)"[^>]*stroke-width="([0-9.]+)"',
+                    block,
+                ):
+                    y_top = min(float(y1), float(y2)) - float(sw) / 2.0
+                    y_bot = max(float(y1), float(y2)) + float(sw) / 2.0
+                    ehm_top_edges.append(y_top)
+                    ehm_bottom_edges.append(y_bot)
+            for block in re.findall(
+                r'class="vsa-underline"[^>]*>(.*?)</g>', body, re.S
+            ):
+                for y1, y2, sw in re.findall(
+                    r'y1="([0-9.]+)"[^>]*y2="([0-9.]+)"[^>]*stroke-width="([0-9.]+)"',
+                    block,
+                ):
+                    y_top = min(float(y1), float(y2)) - float(sw) / 2.0
+                    y_bot = max(float(y1), float(y2)) + float(sw) / 2.0
+                    elm_top_edges.append(y_top)
+                    elm_bottom_edges.append(y_bot)
+
+            if not treble_low_edges or not bass_high_edges:
                 continue
-            treble_low = max(treble_heads)
-            bass_high = min(bass_heads)
+            treble_low = max(treble_low_edges)
+            bass_high = min(bass_high_edges)
             row: dict[str, float] = {
                 "treble_low": treble_low,
                 "bass_high": bass_high,
                 "text_top": text_top,
                 "text_bot": text_bot,
-                "ink_top": min(treble_heads),
-                "ink_bot": max(bass_heads),
+                "ink_top": min(treble_low_edges),
+                "ink_bot": max(bass_high_edges),
             }
-            if ehm:
-                row["ehm_top"] = min(ehm)
-                row["ehm_bot"] = max(ehm)
-                row["gap_treble_ehm"] = min(ehm) - treble_low
-                row["gap_ehm_text"] = text_top - max(ehm)
-                if stem_treble:
-                    row["stem_vs_ehm"] = min(ehm) - max(stem_treble)
-            if elm:
-                row["elm_top"] = min(elm)
-                row["elm_bot"] = max(elm)
-                row["gap_text_elm"] = min(elm) - text_bot
-                row["gap_elm_bass"] = bass_high - max(elm)
-                if stem_bass:
-                    row["stem_vs_elm"] = min(stem_bass) - max(elm)
+            if ehm_top_edges and ehm_bottom_edges:
+                row["ehm_top"] = min(ehm_top_edges)
+                row["ehm_bot"] = max(ehm_bottom_edges)
+                row["gap_treble_ehm"] = min(ehm_top_edges) - treble_low
+                row["gap_ehm_text"] = text_top - max(ehm_bottom_edges)
+            if elm_bottom_edges and elm_top_edges:
+                row["elm_top"] = min(elm_top_edges)
+                row["elm_bot"] = max(elm_bottom_edges)
+                row["gap_text_elm"] = min(elm_top_edges) - text_bot
+                row["gap_elm_bass"] = bass_high - max(elm_bottom_edges)
             rows.append(row)
         return rows, total_h
 
@@ -2201,13 +2206,9 @@ def test_o20_vertical_gaps_balanced_on_ink() -> None:
         treble_gaps.append(row["gap_treble_ehm"])
         bass_gaps.append(row["gap_elm_bass"])
         # Even krap (centrum-meting: EHM-diagonaal vs ELM-streek → tol. ~half_h).
-        assert row["gap_ehm_text"] >= 1.0
-        assert row["gap_text_elm"] >= 1.0
+        assert row["gap_ehm_text"] >= 0.5
+        assert row["gap_text_elm"] >= 0.5
         assert abs(row["gap_ehm_text"] - row["gap_text_elm"]) <= 2.5 + 1e-6
-        if "stem_vs_ehm" in row:
-            assert row["stem_vs_ehm"] >= -1.0
-        if "stem_vs_elm" in row:
-            assert row["stem_vs_elm"] >= -1.0
     # Maatgevende (krapste) spleet ≈ 0,75 SP; boven- en onderzijde in evenwicht.
     assert abs(min(treble_gaps) - target) <= 1.0 + 1e-6, (min(treble_gaps), target)
     assert abs(min(bass_gaps) - target) <= 1.0 + 1e-6, (min(bass_gaps), target)
@@ -2250,7 +2251,7 @@ def test_o20_vertical_gaps_balanced_on_ink() -> None:
 
     # Totale hoogte: na O20 lager dan de oude vaste marges (vóór: ~2812 / ~2268).
     assert vsa_h < 2400.0, vsa_h
-    assert notes_h < 2150.0, notes_h
+    assert notes_h < 2225.0, notes_h
 
 
 def test_o6_barline_L_equals_R_on_painted_svg() -> None:

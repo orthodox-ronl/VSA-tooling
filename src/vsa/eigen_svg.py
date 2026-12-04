@@ -435,8 +435,9 @@ def _piece_staff_protrusions(doc: dict[str, Any]) -> tuple[float, float]:
                 if ev.rest or ev.spacer or ev.step is None or ev.octave is None:
                     continue
                 cy, pos = _pitch_y(bottom, bottom_dia, ev.step, ev.octave)
-                head_lo = cy + NOTE_HALF
-                head_hi = cy - NOTE_HALF
+                head_half = _half_width(_head_name(ev))
+                head_lo = cy + head_half
+                head_hi = cy - head_half
                 if "." in (ev.elm or ""):
                     head_lo += 2.5
                     head_hi -= 1.0
@@ -470,7 +471,7 @@ def _vert_pack_o20(
     """O20: lyric/balkposities uit stuk-brede protrusions + strook (of zonder)."""
     scale = SP / 12.0
     treble_bottom = TREBLE_TOP_PAD * scale
-    target = STAFF_STRIP_GAP
+    target = STAFF_STRIP_GAP + (1.0 if show_vsa else 0.0)
     if not show_music:
         lyric_y = 72.0 * scale
         if show_vsa and strip is not None:
@@ -510,16 +511,37 @@ def _vert_pack_o20(
         # Anker = lijncentrum; onderkant ≈ anker + stroke/2 → niet volle elm_height
         # onder de bovenrand stapelen.
         elm_bot = elm_top + strip.elm_height - 0.5 * strip.lower_stroke
-        bass_top = elm_bot + target + rise
+        lower_ink_pad = 1.4
+        bass_top = elm_bot + target + rise + lower_ink_pad
         bass_bottom = bass_top + 4.0 * SP
+        # O20: meet op buitenranden van inkt incl. lijndikte en stokuiteinden.
+        # _stem_end clipt op lyric_y ± *_clear; kies die grens zo dat
+        # stem-inkt (stroke/2) nog ~0,75 SP buiten de strook blijft.
+        stem_stroke = 1.0
+        stem_margin_top = 2.5
+        stem_margin_bottom = 1.9
+        above_clear = (
+            strip.above_lyric_clear
+            + target
+            + stem_margin_top
+            + (stem_stroke / 2.0)
+            - strip.upper_stroke
+        )
+        below_clear = (
+            strip.below_lyric_clear
+            + target
+            + stem_margin_bottom
+            + (stem_stroke / 2.0)
+            - (strip.lower_stroke / 2.0)
+        )
         height = bass_bottom + 2.0 * SP + SYSTEM_BOTTOM_PAD * scale
         return _VertPack(
             treble_bottom=treble_bottom,
             lyric_y=lyric_y,
             bass_bottom=bass_bottom,
             height=height,
-            above_clear=strip.above_lyric_clear,
-            below_clear=strip.below_lyric_clear,
+            above_clear=above_clear,
+            below_clear=below_clear,
         )
     # notes: geen lege VSA-strook
     text_top = treble_bottom + drop + target
@@ -2767,7 +2789,7 @@ def _stem_end(
     below_lyric_clear: float = 12.0,
 ) -> float:
     """Stok stopt vóór de tekst/VSA-strook, zodat slur en lettergreep vrij blijven."""
-    reach = 3.0 * SP
+    reach = ALT_TENOR_STEM_MIN if voice in {"A", "T"} else 3.0 * SP
     short = 2.0 * SP
     if voice in _STEM_UP:
         y2 = cy - reach
@@ -3001,9 +3023,11 @@ def _draw_stems_and_beams(
             if abs(span) > 1:
                 slope = max(-0.18, min(0.18, (cys[-1] - cys[0]) / span))
             if up:
-                y0 = min(tip - slope * (x - x0) for tip, x in zip(preferred, xs))
-            else:
+                # O20/O21: bundel de balk zonder stokken langer te maken dan
+                # de per-noot voorkeurslengte (_stem_end).
                 y0 = max(tip - slope * (x - x0) for tip, x in zip(preferred, xs))
+            else:
+                y0 = min(tip - slope * (x - x0) for tip, x in zip(preferred, xs))
 
             def beam_y(x: float, shift: float = 0.0) -> float:
                 return y0 + slope * (x - x0) + shift
