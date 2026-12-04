@@ -746,9 +746,65 @@ def test_e10_lyric_glyphs_do_not_overlap_after_e6() -> None:
         assert gap + 1e-6 >= LYRIC_GAP * 0.85, (left_t, right_t, gap)
 
 
-def test_default_vsa_width_is_two_noteheads() -> None:
-    """Default EHM/ELM-breedte = 2× zwarte nootkop (geen magisch getal)."""
-    assert DEFAULT_VSA_WIDTH == pytest.approx(2.0 * _glyph_width("noteheadBlack"))
+def test_default_vsa_width_is_one_and_half_noteheads() -> None:
+    """Default EHM/ELM-breedte = 1,5× zwarte nootkop (geen magisch getal)."""
+    assert DEFAULT_VSA_WIDTH == pytest.approx(1.5 * _glyph_width("noteheadBlack"))
+
+
+def test_default_vsa_width_measured_on_ehm_and_elm() -> None:
+    """Default ``vsa_width``: gemeten EHM/ELM-x-span ≈ 1,5× kop; `_`/`__` gelijk."""
+    from vsa.svg_glyphs import SVGGlyphRenderer
+
+    head = _glyph_width("noteheadBlack")
+    expect = 1.5 * head
+    assert DEFAULT_VSA_WIDTH == pytest.approx(expect)
+
+    doc = _doc(TOON2)
+    svg = render_score_ir_svg(doc, view="vsa-notes", system_width=None)
+
+    def _spans(block_class: str) -> list[float]:
+        spans: list[float] = []
+        for block in re.findall(
+            rf'class="{block_class}"[^>]*>(.*?)</g>', svg, re.S
+        ):
+            for x1, x2 in re.findall(r'x1="([0-9.]+)"[^>]*x2="([0-9.]+)"', block):
+                spans.append(abs(float(x2) - float(x1)))
+        return spans
+
+    ehm = _spans("vsa-mark")
+    elm = _spans("vsa-underline")
+    assert ehm, "verwacht minstens één EHM"
+    assert elm, "verwacht minstens één ELM"
+    assert max(ehm) == pytest.approx(expect, abs=0.6)
+    assert max(elm) == pytest.approx(expect, abs=0.6)
+
+    # Korte en lange ELM: zelfde x-lengte; gestapelde `__` houdt stack-gap.
+    unit = max(6.0, LYRIC_PT * 0.40)
+    g = SVGGlyphRenderer(
+        unit=unit,
+        upper_width_factor=1.0,
+        lower_width_factor=1.0,
+        glyph_width_cap=DEFAULT_VSA_WIDTH,
+        lower_stack_gap_factor=0.62,
+    )
+    short = g.render_length_modifier(["_"], 0.0, 100.0, DEFAULT_VSA_WIDTH)
+    long = g.render_length_modifier(["__"], 0.0, 100.0, DEFAULT_VSA_WIDTH)
+
+    def _line_span(parts: list[str]) -> list[tuple[float, float]]:
+        out: list[tuple[float, float]] = []
+        for p in parts:
+            m = re.search(r'x1="([0-9.]+)"[^>]*y1="([0-9.]+)"[^>]*x2="([0-9.]+)"', p)
+            if m:
+                out.append((abs(float(m.group(3)) - float(m.group(1))), float(m.group(2))))
+        return out
+
+    short_rows, long_rows = _line_span(short), _line_span(long)
+    assert len(short_rows) == 1 and len(long_rows) == 2
+    assert short_rows[0][0] == pytest.approx(long_rows[0][0])
+    assert short_rows[0][0] == pytest.approx(expect, abs=0.05)
+    assert long_rows[1][1] - long_rows[0][1] == pytest.approx(
+        g.lower_stack_gap, abs=0.05
+    )
 
 
 def test_k2_music_glyphs_are_leland() -> None:

@@ -67,8 +67,10 @@ lettergreep-glyphs houden `LYRIC_GAP` tussen randen ook ná die verdeling
 `--system-width` (default 1200) of `@nieuw-systeem` (E8) —
 [eigen-partituur-svg §4.3](../plans/eigen-partituur-svg.md).
 EHM/ELM volgen de melodiestem (`meta.melodie`, default `S`; §4.2);
-breedte default = **2×** zwarte nootkop (geen vaste pt-waarde); ruimte
+breedte default = **1,5×** zwarte nootkop (geen vaste pt-waarde); korte
+en lange ELM houden hun onderlinge verhouding; ruimte
 boven/onder de zangtekst groeit mee zodat strepen niet overlappen.
+(Kale `.vsa`-SVG ongewijzigd.)
 Systeembegin (S18/S10): rechte **haak** (Leland `bracketTop`/`bracketBottom`,
 geen accolade-brace), beginmaatstreep 0,18 sp over beide balken, maatnummer
 in Edwin Italic links op die streep (baseline `yTop - 1,90 sp`).

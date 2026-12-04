@@ -270,7 +270,10 @@ Regels voor de strepen, in de twee beelden die ze tonen:
 - Breedte van EHM/ELM = lengte op de **x-as** (niet de lijndikte). De eigen
   schilder zet `glyph_width_cap` op `vsa_width`, anders blijft de kale-VSA-
   lettercap (~`unit×1,35`) A en D even kort. Default **`vsa_width` =
-  2× zwarte nootkop** (`DEFAULT_VSA_WIDTH`, geen magisch getal).
+  1,5× zwarte nootkop** (`DEFAULT_VSA_WIDTH`, geen magisch getal). Korte
+  en lange ELM (`_` / `__`) schalen mee op die breedte; hun onderlinge
+  verhouding (zelfde x-lengte, gestapelde `__` met vaste stack-gap) blijft.
+  De kale `.vsa`-SVG blijft ongewijzigd.
 - Bij «VSA met noten» blijven melismabogen van alt en tenor weg (alleen
   sopraan en bas), zodat de strepen leesbaar blijven.
 - Same-pitch hold (S13/M5a): in Score-IR als `tieStart`/`tieStop`; de

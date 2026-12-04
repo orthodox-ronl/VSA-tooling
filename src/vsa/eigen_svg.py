@@ -176,8 +176,8 @@ def _glyph_width(name: str) -> float:
     return (x1 - x0) * GLYPH_SCALE
 
 
-# EHM/ELM-breedte (x-projectie): 2× zwarte nootkop — niet een magisch getal.
-DEFAULT_VSA_WIDTH = 2.0 * _glyph_width("noteheadBlack")
+# EHM/ELM-breedte (x-projectie): 1,5× zwarte nootkop — niet een magisch getal.
+DEFAULT_VSA_WIDTH = 1.5 * _glyph_width("noteheadBlack")
 
 
 def _clef_right(left: float) -> float:
