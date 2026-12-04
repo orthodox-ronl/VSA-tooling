@@ -72,15 +72,17 @@ binnen elk segment tot `@nieuw-systeem` dichtheidsbalans (**O16**: min.
 voortekening→eerste noot (rekt niet mee bij surplus); **O18**: slurs op
 stokuiteinde (+ wit) of midden kop, ties ongemoeid; **O19**: binnen een
 woord bij melisma alleen koppelteken(s), verlengstreep alleen ná de
-laatste lettergreep van het woord —
+laatste lettergreep van het woord; **O14**: vrije EHM/ELM-strook
+(stuk-brede hoogte, gelijk per systeem; gestapelde EHM wit ≥ 2× dikte) —
 
 
 
 [eigen-partituur-svg §4.3](../plans/eigen-partituur-svg.md).
 EHM/ELM volgen de melodiestem (`meta.melodie`, default `S`; §4.2);
 breedte default = **1,5×** zwarte nootkop (**O15**, geen vaste pt-waarde);
-korte en lange ELM houden hun onderlinge verhouding; ruimte
-boven/onder de zangtekst groeit mee zodat strepen niet overlappen.
+korte en lange ELM houden hun onderlinge verhouding; **O14** reserveert
+boven/onder de zangtekst een vrije strook (hoogste stapel in het stuk,
+gelijk in elk systeem; stokken/koppen/bogen raken `/5`/`\\5` niet).
 (Kale `.vsa`-SVG ongewijzigd.)
 Systeembegin (S18/S10): rechte **haak** (Leland `bracketTop`/`bracketBottom`,
 geen accolade-brace), beginmaatstreep 0,18 sp over beide balken, maatnummer

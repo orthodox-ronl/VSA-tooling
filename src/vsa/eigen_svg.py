@@ -243,14 +243,96 @@ def _ehm_glyph(token: str) -> str:
     if body in {"-", "~"}:
         base = "-" if body == "-" else "~"
     elif body.startswith("/"):
-        n = int(body[1:]) if len(body) > 1 else 1
-        base = "/" * n
+        if len(body) > 1 and body[1:].isdigit():
+            n = int(body[1:])
+            # O14: 1–5 als stapel; groter → één streep + cijfer (svg_glyphs).
+            base = "/" * n if n <= 5 else body
+        else:
+            base = body
     elif body.startswith("\\"):
-        n = int(body[1:]) if len(body) > 1 else 1
-        base = "\\" * n
+        if len(body) > 1 and body[1:].isdigit():
+            n = int(body[1:])
+            base = "\\" * n if n <= 5 else body
+        else:
+            base = body
     else:
         base = body
     return prefix + base
+
+
+def _ehm_stack_count(glyph: str) -> int:
+    """Aantal gestapelde hoogtestrepen (1…5) in een EHM-glyph."""
+    body = glyph[1:] if glyph[:1] in {"#", "b"} else glyph
+    if body and set(body) <= {"/"}:
+        return len(body)
+    if body and set(body) <= {"\\"}:
+        return len(body)
+    return 1
+
+
+def _elm_stack_count(elm: str) -> int:
+    """Aantal gestapelde lengtestrepen (``_`` / ``__``)."""
+    if elm and set(elm) <= {"_"}:
+        return len(elm)
+    return 1
+
+
+@dataclass(frozen=True)
+class _VsaStripLayout:
+    """O14: stuk-brede EHM/ELM-strook (gelijke hoogte in elk systeem)."""
+
+    ehm_height: float
+    elm_height: float
+    pad: float
+    upper_stack_gap: float
+    half_height: float
+    upper_stroke: float
+    lower_stack_gap: float
+    lower_stroke: float
+
+    @property
+    def above_lyric_clear(self) -> float:
+        """Ruimte lyric-baseline → muziek (EHM-strook + pads)."""
+        return self.pad + self.ehm_height + self.pad
+
+    @property
+    def below_lyric_clear(self) -> float:
+        """Ruimte lyric-baseline → basmuziek (ELM-strook + pads)."""
+        return self.pad + self.elm_height + self.pad
+
+
+def _vsa_strip_layout(
+    marks: list[tuple[int, int, str, str]],
+    underlines: list[tuple[int, int, str]],
+    *,
+    unit: float,
+    vsa_width: float,
+    vsa_stroke_mul: float,
+) -> _VsaStripLayout:
+    """O14: strookhoogten uit de hoogste stapel in het hele stuk."""
+    half_h = (float(vsa_width) / 2.0) * 0.45
+    upper_stroke = max(1.0, unit * 0.14 * vsa_stroke_mul)
+    # Wit tussen bounding boxes ≥ 2× streepdikte (telbaar).
+    upper_gap = max(3.0, unit * 0.46, 2.0 * half_h + 2.0 * upper_stroke)
+    max_ehm = max((_ehm_stack_count(g) for *_rest, g in marks), default=1)
+    max_ehm = max(1, min(5, max_ehm))
+    ehm_h = (max_ehm - 1) * upper_gap + 2.0 * half_h + upper_stroke
+
+    lower_stroke = max(1.0, unit * 0.19 * vsa_stroke_mul)
+    lower_gap = max(1.0, unit * 0.62)
+    max_elm = max((_elm_stack_count(e) for *_rest, e in underlines), default=1)
+    max_elm = max(1, max_elm)
+    elm_h = (max_elm - 1) * lower_gap + lower_stroke
+    return _VsaStripLayout(
+        ehm_height=ehm_h,
+        elm_height=elm_h,
+        pad=6.0,
+        upper_stack_gap=upper_gap,
+        half_height=half_h,
+        upper_stroke=upper_stroke,
+        lower_stack_gap=lower_gap,
+        lower_stroke=lower_stroke,
+    )
 
 
 def _token_moves(token: str) -> bool:
@@ -1565,6 +1647,18 @@ def _render_score_ir_svg(
     show_music = chosen != "vsa"
     show_vsa = chosen != "notes"
     pack_vsa = float(vsa_width) if show_vsa else 0.0
+    unit = max(6.0, LYRIC_PT * 0.40)
+    strip = (
+        _vsa_strip_layout(
+            marks,
+            underlines,
+            unit=unit,
+            vsa_width=float(vsa_width),
+            vsa_stroke_mul=vsa_stroke_mul,
+        )
+        if show_vsa
+        else None
+    )
     groups = _systems(
         list(doc.get("measures") or []),
         system_width=system_width,
@@ -1582,6 +1676,7 @@ def _render_score_ir_svg(
         vsa_em_mul=vsa_em_mul,
         vsa_stroke_mul=vsa_stroke_mul,
         vsa_length_mul=vsa_length_mul,
+        vsa_strip=strip,
     )
     for group in groups:
         staff_end, _system_h, _body = _render_system(
@@ -1766,10 +1861,12 @@ def _render_system(
     vsa_em_mul: float = 1.0,
     vsa_stroke_mul: float = 1.9,
     vsa_length_mul: float = 1.75,
+    vsa_strip: _VsaStripLayout | None = None,
 ) -> tuple[float, float, str]:
     """Eén systeem. Kale VSA slaat de notenbalk over.
 
     ``target_width`` (O4): rek dit systeem uit tot die eind-x (staffrechts).
+    ``vsa_strip`` (O14): stuk-brede strookhoogte, gelijk in elk systeem.
     """
     show_music = view != "vsa"
     show_vsa = view != "notes"
@@ -1782,9 +1879,21 @@ def _render_system(
     f_major = _f_major(doc)
     svg = _Svg()
     unit = max(6.0, LYRIC_PT * 0.40)
+    strip = vsa_strip
+    if show_vsa and strip is None:
+        strip = _vsa_strip_layout(
+            vsa_marks,
+            vsa_underlines,
+            unit=unit,
+            vsa_width=float(vsa_width),
+            vsa_stroke_mul=vsa_stroke_mul,
+        )
     # EHM iets dikker (was 0,075 → te dun t.o.v. ELM 0,19).
     # Breedte op de x-as ≈ ``vsa_width`` (geen unit-cap die A≈D maakte).
     # Hoogtestrepen in oker: beter te scheiden van zwarte noten/stokken.
+    upper_gap_factor = (
+        strip.upper_stack_gap / unit if strip is not None else 0.46
+    )
     glyphs = SVGGlyphRenderer(
         unit=unit,
         upper_width_factor=1.0,
@@ -1792,6 +1901,7 @@ def _render_system(
         upper_stroke_width_factor=0.14 * vsa_stroke_mul,
         lower_stroke_width_factor=0.19 * vsa_stroke_mul,
         lower_stack_gap_factor=0.62,
+        upper_stack_gap_factor=upper_gap_factor,
         upper_color="#b86e00",
         glyph_width_cap=float(vsa_width),
     )
@@ -1799,11 +1909,20 @@ def _render_system(
     # Verticale gaten schalen met SP; bij VSA groeit ruimte boven/onder lyrics.
     scale = SP / 12.0
     em = LYRIC_PT * _PT * vsa_em_mul
+    above_clear = 28.0
+    below_clear = 12.0
     if show_music:
         treble_bottom = TREBLE_TOP_PAD * scale
         lyric_gap = LYRIC_BELOW_TREBLE * scale
         bass_gap = BASS_BELOW_LYRIC * scale
-        if show_vsa:
+        if show_vsa and strip is not None:
+            # O14: vrije strook; ruimte voor lage alt + stok + max EHM/ELM.
+            music_below = 5.0 * SP
+            above_clear = strip.above_lyric_clear
+            below_clear = strip.below_lyric_clear
+            lyric_gap = max(lyric_gap, music_below + above_clear)
+            bass_gap = max(bass_gap, below_clear + 2.0 * SP)
+        elif show_vsa:
             lyric_gap = max(lyric_gap, em + 10.0)
             bass_gap = max(bass_gap, em * 1.35 + 12.0)
         lyric_y = treble_bottom + lyric_gap
@@ -1814,7 +1933,18 @@ def _render_system(
         lyric_y = 72.0 * scale
         bass_bottom = lyric_y
         height = lyric_y + 40.0 * scale
-        if show_vsa:
+        if show_vsa and strip is not None:
+            height = max(
+                height,
+                lyric_y + strip.below_lyric_clear + 24.0,
+            )
+            # Kale VSA: iets meer kopruimte voor de EHM-strook.
+            if strip.above_lyric_clear > lyric_y - treble_bottom:
+                shift = strip.above_lyric_clear - (lyric_y - treble_bottom)
+                lyric_y += shift
+                bass_bottom = lyric_y
+                height = max(height, lyric_y + strip.below_lyric_clear + 24.0)
+        elif show_vsa:
             height = max(height, lyric_y + em * 1.5 + 24.0)
     staff_bottom = {"treble": treble_bottom, "bass": bass_bottom}
     bottom_dia = {"treble": _diatonic("E", 4), "bass": _diatonic("G", 2)}
@@ -1941,8 +2071,17 @@ def _render_system(
                         draw_stem=False,
                         draw_head=key not in suppress_head,
                         measure_number=measure_i + 1,
+                        above_lyric_clear=above_clear,
+                        below_lyric_clear=below_clear,
                     )
-            tips, stem_top = _draw_stems_and_beams(svg, voices, note_centers, lyric_y)
+            tips, stem_top = _draw_stems_and_beams(
+                svg,
+                voices,
+                note_centers,
+                lyric_y,
+                above_lyric_clear=above_clear,
+                below_lyric_clear=below_clear,
+            )
             slur_top = _draw_slurs(
                 svg, voices, note_centers, tips, slur_voices=slur_voices
             )
@@ -1990,6 +2129,7 @@ def _render_system(
             show_extend=show_music,
             vsa_width=vsa_width,
             vsa_em_mul=vsa_em_mul,
+            vsa_strip=strip,
         )
 
     if show_music:
@@ -2034,20 +2174,27 @@ def _draw_clefs_and_signature(
         ))
 
 
-def _stem_end(cy: float, voice: str, lyric_y: float) -> float:
-    """Stok stopt vóór de tekst, zodat slur en lettergreep vrij blijven."""
+def _stem_end(
+    cy: float,
+    voice: str,
+    lyric_y: float,
+    *,
+    above_lyric_clear: float = 28.0,
+    below_lyric_clear: float = 12.0,
+) -> float:
+    """Stok stopt vóór de tekst/VSA-strook, zodat slur en lettergreep vrij blijven."""
     reach = 3.0 * SP
     short = 2.0 * SP
     if voice in _STEM_UP:
         y2 = cy - reach
         if _STAFF_OF[voice] == "bass":
-            # Niet door de lettergreep, ook als de noot dicht onder de tekst staat.
-            y2 = max(y2, lyric_y + 12.0)
+            # Niet door de lettergreep/ELM-strook.
+            y2 = max(y2, lyric_y + below_lyric_clear)
             return min(y2, cy - 8.0)
         return min(y2, cy - short)
     y2 = cy + reach
     if _STAFF_OF[voice] == "treble":
-        y2 = min(y2, lyric_y - 28.0)
+        y2 = min(y2, lyric_y - above_lyric_clear)
         return max(y2, cy + 8.0)
     return max(y2, cy + short)
 
@@ -2064,6 +2211,8 @@ def _draw_note(
     draw_stem: bool = True,
     draw_head: bool = True,
     measure_number: int | None = None,
+    above_lyric_clear: float = 28.0,
+    below_lyric_clear: float = 12.0,
 ) -> None:
     kind = "spacer" if ev.spacer else "breve" if ev.breve else "whole" if _whole(ev.elm) else "note"
     stem_dir = "up" if ev.voice in _STEM_UP else "down"
@@ -2103,7 +2252,13 @@ def _draw_note(
             )
         )
     if draw_stem and not ev.breve and not ev.stemless and not _whole(ev.elm):
-        y2 = _stem_end(cy, ev.voice, lyric_y)
+        y2 = _stem_end(
+            cy,
+            ev.voice,
+            lyric_y,
+            above_lyric_clear=above_lyric_clear,
+            below_lyric_clear=below_lyric_clear,
+        )
         if stem_dir == "up":
             x = cx + rx - 0.8
             svg.add(
@@ -2203,6 +2358,9 @@ def _draw_stems_and_beams(
     voices: dict[str, list[Ev]],
     centers: dict[tuple[str, int], tuple[float, float]],
     lyric_y: float,
+    *,
+    above_lyric_clear: float = 28.0,
+    below_lyric_clear: float = 12.0,
 ) -> tuple[dict[tuple[str, int], tuple[float, float]], float]:
     """Stokken, balken en vlaggen. Geeft stokuiteinde ``(x, y)`` per noot + ink-top."""
     tips: dict[tuple[str, int], tuple[float, float]] = {}
@@ -2226,7 +2384,13 @@ def _draw_stems_and_beams(
                 continue
             cx, cy = centers[(letter, ev.index)]
             x = _stem_x(ev, cx)
-            y2 = _stem_end(cy, letter, lyric_y)
+            y2 = _stem_end(
+                cy,
+                letter,
+                lyric_y,
+                above_lyric_clear=above_lyric_clear,
+                below_lyric_clear=below_lyric_clear,
+            )
             _draw_stem_line(svg, ev, x, cy, y2)
             _draw_flag(svg, ev, x, y2)
             tips[(letter, ev.index)] = (x, y2)
@@ -2237,7 +2401,15 @@ def _draw_stems_and_beams(
             for ev in group:
                 cx, cy = centers[(letter, ev.index)]
                 xs.append(_stem_x(ev, cx))
-                preferred.append(_stem_end(cy, letter, lyric_y))
+                preferred.append(
+                    _stem_end(
+                        cy,
+                        letter,
+                        lyric_y,
+                        above_lyric_clear=above_lyric_clear,
+                        below_lyric_clear=below_lyric_clear,
+                    )
+                )
             x0 = xs[0]
             span = xs[-1] - x0
             cys = [centers[(letter, ev.index)][1] for ev in group]
@@ -2858,6 +3030,7 @@ def _draw_lyrics(
     show_extend: bool,
     vsa_width: float = DEFAULT_VSA_WIDTH,
     vsa_em_mul: float = 1.0,
+    vsa_strip: _VsaStripLayout | None = None,
 ) -> None:
     face = _font_attrs(LYRIC_PT)
     melody = voices.get(melodie) or []
@@ -2914,6 +3087,7 @@ def _draw_lyrics(
             melodie=melodie,
             vsa_width=vsa_width,
             vsa_em_mul=vsa_em_mul,
+            vsa_strip=vsa_strip,
         )
 
 
@@ -3033,13 +3207,21 @@ def _draw_melodie_vsa(
     melodie: str = "S",
     vsa_width: float = DEFAULT_VSA_WIDTH,
     vsa_em_mul: float = 1.0,
+    vsa_strip: _VsaStripLayout | None = None,
 ) -> None:
-    """EHM boven de lettergreep, ELM eronder — via ``svg_glyphs`` (kale VSA)."""
+    """EHM boven de lettergreep, ELM eronder — via ``svg_glyphs`` (kale VSA).
+
+    O14: EHM/ELM in vaste stroken (pad vanaf lyric); stacks groeien van de
+    lyric af binnen de stuk-brede strookhoogte.
+    """
     width = vsa_width
-    # Zelfde verhouding als de kale VSA: accent op één em boven de regel
-    # (offset -20 bij corps 20), onderstreping op een kwart em eronder.
     em = LYRIC_PT * _PT * vsa_em_mul
-    y = lyric_y - em
+    if vsa_strip is not None:
+        ehm_y = lyric_y - vsa_strip.pad
+        elm_y = lyric_y + vsa_strip.pad
+    else:
+        ehm_y = lyric_y - em
+        elm_y = lyric_y + em * 0.25
     for mark_measure, index, token, glyph in vsa_marks:
         if mark_measure != measure_i:
             continue
@@ -3051,7 +3233,7 @@ def _draw_melodie_vsa(
             f'<g class="vsa-mark" data-voice="{melodie}" data-index="{index}" '
             f'data-ehm="{html.escape(token, quote=True)}">'
         )
-        for fragment in glyphs.render_height_modifier([glyph], x, y, width):
+        for fragment in glyphs.render_height_modifier([glyph], x, ehm_y, width):
             svg.add(fragment)
         svg.add("</g>")
     for mark_measure, index, elm in vsa_underlines:
@@ -3065,7 +3247,7 @@ def _draw_melodie_vsa(
             f'<g class="vsa-underline" data-voice="{melodie}" data-index="{index}" '
             f'data-elm="{html.escape(elm, quote=True)}">'
         )
-        for fragment in glyphs.render_length_modifier([elm], x, lyric_y + em * 0.25, width):
+        for fragment in glyphs.render_length_modifier([elm], x, elm_y, width):
             svg.add(fragment)
         svg.add("</g>")
 
@@ -3081,6 +3263,7 @@ def _draw_soprano_vsa(
     *,
     vsa_width: float = DEFAULT_VSA_WIDTH,
     vsa_em_mul: float = 1.0,
+    vsa_strip: _VsaStripLayout | None = None,
 ) -> None:
     """Alias: VSA van de melodiestem (historische naam)."""
     _draw_melodie_vsa(
@@ -3094,6 +3277,7 @@ def _draw_soprano_vsa(
         melodie="S",
         vsa_width=vsa_width,
         vsa_em_mul=vsa_em_mul,
+        vsa_strip=vsa_strip,
     )
 
 

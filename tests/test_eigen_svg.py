@@ -26,6 +26,7 @@ from vsa.eigen_svg import (
     _glyph_width,
     _system_preamble,
     _text_width,
+    _vsa_strip_layout,
     normalize_eigen_view,
     render_score_ir_svg,
 )
@@ -392,14 +393,26 @@ B: sol&la&si&do ||
 
 
 def test_vsa_marks_sit_near_the_lyric() -> None:
-    svg = render_score_ir_svg(_doc(ALLELUIA), view="vsa-notes", system_width=None)
+    """O14: EHM in de strook direct boven de lettergreep (pad), niet één em-gok."""
+    doc = _doc(ALLELUIA)
+    svg = render_score_ir_svg(doc, view="vsa-notes", system_width=None)
     lyric = re.search(r'class="lyric"[^>]*y="([0-9.]+)"', svg)
     mark = re.search(r'class="vsa-glyph vsa-upper-glyph[^"]*" x1="[0-9.]+" y1="([0-9.]+)"', svg)
     assert lyric and mark
-    # Eén em boven de regel (schalt mee met LYRIC_PT / keuze B).
-    em = LYRIC_PT * (96.0 / 72.0)
+    from vsa.eigen_svg import soprano_vsa_plan
+
+    marks, underlines = soprano_vsa_plan(doc)
+    unit = max(6.0, LYRIC_PT * 0.40)
+    strip = _vsa_strip_layout(
+        marks,
+        underlines,
+        unit=unit,
+        vsa_width=DEFAULT_VSA_WIDTH,
+        vsa_stroke_mul=1.9,
+    )
     delta = float(lyric.group(1)) - float(mark.group(1))
-    assert 0.6 * em <= delta <= 1.4 * em
+    # Eerste streep rond lyric_y − pad (± half_height).
+    assert strip.pad - strip.half_height - 2.0 <= delta <= strip.pad + strip.half_height + 2.0
 
 
 def test_o5_key_signature_centered_between_clef_and_bar() -> None:
@@ -1394,6 +1407,113 @@ B: do   re&mi&fa ||
         )
     ]
     assert any(x1 > lex for x1, _x2 in ext)
+
+
+def test_o14_ehm_stack_gap_at_least_two_stroke_widths() -> None:
+    """O14: wit tussen gestapelde EHM ≥ 2× streepdikte (bounding boxes)."""
+    from vsa.svg_glyphs import SVGGlyphRenderer
+
+    unit = max(6.0, LYRIC_PT * 0.40)
+    marks = [(0, 0, "/5", "/////"), (0, 1, "\\5", "\\\\\\\\\\")]
+    strip = _vsa_strip_layout(
+        marks,
+        [],
+        unit=unit,
+        vsa_width=DEFAULT_VSA_WIDTH,
+        vsa_stroke_mul=1.9,
+    )
+    glyphs = SVGGlyphRenderer(
+        unit=unit,
+        upper_width_factor=1.0,
+        lower_width_factor=1.0,
+        upper_stroke_width_factor=0.14 * 1.9,
+        lower_stroke_width_factor=0.19 * 1.9,
+        upper_stack_gap_factor=strip.upper_stack_gap / unit,
+        glyph_width_cap=DEFAULT_VSA_WIDTH,
+    )
+    clear = strip.upper_stack_gap - 2.0 * strip.half_height
+    assert clear + 1e-6 >= 2.0 * strip.upper_stroke
+    for glyph in ("/////", "\\\\\\\\\\"):
+        parts = glyphs.render_height_modifier([glyph], 0.0, 200.0, DEFAULT_VSA_WIDTH)
+        centers = sorted(
+            {
+                (float(m.group(1)) + float(m.group(2))) / 2.0
+                for p in parts
+                for m in [re.search(r'y1="([0-9.]+)"[^>]*y2="([0-9.]+)"', p)]
+                if m
+            },
+            reverse=True,
+        )
+        assert len(centers) == 5
+        for a, b in zip(centers, centers[1:]):
+            assert (a - b) == pytest.approx(strip.upper_stack_gap, abs=0.05)
+
+
+def test_o14_strip_height_equal_across_systems() -> None:
+    """O14: EHM-strookhoogte stuk-breed — zelfde lyric-y in elk systeem."""
+    big = """\
+@do F4
+@mode major
+@oct S=0 A=-1 T=-1 B=-1
+@sectie x
+L: a b ||
+S: do la ||
+A: do do ||
+T: do la ||
+B: do la ||
+@nieuw-systeem
+L: c d ||
+S: la ti ||
+A: la ti ||
+T: la ti ||
+B: la ti ||
+"""
+    doc = export_mvsa_to_score_ir(big, title="o14-systems")
+    svg = render_score_ir_svg(doc, view="vsa-notes", system_width=None)
+    chunks = re.split(r'<g class="system" transform="translate\(0,[0-9.]+\)">', svg)[1:]
+    assert len(chunks) >= 2
+    lyric_ys = []
+    for body in chunks:
+        m = re.search(r'class="lyric"[^>]*y="([0-9.]+)"', body)
+        assert m
+        lyric_ys.append(float(m.group(1)))
+    assert max(lyric_ys) - min(lyric_ys) <= 0.05
+
+
+def test_o14_low_alto_stem_clears_max_ehm_stack() -> None:
+    """O14: lage altstok raakt /5 niet; EHM blijft in vrije strook."""
+    text = """\
+@do F4
+@mode major
+@oct S=0 A=-1 T=-1 B=-1
+@sectie x
+L: a b ||
+S: do la ||
+A: do do ||
+T: do la ||
+B: do la ||
+"""
+    doc = export_mvsa_to_score_ir(text, title="o14-alto")
+    from vsa.eigen_svg import soprano_vsa_plan
+
+    marks, _u = soprano_vsa_plan(doc)
+    glyphs = [g for *_r, g in marks]
+    assert any(g == "/////" for g in glyphs)
+    svg = render_score_ir_svg(doc, view="vsa-notes", system_width=None)
+    alto_tips = [
+        float(y2)
+        for y2 in re.findall(
+            r'class="stem stem-down voice-A"[^>]*y2="([0-9.]+)"',
+            svg,
+        )
+    ]
+    ehm_ys: list[float] = []
+    for block in re.findall(r'class="vsa-mark"[^>]*>(.*?)</g>', svg, re.S):
+        for y1, y2 in re.findall(r'y1="([0-9.]+)"[^>]*y2="([0-9.]+)"', block):
+            ehm_ys.extend([float(y1), float(y2)])
+    assert alto_tips and ehm_ys
+    # Stok komt van boven (kleinere y) en moet vóór de EHM-strook stoppen.
+    assert max(alto_tips) <= min(ehm_ys) - 1.0
 
 
 def test_cli_rejects_a_different_lyric_font(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:

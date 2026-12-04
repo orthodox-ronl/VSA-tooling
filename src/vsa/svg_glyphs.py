@@ -47,8 +47,10 @@ class SVGGlyphRenderer:
         upper_color: str = "black",
         lower_color: str = "red",
         # Gestapelde lengtestrepen (``_`` / ``__``): onderlinge afstand in *unit.
-        # EHMs (hoogte) gebruiken dit niet.
         lower_stack_gap_factor: float = 0.62,
+        # Gestapelde hoogtestrepen (``//``…``/////``): centrum↔centrum in *unit.
+        # Default ≈ kale VSA; eigen schilder (O14) zet groter zodat wit ≥ 2× dikte.
+        upper_stack_gap_factor: float = 0.46,
         # Absolute max. glyph-breedte (x-projectie). ``None`` = ``unit * cap_factor``
         # per aanroep (kale-VSA-default ≈ één letter). Eigen schilder zet dit
         # expliciet zodat ``vsa_width`` wél zichtbaar langer wordt.
@@ -63,6 +65,7 @@ class SVGGlyphRenderer:
         self.upper_color = upper_color
         self.lower_color = lower_color
         self.lower_stack_gap = max(1.0, unit * lower_stack_gap_factor)
+        self.upper_stack_gap = max(3.0, unit * upper_stack_gap_factor)
         self.glyph_width_cap = glyph_width_cap
         self.prefix_symbols = prefix_symbols if prefix_symbols is not None else DEFAULT_PREFIX_SYMBOLS
 
@@ -117,8 +120,7 @@ class SVGGlyphRenderer:
                 if base and len(set(base)) == 1 and set(base) <= {"/", "\\"}
                 else 1
             )
-            stack_gap = max(3.0, self.unit * 0.46)
-            stack_center_y = y - (stack_count - 1) * stack_gap / 2
+            stack_center_y = y - (stack_count - 1) * self.upper_stack_gap / 2
             parts = [self._text(symbol, x_prefix, stack_center_y + 4, anchor="end")] + parts
 
         return parts
@@ -275,7 +277,7 @@ class SVGGlyphRenderer:
     def _stacked_slashes(self, cx, y, count, up, half_width, half_height):
         parts = []
 
-        stack_gap = max(3.0, self.unit * 0.46)
+        stack_gap = self.upper_stack_gap
 
         for index in range(count):
             yy = y - index * stack_gap
