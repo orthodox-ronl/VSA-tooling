@@ -98,7 +98,7 @@
   
   <strong>Preview</strong>
    — branch <code>feat/eigen-partituur-svg</code>
-  , gebouwd 2026-12-04 21:27 CET.
+  , gebouwd 2026-12-04 21:33 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -1133,15 +1133,15 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#opmaakchecklist-o1o19" class="md-nav__link">
+  <a href="#opmaakchecklist-o1o20" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Opmaakchecklist (O1–O19)
+        Opmaakchecklist (O1–O20)
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Opmaakchecklist (O1–O19)">
+    <nav class="md-nav" aria-label="Opmaakchecklist (O1–O20)">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -5800,15 +5800,15 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#opmaakchecklist-o1o19" class="md-nav__link">
+  <a href="#opmaakchecklist-o1o20" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Opmaakchecklist (O1–O19)
+        Opmaakchecklist (O1–O20)
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Opmaakchecklist (O1–O19)">
+    <nav class="md-nav" aria-label="Opmaakchecklist (O1–O20)">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -5864,7 +5864,7 @@
 
 
 <h1 id="eigen-partituur-svg-o-reeks">Eigen partituur-SVG (O-reeks)<a class="headerlink" href="#eigen-partituur-svg-o-reeks" title="Permanent link">&para;</a></h1>
-<p><strong>Contract-id:</strong> O1–O19 (opmaak).<br />
+<p><strong>Contract-id:</strong> O1–O20 (opmaak).<br />
 Canonieke hub voor <code>mvsa svg --engine eigen</code> (Score-IR → eigen schilder).<br />
 Overzicht: <a href="../contract-index/">contract-index</a>. Samenvatting op
 <a href="../mvsa-svg/">mvsa-svg</a> §Leesbaarheid. Achtergrond en drie beelden:
@@ -5922,7 +5922,7 @@ Overzicht: <a href="../contract-index/">contract-index</a>. Samenvatting op
 </tbody>
 </table>
 <h2 id="canoniciteit">Canoniciteit<a class="headerlink" href="#canoniciteit" title="Permanent link">&para;</a></h2>
-<p>Canoniek voor dit kanaal = voldoet aan O1–O19 hieronder plus de
+<p>Canoniek voor dit kanaal = voldoet aan O1–O20 hieronder plus de
 toepasselijke checklistregels die de schilder deelt met partituur-SVG
 (L3/K4 soft hyphen, S13 melisma/extender, S1 ties, S18/S10 systeembegin,
 K2 Leland-glyphs, …). C1–C4:
@@ -5948,7 +5948,7 @@ slur. In <code>vsa-notes</code> blijven melismabogen van alt en tenor standaard 
 (<code>meta.melodie</code> / <code>@melodie</code>, default <code>S</code>) — zie
 <a href="../../specification-mvsa/keywords/#melodie">keywords <code>@melodie</code></a>.</p>
 <h2 id="leesbaarheid">Leesbaarheid<a class="headerlink" href="#leesbaarheid" title="Permanent link">&para;</a></h2>
-<p>Horizontale en verticale opmaak: checklist O1–O19 hieronder. Kort:</p>
+<p>Horizontale en verticale opmaak: checklist O1–O20 hieronder. Kort:</p>
 <ul>
 <li>Soft hyphen midden tussen glyph-randen (O1); maatvulling O2–O4, O6, O8,
   O12, O16–O17.</li>
@@ -5981,7 +5981,7 @@ standaardproduct.</p>
 <h2 id="validatie">Validatie<a class="headerlink" href="#validatie" title="Permanent link">&para;</a></h2>
 <p>Regressie: <code>tests/test_eigen_svg.py</code> (testnamen <code>test_o…</code> noemen het
 regel-id). Visueel steekproef op Hemelum-/Alleluia-fixtures.</p>
-<h2 id="opmaakchecklist-o1o19">Opmaakchecklist (O1–O19)<a class="headerlink" href="#opmaakchecklist-o1o19" title="Permanent link">&para;</a></h2>
+<h2 id="opmaakchecklist-o1o20">Opmaakchecklist (O1–O20)<a class="headerlink" href="#opmaakchecklist-o1o20" title="Permanent link">&para;</a></h2>
 <p>Geldt voor <code>mvsa svg --engine eigen</code>. Soft hyphen blijft L3/K4 (welk
 streepje); O* regelt plaatsing en maatvulling.</p>
 <table>
@@ -6067,6 +6067,10 @@ streepje); O* regelt plaatsing en maatvulling.</p>
 <tr>
 <td><strong>O19</strong></td>
 <td>Lyrics: binnen een woord bij melisma alleen <strong>koppelteken(s)</strong>; <strong>verlengstreep</strong> alleen ná de laatste lettergreep van het woord. Bouwt op L3/K4 en O1.</td>
+</tr>
+<tr>
+<td><strong>O20</strong></td>
+<td><strong>Verticale ruimte</strong> op werkelijke inkt (kop, stok, punt, voorteken, hulplijn, boog, EHM, lyrics incl. stok-/staartletters, ELM), in spatium (<code>SP</code>). Wit <strong>laagste inkt bovenbalk → EHM-strook</strong> = wit <strong>ELM-strook → hoogste inkt onderbalk</strong>: streef <strong>0,75 SP</strong> (tolerantie 1 eenheid). EHM–tekst en tekst–ELM even krap, zonder overlap. De krapste plek in het <strong>hele stuk</strong> bepaalt de balkafstand; die is in <strong>elk systeem gelijk</strong> (O14 blijft). Beeld <code>notes</code>: geen lege EHM/ELM-strook reserveren. Wit tussen systemen op werkelijke inkt, minimaal <strong>1,5 SP</strong>.</td>
 </tr>
 </tbody>
 </table>
