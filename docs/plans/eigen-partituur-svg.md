@@ -258,7 +258,8 @@ welk beeld de pagina opent.
 
 Regels voor de strepen, in de twee beelden die ze tonen:
 
-- Hoogte van de sopraan, niet vier rijen.
+- Hoogte van de **melodiestem** (`meta.melodie` uit Score-IR, default `S`),
+  niet vier rijen.
 - Een kale `-` blijft weg. Die streep komt alleen in een melisma dat ook
   stijgt of daalt (`-&/` of `-&\`).
 - Een onderstreping staat op de nootpositie waar de bron een lengteteken

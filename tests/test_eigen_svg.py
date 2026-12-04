@@ -751,6 +751,42 @@ def test_default_vsa_width_is_two_noteheads() -> None:
     assert DEFAULT_VSA_WIDTH == pytest.approx(2.0 * _glyph_width("noteheadBlack"))
 
 
+def test_vsa_marks_default_to_soprano_without_meta_melodie() -> None:
+    """§4.2: zonder meta.melodie blijven EHM/ELM op S."""
+    svg = render_score_ir_svg(_doc(ALLELUIA), view="vsa-notes", system_width=None)
+    assert re.search(r'class="vsa-mark" data-voice="S"', svg)
+    assert not re.search(r'class="vsa-mark" data-voice="A"', svg)
+
+
+def test_vsa_marks_follow_meta_melodie_alt() -> None:
+    """§4.2 / stap 4: meta.melodie=A → EHM/ELM op de alt, niet op S."""
+    text = """\
+@do F4
+@mode major
+@melodie A
+@sectie x
+L: Heer_&_ ||
+S: do&re ||
+A: mi&sol ||
+T: do&re ||
+B: do&re ||
+"""
+    doc = export_mvsa_to_score_ir(text, title="melodie-a")
+    assert doc["meta"].get("melodie") == "A"
+    svg = render_score_ir_svg(doc, view="vsa-notes", system_width=None)
+    assert re.search(r'class="vsa-mark" data-voice="A"', svg)
+    assert re.search(r'class="vsa-underline" data-voice="A"', svg)
+    assert not re.search(r'class="vsa-mark" data-voice="S"', svg)
+    # Ruimte tussen balken groeit mee (lyric dichter bij midden dan bij notes-only).
+    notes = render_score_ir_svg(doc, view="notes", system_width=None)
+    def _lyric_y(s: str) -> float:
+        m = re.search(r'class="lyric"[^>]*y="([-0-9.]+)"', s)
+        assert m
+        return float(m.group(1))
+
+    assert _lyric_y(svg) >= _lyric_y(notes) - 0.1
+
+
 def test_toon2_bass_same_pitch_uses_tie_not_slur() -> None:
     """S13: B «lu» is same-pitch hold → tie tussen de twee helen; geen slur daar."""
     from vsa.eigen_svg import TIE_FROM_HEAD_SP

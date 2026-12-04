@@ -259,16 +259,25 @@ def _shows_length(elm: str) -> bool:
     return elm not in {"", "~", "-"}
 
 
+def _melodie_voice(doc: dict[str, Any]) -> str:
+    """Melodiestem uit Score-IR ``meta.melodie`` (default ``S``; §4.2 / stap 4)."""
+    raw = (doc.get("meta") or {}).get("melodie", "S")
+    letter = str(raw or "S").strip()[:1].upper()
+    return letter if letter in {"S", "A", "T", "B"} else "S"
+
+
 def soprano_vsa_plan(
     doc: dict[str, Any],
 ) -> tuple[list[tuple[int, int, str, str]], list[tuple[int, int, str]]]:
-    """Zichtbare sopraan-VSA en onderstrepingen.
+    """Zichtbare VSA van de melodiestem en onderstrepingen.
 
-    Een liggende ``-`` komt alleen in beeld binnen een melisma dat ook een
-    stijgende of dalende streep heeft (``-&/`` of ``-&\\``). Een
-    onderstreping staat op de nootpositie waar de bron een lengteteken heeft.
-    Bij «lu_&~&~&_» zijn dat dus de eerste en de laatste noot.
+    Stem: ``meta.melodie`` (default S). Een liggende ``-`` komt alleen in
+    beeld binnen een melisma dat ook een stijgende of dalende streep heeft
+    (``-&/`` of ``-&\\``). Een onderstreping staat op de nootpositie waar de
+    bron een lengteteken heeft. Bij «lu_&~&~&_» zijn dat de eerste en de
+    laatste noot.
     """
+    voice = _melodie_voice(doc)
     ctx = doc.get("pitchContext") or {}
     do = _parse_do(str(ctx.get("do") or "F4"))
     mode = str(ctx.get("mode") or "major")
@@ -277,7 +286,9 @@ def soprano_vsa_plan(
     marks: list[tuple[int, int, str, str]] = []
     underlines: list[tuple[int, int, str]] = []
     for measure_i, measure in enumerate(doc.get("measures") or []):
-        events = _events_for_voice(list((measure.get("voices") or {}).get("S") or []), "S")
+        events = _events_for_voice(
+            list((measure.get("voices") or {}).get(voice) or []), voice
+        )
         pitched: list[tuple[Ev, str, str]] = []
         for ev in events:
             if ev.step is None or ev.octave is None:
@@ -306,7 +317,7 @@ def soprano_vsa_plan(
 
 
 def soprano_vsa_tokens(doc: dict[str, Any]) -> list[tuple[int, str, str]]:
-    """Zichtbare VSA-strepen van de sopraan, in leesvolgorde."""
+    """Zichtbare VSA-strepen van de melodiestem, in leesvolgorde."""
     marks, _underlines = soprano_vsa_plan(doc)
     return [(index, token, glyph) for _measure_i, index, token, glyph in marks]
 
@@ -1039,6 +1050,7 @@ def _render_score_ir_svg(
     vsa_length_mul: float = 1.75,
 ) -> str:
     marks, underlines = soprano_vsa_plan(doc)
+    melodie = _melodie_voice(doc)
     chunks: list[str] = []
     width = 240.0
     y = 0.0
@@ -1055,6 +1067,7 @@ def _render_score_ir_svg(
     natural: list[tuple[list[tuple[int, dict[str, Any]]], float]] = []
     draw_kw = dict(
         slur_voices=slur_voices,
+        melodie=melodie,
         vsa_width=vsa_width,
         vsa_em_mul=vsa_em_mul,
         vsa_stroke_mul=vsa_stroke_mul,
@@ -1208,6 +1221,7 @@ def _render_system(
     vsa_underlines: list[tuple[int, int, str]],
     target_width: float | None = None,
     slur_voices: frozenset[str] | None = None,
+    melodie: str = "S",
     vsa_width: float = DEFAULT_VSA_WIDTH,
     vsa_em_mul: float = 1.0,
     vsa_stroke_mul: float = 1.9,
@@ -1219,9 +1233,11 @@ def _render_system(
     """
     show_music = view != "vsa"
     show_vsa = view != "notes"
-    # VSA-beeld: A/T-bogen kruisen de strepen; standaard alleen S/B.
+    voice = melodie if melodie in {"S", "A", "T", "B"} else "S"
+    # VSA-beeld: bogen van niet-melodie middenstemmen kruisen de strepen;
+    # standaard melodiestem + bas.
     if show_vsa and slur_voices is None:
-        slur_voices = frozenset({"S", "B"})
+        slur_voices = frozenset({voice, "B"})
     f_major = _f_major(doc)
     svg = _Svg()
     unit = max(6.0, LYRIC_PT * 0.40)
@@ -1239,18 +1255,26 @@ def _render_system(
         glyph_width_cap=float(vsa_width),
     )
 
-    # Verticale gaten schalen met SP; lyric-ruimte kan meegroeien (stap 4 VSA).
+    # Verticale gaten schalen met SP; bij VSA groeit ruimte boven/onder lyrics.
     scale = SP / 12.0
+    em = LYRIC_PT * _PT * vsa_em_mul
     if show_music:
         treble_bottom = TREBLE_TOP_PAD * scale
-        lyric_y = treble_bottom + LYRIC_BELOW_TREBLE * scale
-        bass_bottom = lyric_y + BASS_BELOW_LYRIC * scale + 4.0 * SP
+        lyric_gap = LYRIC_BELOW_TREBLE * scale
+        bass_gap = BASS_BELOW_LYRIC * scale
+        if show_vsa:
+            lyric_gap = max(lyric_gap, em + 10.0)
+            bass_gap = max(bass_gap, em * 1.35 + 12.0)
+        lyric_y = treble_bottom + lyric_gap
+        bass_bottom = lyric_y + bass_gap + 4.0 * SP
         height = bass_bottom + 2.0 * SP + SYSTEM_BOTTOM_PAD * scale
     else:
         treble_bottom = 48.0 * scale
         lyric_y = 72.0 * scale
         bass_bottom = lyric_y
         height = lyric_y + 40.0 * scale
+        if show_vsa:
+            height = max(height, lyric_y + em * 1.5 + 24.0)
     staff_bottom = {"treble": treble_bottom, "bass": bass_bottom}
     bottom_dia = {"treble": _diatonic("E", 4), "bass": _diatonic("G", 2)}
 
@@ -1346,9 +1370,9 @@ def _render_system(
                     cy, pos = _pitch_y(staff_bottom[_STAFF_OF[letter]], bottom_dia[_STAFF_OF[letter]], ev.step, ev.octave)
                     note_centers[(letter, ev.index)] = (cx, cy)
                     note_pos[(letter, ev.index)] = pos
-                elif not show_music and letter == "S":
+                elif not show_music and letter == voice:
                     note_centers[(letter, ev.index)] = (cx, lyric_y)
-                if letter == "S" and ev.lyric_index is not None:
+                if letter == voice and ev.lyric_index is not None:
                     lyric_centers[ev.lyric_index] = cx
         if show_music:
             suppress_head = _resolve_unison_noteheads(voices, note_centers)
@@ -1412,6 +1436,7 @@ def _render_system(
             vsa_marks,
             vsa_underlines,
             measure_i,
+            melodie=voice,
             show_vsa=show_vsa,
             show_extend=show_music,
             vsa_width=vsa_width,
@@ -2141,19 +2166,20 @@ def _draw_lyrics(
     vsa_underlines: list[tuple[int, int, str]],
     measure_i: int,
     *,
+    melodie: str = "S",
     show_vsa: bool,
     show_extend: bool,
     vsa_width: float = DEFAULT_VSA_WIDTH,
     vsa_em_mul: float = 1.0,
 ) -> None:
     face = _font_attrs(LYRIC_PT)
-    sop = voices.get("S") or []
+    melody = voices.get(melodie) or []
     for index, lyric in enumerate(lyrics):
         if index not in centers:
             continue
         text = _lyric_text(lyric)
         cx = centers[index]
-        ev = next((e for e in sop if e.lyric_index == index), None)
+        ev = next((e for e in melody if e.lyric_index == index), None)
         kind = "lyric spacer-lyric" if ev is not None and ev.spacer else "lyric"
         svg.add(
             f'<text class="{kind}" data-lyric-index="{index}" x="{cx:.1f}" y="{lyric_y:.1f}" '
@@ -2179,7 +2205,7 @@ def _draw_lyrics(
         if index + 1 in centers:
             right_text = _lyric_text(lyrics[index + 1])
             right_left = centers[index + 1] - _text_width(right_text) / 2.0
-            ext_end = _extend_end_x(sop, lyrics, note_centers, index)
+            ext_end = _extend_end_x(melody, lyrics, note_centers, index, melodie=melodie)
             left_edge = ext_end if ext_end is not None else left_right
             hx = (left_edge + right_left) / 2.0
         else:
@@ -2188,9 +2214,9 @@ def _draw_lyrics(
             f'<text class="hyphen" x="{hx:.1f}" y="{lyric_y:.1f}" text-anchor="middle" {face}>-</text>'
         )
     if show_extend:
-        _draw_extenders(svg, sop, lyrics, note_centers, lyric_y)
+        _draw_extenders(svg, melody, lyrics, note_centers, lyric_y, melodie=melodie)
     if show_vsa:
-        _draw_soprano_vsa(
+        _draw_melodie_vsa(
             svg,
             glyphs,
             note_centers,
@@ -2198,6 +2224,7 @@ def _draw_lyrics(
             vsa_marks,
             vsa_underlines,
             measure_i,
+            melodie=melodie,
             vsa_width=vsa_width,
             vsa_em_mul=vsa_em_mul,
         )
@@ -2223,20 +2250,22 @@ def _melisma_groups(sop: list[Ev]) -> list[list[Ev]]:
 
 
 def _extend_end_x(
-    sop: list[Ev],
+    melody: list[Ev],
     lyrics: list[dict[str, Any]],
     note_centers: dict[tuple[str, int], tuple[float, float]],
     lyric_index: int,
+    *,
+    melodie: str = "S",
 ) -> float | None:
     """Rechteruiteinde van de S13-extender bij deze lettergreep, of ``None``."""
-    for group in _melisma_groups(sop):
+    for group in _melisma_groups(melody):
         start = group[0]
         if start.lyric_index != lyric_index:
             continue
         if not any(event.extend for event in group) or len(group) < 2:
             return None
-        first = note_centers.get(("S", group[0].index))
-        last = note_centers.get(("S", group[-1].index))
+        first = note_centers.get((melodie, group[0].index))
+        last = note_centers.get((melodie, group[-1].index))
         if first is None or last is None or last[0] <= first[0] + 8:
             return None
         lyric = lyrics[lyric_index] if lyric_index < len(lyrics) else {}
@@ -2250,21 +2279,23 @@ def _extend_end_x(
 
 def _draw_extenders(
     svg: _Svg,
-    sop: list[Ev],
+    melody: list[Ev],
     lyrics: list[dict[str, Any]],
     note_centers: dict[tuple[str, int], tuple[float, float]],
     lyric_y: float,
+    *,
+    melodie: str = "S",
 ) -> None:
     """S13: streep onder de lettergreep tot de laatste noot van die greep."""
     y = lyric_y - 5.0
-    for group in _melisma_groups(sop):
+    for group in _melisma_groups(melody):
         start = group[0]
         if start.lyric_index is None:
             continue
         if not any(event.extend for event in group) or len(group) < 2:
             continue
-        first = note_centers.get(("S", group[0].index))
-        last = note_centers.get(("S", group[-1].index))
+        first = note_centers.get((melodie, group[0].index))
+        last = note_centers.get((melodie, group[-1].index))
         if first is None or last is None or last[0] <= first[0] + 8:
             continue
         lyric = lyrics[start.lyric_index] if start.lyric_index < len(lyrics) else {}
@@ -2279,6 +2310,55 @@ def _draw_extenders(
         )
 
 
+def _draw_melodie_vsa(
+    svg: _Svg,
+    glyphs: SVGGlyphRenderer,
+    note_centers: dict[tuple[str, int], tuple[float, float]],
+    lyric_y: float,
+    vsa_marks: list[tuple[int, int, str, str]],
+    vsa_underlines: list[tuple[int, int, str]],
+    measure_i: int,
+    *,
+    melodie: str = "S",
+    vsa_width: float = DEFAULT_VSA_WIDTH,
+    vsa_em_mul: float = 1.0,
+) -> None:
+    """EHM boven de lettergreep, ELM eronder — via ``svg_glyphs`` (kale VSA)."""
+    width = vsa_width
+    # Zelfde verhouding als de kale VSA: accent op één em boven de regel
+    # (offset -20 bij corps 20), onderstreping op een kwart em eronder.
+    em = LYRIC_PT * _PT * vsa_em_mul
+    y = lyric_y - em
+    for mark_measure, index, token, glyph in vsa_marks:
+        if mark_measure != measure_i:
+            continue
+        center = note_centers.get((melodie, index))
+        if center is None:
+            continue
+        x = center[0] - width / 2.0
+        svg.add(
+            f'<g class="vsa-mark" data-voice="{melodie}" data-index="{index}" '
+            f'data-ehm="{html.escape(token, quote=True)}">'
+        )
+        for fragment in glyphs.render_height_modifier([glyph], x, y, width):
+            svg.add(fragment)
+        svg.add("</g>")
+    for mark_measure, index, elm in vsa_underlines:
+        if mark_measure != measure_i:
+            continue
+        center = note_centers.get((melodie, index))
+        if center is None:
+            continue
+        x = center[0] - width / 2.0
+        svg.add(
+            f'<g class="vsa-underline" data-voice="{melodie}" data-index="{index}" '
+            f'data-elm="{html.escape(elm, quote=True)}">'
+        )
+        for fragment in glyphs.render_length_modifier([elm], x, lyric_y + em * 0.25, width):
+            svg.add(fragment)
+        svg.add("</g>")
+
+
 def _draw_soprano_vsa(
     svg: _Svg,
     glyphs: SVGGlyphRenderer,
@@ -2291,40 +2371,19 @@ def _draw_soprano_vsa(
     vsa_width: float = DEFAULT_VSA_WIDTH,
     vsa_em_mul: float = 1.0,
 ) -> None:
-    """Hoogtestrepen boven de noot, onderstreping eronder. Alleen de sopraan."""
-    width = vsa_width
-    # Zelfde verhouding als de kale VSA: accent op één em boven de regel
-    # (offset −20 bij corps 20), onderstreping op een kwart em eronder.
-    em = LYRIC_PT * _PT * vsa_em_mul
-    y = lyric_y - em
-    for mark_measure, index, token, glyph in vsa_marks:
-        if mark_measure != measure_i:
-            continue
-        center = note_centers.get(("S", index))
-        if center is None:
-            continue
-        x = center[0] - width / 2.0
-        svg.add(
-            f'<g class="vsa-mark" data-voice="S" data-index="{index}" '
-            f'data-ehm="{html.escape(token, quote=True)}">'
-        )
-        for fragment in glyphs.render_height_modifier([glyph], x, y, width):
-            svg.add(fragment)
-        svg.add("</g>")
-    for mark_measure, index, elm in vsa_underlines:
-        if mark_measure != measure_i:
-            continue
-        center = note_centers.get(("S", index))
-        if center is None:
-            continue
-        x = center[0] - width / 2.0
-        svg.add(
-            f'<g class="vsa-underline" data-voice="S" data-index="{index}" '
-            f'data-elm="{html.escape(elm, quote=True)}">'
-        )
-        for fragment in glyphs.render_length_modifier([elm], x, lyric_y + em * 0.25, width):
-            svg.add(fragment)
-        svg.add("</g>")
+    """Alias: VSA van de melodiestem (historische naam)."""
+    _draw_melodie_vsa(
+        svg,
+        glyphs,
+        note_centers,
+        lyric_y,
+        vsa_marks,
+        vsa_underlines,
+        measure_i,
+        melodie="S",
+        vsa_width=vsa_width,
+        vsa_em_mul=vsa_em_mul,
+    )
 
 
 def eigen_svg_suffix(
