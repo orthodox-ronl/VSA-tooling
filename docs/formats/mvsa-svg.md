@@ -58,14 +58,14 @@ soft hyphen midden tussen glyph-randen (na extender: tussen streep-einde en
 volgende greep); noten/lyrics verdelen beschikbare maatbreedte; witruimte
 bij maatstrepen; systemen even breed **inclusief de laatste** (E4/S7/L5);
 balklijnen zwart 0,11 sp; voortekening gecentreerd tussen sleutel en eerste
-maatstreep; zijpad ≈ ½ nootafstand;
+maatstreep; zijpad links=rechts ≈ ½ nootafstand (gemeten vanaf inkt);
 `@tekst`-baseline op denkbeeldige 6e balklijn; systeemafbreuk alleen tussen
 complete maten; mol/kruis met witruimte t.o.v. de vorige noot;
 lettergreep-glyphs houden `LYRIC_GAP` tussen randen ook ná die verdeling
 (E10; mscz-leesbaarheid reviewpunt 2 / P3a); E12: kolomminima uit duur/punt/
 voorteken (+ lyrics en EHM/ELM-breedte in VSA-beelden), zichtbaar wit tussen
-naburige inkt, surplus gelijk over alle noten (ook melisma); E6 houdt grepen
-binnen `BAR_PAD` van de maatstreep (E3) ook na uitrekken (E4); regelafbreuk op
+naburige inkt, surplus gelijk over alle noten (ook melisma); E6-zijpad tot de
+inkt ≈ ½ nootafstand (E3-vloer); ook na uitrekken (E4); regelafbreuk op
 `--system-width` (default 1200) of `@nieuw-systeem` (E8) —
 [eigen-partituur-svg §4.3](../plans/eigen-partituur-svg.md).
 EHM/ELM volgen de melodiestem (`meta.melodie`, default `S`; §4.2);

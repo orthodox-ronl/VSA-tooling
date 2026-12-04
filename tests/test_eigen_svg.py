@@ -16,6 +16,7 @@ from vsa.eigen_svg import (
     EigenSvgError,
     LYRIC_GAP,
     LYRIC_PT,
+    MIN_BAR_CLEAR,
     MIN_CLEF_SIG_GAP,
     MIN_SIG_BAR_GAP,
     SIGN_GAP,
@@ -446,8 +447,8 @@ def test_packing_avoids_lonely_inflated_measure() -> None:
     doc = _doc(COMMUNIEVERS)
     m0 = doc["measures"][0]
     _v, _x, _o, end = _measure_end(m0, 0.0, f_major=True)
-    # Communievers maat 1 past ruim onder system_width (geen ~800+ opslag).
-    assert end < 520.0
+    # Communievers maat 1 past onder system_width (geen E6-feedback-explosie).
+    assert end < 700.0
     groups = _systems(
         list(doc["measures"]),
         system_width=DEFAULT_SYSTEM_WIDTH,
@@ -490,7 +491,7 @@ def test_e7_cue_baseline_on_sixth_staff_line() -> None:
 
 
 def test_e6_notes_evenly_spaced_with_e3_bar_pad() -> None:
-    """E6: gelijke nootafstand; E3: lettergreep-rand blijft ≥ BAR_PAD uit de streep."""
+    """E6: gelijke nootafstand; zijpad links/rechts gelijk ≈ ½ gap (tot lyric-inkt)."""
     svg = render_score_ir_svg(_doc(LITANIE), view="notes", system_width=None)
     m = re.search(
         r'<g class="system"[^>]*>(.*?)</g>\s*<g class="system"',
@@ -511,12 +512,15 @@ def test_e6_notes_evenly_spaced_with_e3_bar_pad() -> None:
     heer, ont, ferm, u = xs[0], xs[1], xs[2], xs[3]
     gaps = [ont - heer, ferm - ont, u - ferm]
     assert max(gaps) - min(gaps) <= 12.0
+    mean_g = sum(gaps) / len(gaps)
     left_bar = max(b for b in bars if b < heer)
     right_bar = min(b for b in bars if b > u)
     left_clear = (heer - _text_width("Heer") / 2.0) - left_bar
     right_clear = right_bar - (u + _text_width("U") / 2.0)
-    assert left_clear >= BAR_PAD - 1.5
-    assert right_clear >= BAR_PAD - 1.5
+    assert left_clear >= MIN_BAR_CLEAR - 0.5
+    assert right_clear >= MIN_BAR_CLEAR - 0.5
+    assert abs(left_clear - right_clear) <= 4.0
+    assert left_clear == pytest.approx(mean_g / 2.0, rel=0.35, abs=6.0)
 
 
 def test_e3_barline_padding() -> None:
@@ -544,6 +548,58 @@ def test_e3_barline_padding() -> None:
     right_gap = right_bar - (ux + _text_width("U") / 2.0)
     assert left_gap >= 2.0
     assert right_gap >= 2.0
+
+
+def test_e6_hemelum_bar_side_half_note_gap_from_ink() -> None:
+    """E6: Hemelum — wit maatstreep↔inkt links ≈ rechts ≈ ½ gemiddelde nootafstand."""
+    from vsa.eigen_svg import (
+        _bar_tail,
+        _column_left_hang,
+        _column_right_hang,
+        _measure_end,
+        _measure_visible_accidentals,
+    )
+
+    hemelum = Path(
+        r"C:\Git\orthodox-ronl\bibliotheek\content-source\catalogus"
+        r"\communievers\looft-de-heer-in-de-hemelen\hemelum"
+        r"\communievers-looft-de-heer-in-de-hemelen-hemelum.mvsa"
+    )
+    assert hemelum.is_file()
+    doc = export_mvsa_to_score_ir(
+        hemelum.read_text(encoding="utf-8"),
+        title=hemelum.stem,
+        source_path=hemelum,
+    )
+    checked = 0
+    for mi in (0, 2, 8, 9, 11, 14):  # maten 1, 3, 9, 10, 12, 15
+        measure = doc["measures"][mi]
+        lyrics = list(measure.get("lyrics") or [])
+        voices, x_at, origin, end_x = _measure_end(measure, 0.0, f_major=True)
+        starts = sorted(x_at.keys())
+        if len(starts) < 2:
+            continue
+        visible = _measure_visible_accidentals(voices, fifths=-1)
+        right_style = str((measure.get("bar") or {}).get("right") or "")
+        right_bar = end_x - _bar_tail(right_style)
+        L0 = _column_left_hang(
+            voices, lyrics, starts[0], visible=visible
+        )
+        Rn = _column_right_hang(voices, lyrics, starts[-1])
+        left_clear = (x_at[starts[0]] - L0) - origin
+        right_clear = right_bar - (x_at[starts[-1]] + Rn)
+        gaps = [x_at[starts[i + 1]] - x_at[starts[i]] for i in range(len(starts) - 1)]
+        mean_g = sum(gaps) / len(gaps)
+        assert left_clear >= MIN_BAR_CLEAR - 0.5, (mi + 1, left_clear)
+        assert right_clear >= MIN_BAR_CLEAR - 0.5, (mi + 1, right_clear)
+        assert abs(left_clear - right_clear) <= 5.0, (mi + 1, left_clear, right_clear)
+        assert left_clear == pytest.approx(mean_g / 2.0, rel=0.30, abs=5.0), (
+            mi + 1,
+            left_clear,
+            mean_g / 2.0,
+        )
+        checked += 1
+    assert checked >= 4
 
 
 def test_e2_notes_fill_cue_width() -> None:
