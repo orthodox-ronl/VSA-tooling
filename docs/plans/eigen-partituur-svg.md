@@ -267,6 +267,15 @@ Regels voor de strepen, in de twee beelden die ze tonen:
   gestapelde lengtestrepen (`__`) hebben meer onderlinge ruimte dan EHMs.
 - Hoogtestrepen (EHM) in **oker** (`#b86e00`); lengtestrepen (ELM) blijven
   rood — zo blijven ze leesbaar naast zwarte noten en stokken.
+- **Gepland (E14, verbeterronde stap 9):** EHM en ELM krijgen elk een
+  **vrije strook** (geen overlap met stokken, koppen, punten of bogen van
+  welke stem ook; tekstzone zo nodig hoger). Gestapelde EHM’s (2 t/m 5
+  strepen, `/2`…`/5` en `\\2`…`\\5`) moeten in één oogopslag te tellen
+  zijn: wit tussen twee strepen **minstens 2×** de streepdikte. De hoogte
+  van de EHM-strook én van de ELM-strook volgt de **hoogste stapel in het
+  hele stuk** en is in **elk systeem gelijk** (geen verspringende
+  balk-/tekstafstand). Niets mag `/5` of `\\5` raken. Meet-test: sprongen
+  1 t/m 5 omhoog en omlaag, plus lage altnoten.
 - Breedte van EHM/ELM = lengte op de **x-as** (niet de lijndikte). De eigen
   schilder zet `glyph_width_cap` op `vsa_width`, anders blijft de kale-VSA-
   lettercap (~`unit×1,35`) A en D even kort. **Nu:** EHM en ELM delen
@@ -329,8 +338,9 @@ over *plaatsing en maatvulling*.
 | E11 | gekozen | Unisono op één balk: **gedeelde kop** alleen bij gelijke kopvorm én stippen (zelfde notenwaarde-optiek). Bij verschillende notenwaarde staan de koppen (vrijwel) volledig naast elkaar; stippen blijven vrij zichtbaar; de kolom is breed genoeg voor offset + stip.                                                                                                                                                                                                                                                                                                                                    |
 | E12 | gekozen | Horizontale minima per nootkolom: duur (+ stip) en voorteken; lyrics en (in `vsa-notes`/`vsa`) EHM/ELM-breedte stellen daarnaast een minimum. Tussen naburige inkt blijft zichtbaar wit (`SIGN_GAP`). Surplusbreedte gaat **gelijk** over alle intervallen (ook melismanoten).                                                                                                                                                                                                                                                                                                                          |
 | E13 | gepland | Alleen eigen schilder: **ELM-breedte variabel**. Lange streep (`__`) volgt de breedte van de eigen lettergreep, geklemd tussen **1,25×** en **2,4×** zwarte nootkop; zonder eigen lettergreep (melisma) **1,5×**, bij krapte tot **1,25×**. Korte streep (`_`) = **helft** van de lange in dezelfde situatie; de langste korte blijft altijd korter dan de kortste lange. Zichtbaar wit tussen naburige strepen (`SIGN_GAP`). **EHM niet variabel** — één vaste maat (`DEFAULT_VSA_WIDTH`). Kale `.vsa`-SVG ongemoeid. Verbeterronde **stap 10** (pas ná stap 9); bij uitvoering: meet-test op x-spans. |
+| E14 | gepland | Verbeterronde **stap 9** (`vsa-notes`/`vsa`): **vrije EHM- en ELM-strook** — geen overlap met stokken, koppen, punten of bogen van welke stem ook; tekstzone zo nodig hoger. Gestapelde EHM (2–5): wit tussen strepen ≥ **2× streepdikte** (telbaar in één oogopslag). Strookhoogte EHM én ELM = hoogste stapel **in het hele stuk**, **gelijk in elk systeem** (geen verspringende balk-/tekstafstand). Niets mag `/5` of `\\5` raken. Meet-test: sprongen 1–5 omhoog/omlaag + lage altnoten.                                                                                                          |
 
-E1–E12 zijn geïmplementeerd in `eigen_svg`. E13 volgt na verbeterronde stap 9.
+E1–E12 zijn geïmplementeerd in `eigen_svg`. E14 = verbeterronde stap 9; E13 = stap 10 (ná 9).
 
 ---
 
@@ -345,20 +355,21 @@ hub nu beschrijft, komt er één zin bij de bestaande regel, in dezelfde
 wijziging als de code. Voorbeelden die zo'n zin kunnen worden, en niet
 eerder:
 
-| Onderwerp               | Waarom een zin, geen nieuwe checklist                                                                                                                                                              |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Spacer van checklist S8 | De schilder zet geen nootkop. OSMD heeft daar een marker plus een adapter voor nodig (`notehead none`). Die adapter is een OSMD-oplossing, geen eigenschap van de partituur                        |
-| Extender en VSA         | Twee lagen in het beeld «VSA met noten». De extender hoort bij checklist S13. De strepen horen bij het beeld uit §4.2, niet bij een aparte checklist.                                              |
-| Maatstreep              | Lijn plus, bij herhaling, twee Leland-`repeatDot`. Geen aparte glyph-norm                                                                                                                          |
-| Systeemhaak             | Rechte Leland-bracket (verticale balk + `bracketTop`/`bracketBottom`) + beginmaatstreep 0,18 sp; alleen aan systeembegin (S18). Maatnummer (S10) Edwin Italic, links op x=0, baseline yTop-1,90 sp |
-| Soft hyphen-plaatsing   | L3/K4 = welk streepje; **E1** (§4.3) = waar het staat (glyph-randen; na extender: streep-einde ↔ volgende greep)                                                                                   |
-| Maatvulling / systemen  | **E2–E4**, **E8** (§4.3): verdeling over maatbreedte, witruimte bij strepen, gelijke systeembreedte (≥ `--system-width`), afbreken alleen tussen complete maten                                    |
-| Voortekening            | **E5** (§4.3) systeembegin; **E9** (§4.3) mol/kruis vóór een noot met wit t.o.v. de vorige noot                                                                                                    |
-| Zijpad vs nootafstand   | **E6** (§4.3): maatstreep↔inkt links = rechts ≈ ½ nootafstand (gemeten vanaf inkt)                                                                                                                 |
-| Cue-hoogte              | **E7** (§4.3): baseline onderste `@tekst`-regel = denkbeeldige 6e balklijn                                                                                                                         |
-| Lettergreep-afstand     | mscz-leesbaarheid reviewpunt 2 / P3a; eigen: **E10** (§4.3) na E6 — geen aanelkaarplakken van lyric-glyphs                                                                                         |
-| Kolomminima / surplus   | **E12** (§4.3): duur/punt/voorteken/lyrics/VSA-breedte; `SIGN_GAP`; surplus gelijk over alle noten                                                                                                 |
-| Variabele ELM-breedte   | **E13** (§4.3, gepland): lange/korte ELM t.o.v. lettergreep; EHM vast; alleen eigen schilder                                                                                                       |
+| Onderwerp                | Waarom een zin, geen nieuwe checklist                                                                                                                                                              |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Spacer van checklist S8  | De schilder zet geen nootkop. OSMD heeft daar een marker plus een adapter voor nodig (`notehead none`). Die adapter is een OSMD-oplossing, geen eigenschap van de partituur                        |
+| Extender en VSA          | Twee lagen in het beeld «VSA met noten». De extender hoort bij checklist S13. De strepen horen bij het beeld uit §4.2, niet bij een aparte checklist.                                              |
+| Maatstreep               | Lijn plus, bij herhaling, twee Leland-`repeatDot`. Geen aparte glyph-norm                                                                                                                          |
+| Systeemhaak              | Rechte Leland-bracket (verticale balk + `bracketTop`/`bracketBottom`) + beginmaatstreep 0,18 sp; alleen aan systeembegin (S18). Maatnummer (S10) Edwin Italic, links op x=0, baseline yTop-1,90 sp |
+| Soft hyphen-plaatsing    | L3/K4 = welk streepje; **E1** (§4.3) = waar het staat (glyph-randen; na extender: streep-einde ↔ volgende greep)                                                                                   |
+| Maatvulling / systemen   | **E2–E4**, **E8** (§4.3): verdeling over maatbreedte, witruimte bij strepen, gelijke systeembreedte (≥ `--system-width`), afbreken alleen tussen complete maten                                    |
+| Voortekening             | **E5** (§4.3) systeembegin; **E9** (§4.3) mol/kruis vóór een noot met wit t.o.v. de vorige noot                                                                                                    |
+| Zijpad vs nootafstand    | **E6** (§4.3): maatstreep↔inkt links = rechts ≈ ½ nootafstand (gemeten vanaf inkt)                                                                                                                 |
+| Cue-hoogte               | **E7** (§4.3): baseline onderste `@tekst`-regel = denkbeeldige 6e balklijn                                                                                                                         |
+| Lettergreep-afstand      | mscz-leesbaarheid reviewpunt 2 / P3a; eigen: **E10** (§4.3) na E6 — geen aanelkaarplakken van lyric-glyphs                                                                                         |
+| Kolomminima / surplus    | **E12** (§4.3): duur/punt/voorteken/lyrics/VSA-breedte; `SIGN_GAP`; surplus gelijk over alle noten                                                                                                 |
+| Variabele ELM-breedte    | **E13** (§4.3, gepland): lange/korte ELM t.o.v. lettergreep; EHM vast; alleen eigen schilder                                                                                                       |
+| VSA-strook / EHM-stapels | **E14** (§4.3, gepland, stap 9): vrije strook; wit ≥ 2× dikte tussen gestapelde EHM; strookhoogte stuk-breed, per systeem gelijk                                                                   |
 
 Niet doen in de contract-hubs zolang fase 4 geen besluit is:
 
@@ -655,13 +666,14 @@ dan een ander programma bijsturen.
 
 ## 12. Open punten
 
-| Punt                                                             | Waar het landt                                                                                                                                                             |
-| ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| K1 zwaarder dan MuseScore (gewicht 600)                          | Later, als de platen in Source Sans 3 400 dat vragen. Niet in fase 2                                                                                                       |
-| Alleen transliteratie, zonder de bronregel                       | Al «bewust later» in [kerkslavisch-transliteratie §5a](kerkslavisch-transliteratie.md#5a-besluiten-productmodel-nu). De drie beelden wachten daar niet op                  |
-| Welk startbeeld een pagina krijgt                                | De Markdown van die pagina (bibliotheek), niet de schilder                                                                                                                 |
-| «ont-ferm» zonder koppelteken                                    | Opgelost: de export houdt `syllabic` begin/end van het woordstreepje, ook als de lettergreep één noot is (leesbaarheid L3, checklist K4). De schilder zet dan het streepje |
-| Meerdere cues in één maat, of een cue midden in de maat          | Al open in [partituur-ir §9](partituur-ir.md). De schilder volgt het anker dat de IR geeft                                                                                 |
-| Afspelen van een spacer (klinkt niet) tegenover de layout        | Blijft de vraag uit CoriB. De tekening volgt `print.spacer`                                                                                                                |
-| Of fase 6 ooit de MuseScore-SVG als afdrukbouwsteen vervangt     | Apart besluit, niet stil meenemen met fase 4                                                                                                                               |
-| Verbeterronde stap 10 — variabele ELM (E13)                      | §4.2–§4.3 E13. **Pas uitvoeren ná stap 9.** Code + meet-test (lange/korte spans, min/max × kop, wit tussen strepen); plan/contracten synchroon; geen kale `.vsa`-SVG       |
+| Punt                                                             | Waar het landt                                                                                                                                                                                                                                                |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| K1 zwaarder dan MuseScore (gewicht 600)                          | Later, als de platen in Source Sans 3 400 dat vragen. Niet in fase 2                                                                                                                                                                                          |
+| Alleen transliteratie, zonder de bronregel                       | Al «bewust later» in [kerkslavisch-transliteratie §5a](kerkslavisch-transliteratie.md#5a-besluiten-productmodel-nu). De drie beelden wachten daar niet op                                                                                                     |
+| Welk startbeeld een pagina krijgt                                | De Markdown van die pagina (bibliotheek), niet de schilder                                                                                                                                                                                                    |
+| «ont-ferm» zonder koppelteken                                    | Opgelost: de export houdt `syllabic` begin/end van het woordstreepje, ook als de lettergreep één noot is (leesbaarheid L3, checklist K4). De schilder zet dan het streepje                                                                                    |
+| Meerdere cues in één maat, of een cue midden in de maat          | Al open in [partituur-ir §9](partituur-ir.md). De schilder volgt het anker dat de IR geeft                                                                                                                                                                    |
+| Afspelen van een spacer (klinkt niet) tegenover de layout        | Blijft de vraag uit CoriB. De tekening volgt `print.spacer`                                                                                                                                                                                                   |
+| Of fase 6 ooit de MuseScore-SVG als afdrukbouwsteen vervangt     | Apart besluit, niet stil meenemen met fase 4                                                                                                                                                                                                                  |
+| Verbeterronde stap 9 — VSA-strook + gestapelde EHM (E14)         | §4.2–§4.3 E14. Vrije EHM/ELM-strook; wit ≥ 2× streepdikte tussen gestapelde EHM (2–5); strookhoogte = hoogste stapel in het stuk, gelijk per systeem; niets raakt `/5`/`\\5`. Meet-test: sprongen 1–5 omhoog/omlaag + lage altnoten. **Uitvoeren ná stap 8.** |
+| Verbeterronde stap 10 — variabele ELM (E13)                      | §4.2–§4.3 E13. **Pas uitvoeren ná stap 9.** Code + meet-test (lange/korte spans, min/max × kop, wit tussen strepen); plan/contracten synchroon; geen kale `.vsa`-SVG                                                                                          |
