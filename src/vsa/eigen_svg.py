@@ -57,12 +57,16 @@ MIN_BAR_CLEAR = SIGN_GAP
 # Balklijn (S7): 0,11 spatium, zwart.
 STAFF_LINE_WIDTH_SP = 0.11
 # Verticale gaten (S7); ruimte boven/onder lyrics kan meegroeien (stap 4 VSA).
-SYSTEM_GAP = 14.0
+SYSTEM_GAP = 14.0  # legacy fallback; O20 gebruikt SYSTEM_INK_GAP_MIN
 TREBLE_TOP_PAD = 56.0
 LYRIC_BELOW_TREBLE = 52.0
 BASS_BELOW_LYRIC = 44.0
 SYSTEM_BOTTOM_PAD = 12.0
 NOTE_HALF = 6.0
+# O20: verticale witruimte op werkelijke inkt (spatium).
+STAFF_STRIP_GAP = 0.75 * SP
+SYSTEM_INK_GAP_MIN = 1.5 * SP
+STRIP_TEXT_PAD = 2.0
 # Unisono met verschillende kopvorm: centra ≈ één kopbreedte uit elkaar
 # («vrijwel volledig naast elkaar»); extra ruimte als de linker stippen heeft.
 UNISON_DOT_PAD = 7.0
@@ -334,13 +338,13 @@ class _VsaStripLayout:
 
     @property
     def above_lyric_clear(self) -> float:
-        """Ruimte lyric-baseline → muziek (tekstbovenkant + EHM-strook + pads)."""
-        return self.text_ascent + self.pad + self.ehm_height + self.pad
+        """Lyric-baseline → onderkant EHM (stokclip); O20-balkwit zit daarbuiten."""
+        return self.text_ascent + self.pad + self.ehm_height
 
     @property
     def below_lyric_clear(self) -> float:
-        """Ruimte lyric-baseline → basmuziek (tekstonderkant + ELM-strook + pads)."""
-        return self.text_descent + self.pad + self.elm_height + self.pad
+        """Lyric-baseline → bovenkant ELM (stokclip); O20-balkwit zit daarbuiten."""
+        return self.text_descent + self.pad + self.elm_height
 
     def ehm_anchor_y(self, lyric_y: float) -> float:
         """Y van de onderste EHM-streep (dichtst bij de tekst)."""
@@ -377,12 +381,149 @@ def _vsa_strip_layout(
     return _VsaStripLayout(
         ehm_height=ehm_h,
         elm_height=elm_h,
-        pad=6.0,
+        pad=STRIP_TEXT_PAD,
         upper_stack_gap=upper_gap,
         half_height=half_h,
         upper_stroke=upper_stroke,
         lower_stack_gap=lower_gap,
         lower_stroke=lower_stroke,
+    )
+
+
+@dataclass(frozen=True)
+class _VertPack:
+    """O20: stuk-brede verticale pakking (gelijke balkafstand per systeem)."""
+
+    treble_bottom: float
+    lyric_y: float
+    bass_bottom: float
+    height: float
+    above_clear: float
+    below_clear: float
+
+
+def _piece_staff_protrusions(doc: dict[str, Any]) -> tuple[float, float]:
+    """O20: max uitsteek onder de bovenbalk / boven de onderbalk (hele stuk).
+
+    Maatgevend voor de 0,75 SP-spleet: kop, punt, hulplijn (+ boogmarge).
+    Stokken mogen die spleet inkorten tot de strook (clip bij EHM/ELM); ze
+    tellen daarom niet mee als volle 3 SP-bereik — anders ontstaat juist de
+    oude asymmetrie (veel wit boven, stokclip onder).
+    """
+    scale = SP / 12.0
+    treble_bottom = TREBLE_TOP_PAD * scale
+    bass_bottom = 400.0
+    bass_top = bass_bottom - 4.0 * SP
+    drop = NOTE_HALF
+    rise = NOTE_HALF
+    slur_pad = 0.0
+    for measure in doc.get("measures") or []:
+        voices = _voice_map(measure)
+        for letter, evs in voices.items():
+            staff = _STAFF_OF.get(letter)
+            if staff is None:
+                continue
+            bottom = treble_bottom if staff == "treble" else bass_bottom
+            bottom_dia = (
+                _diatonic("E", 4) if staff == "treble" else _diatonic("G", 2)
+            )
+            for ev in evs:
+                if ev.rest or ev.spacer or ev.step is None or ev.octave is None:
+                    continue
+                cy, pos = _pitch_y(bottom, bottom_dia, ev.step, ev.octave)
+                head_lo = cy + NOTE_HALF
+                head_hi = cy - NOTE_HALF
+                if "." in (ev.elm or ""):
+                    head_lo += 2.5
+                    head_hi -= 1.0
+                if staff == "treble":
+                    drop = max(drop, head_lo - treble_bottom)
+                    for lp in _ledger_positions(pos):
+                        ly = treble_bottom - lp * (SP / 2.0)
+                        drop = max(drop, ly + 1.0 - treble_bottom)
+                else:
+                    rise = max(rise, bass_top - head_hi)
+                    for lp in _ledger_positions(pos):
+                        ly = bass_bottom - lp * (SP / 2.0)
+                        rise = max(rise, bass_top - (ly - 1.0))
+    return drop + slur_pad, rise + slur_pad
+
+
+def _vert_pack_o20(
+    *,
+    show_music: bool,
+    show_vsa: bool,
+    strip: _VsaStripLayout | None,
+    drop: float,
+    rise: float,
+) -> _VertPack:
+    """O20: lyric/balkposities uit stuk-brede protrusions + strook (of zonder)."""
+    scale = SP / 12.0
+    treble_bottom = TREBLE_TOP_PAD * scale
+    target = STAFF_STRIP_GAP
+    if not show_music:
+        lyric_y = 72.0 * scale
+        if show_vsa and strip is not None:
+            lyric_y = max(
+                lyric_y,
+                treble_bottom + strip.above_lyric_clear,
+            )
+            height = lyric_y + strip.below_lyric_clear + 24.0
+            return _VertPack(
+                treble_bottom=treble_bottom,
+                lyric_y=lyric_y,
+                bass_bottom=lyric_y,
+                height=height,
+                above_clear=strip.above_lyric_clear,
+                below_clear=strip.below_lyric_clear,
+            )
+        return _VertPack(
+            treble_bottom=treble_bottom,
+            lyric_y=lyric_y,
+            bass_bottom=lyric_y,
+            height=lyric_y + 40.0 * scale,
+            above_clear=28.0,
+            below_clear=12.0,
+        )
+    if show_vsa and strip is not None:
+        # ehm_top = bovenrand strook; anker/lyric zo dat geschilderde EHM daar begint
+        # (ehm_height bevat extra stroke — die niet nóg eens onder de top zetten).
+        ehm_top = treble_bottom + drop + target
+        lyric_y = (
+            ehm_top
+            + strip.ehm_height
+            - strip.upper_stroke
+            + strip.pad
+            + strip.text_ascent
+        )
+        elm_top = lyric_y + strip.text_descent + strip.pad
+        # Anker = lijncentrum; onderkant ≈ anker + stroke/2 → niet volle elm_height
+        # onder de bovenrand stapelen.
+        elm_bot = elm_top + strip.elm_height - 0.5 * strip.lower_stroke
+        bass_top = elm_bot + target + rise
+        bass_bottom = bass_top + 4.0 * SP
+        height = bass_bottom + 2.0 * SP + SYSTEM_BOTTOM_PAD * scale
+        return _VertPack(
+            treble_bottom=treble_bottom,
+            lyric_y=lyric_y,
+            bass_bottom=bass_bottom,
+            height=height,
+            above_clear=strip.above_lyric_clear,
+            below_clear=strip.below_lyric_clear,
+        )
+    # notes: geen lege VSA-strook
+    text_top = treble_bottom + drop + target
+    lyric_y = text_top + LYRIC_ASCENT
+    bass_top = lyric_y + LYRIC_DESCENT + target + rise
+    bass_bottom = bass_top + 4.0 * SP
+    height = bass_bottom + 2.0 * SP + SYSTEM_BOTTOM_PAD * scale
+    return _VertPack(
+        treble_bottom=treble_bottom,
+        lyric_y=lyric_y,
+        bass_bottom=bass_bottom,
+        height=height,
+        above_clear=LYRIC_ASCENT + STRIP_TEXT_PAD,
+        below_clear=LYRIC_DESCENT + STRIP_TEXT_PAD,
     )
 
 
@@ -1728,8 +1869,6 @@ def _render_score_ir_svg(
     melodie = _melodie_voice(doc)
     chunks: list[str] = []
     width = 240.0
-    y = 0.0
-    gap = SYSTEM_GAP
     show_music = chosen != "vsa"
     show_vsa = chosen != "notes"
     pack_vsa = float(vsa_width) if show_vsa else 0.0
@@ -1744,6 +1883,15 @@ def _render_score_ir_svg(
         )
         if show_vsa
         else None
+    )
+    # O20: stuk-brede protrusions → vaste balkafstand in elk systeem.
+    drop, rise = _piece_staff_protrusions(doc) if show_music else (0.0, 0.0)
+    vert = _vert_pack_o20(
+        show_music=show_music,
+        show_vsa=show_vsa,
+        strip=strip,
+        drop=drop,
+        rise=rise,
     )
     groups = _systems(
         list(doc.get("measures") or []),
@@ -1763,9 +1911,10 @@ def _render_score_ir_svg(
         vsa_stroke_mul=vsa_stroke_mul,
         vsa_length_mul=vsa_length_mul,
         vsa_strip=strip,
+        vert=vert,
     )
     for group in groups:
-        staff_end, _system_h, _body = _render_system(
+        staff_end, _system_h, _body, _ink_top, _ink_bot = _render_system(
             doc,
             indexed=group,
             view=chosen,
@@ -1785,9 +1934,9 @@ def _render_score_ir_svg(
             return None
         return page
 
-    rendered: list[tuple[float, float, str]] = []
+    rendered: list[tuple[float, float, str, float, float]] = []
     for group, natural_end in natural:
-        staff_end, system_h, body = _render_system(
+        staff_end, system_h, body, ink_top, ink_bot = _render_system(
             doc,
             indexed=group,
             view=chosen,
@@ -1796,13 +1945,13 @@ def _render_score_ir_svg(
             target_width=_stretch_target(natural_end, page_end),
             **draw_kw,
         )
-        rendered.append((staff_end, system_h, body))
-    grown = max((end for end, _h, _b in rendered), default=page_end)
+        rendered.append((staff_end, system_h, body, ink_top, ink_bot))
+    grown = max((end for end, _h, _b, _it, _ib in rendered), default=page_end)
     if grown > page_end + 0.5:
         page_end = grown
         rendered = []
         for group, natural_end in natural:
-            staff_end, system_h, body = _render_system(
+            staff_end, system_h, body, ink_top, ink_bot = _render_system(
                 doc,
                 indexed=group,
                 view=chosen,
@@ -1811,12 +1960,22 @@ def _render_score_ir_svg(
                 target_width=_stretch_target(natural_end, page_end),
                 **draw_kw,
             )
-            rendered.append((staff_end, system_h, body))
-    for staff_end, system_h, body in rendered:
-        chunks.append(f'<g class="system" transform="translate(0,{y:.1f})">{body}</g>')
+            rendered.append((staff_end, system_h, body, ink_top, ink_bot))
+    # O20: systeemspleet op werkelijke inkt (≥ 1,5 SP).
+    y = 0.0
+    prev_ink_bot: float | None = None
+    for staff_end, _system_h, body, ink_top, ink_bot in rendered:
+        if prev_ink_bot is None:
+            place_y = max(0.0, -ink_top)
+        else:
+            place_y = prev_ink_bot + SYSTEM_INK_GAP_MIN - ink_top
+        chunks.append(
+            f'<g class="system" transform="translate(0,{place_y:.1f})">{body}</g>'
+        )
         width = max(width, staff_end + margin, page_end + margin)
-        y += system_h + gap
-    height = max(y - gap, 80.0)
+        prev_ink_bot = place_y + ink_bot
+        y = prev_ink_bot
+    height = max(y, 80.0)
     title = html.escape(str((doc.get("meta") or {}).get("title") or "partituur"))
     return (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
@@ -1948,11 +2107,14 @@ def _render_system(
     vsa_stroke_mul: float = 1.9,
     vsa_length_mul: float = 1.75,
     vsa_strip: _VsaStripLayout | None = None,
-) -> tuple[float, float, str]:
+    vert: _VertPack | None = None,
+) -> tuple[float, float, str, float, float]:
     """Eén systeem. Kale VSA slaat de notenbalk over.
 
     ``target_width`` (O4): rek dit systeem uit tot die eind-x (staffrechts).
     ``vsa_strip`` (O14): stuk-brede strookhoogte, gelijk in elk systeem.
+    ``vert`` (O20): stuk-brede verticale pakking.
+    Geeft ``(width, height, body, ink_top, ink_bottom)``.
     """
     show_music = view != "vsa"
     show_vsa = view != "notes"
@@ -1974,9 +2136,6 @@ def _render_system(
             vsa_width=float(vsa_width),
             vsa_stroke_mul=vsa_stroke_mul,
         )
-    # EHM iets dikker (was 0,075 → te dun t.o.v. ELM 0,19).
-    # Breedte op de x-as ≈ ``vsa_width`` (geen unit-cap die A≈D maakte).
-    # Hoogtestrepen in oker: beter te scheiden van zwarte noten/stokken.
     upper_gap_factor = (
         strip.upper_stack_gap / unit if strip is not None else 0.46
     )
@@ -1993,46 +2152,23 @@ def _render_system(
         glyph_width_cap=float(max(vsa_width, ELM_LONG_MAX)),
     )
 
-    # Verticale gaten schalen met SP; bij VSA groeit ruimte boven/onder lyrics.
-    scale = SP / 12.0
-    em = LYRIC_PT * _PT * vsa_em_mul
-    above_clear = 28.0
-    below_clear = 12.0
-    if show_music:
-        treble_bottom = TREBLE_TOP_PAD * scale
-        lyric_gap = LYRIC_BELOW_TREBLE * scale
-        bass_gap = BASS_BELOW_LYRIC * scale
-        if show_vsa and strip is not None:
-            # O14: vrije strook; ruimte voor lage alt + stok + max EHM/ELM.
-            music_below = 5.0 * SP
-            above_clear = strip.above_lyric_clear
-            below_clear = strip.below_lyric_clear
-            lyric_gap = max(lyric_gap, music_below + above_clear)
-            bass_gap = max(bass_gap, below_clear + 2.0 * SP)
-        elif show_vsa:
-            lyric_gap = max(lyric_gap, em + 10.0)
-            bass_gap = max(bass_gap, em * 1.35 + 12.0)
-        lyric_y = treble_bottom + lyric_gap
-        bass_bottom = lyric_y + bass_gap + 4.0 * SP
-        height = bass_bottom + 2.0 * SP + SYSTEM_BOTTOM_PAD * scale
-    else:
-        treble_bottom = 48.0 * scale
-        lyric_y = 72.0 * scale
-        bass_bottom = lyric_y
-        height = lyric_y + 40.0 * scale
-        if show_vsa and strip is not None:
-            height = max(
-                height,
-                lyric_y + strip.below_lyric_clear + 24.0,
-            )
-            # Kale VSA: iets meer kopruimte voor de EHM-strook.
-            if strip.above_lyric_clear > lyric_y - treble_bottom:
-                shift = strip.above_lyric_clear - (lyric_y - treble_bottom)
-                lyric_y += shift
-                bass_bottom = lyric_y
-                height = max(height, lyric_y + strip.below_lyric_clear + 24.0)
-        elif show_vsa:
-            height = max(height, lyric_y + em * 1.5 + 24.0)
+    if vert is None:
+        drop, rise = (0.0, 0.0)
+        if show_music:
+            drop, rise = _piece_staff_protrusions(doc)
+        vert = _vert_pack_o20(
+            show_music=show_music,
+            show_vsa=show_vsa,
+            strip=strip,
+            drop=drop,
+            rise=rise,
+        )
+    treble_bottom = vert.treble_bottom
+    lyric_y = vert.lyric_y
+    bass_bottom = vert.bass_bottom
+    height = vert.height
+    above_clear = vert.above_clear
+    below_clear = vert.below_clear
     staff_bottom = {"treble": treble_bottom, "bass": bass_bottom}
     bottom_dia = {"treble": _diatonic("E", 4), "bass": _diatonic("G", 2)}
 
@@ -2221,12 +2357,20 @@ def _render_system(
 
     if show_music:
         _draw_voltas(svg, volta_boxes, treble_bottom)
+    # O20: inktgrenzen voor systeemspleet (vóór headroom-shift).
+    ink_bottom = bass_bottom + 2.0 * SP
+    if show_vsa and strip is not None:
+        ink_bottom = max(ink_bottom, lyric_y + strip.below_lyric_clear)
+    else:
+        ink_bottom = max(ink_bottom, lyric_y + LYRIC_DESCENT)
     body = "\n".join(svg.parts)
     pad = max(0.0, 4.0 - ink_top)
     if pad > 0.4:
         body = f'<g class="headroom" transform="translate(0,{pad:.1f})">{body}</g>'
         height += pad
-    return width, height, body
+        ink_top += pad
+        ink_bottom += pad
+    return width, height, body, ink_top, ink_bottom
 
 
 def _draw_clefs_and_signature(

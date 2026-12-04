@@ -1,6 +1,6 @@
 # Eigen partituur-SVG (O-reeks)
 
-**Contract-id:** O1–O19 (opmaak).  
+**Contract-id:** O1–O20 (opmaak).  
 Canonieke hub voor `mvsa svg --engine eigen` (Score-IR → eigen schilder).  
 Overzicht: [contract-index](contract-index.md). Samenvatting op
 [mvsa-svg](mvsa-svg.md) §Leesbaarheid. Achtergrond en drie beelden:
@@ -28,7 +28,7 @@ Drie beelden van dezelfde Score-IR (`--view`):
 
 ## Canoniciteit
 
-Canoniek voor dit kanaal = voldoet aan O1–O19 hieronder plus de
+Canoniek voor dit kanaal = voldoet aan O1–O20 hieronder plus de
 toepasselijke checklistregels die de schilder deelt met partituur-SVG
 (L3/K4 soft hyphen, S13 melisma/extender, S1 ties, S18/S10 systeembegin,
 K2 Leland-glyphs, …). C1–C4:
@@ -66,7 +66,7 @@ SATB-partituur. EHM/ELM volgen de **melodiestem**
 
 ## Leesbaarheid
 
-Horizontale en verticale opmaak: checklist O1–O19 hieronder. Kort:
+Horizontale en verticale opmaak: checklist O1–O20 hieronder. Kort:
 
 - Soft hyphen midden tussen glyph-randen (O1); maatvulling O2–O4, O6, O8,
   O12, O16–O17.
@@ -96,7 +96,7 @@ standaardproduct.
 Regressie: `tests/test_eigen_svg.py` (testnamen `test_o…` noemen het
 regel-id). Visueel steekproef op Hemelum-/Alleluia-fixtures.
 
-## Opmaakchecklist (O1–O19)
+## Opmaakchecklist (O1–O20)
 
 Geldt voor `mvsa svg --engine eigen`. Soft hyphen blijft L3/K4 (welk
 streepje); O\* regelt plaatsing en maatvulling.
@@ -122,6 +122,7 @@ streepje); O\* regelt plaatsing en maatvulling.
 | **O17** | Afstand **voortekening → eerste noot** in elk systeem **vast**; die spleet rekt niet mee met surplusbreedte (O2/O4/O12). O5 blijft.                                                                                                                                                                                                                                                                                                                                         |
 | **O18** | Melisma-**slurs** aan de **stokzijde**: begin en eind bij het stokuiteinde (x én y) met een klein beetje wit; vrij van tussenstokken. Bij hele noot of kopzijde: midden van de kop. **Ties** niet wijzigen.                                                                                                                                                                                                                                                                 |
 | **O19** | Lyrics: binnen een woord bij melisma alleen **koppelteken(s)**; **verlengstreep** alleen ná de laatste lettergreep van het woord. Bouwt op L3/K4 en O1.                                                                                                                                                                                                                                                                                                                     |
+| **O20** | **Verticale ruimte** op werkelijke inkt (kop, stok, punt, voorteken, hulplijn, boog, EHM, lyrics incl. stok-/staartletters, ELM), in spatium (`SP`). Wit **laagste inkt bovenbalk → EHM-strook** = wit **ELM-strook → hoogste inkt onderbalk**: streef **0,75 SP** (tolerantie 1 eenheid). EHM–tekst en tekst–ELM even krap, zonder overlap. De krapste plek in het **hele stuk** bepaalt de balkafstand; die is in **elk systeem gelijk** (O14 blijft). Beeld `notes`: geen lege EHM/ELM-strook reserveren. Wit tussen systemen op werkelijke inkt, minimaal **1,5 SP**. |
 
 ### VSA-strepen (beelden `vsa` / `vsa-notes`)
 

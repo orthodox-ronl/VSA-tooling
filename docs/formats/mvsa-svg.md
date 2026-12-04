@@ -79,13 +79,15 @@ laatste lettergreep van het woord; **O14**: vrije EHM/ELM-strook
 
 
 
-[eigen-partituur-svg (O1–O19)](eigen-partituur-svg.md).
+[eigen-partituur-svg (O1–O20)](eigen-partituur-svg.md).
 EHM/ELM volgen de melodiestem (`meta.melodie`, default `S`; §4.2);
 EHM-breedte = **1,5×** zwarte nootkop (**O15**); ELM-breedte variabel
 (**O13**: `_`/`__` volle streep zelfde breedte 1,25×–2,4×; half alleen uit `.`);
 **O14** reserveert boven/onder de zangtekst een vrije strook (hoogste
 stapel in het stuk, gelijk in elk systeem; stokken/koppen/bogen raken
-`/5`/`\\5` niet). (Kale `.vsa`-SVG ongewijzigd.)
+`/5`/`\\5` niet); **O20** balanseert verticale witruimte op werkelijke
+inkt (balk↔strook ≈ 0,75 SP, systeemspleet ≥ 1,5 SP). (Kale `.vsa`-SVG
+ongewijzigd.)
 Systeembegin (S18/S10): rechte **haak** (Leland `bracketTop`/`bracketBottom`,
 geen accolade-brace), beginmaatstreep 0,18 sp over beide balken, maatnummer
 in Edwin Italic links op die streep (baseline `yTop - 1,90 sp`).
