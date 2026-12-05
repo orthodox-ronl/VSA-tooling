@@ -346,6 +346,10 @@ Eén vingerafdruk per product, berekend door `vsa.products_meta`:
    `_cmd_mvsa_svg_eigen`) en de parserbouw (`_build_mvsa_parser`/`_build_parser` per
    subcommando als `add_<naam>_parser`). Tot dan raak ik die regels niet.
 
+**Voortgang (2026-12-06):** C0-C4 gedaan: `cli_gedeeld.py`, `cli_syllabify.py`, `cli_audio.py`,
+`cli_bron.py`, `cli_mvsa_omzet.py` en (extra) `cli_opties.py` voor de translit- en
+partituurstijl-opties. `cli.py` ging van 4934 naar ca. 2880 regels. Open: punt 6.
+
 Elke PR: `tests/test_cli_input_contract_scan.py` (G2: geen ad-hoc `rglob`), alle tests,
 en een vergelijking van `vsa -h` en `vsa <commando> -h` voor en na.
 
