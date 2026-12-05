@@ -17,7 +17,7 @@ L: |: [p]Zacht_ en stil_[//_] | [mp]en dan_ hei_-lig_[adem] :|
 S: |: do    re  mi_           | re  mi   fa_ mi_            :|
 A: |: do    -   do_           | -   do   re_ do_            :|
 T: |: do    -   do_           | -   -    do_ do_            :|
-B: |: do    -   do_           | sol do   sol do_            :|
+B: |: do    -   do_           | sol- do   sol- do_            :|
 
 @tempo 96 "Andante"
 @tekst "Koor"
@@ -25,18 +25,18 @@ L: [segno] [mf][cresc]Dan_ klinkt_ het_ ster_-ke_[/cresc] | [ff]luid_[ferm] en b
 S:         do         re      mi_  fa_  sol_              | sol_      fa    mi_                 |
 A:         do         -       do_  -    do_               | mi_       re    do_                 |
 T:         do         -       do_  -    do_               | do_       -     do_                 |
-B:         do         -       do_  -    do_               | do_       sol   do_                 |
+B:         do         -       do_  -    do_               | do_       sol-   do_                 |
 
 @tempo 144 "Vlug"
 L: [f](Ver-heugt u, he-mel en aar-de, om de) ko_-ning_[//.] | [fff]en nog_ ster_-ke_[adem] |
 S: mi                                           fa_   mi_         | sol  sol_  fa_  mi_        |
 A: do                                           re_   do_         | mi   mi_   re_  do_        |
 T: do                                           -     do_         | do   -     -    do_        |
-B: do                                           sol_  do_         | do   -     sol_ do_        |
+B: do                                           sol-_  do_         | do   -     sol-_ do_        |
 
 @tempo 72
 L: [rit][dim]Nu_ weer_ vre_-de_[/dim] | [atempo][ppp]heel_ zacht_[//] [pp]A_-men_[ferm] [dsalfine] ||
 S: sol       fa  mi_   re_              | mi            re            do          -                  ||
 A: mi_       re  do_   -                | do            -             do          -                  ||
 T: do_       -   do_   -                | do            -             do          -                  ||
-B: do_       sol do_   -                | do            sol           do          -                  ||
+B: do_       sol- do_   -                | do            sol-           do          -                  ||

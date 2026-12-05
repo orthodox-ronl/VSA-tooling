@@ -17,18 +17,18 @@ L: [mf]Het_ eeu_-wig_ va_-der_ |
 S: do      re_   mi_   re_ mi_   |
 A: do      -_    do_   -_  do_   |
 T: do      -_    do_   -_  do_   |
-B: do      -_    do_   sol_ do_  |
+B: do      -_    do_   sol-_ do_ |
 
 @blok een
 L: [f]de eer_-ste_ keer_[adem] |
 S: fa    mi_  re_  re_         |
-A: re    do_  -_   ti_         |
+A: re    do_  -_   -_          |
 T: do    -_   -_   re_         |
-B: sol   -_   -_   sol_        |
+B: sol-  -_   -_   -_          |
 
 @blok twee
 L: [p]de laat_-ste_ keer_[ferm] ||
-S: re    re_   ti_  do_         ||
-A: ti    -_    sol_ sol_        ||
+S: re    re_   mi_  do_         ||
+A: ti-   -_    do_  -_          ||
 T: re    -_    -_   mi_         ||
-B: sol   -_    -_   do_         ||
+B: sol-  -_    -_   do_         ||
