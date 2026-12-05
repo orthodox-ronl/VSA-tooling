@@ -246,7 +246,7 @@ B: do | re | mi ||
 """
     doc = export_mvsa_to_score_ir(text, title="segno")
     svg = render_score_ir_svg(doc, view="notes", system_width=None)
-    assert ">Segno<" in svg
+    assert 'class="nav-sign segno"' in svg
     assert ">Fine<" in svg
     assert ">D.S. al Fine<" in svg
 
@@ -323,8 +323,8 @@ B: mi ||
         width = float(right) - float(left)
         assert width > 24
         assert any(abs(float(right) - bar) < 1.0 for bar in bars)
-    assert ">1,2<" in svg
-    assert ">3<" in svg
+    assert ">1,2.<" in svg
+    assert ">3.<" in svg
 
 
 def test_eighths_are_beamed() -> None:

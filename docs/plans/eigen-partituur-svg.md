@@ -318,7 +318,7 @@ ziet hoe dan ook drie beelden van dezelfde bron, niet drie zangstukken.
 
 ### 4.3 Horizontale layout (eigen schilder)
 
-**Canonieke hub** voor O1–O25:
+**Canonieke hub** voor O1–O34:
 [formats/eigen-partituur-svg.md](../formats/eigen-partituur-svg.md)
 (§Opmaakchecklist). Samenvatting ook op
 [mvsa-svg](../formats/mvsa-svg.md) §Leesbaarheid.
