@@ -52,27 +52,53 @@ Standaard behoort iedere [diagnostische melding](@) minimaal de volgende informa
 
 ---
 
-## CLI- en omgevingsfouten
+## Fouten melden aan de beheerder
 
-Fouten buiten de notatie-diagnostiek (verkeerde extensie, ontbrekend pad,
-MuseScore niet gevonden, CLI-misbruik) volgen dezelfde leesbaarheid voor de
-**beheerder**:
+Deze regels gelden voor elk commando en script van VSA-tooling en van de
+[bibliotheek](https://github.com/orthodox-ronl/bibliotheek). De **beheerder**
+is degene die het commando draait; die hoeft het programma niet van binnen te
+kennen.
 
-1. **Locatie** — `pad:regel:kolom:` wanneer bekend; anders `pad:regel:` of
-   alleen `pad:`; bij puur CLI-gebruik (geen bronbestand) alleen de tekst.
-   Cataloguspaden in logs zijn **kort**: zonder prefix
-   `content-source/catalogus/` (via `vsa.cli_messages.path_label`), zodat
-   `pad:regel:kolom` aanklikbaar blijft in de terminal.
-2. **Beschrijving** — volledige Nederlandse zin: wat er misgaat. Mag over
-   **meerdere regels** (niet alles op één regel proppen).
-3. **Herstel** — daarna een `Hint:`-blok (ook meerregelig) met concrete
-   actie (juiste straat-CLI, andere `--template`, `vsa validate`, …).
+| Regel | Eis                                                                                                                   |
+| ----- | --------------------------------------------------------------------------------------------------------------------- |
+| F1    | Eerste regel: `pad:regel:kolom: FOUTCODE`. Regel verplicht bij een fout in een tekstbestand; kolom als die bekend is. |
+| F2    | Daaronder wat er mis is, kort, in gewone Nederlandse taal. Geen Engelse Python-melding als enige uitleg.              |
+| F3    | Altijd een regel `Oplossing:` met een handeling die de beheerder kan uitvoeren.                                       |
+| F4    | Waar zinvol een regel `Meer uitleg:` met een link naar een pagina op de site.                                         |
+| F5    | Zonder `--verbose` compact, maar met F1 t/m F4. Met `--verbose` mag er meer bij (technische oorzaak, bronregel).      |
+| F6    | Nooit een Python-traceback, behalve als de beheerder daar zelf om vraagt (`VSA_TRACE=1` of `BIEB_TRACE=1`).           |
+| F7    | Elk startpunt heeft een vangnet op het hoogste niveau.                                                                |
+| F8    | Ctrl+C geeft een korte melding "Afgebroken", exitcode 130, geen traceback.                                            |
+| F9    | Ook een verkeerd commando of een verkeerde optie wordt in het Nederlands gemeld, met een oplossing.                   |
+| F10   | Tests bewaken F6 t/m F9.                                                                                              |
 
-Geen kale `ERROR:`-prefix zonder pad of herstelhint. Implementatie in tooling:
-`vsa.cli_messages` (`emit_cli_error` / `emit_cli_exception`).
+**Pad (bij F1).** Het pad moet in de terminal aanklikbaar zijn en wordt dus
+volledig afgedrukt, gerekend vanaf de werkmap. Op een terminal met kleur is
+het voorste deel gedimd en valt het korte pad op: in
+`content-source/catalogus/` het deel daarna, elders in `content-source/` het
+deel daarna, en daarbuiten de bestandsnaam. In logbestanden en CI (of met
+`NO_COLOR`) staan er geen kleurcodes.
 
-Bronfouten in `.vsa` blijven via `vsa validate` de volle diagnostiekvorm
-gebruiken (foutcode + context); zie hierboven.
+Voorbeeld:
+
+```text
+content-source\input\_werk\voorbeeld.mvsa:7: VOORBEELD-CODE
+  Dit bestand noemt een sjabloon, maar de oorspronkelijke VSA-tekst ontbreekt.
+  Oplossing: verwijder regel 7 (template: ...), of zet de .vsa met dezelfde naam ernaast.
+```
+
+Bronfouten in `.vsa` blijven via `vsa validate` foutcode en bronregel tonen.
+
+### Stand van de naleving (december 2026)
+
+Deze regels worden **nog niet** overal nageleefd.
+
+- `vsa.vangnet` voert F6 t/m F9 uit voor fouten die niemand anders opvangt
+  (test: `tests/test_vangnet.py`). De commando's `vsa`, `mvsa`, `mxl` en
+  `mscz` zijn er nog niet op aangesloten.
+- `vsa.cli_messages` (`emit_cli_error` / `emit_cli_exception`) gebruikt nog de
+  oudere vorm: een `Hint:`-blok en een ingekort cataloguspad.
+- De scripts van de bibliotheek zijn nog niet aangepast.
 
 ---
 

@@ -110,6 +110,13 @@ C3/C4-toets + uitzonderingen, sibling-uitvoer, gedeelde vlaggen
   `.cursor/rules/cli-input-bestand-of-map.mdc`.
 - Inventaris van commando’s bijhouden op de contractpagina.
 
+### 7. Foutmeldingen voor de beheerder (F1-F10)
+
+Elke fout die een beheerder te zien krijgt, volgt
+[`docs/specification/error-handling.md`](docs/specification/error-handling.md),
+sectie "Fouten melden aan de beheerder": plaats, gewone taal, oplossing, nooit
+een traceback. Nieuwe startpunten gebruiken `vsa.vangnet.run`.
+
 ---
 
 ## Ontwikkelomgeving
