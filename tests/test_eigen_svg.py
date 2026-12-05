@@ -2099,101 +2099,209 @@ def test_o11_hemelum_seconds_heads_do_not_overlap() -> None:
                         f"m{mi + 1} {up_v}/{down_v} i{upper.index}/{lower.index}: "
                         f"kopcontouren overlappen (Δx={lx - ux:.2f}, Δy={abs(uy - ly):.2f})"
                     )
-                    # Stip bovenste niet op/tegen onderste kop.
-                    if _dots(upper.elm) > 0:
-                        u_rx = _half_width(u_head)
-                        dot_cx = ux + u_rx + 7.0
-                        l_rx = _half_width(l_head)
-                        assert dot_cx + _half_width("augmentationDot") <= lx - l_rx + 1e-6, (
-                            f"m{mi + 1}: stip bovenste tegen onderste kop"
+                    # Punten (indien aanwezig) rechts van beide koppen, gedeelde kolom.
+                    if _dots(upper.elm) > 0 or _dots(lower.elm) > 0:
+                        right_head = max(
+                            ux + _half_width(u_head), lx + _half_width(l_head)
                         )
+                        for m in re.finditer(
+                            rf'<g class="note[^"]*" data-voice="(?:{up_v}|{down_v})"[^>]*>'
+                            rf'(.*?)</g>',
+                            svg,
+                            re.S,
+                        ):
+                            tag, inner = m.group(0), m.group(1)
+                            if f'data-measure="{mi + 1}"' not in tag:
+                                continue
+                            idx = re.search(r'data-index="(\d+)"', tag)
+                            if not idx:
+                                continue
+                            if int(idx.group(1)) not in {upper.index, lower.index}:
+                                continue
+                            for dx in re.findall(
+                                r'class="dot"[^>]*transform="translate\(([-\d.]+)',
+                                inner,
+                            ):
+                                assert float(dx) + 0.5 >= right_head, (
+                                    f"m{mi + 1}: punt niet rechts van koppen "
+                                    f"(dot={float(dx):.1f}, right={right_head:.1f})"
+                                )
                     pairs_checked += 1
     assert pairs_checked >= 4, pairs_checked
     # Hemelum noemt o.a. maat 3/4/12/13; verticale seconde ≈ ½ SP.
     assert abs(SP / 2.0 - 6.0) < 1e-9
 
 
-def test_o11_second_tb_and_dotted_fixture() -> None:
-    """O11 seconde: T/B én gepunteerde S/A op klein voorbeeld — koppen vrij."""
+def test_o11_second_dot_column_matrix() -> None:
+    """O11 seconde: S/A×T/B × punt boven/onder/beide/geen × zwart/half/heel.
+
+    Kopverschuiving gelijk aan het geval zonder punten; alle punten rechts
+    van beide koppen, in één kolom (eigen hoogte). Score-IR rechtstreeks
+    (``.`` na ``__`` in MVSA-lyrics is lastig), zodat ``__.`` meekan.
+    """
     from vsa.eigen_svg import (
-        GLYPH_SCALE,
-        GLYPHS,
         UNISON_DOT_PAD,
+        Ev,
         _events_for_voice,
-        _glyph_width,
         _half_width,
         _head_name,
         _is_second,
         _second_center_separation,
     )
 
-    text = """\
-@do F4
-@mode major
-@oct S=0 A=0 T=-1 B=-1
-@sectie x
-L: He__ He_. ||
-S: sol__ sol_. ||
-A: fa__ fa_. ||
-T: sol__ sol_. ||
-B: fa__ fa_. ||
-"""
-    doc = export_mvsa_to_score_ir(text, title="o11-second-tb-dot")
-    svg = render_score_ir_svg(doc, view="notes", system_width=None)
+    heads = {
+        "black": ("~", "~."),
+        "half": ("_", "_."),
+        "whole": ("__", "__."),
+    }
 
-    def _cx_cy(voice: str, index: int) -> tuple[float, float]:
-        for m in re.finditer(rf'<g class="note[^"]*" data-voice="{voice}"[^>]*>', svg):
-            tag = m.group(0)
+    def _ir_note(step: str, octave: int, elm: str) -> dict:
+        return {
+            "pitch": {"step": step, "octave": octave},
+            "duration": {"elm": elm},
+            "lyricIndex": 0,
+        }
+
+    def _case_doc(
+        pair_name: str, plain: str, up_elm: str, down_elm: str
+    ) -> dict:
+        if pair_name == "SA":
+            voices = {
+                "S": [_ir_note("G", 4, up_elm)],
+                "A": [_ir_note("F", 4, down_elm)],
+                "T": [_ir_note("C", 3, plain)],
+                "B": [_ir_note("C", 3, plain)],
+            }
+        else:
+            voices = {
+                "S": [_ir_note("G", 4, plain)],
+                "A": [_ir_note("G", 4, plain)],
+                "T": [_ir_note("G", 3, up_elm)],
+                "B": [_ir_note("F", 3, down_elm)],
+            }
+        return {
+            "format": "score-ir",
+            "version": "0.1",
+            "profile": "partituur",
+            "meta": {"title": f"o11-{pair_name}"},
+            "pitchContext": {
+                "do": "F4",
+                "mode": "major",
+                "octaves": {"S": 0, "A": 0, "T": -1, "B": -1},
+            },
+            "measures": [
+                {
+                    "id": "m1",
+                    "bar": {"right": "light-light"},
+                    "cues": [],
+                    "lyrics": [
+                        {
+                            "syllables": [{"text": "x", "syllabic": "single"}],
+                            "layers": {"1": ["x"]},
+                        }
+                    ],
+                    "voices": voices,
+                }
+            ],
+        }
+
+    def _dot_xy(inner: str) -> list[tuple[float, float]]:
+        out: list[tuple[float, float]] = []
+        for m in re.finditer(
+            r'class="dot"[^>]*transform="translate\(([-\d.]+),([-\d.]+)\)',
+            inner,
+        ):
+            out.append((float(m.group(1)), float(m.group(2))))
+        return out
+
+    def _note_group(svg: str, voice: str, index: int) -> tuple[str, str]:
+        for m in re.finditer(
+            rf'<g class="note[^"]*" data-voice="{voice}"[^>]*>(.*?)</g>', svg, re.S
+        ):
+            tag, inner = m.group(0), m.group(1)
             if f'data-index="{index}"' not in tag:
                 continue
             if "data-shared-head" in tag:
                 continue
-            cx = re.search(r'data-cx="([0-9.]+)"', tag)
-            cy = re.search(r'data-cy="([0-9.]+)"', tag)
-            assert cx and cy
-            return float(cx.group(1)), float(cy.group(1))
-        raise AssertionError(f"geen noot {voice} index {index}")
+            return tag, inner
+        raise AssertionError(f"geen noot {voice} i{index}")
 
-    def _box(cx: float, cy: float, head: str) -> tuple[float, float, float, float]:
-        _d, x0, y0, x1, y1 = GLYPHS[head]
-        rx = (x1 - x0) * GLYPH_SCALE / 2.0
-        ry = (y1 - y0) * GLYPH_SCALE / 2.0
-        return (cx - rx, cy - ry, cx + rx, cy + ry)
+    n = 0
+    for pair_name in ("SA", "TB"):
+        up_v, down_v = ("S", "A") if pair_name == "SA" else ("T", "B")
+        for head_name, (plain, dotted) in heads.items():
+            for dots_mode in ("none", "up", "down", "both"):
+                up_elm = dotted if dots_mode in {"up", "both"} else plain
+                down_elm = dotted if dots_mode in {"down", "both"} else plain
+                doc = _case_doc(pair_name, plain, up_elm, down_elm)
+                svg = render_score_ir_svg(doc, view="notes", system_width=None)
+                voices = {
+                    letter: _events_for_voice(
+                        list((doc["measures"][0].get("voices") or {}).get(letter) or []),
+                        letter,
+                    )
+                    for letter in ("S", "A", "T", "B")
+                }
+                upper = voices[up_v][0]
+                lower = voices[down_v][0]
+                assert _is_second(upper, lower), (pair_name, head_name, dots_mode)
+                plain_sep = _second_center_separation(
+                    Ev(**{**upper.__dict__, "elm": plain}),
+                    Ev(**{**lower.__dict__, "elm": plain}),
+                )
+                assert _second_center_separation(upper, lower) == pytest.approx(
+                    plain_sep
+                )
 
-    measure = doc["measures"][0]
-    raw_voices = measure.get("voices") or {}
-    voices = {
-        letter: _events_for_voice(list(raw_voices.get(letter) or []), letter)
-        for letter in ("S", "A", "T", "B")
-    }
-    # Hele noten (index 0) én gepunteerd (index 1), S/A én T/B.
-    for up_v, down_v in (("S", "A"), ("T", "B")):
-        for idx in (0, 1):
-            upper = voices[up_v][idx]
-            lower = voices[down_v][idx]
-            assert _is_second(upper, lower), (up_v, down_v, idx)
-            ux, uy = _cx_cy(up_v, upper.index)
-            lx, ly = _cx_cy(down_v, lower.index)
-            assert lx > ux + 1.0
-            assert lx - ux == pytest.approx(
-                _second_center_separation(upper, lower), abs=0.6
-            )
-            u_head = _head_name(upper)
-            l_head = _head_name(lower)
-            ub = _box(ux, uy, u_head)
-            lb = _box(lx, ly, l_head)
-            assert ub[2] <= lb[0] + 1e-6, (
-                f"{up_v}/{down_v} i{idx}: overlap {ub} vs {lb}"
-            )
-            if idx == 1:
-                # Beide gepunteerd: stip bovenste vrij van onderste kop;
-                # stip onderste rechts van die kop.
-                u_rx = _half_width(u_head)
-                l_rx = _half_width(l_head)
-                upper_dot = ux + u_rx + UNISON_DOT_PAD
-                assert upper_dot + _glyph_width("augmentationDot") / 2.0 <= lx - l_rx + 1.0
-                lower_dot = lx + l_rx + UNISON_DOT_PAD
-                assert lower_dot > lx + l_rx
+                utag, uinner = _note_group(svg, up_v, upper.index)
+                ltag, linner = _note_group(svg, down_v, lower.index)
+                ux = float(re.search(r'data-cx="([0-9.]+)"', utag).group(1))
+                lx = float(re.search(r'data-cx="([0-9.]+)"', ltag).group(1))
+                assert lx - ux == pytest.approx(plain_sep, abs=0.6), (
+                    pair_name,
+                    head_name,
+                    dots_mode,
+                    lx - ux,
+                    plain_sep,
+                )
+
+                u_head = _head_name(upper)
+                l_head = _head_name(lower)
+                right_head = max(ux + _half_width(u_head), lx + _half_width(l_head))
+                u_dots = _dot_xy(uinner)
+                l_dots = _dot_xy(linner)
+                if dots_mode == "none":
+                    assert not u_dots and not l_dots
+                else:
+                    if dots_mode in {"up", "both"}:
+                        assert u_dots, (pair_name, head_name, dots_mode)
+                    if dots_mode in {"down", "both"}:
+                        assert l_dots, (pair_name, head_name, dots_mode)
+                    all_dots = u_dots + l_dots
+                    for dx, _dy in all_dots:
+                        # translate-x is glyph-oorsprong; centrum ≈ dx + half glyph.
+                        center_x = dx + _half_width("augmentationDot")
+                        assert center_x + 0.5 >= right_head + UNISON_DOT_PAD - 1.5, (
+                            f"{pair_name}/{head_name}/{dots_mode}: "
+                            f"punt niet rechts van koppen "
+                            f"(center={center_x:.1f}, right={right_head:.1f})"
+                        )
+                    first_xs = sorted({round(d[0], 1) for d in all_dots})
+                    assert len(first_xs) == 1, (
+                        pair_name,
+                        head_name,
+                        dots_mode,
+                        first_xs,
+                    )
+                    if dots_mode == "both":
+                        assert abs(u_dots[0][1] - l_dots[0][1]) >= 1.0, (
+                            pair_name,
+                            head_name,
+                            u_dots[0][1],
+                            l_dots[0][1],
+                        )
+                n += 1
+    assert n == 24
 
 
 def test_o12_hemelum_column_gaps_notes_and_vsa_notes() -> None:

@@ -991,13 +991,16 @@ def _column_right_hang(
 ) -> float:
     """Inkt rechts van het kolomcentrum (kop, stip, lyric, EHM/ELM, O11)."""
     starters = _starters_at(voices, t)
+    second_pairs = _second_pairs_at(voices, t)
+    second_keys = {(ev.voice, ev.index) for pair in second_pairs for ev in pair}
     hangs = [NOTE_HALF]
     for ev in starters:
         if ev.rest or ev.spacer:
             continue
         rx = _half_width(_head_name(ev))
         hangs.append(rx)
-        if _dots(ev.elm) > 0:
+        # Seconde-punten: gedeelde kolom rechts van de meest rechtse kop (hieronder).
+        if _dots(ev.elm) > 0 and (ev.voice, ev.index) not in second_keys:
             hangs.append(rx + UNISON_DOT_PAD + _glyph_width("augmentationDot") / 2.0)
         lyric_w = _lyric_width(ev, lyrics)
         if lyric_w > 0.0:
@@ -1015,18 +1018,21 @@ def _column_right_hang(
             + UNISON_DOT_PAD
             + _glyph_width("augmentationDot") / 2.0
         )
-    second = _second_offset_at(voices, t)
-    if second > 0.0:
-        # Onderste stem schuift naar rechts; bovenste blijft op de as (O11).
-        for down in ("A", "B"):
-            for ev in voices.get(down, []):
-                if abs(ev.start - t) >= 1e-9 or ev.rest or ev.spacer or ev.step is None:
-                    continue
-                rx = _half_width(_head_name(ev))
-                right = second + rx
-                if _dots(ev.elm) > 0:
-                    right += UNISON_DOT_PAD + _glyph_width("augmentationDot") / 2.0
-                hangs.append(right)
+    for upper, lower in second_pairs:
+        sep = _second_center_separation(upper, lower)
+        right_head = max(
+            _half_width(_head_name(upper)),
+            sep + _half_width(_head_name(lower)),
+        )
+        hangs.append(right_head)
+        max_dots = max(_dots(upper.elm), _dots(lower.elm))
+        if max_dots > 0:
+            hangs.append(
+                right_head
+                + UNISON_DOT_PAD
+                + (max_dots - 1) * 8.0
+                + _glyph_width("augmentationDot") / 2.0
+            )
     vsa_half = _column_vsa_half(
         voices,
         lyrics,
@@ -2664,6 +2670,7 @@ def _render_system(
             }
             suppress_head = _resolve_unison_noteheads(voices, note_centers)
             _resolve_second_noteheads(voices, note_centers)
+            second_dot_x = _second_dot_column_x(voices, note_centers)
             for letter, evs in voices.items():
                 for ev in evs:
                     key = (letter, ev.index)
@@ -2683,6 +2690,7 @@ def _render_system(
                         measure_number=measure_i + 1,
                         above_lyric_clear=above_clear,
                         below_lyric_clear=below_clear,
+                        first_dot_x=second_dot_x.get(key),
                     )
             tips, stem_top = _draw_stems_and_beams(
                 svg,
@@ -2832,6 +2840,7 @@ def _draw_note(
     measure_number: int | None = None,
     above_lyric_clear: float = 28.0,
     below_lyric_clear: float = 12.0,
+    first_dot_x: float | None = None,
 ) -> None:
     kind = "spacer" if ev.spacer else "breve" if ev.breve else "whole" if _whole(ev.elm) else "note"
     stem_dir = "up" if ev.voice in _STEM_UP else "down"
@@ -2893,7 +2902,12 @@ def _draw_note(
     if draw_head:
         dot_y = cy - (SP / 4.0 if pos % 2 == 0 else 0.0)
         for dot in range(_dots(ev.elm)):
-            dx = cx + rx + 7.0 + dot * 8.0
+            base = (
+                first_dot_x
+                if first_dot_x is not None
+                else cx + rx + UNISON_DOT_PAD
+            )
+            dx = base + dot * 8.0
             svg.add(_paint_glyph("augmentationDot", dx, dot_y, "dot", center=True))
         if accidental:
             _d, _x0, _y0, x1, _y1 = GLYPHS[accidental]
@@ -3382,25 +3396,15 @@ def _is_second(a: Ev, b: Ev) -> bool:
 def _second_center_separation(upper: Ev, lower: Ev) -> float:
     """O11 seconde: verschuiving van de onderste kop t.o.v. de kolomas.
 
-    Bovenste (S/T) blijft op de as; onderste (A/B) schuift naar rechts zodat
-    de kopcontouren vrij blijven en de stokken bijna in het verlengde staan.
-    Stippen van de bovenste blijven vrij naast de onderste kop.
+    Hangt alleen van de kopbreedtes af — nooit van punten. Punten staan in
+    één kolom rechts van de meest rechtse kop (``_second_dot_column_x``).
     """
-    sep = _half_width(_head_name(upper)) + _half_width(_head_name(lower))
-    if _dots(upper.elm) > 0:
-        sep = (
-            _half_width(_head_name(upper))
-            + UNISON_DOT_PAD
-            + _glyph_width("augmentationDot")
-            + _half_width(_head_name(lower))
-        )
-    # Kier zodat contouren niet «tegen» elkaar liggen.
-    return sep + 1.0
+    return _half_width(_head_name(upper)) + _half_width(_head_name(lower)) + 1.0
 
 
-def _second_offset_at(voices: dict[str, list[Ev]], t: float) -> float:
-    """Maximale rechtsverschuiving voor een seconde op dit starttijdstip."""
-    best = 0.0
+def _second_pairs_at(voices: dict[str, list[Ev]], t: float) -> list[tuple[Ev, Ev]]:
+    """Seconde-paren (boven, onder) op dit starttijdstip."""
+    pairs: list[tuple[Ev, Ev]] = []
     for up_v, down_v in (("S", "A"), ("T", "B")):
         ups = [
             ev
@@ -3423,8 +3427,50 @@ def _second_offset_at(voices: dict[str, list[Ev]], t: float) -> float:
         for upper in ups:
             for lower in downs:
                 if _is_second(upper, lower):
-                    best = max(best, _second_center_separation(upper, lower))
+                    pairs.append((upper, lower))
+    return pairs
+
+
+def _second_offset_at(voices: dict[str, list[Ev]], t: float) -> float:
+    """Maximale rechtsverschuiving voor een seconde op dit starttijdstip."""
+    best = 0.0
+    for upper, lower in _second_pairs_at(voices, t):
+        best = max(best, _second_center_separation(upper, lower))
     return best
+
+
+def _second_dot_column_x(
+    voices: dict[str, list[Ev]],
+    note_centers: dict[tuple[str, int], tuple[float, float]],
+) -> dict[tuple[str, int], float]:
+    """O11: eerste-punt-x voor noten in een seconde (gedeelde kolom).
+
+    Kolom = rechts van de meest rechtse kop + ``UNISON_DOT_PAD``. Elke stem
+    houdt haar eigen punt-hoogte (lijn/tussenruimte).
+    """
+    out: dict[tuple[str, int], float] = {}
+    seen_t: set[float] = set()
+    for letter, evs in voices.items():
+        for ev in evs:
+            seen_t.add(ev.start)
+    for t in sorted(seen_t):
+        for upper, lower in _second_pairs_at(voices, t):
+            uk = (upper.voice, upper.index)
+            lk = (lower.voice, lower.index)
+            if uk not in note_centers or lk not in note_centers:
+                continue
+            ux, _uy = note_centers[uk]
+            lx, _ly = note_centers[lk]
+            right = max(
+                ux + _half_width(_head_name(upper)),
+                lx + _half_width(_head_name(lower)),
+            )
+            col = right + UNISON_DOT_PAD
+            if _dots(upper.elm) > 0:
+                out[uk] = col
+            if _dots(lower.elm) > 0:
+                out[lk] = col
+    return out
 
 
 def _resolve_second_noteheads(
@@ -3432,35 +3478,15 @@ def _resolve_second_noteheads(
     note_centers: dict[tuple[str, int], tuple[float, float]],
 ) -> None:
     """O11 seconde: S/T op de kolomas; A/B schuift naar rechts."""
-    for up_v, down_v in (("S", "A"), ("T", "B")):
-        ups = [
-            ev
-            for ev in voices.get(up_v, [])
-            if not ev.rest
-            and not ev.spacer
-            and ev.step is not None
-            and ev.octave is not None
-            and (up_v, ev.index) in note_centers
-        ]
-        downs = [
-            ev
-            for ev in voices.get(down_v, [])
-            if not ev.rest
-            and not ev.spacer
-            and ev.step is not None
-            and ev.octave is not None
-            and (down_v, ev.index) in note_centers
-        ]
-        for upper in ups:
-            for lower in downs:
-                if abs(upper.start - lower.start) >= 1e-9:
-                    continue
-                if not _is_second(upper, lower):
-                    continue
-                sep = _second_center_separation(upper, lower)
-                key = (down_v, lower.index)
-                cx, cy = note_centers[key]
-                note_centers[key] = (cx + sep, cy)
+    seen_t = {ev.start for evs in voices.values() for ev in evs}
+    for t in sorted(seen_t):
+        for upper, lower in _second_pairs_at(voices, t):
+            key = (lower.voice, lower.index)
+            if key not in note_centers:
+                continue
+            sep = _second_center_separation(upper, lower)
+            cx, cy = note_centers[key]
+            note_centers[key] = (cx + sep, cy)
 
 
 def _unison_spread_at(voices: dict[str, list[Ev]], t: float) -> float:
