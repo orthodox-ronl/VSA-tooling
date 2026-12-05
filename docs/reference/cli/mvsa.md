@@ -620,7 +620,7 @@ default bij `musescore`; andere Style-vlaggen winnen. Heb je al een
 | `--section`                  | Deze ``@sectie``-id (niet ``@blok``).                                                                            |
 | `--engine`                   | `musescore` (default), `osmd` of `eigen`.                                                                        |
 | `--view`                     | Alleen `eigen`: `notes` (default), `vsa-notes` of `vsa`.                                                         |
-| `--system-width PX`          | Alleen `eigen`. Regelbreedte (default 1200); breekt tussen complete maten (O8). `none`: alleen `@nieuw-systeem`. |
+| `--system-width PX`          | Alleen `eigen`. Regelbreedte (default 1270); breekt tussen complete maten (O8). `none`: alleen `@nieuw-systeem`. |
 | `--musescore`                | MuseScore-executable (alleen `musescore`-engine).                                                                |
 | `--keep-mscz`                | Bewaar tussenliggende ``.mscz`` (alleen `musescore`).                                                            |
 | `--keep-mxl`                 | `musescore`: partituur-``.mxl``; `osmd`: from-ir ``.musicxml``.                                                  |

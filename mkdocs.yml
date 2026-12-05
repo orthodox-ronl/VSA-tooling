@@ -96,7 +96,7 @@ nav:
       - from-ir (OSMD MusicXML): formats/from-ir.md
       - vsa-SVG (scherm): formats/vsa-svg.md
       - mvsa-SVG (koormap): formats/mvsa-svg.md
-      - Eigen partituur-SVG (O1–O23): formats/eigen-partituur-svg.md
+      - Eigen partituur-SVG (O1–O25): formats/eigen-partituur-svg.md
       - translit-SVG: formats/translit-svg.md
       - .mxl / .musicxml: formats/mxl.md
       - .mscz: formats/mscz.md

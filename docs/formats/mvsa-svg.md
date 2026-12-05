@@ -66,12 +66,13 @@ lettergreep-glyphs houden `LYRIC_GAP` tussen randen ook ná die verdeling
 voorteken (+ lyrics en EHM/ELM-breedte in VSA-beelden), zichtbaar wit tussen
 naburige inkt, surplus gelijk over alle noten (ook melisma); O6-zijpad tot de
 inkt ≈ ½ nootafstand (O3-vloer); ook na uitrekken (O4); regelafbreuk op
-`--system-width` (default 1200) of `@nieuw-systeem` (O8);
+`--system-width` (default 1270) of `@nieuw-systeem` (O8);
 binnen elk segment tot `@nieuw-systeem` dichtheidsbalans (**O16**: min.
 één-maat-systemen, daarna gelijke vulgraad); **O17**: eerste nootkop
 2,5 SP na de voortekening (rekt niet mee bij surplus); **O23**: lijndiktes,
-hulplijnen en bogen als in het MuseScore-product; **O18**: slurs op
-stokuiteinde (+ wit) of midden kop, ties ongemoeid; **O19**: binnen een
+hulplijnen en boogdikte als in het MuseScore-product; **O24**: balkhoogte als
+daar; **O25**: boogvorm en ties; **O18**: slurs net binnen het stokuiteinde
+of buiten de kop; **O19**: binnen een
 woord bij melisma alleen koppelteken(s), verlengstreep alleen ná de
 laatste lettergreep van het woord; **O14**: vrije EHM/ELM-strook
 (stuk-brede hoogte, gelijk per systeem; gestapelde EHM wit ≥ 2× dikte);
@@ -82,7 +83,7 @@ breedte 1,25×–2,4×; half alleen uit `.` in `_.`/`-.`/`~.`), EHM blijft 1,5×
 
 
 
-[eigen-partituur-svg (O1–O23)](eigen-partituur-svg.md).
+[eigen-partituur-svg (O1–O25)](eigen-partituur-svg.md).
 EHM/ELM volgen de melodiestem (`meta.melodie`, default `S`; §4.2);
 EHM-breedte = **1,5×** zwarte nootkop (**O15**); ELM-breedte variabel
 (**O13**: `_`/`__` volle streep zelfde breedte 1,25×–2,4×; half alleen uit `.`);
@@ -105,9 +106,9 @@ genoeg. Seconde (O11): S/T op de kolomas, A/B naar rechts zonder
 kopoverlap (verschuiving alleen uit kopbreedtes); punten in één kolom
 rechts van de meest rechtse kop; lyrics/EHM/ELM op de as; O6/O12/bogen
 rekenen met verschuiving én puntkolom. Melisma-slur en tie: gevulde boog, spits, midden
-~0,29 sp (S13/L4/S2, **O23**); slur op stokuiteinde + wit of midden kop (**O18**),
-tilt tot tussenstokken vrij blijven; tie dichter bij de kop (O18 wijzigt
-ties niet). Verlengstreep alleen ná woord-eindlettergreep (**O19**);
+~0,29 sp (S13/L4/S2, **O23**, **O25**); slur net binnen het stokuiteinde of buiten
+de kop (**O18**), tilt tot tussenstokken vrij blijven; tie dichter bij de kop
+dan de slur. Verlengstreep alleen ná woord-eindlettergreep (**O19**);
 binnen een woord bij melisma alleen soft hyphen (L3/O1).
 
 ## Herkomst

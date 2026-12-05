@@ -35,7 +35,8 @@ EIGEN_VIEWS: tuple[str, ...] = ("notes", "vsa-notes", "vsa")
 # breken af tussen complete maten (O8). None: alleen @nieuw-systeem.
 # Ruimer dan A4-kolom: getekende systemen mogen meer maten bevatten zolang
 # lettergrepen leesbaar blijven (≠ MVSA soft-wrap in de bron).
-DEFAULT_SYSTEM_WIDTH = 1200.0
+# O24: balkhoogte (4 SP) / balklijnlengte als in het MuseScore-product (~0,0389).
+DEFAULT_SYSTEM_WIDTH = 1270.0
 FONT_FAMILY = "Source Sans 3"
 LYRIC_WEIGHT = "400"
 _PT = 96.0 / 72.0
@@ -2735,6 +2736,7 @@ def _render_system(
             )
 
     volta_boxes: list[tuple[dict[str, Any], float, float]] = []
+    bow_bottom = 0.0  # O20: een boog onder de basbalk telt mee in de systeemspleet
     # Ruimte voor maatnummer (baseline yTop-1.90sp, cijferhoogte ~1.18sp).
     ink_top = (
         (treble_bottom - 4 * SP) - MEASURE_NUMBER_BASELINE_SP * SP - 1.25 * SP
@@ -2803,10 +2805,11 @@ def _render_system(
                 above_lyric_clear=above_clear,
                 below_lyric_clear=below_clear,
             )
-            slur_top = _draw_slurs(
+            slur_top, slur_low = _draw_slurs(
                 svg, voices, note_centers, tips, slur_voices=slur_voices
             )
-            tie_top = _draw_ties(svg, voices, note_centers, tips)
+            tie_top, tie_low = _draw_ties(svg, voices, note_centers, tips)
+            bow_bottom = max(bow_bottom, slur_low, tie_low)
             ink_top = min(
                 ink_top, stem_top, slur_top, tie_top, _cue_top(measure, treble_bottom)
             )
@@ -2857,7 +2860,7 @@ def _render_system(
     if show_music:
         _draw_voltas(svg, volta_boxes, treble_bottom)
     # O20: inktgrenzen voor systeemspleet (vóór headroom-shift).
-    ink_bottom = bass_bottom + 2.0 * SP
+    ink_bottom = max(bass_bottom + 2.0 * SP, bow_bottom)
     if show_vsa and strip is not None:
         ink_bottom = max(ink_bottom, lyric_y + strip.below_lyric_clear)
     else:
@@ -3217,16 +3220,24 @@ def _beam_segments(
         i = j + 1
 
 
-# Gevulde boog (S13/L4/S2): spits aan de einden, midden ~0.29 sp dik (O23).
-BOW_MID_THICK_SP = 0.29
-BOW_HEIGHT_MIN_SP = 0.35
-BOW_HEIGHT_MAX_SP = 1.25
+# Gevulde boog (S13/L4/S2), vorm en ankers als MuseScore (O18, O23, O25).
+BOW_MID_THICK_SP = 0.24  # vulling; met de omtrek 0,29 SP zichtbaar
 BOW_HEIGHT_CLEAR_MAX_SP = 4.0  # mag hoger om tussenstokken te ontwijken
-BOW_HEIGHT_PER_SPAN = 0.18
-# O18: slur aan stokzijde — wit voorbij stokuiteinde; hele noot → midden kop.
-SLUR_TIP_CLEAR_SP = 0.40
-SLUR_HEAD_MID_SP = 0.50
-TIE_FROM_HEAD_SP = 0.28  # dichter bij de kop dan de melismaboog (ties ≠ O18)
+# (spanwijdte in SP, waarde): lineair ertussen, daarbuiten de uiterste waarde.
+SLUR_HEIGHT_SP = ((2.0, 0.55), (3.7, 0.72), (6.0, 0.92), (12.5, 1.35), (37.0, 2.30), (41.0, 2.40))
+TIE_HEIGHT_SP = ((2.0, 0.45), (6.0, 0.70), (12.5, 0.95), (17.0, 1.10))
+# Schouder: x-afstand van het stuurpunt tot het uiteinde, als deel van de spanwijdte.
+SLUR_SHOULDER = ((6.0, 0.25), (12.0, 0.20), (14.0, 0.20), (37.0, 0.15))
+TIE_SHOULDER = ((0.0, 0.20),)
+# O18: slur aan stokzijde — net binnen het stokuiteinde, iets naast de stok.
+SLUR_TIP_INSET_SP = 0.50
+SLUR_STEM_SIDE_SP = 0.35
+SLUR_HEAD_OFF_SP = 1.39  # zonder stok: vanaf nootcentrum, buiten de tie (O25)
+SLUR_OBSTACLE_CLEAR_SP = 0.20
+# Ties: aan de kop; stok aan dezelfde kant → ernaast.
+TIE_HEAD_OFF_SP = 0.74
+TIE_HEAD_SIDE_SP = 0.10
+TIE_STEM_SIDE_SP = 0.25
 
 
 def _slur_anchor(
@@ -3236,20 +3247,41 @@ def _slur_anchor(
     tips: dict[tuple[str, int], tuple[float, float]],
     *,
     up: bool,
+    start: bool,
 ) -> tuple[float, float] | None:
-    """O18: begin/eind op stokuiteinde + wit; zonder stok op midden van de kop."""
+    """O18: bij een stok net binnen het uiteinde en ernaast; anders boven/onder de kop."""
     center = centers.get((letter, index))
     if center is None:
         return None
     cx, cy = center
     tip = tips.get((letter, index))
-    clear = SLUR_TIP_CLEAR_SP * SP
     if tip is None:
-        # Hele noot / kopzijde: midden van de kop (niet ver buiten, geen tie-afstand).
-        mid = SLUR_HEAD_MID_SP * SP
-        return cx, cy - mid if up else cy + mid
+        off = SLUR_HEAD_OFF_SP * SP
+        return cx, cy - off if up else cy + off
     tip_x, tip_y = tip
-    return tip_x, tip_y - clear if up else tip_y + clear
+    side = SLUR_STEM_SIDE_SP * SP
+    inset = SLUR_TIP_INSET_SP * SP
+    return tip_x + side if start else tip_x - side, tip_y + inset if up else tip_y - inset
+
+
+def _interp(table: tuple[tuple[float, float], ...], x: float) -> float:
+    if x <= table[0][0]:
+        return table[0][1]
+    for (x0, y0), (x1, y1) in zip(table, table[1:]):
+        if x <= x1:
+            return y0 + (y1 - y0) * (x - x0) / (x1 - x0)
+    return table[-1][1]
+
+
+def _bow_t_at(frac: float, shoulder: float) -> float:
+    """Parameter ``t`` van de kubische boog waar x op ``frac`` van de spanwijdte ligt."""
+    lo, hi = 0.0, 1.0
+    for _ in range(40):
+        t = (lo + hi) / 2.0
+        u = 1.0 - t
+        x = 3 * u * u * t * shoulder + 3 * u * t * t * (1.0 - shoulder) + t**3
+        lo, hi = (t, hi) if x < frac else (lo, t)
+    return (lo + hi) / 2.0
 
 
 def _bow_height_clearing_obstacles(
@@ -3261,32 +3293,28 @@ def _bow_height_clearing_obstacles(
     up: bool,
     obstacles: list[tuple[float, float]],
     thick: float,
+    shoulder: float,
 ) -> float:
     """Minimale booghoogte zodat de binnenrand alle ``(x, tip_y)`` vrijlaat."""
     dx = x2 - x1
     if abs(dx) < 1.0 or not obstacles:
         return 0.0
-    mid_y = (y1 + y2) / 2.0
-    clear = SLUR_TIP_CLEAR_SP * SP
-    need_inner = 0.0
+    clear = SLUR_OBSTACLE_CLEAR_SP * SP
+    need = 0.0
     for ox, tip_y in obstacles:
-        t = (ox - x1) / dx
-        if t <= 0.05 or t >= 0.95:
+        frac = (ox - x1) / dx
+        # Het eerste en laatste uiteinde zijn zelf geen obstakel.
+        if frac <= 0.03 or frac >= 0.97:
             continue
-        t = max(0.05, min(0.95, t))
-        denom = 4.0 * t * (1.0 - t)
-        if denom < 1e-6:
-            continue
-        # Zelfde mid_x-controle: x(t) is lineair; y-basis zonder kromming.
-        base = (1.0 - t) ** 2 * y1 + 2.0 * (1.0 - t) * t * mid_y + t**2 * y2
-        if up:
-            # Binnenrand: base - denom*inner_h; moet <= tip_y - clear.
-            need_inner = max(need_inner, (base - (tip_y - clear)) / denom)
-        else:
-            need_inner = max(need_inner, ((tip_y + clear) - base) / denom)
-    if need_inner <= 0.0:
+        t = _bow_t_at(frac, shoulder)
+        lift = 3.0 * t * (1.0 - t)  # y(t) = koorde(x) -/+ lift * C
+        chord = y1 + (y2 - y1) * frac
+        gap = chord - (tip_y - clear) if up else (tip_y + clear) - chord
+        need = max(need, gap / lift)
+    if need <= 0.0:
         return 0.0
-    return need_inner + thick
+    # Hoogte in het midden = 0,75 * C van de binnenrand, plus de dikte.
+    return 0.75 * need + thick
 
 
 BOW_PAINT = (
@@ -3303,46 +3331,44 @@ def _filled_bow(
     *,
     up: bool,
     obstacles: list[tuple[float, float]] | None = None,
-) -> tuple[str, float]:
-    """Gevulde boog: spits aan beide einden, in het midden ``BOW_MID_THICK_SP`` dik.
+    tie: bool = False,
+) -> tuple[str, float, float]:
+    """Gevulde kubische boog: spits aan beide einden. Geeft ``(pad, top, onder)``.
 
-    Hoogte groeit met de spannwijdte tot ``BOW_HEIGHT_MAX_SP``. Optionele
-    ``obstacles`` (stokpunten onder de boog) tillen de boog tot de binnenrand
-    vrij blijft (S13: niet door tussenstokken).
+    Hoogte en schouder volgen uit de spanwijdte; ``obstacles`` (stokpunten onder
+    de boog) tillen de boog tot de binnenrand vrij blijft (S13).
     """
     span = max(1.0, abs(x2 - x1))
+    span_sp = span / SP
     thick = BOW_MID_THICK_SP * SP
-    height = min(
-        BOW_HEIGHT_MAX_SP * SP,
-        max(BOW_HEIGHT_MIN_SP * SP, span * BOW_HEIGHT_PER_SPAN),
-    )
+    shoulder = _interp(TIE_SHOULDER if tie else SLUR_SHOULDER, span_sp)
+    height = _interp(TIE_HEIGHT_SP if tie else SLUR_HEIGHT_SP, span_sp) * SP
     if obstacles:
-        height = max(
-            height,
-            _bow_height_clearing_obstacles(
-                x1, y1, x2, y2, up=up, obstacles=obstacles, thick=thick
-            ),
+        need = _bow_height_clearing_obstacles(
+            x1, y1, x2, y2, up=up, obstacles=obstacles, thick=thick, shoulder=shoulder
         )
-        height = min(height, BOW_HEIGHT_CLEAR_MAX_SP * SP)
-    # Binnenboog minstens een klein beetje; nooit dikker dan de hoogte.
-    inner_h = max(height - thick, height * 0.15)
-    mid_x = (x1 + x2) / 2.0
-    mid_y = (y1 + y2) / 2.0
+        height = max(height, min(need, BOW_HEIGHT_CLEAR_MAX_SP * SP))
     sign = -1.0 if up else 1.0
-    # Kwadratisch: punt op t=0.5 = mid + 0.5*(C - mid) → C = mid + 2*offset.
-    outer_cy = mid_y + sign * (2.0 * height)
-    inner_cy = mid_y + sign * (2.0 * inner_h)
+    cx1 = x1 + shoulder * (x2 - x1)
+    cx2 = x2 - shoulder * (x2 - x1)
+    chord1 = y1 + (y2 - y1) * shoulder
+    chord2 = y2 - (y2 - y1) * shoulder
+    outer = sign * height / 0.75
+    inner = sign * max(height - thick, height * 0.15) / 0.75
     path = (
-        f"M{x1:.2f},{y1:.2f} Q{mid_x:.2f},{outer_cy:.2f} {x2:.2f},{y2:.2f} "
-        f"Q{mid_x:.2f},{inner_cy:.2f} {x1:.2f},{y1:.2f} Z"
+        f"M{x1:.2f},{y1:.2f} "
+        f"C{cx1:.2f},{chord1 + outer:.2f} {cx2:.2f},{chord2 + outer:.2f} {x2:.2f},{y2:.2f} "
+        f"C{cx2:.2f},{chord2 + inner:.2f} {cx1:.2f},{chord1 + inner:.2f} {x1:.2f},{y1:.2f} Z"
     )
-    top = min(y1, y2, outer_cy, inner_cy) if up else min(y1, y2)
-    return path, top
-
-
-def _one_slur(x1: float, y1: float, x2: float, y2: float, *, up: bool) -> tuple[str, float]:
-    """Alias: gevulde boog (melisma en overbinding)."""
-    return _filled_bow(x1, y1, x2, y2, up=up)
+    ys = [
+        (1 - t) ** 3 * y1
+        + 3 * (1 - t) ** 2 * t * (chord1 + outer)
+        + 3 * (1 - t) * t**2 * (chord2 + outer)
+        + t**3 * y2
+        for t in (i / 40.0 for i in range(41))
+    ]
+    edge = BOW_EDGE_SP * SP / 2.0
+    return path, min(ys) - edge, max(ys) + edge
 
 
 def _slur_obstacles(
@@ -3369,9 +3395,10 @@ def _draw_slurs(
     tips: dict[tuple[str, int], tuple[float, float]],
     *,
     slur_voices: frozenset[str] | None = None,
-) -> float:
+) -> tuple[float, float]:
     """Melismaboog (S13/L4/S2 + O18): gevulde boog, ankers op stokzijde."""
     ink_top = 10_000.0
+    ink_bottom = -10_000.0
     allowed = slur_voices if slur_voices is not None else frozenset({"S", "A", "T", "B"})
     for letter, evs in voices.items():
         if letter not in allowed:
@@ -3389,12 +3416,12 @@ def _draw_slurs(
             ]
             if len(present) < 2:
                 continue
-            a = _slur_anchor(letter, present[0], centers, tips, up=up)
-            b = _slur_anchor(letter, present[-1], centers, tips, up=up)
+            a = _slur_anchor(letter, present[0], centers, tips, up=up, start=True)
+            b = _slur_anchor(letter, present[-1], centers, tips, up=up, start=False)
             if a is None or b is None:
                 continue
             obstacles = _slur_obstacles(letter, present, centers, tips)
-            path, top = _filled_bow(
+            path, top, bottom = _filled_bow(
                 a[0], a[1], b[0], b[1], up=up, obstacles=obstacles
             )
             svg.add(
@@ -3402,27 +3429,33 @@ def _draw_slurs(
                 f'data-to="{stop}" d="{path}" {BOW_PAINT}/>'
             )
             ink_top = min(ink_top, top)
-    return ink_top
+            ink_bottom = max(ink_bottom, bottom)
+    return ink_top, ink_bottom
 
 
 def _tie_anchor(
     letter: str,
     index: int,
     centers: dict[tuple[str, int], tuple[float, float]],
+    tips: dict[tuple[str, int], tuple[float, float]],
     *,
     start: bool,
     up: bool,
 ) -> tuple[float, float] | None:
-    """Tie dicht bij de kop (niet op de stok); lager/hoger dan de melismaboog."""
+    """O25: tie aan de kop; kruist geen stok aan dezelfde kant."""
     center = centers.get((letter, index))
     if center is None:
         return None
     cx, cy = center
-    dx = NOTE_HALF * 0.55
-    x = cx + dx if start else cx - dx
-    dy = TIE_FROM_HEAD_SP * SP
-    y = cy - dy if up else cy + dy
-    return x, y
+    x = cx + TIE_HEAD_SIDE_SP * SP if start else cx - TIE_HEAD_SIDE_SP * SP
+    tip = tips.get((letter, index))
+    if tip is not None and (tip[1] < cy) == up:
+        if start and tip[0] > cx:
+            x = tip[0] + TIE_STEM_SIDE_SP * SP
+        elif not start and tip[0] < cx:
+            x = tip[0] - TIE_STEM_SIDE_SP * SP
+    off = TIE_HEAD_OFF_SP * SP
+    return x, cy - off if up else cy + off
 
 
 def _draw_ties(
@@ -3430,33 +3463,33 @@ def _draw_ties(
     voices: dict[str, list[Ev]],
     centers: dict[tuple[str, int], tuple[float, float]],
     tips: dict[tuple[str, int], tuple[float, float]],
-) -> float:
-    """S13/M5a: same-pitch hold als tie (geen melisma-slur).
-
-    Ankers op de nootkoppen. O18 wijzigt ties niet.
-    """
-    del tips  # stokuiteinden horen bij slurs, niet bij ties
+) -> tuple[float, float]:
+    """S13/M5a: same-pitch hold als tie (geen melisma-slur)."""
     ink_top = 10_000.0
+    ink_bottom = -10_000.0
     for letter, evs in voices.items():
         up = letter in {"S", "T"}
         pending: Ev | None = None
         for ev in evs:
             # Eerst stop (keten: middennoot heeft stop+start), dan pas nieuwe start.
             if ev.tie_stop and pending is not None:
-                a = _tie_anchor(letter, pending.index, centers, start=True, up=up)
-                b = _tie_anchor(letter, ev.index, centers, start=False, up=up)
+                a = _tie_anchor(letter, pending.index, centers, tips, start=True, up=up)
+                b = _tie_anchor(letter, ev.index, centers, tips, start=False, up=up)
                 if a is not None and b is not None and b[0] > a[0] + 4:
-                    path, top = _filled_bow(a[0], a[1], b[0], b[1], up=up)
+                    path, top, bottom = _filled_bow(
+                        a[0], a[1], b[0], b[1], up=up, tie=True
+                    )
                     svg.add(
                         f'<path class="tie" data-voice="{letter}" '
                         f'data-from="{pending.index}" data-to="{ev.index}" '
                         f'd="{path}" {BOW_PAINT}/>'
                     )
                     ink_top = min(ink_top, top)
+                    ink_bottom = max(ink_bottom, bottom)
                 pending = None
             if ev.tie_start:
                 pending = ev
-    return ink_top
+    return ink_top, ink_bottom
 
 
 def _ev_by_key(voices: dict[str, list[Ev]], key: tuple[str, int]) -> Ev | None:
