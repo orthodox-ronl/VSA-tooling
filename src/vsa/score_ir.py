@@ -183,6 +183,7 @@ def _measure_from_voices(
     repeat_times: int | None = None,
     navigation: list[str] | None = None,
     new_system: bool = False,
+    tempo: tuple[int, str | None] | None = None,
 ) -> dict[str, Any]:
     # Shared lyrics from soprano (same L-line on all singing voices).
     lyrics: list[dict[str, Any]] = []
@@ -240,6 +241,11 @@ def _measure_from_voices(
         out["navigation"] = list(navigation)
     if new_system:
         out["newSystem"] = True
+    if tempo is not None:
+        bpm, label = tempo
+        out["tempo"] = {"bpm": bpm}
+        if label:
+            out["tempo"]["label"] = label
     return out
 
 
@@ -296,6 +302,8 @@ def export_mvsa_to_score_ir(
     measure_left_styles: list[str | None] = []
     measure_staff_texts: list[list[str]] = []
     measure_new_system: list[bool] = []
+    # ``@tempo`` vóór een systeem hoort bij de eerste maat daarvan.
+    measure_tempos: list[tuple[int, str | None] | None] = []
     blok_measure_range: dict[str, tuple[int, int]] = {}
     pitch_carry: dict[str, Pitch] = {}
     score_started = False
@@ -329,9 +337,16 @@ def export_mvsa_to_score_ir(
                     measure_staff_texts.append(texts)
                     wants_break = bool(getattr(system, "mscz_newline", False))
                     measure_new_system.append(wants_break and score_started)
+                    bpm = getattr(system, "tempo", None)
+                    measure_tempos.append(
+                        (int(bpm), getattr(system, "tempo_label", None))
+                        if bpm is not None
+                        else None
+                    )
                 else:
                     measure_staff_texts.append([])
                     measure_new_system.append(False)
+                    measure_tempos.append(None)
             if system.measures:
                 score_started = True
         if (
@@ -412,6 +427,7 @@ def export_mvsa_to_score_ir(
                     if mi < len(measure_new_system)
                     else False
                 ),
+                tempo=measure_tempos[mi],
             )
         )
 
