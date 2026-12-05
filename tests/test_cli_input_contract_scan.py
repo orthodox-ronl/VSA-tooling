@@ -19,6 +19,7 @@ _CLI_ENTRYPOINTS = (
     "cli_gedeeld.py",
     "cli_syllabify.py",
     "cli_audio.py",
+    "cli_bron.py",
     "cli_mxl.py",
     "cli_mscz.py",
     "cli_md.py",
