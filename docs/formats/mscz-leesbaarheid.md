@@ -167,13 +167,13 @@ Contract: checklist MSCZ **S14–S20**. MuseScore-gedrag dat we vermijden:
 | Onderdeel                                                                 | Waar                                                                         |
 | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
 | Recite playback = 1 noot / lettergreep                                    | `vsa.mvsa_musicxml` layout `playback`                                        |
-| Recite partituur = 1–(n−2)–1; \|\|O\|\| + mute spacers                    | `mvsa_musicxml` + `mscz_partituur._apply_recite_print_conventions`           |
+| Recite partituur = 1–(n−2)–1; \|\|O\|\| + mute spacers                    | `mvsa_recite` + `mscz_partituur._apply_recite_print_conventions`           |
 | a–g zonder cijfer = do-octaaf                                             | `pitch_resolver.pitch_in_do_octave` / `mvsa_musicxml._resolve_slot`          |
 | Sectie-`\|\|` → `light-light`                                             | `vsa.mvsa_musicxml` (playback én partituur)                                  |
 | Mid-flow `@tekst` → `\|\|` + SystemText (geen HBox)                       | `vsa.mvsa_musicxml` + `vsa.mscz_partituur` (S14–S15, S19)                    |
 | Leidende `\|:` → `start_bar` (geen lege maat)                             | `vsa.mvsa_validate` / `mvsa_parse` / `mvsa_musicxml` (S16, M16)              |
 | Korte rust-spacers strippen; trailing HBox weg                            | `vsa.mscz_partituur` (S17, C3–C4)                                            |
-| Melisma collapse/tie-keten (I1+I2 in MusicXML)                            | `mvsa_musicxml._collapse_same_pitch_melisma` / `_pack_safe_divs`             |
+| Melisma collapse/tie-keten (I1+I2 in MusicXML)                            | `mvsa_melisma._collapse_same_pitch_melisma` / `_pack_safe_divs`             |
 | Melisma same-pitch → gestipte compacte noot (MSCZ)                        | `mscz_partituur._collapse_same_pitch_tie_runs`                               |
 | Maat-`len` gelijk over staves; geen `durationType=breve`                  | `mscz_partituur._apply_recite_print_conventions` / `_recompute_measure_lens` |
 | Stokken S/T↑ A/B↓ (voice 1/2 + backup)                                    | `vsa.mvsa_musicxml` `_emit_staff_voices`                                     |

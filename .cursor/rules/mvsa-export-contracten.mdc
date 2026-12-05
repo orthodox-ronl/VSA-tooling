@@ -29,7 +29,7 @@ PR als de code (niet alleen in chat of een losse test).
 | **Same-pitch melisma** | **Wél** samentrekken (M5a): één noot incl. gestipte ELM; geen heraangeslagen kwarten | MusicXML-tussenbestand: I1 tie-keten (veilige import). **MSCZ-postprocess** (`_collapse_same_pitch_tie_runs`): compacte noot incl. stip |
 | **Melisma met toonwissels** | Lyric + `<extend/>` op eerste; slur mag (Coria-sanitize kan notations strippen) | Lyric + `<extend/>` + slur |
 
-Implementatie playback/partituur-MusicXML: `mvsa_musicxml._collapse_same_pitch_melisma`
+Implementatie playback/partituur-MusicXML: `mvsa_melisma._collapse_same_pitch_melisma`
 (aanroepen voor **beide** layouts). Leesbaar gestipt blad: `mscz_partituur._collapse_same_pitch_tie_runs`.
 
 ## Checklist bij elke export-PR

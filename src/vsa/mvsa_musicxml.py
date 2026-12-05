@@ -12,7 +12,6 @@ Layouts (canonieke checklists):
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Literal
 from xml.sax.saxutils import escape
@@ -43,7 +42,38 @@ from .mvsa_nav_marks import (  # noqa: F401
     _emit_nav_marks,
     _split_nav_marks,
 )
-from .music import Duration, Pitch
+from .music import Pitch
+from .mvsa_melisma import (  # noqa: F401  (stap 9: namen blijven hier importeerbaar)
+    _COLLAPSE_SAFE_DIVS,
+    _DIVS_TO_DURATION,
+    _PACK_ORDER,
+    _PACK_ORDER_DOTTED,
+    _apply_melisma_slurs_by_syllable,
+    _collapse_same_pitch_melisma,
+    _duration_from_divs,
+    _finalize_same_pitch_run,
+    _note_divs,
+    _note_has_lyric_text,
+    _pack_safe_divs,
+    _pack_same_pitch_run,
+)
+from .mvsa_note_events import (  # noqa: F401  (stap 9: namen blijven hier importeerbaar)
+    LyricSyllable,
+    NoteEvent,
+    _MARKS_AFTER,
+    _MARKS_BEFORE,
+    _carry_marks,
+    _pitch_equal,
+)
+from .mvsa_recite import (  # noqa: F401  (stap 9: namen blijven hier importeerbaar)
+    RECITE_PRINT_COLLAPSE_MIN,
+    _apply_recite_print_collapse_gated,
+    _apply_recite_print_collapse_to_measure,
+    _collapse_recite_for_partituur,
+    _duration_key,
+    _extend_recite_run_for_print,
+    _measure_has_s8_eligible_run,
+)
 from .musicxml_package import write_musicxml_output
 from .mvsa_parse import (
     HEIGHT_DEGREE_RE,
@@ -96,46 +126,6 @@ _EHM_RE = HEIGHT_EHM_RE
 
 _DEGREE_INDEX = {"do": 0, "re": 1, "mi": 2, "fa": 3, "sol": 4, "la": 5, "ti": 6}
 
-
-@dataclass
-class LyricSyllable:
-    text: str
-    syllabic: str = "single"
-    number: int = 1
-    extend: bool = False  # MusicXML <extend/> (melisma-lijn na lettergreep)
-
-
-@dataclass
-class NoteEvent:
-    pitch: Pitch | None  # None = stemrust (``r`` / ``R``)
-    duration: Duration
-    lyrics: list[LyricSyllable] = field(default_factory=list)
-    recite: bool = False
-    spacer: bool = False  # onzichtbare kop, zichtbare lyric (partituur-recite)
-    duration_divisions: int | None = None  # override MusicXML <duration>
-    stemless: bool = False  # stokloos (||O||-midden of spacer)
-    breve_head: bool = False  # print als ||O||; metrisch = duration (niet type=breve)
-    slur_start: bool = False  # melisma-boog start (S2) — alleen bij toonwissels
-    slur_stop: bool = False  # melisma-boog eind
-    tie_start: bool = False  # same-pitch hold-keten (I2)
-    tie_stop: bool = False
-    caesura: bool = False  # L-mark [//] → <caesura/>
-    # Optionele ELM-duur voor Coria-rust (None = standaard ``~`` / kwart).
-    caesura_elm: str | None = None
-    breath: bool = False  # L-mark [adem] → <breath-mark/>
-    fermata: bool = False  # L-mark [ferm] → <fermata/>
-    dynamics: str | None = None  # L-mark [mf] e.d. → <dynamics><mf/>
-    wedge_start: str | None = None  # crescendo | diminuendo
-    wedge_stop: bool = False
-    direction_words: str | None = None  # L-mark [rit]/[atempo] → <words>
-    # L-sprongtekens → maat-nav (alleen partituur; ids als speelplan ``_emit_nav_marks``).
-    nav_marks: list[str] = field(default_factory=list)
-
-
-# Partituur-print: recite met ≥6 lettergrepen → 1-(n-2)-1 (randnoten + ||O||).
-# Midden: stokloos met breve-kop; metrisch = randduur (geen MusicXML type=breve —
-# MuseScore rekt die anders tot 8/4 en blaas maten op).
-RECITE_PRINT_COLLAPSE_MIN = 6
 
 # Cue-spacer (legacy / peiling): minimale onzichtbare maat. Partituur/MSCZ
 # gebruikt voor mid-flow ``@tekst`` géén spacermaat en géén mid-systeem-HBox.
@@ -474,7 +464,6 @@ def _apply_translit_lyric_layer(
             _apply_translit_to_notes(
                 measure, direction=None, translit_modus=translit_modus
             )
-
 
 
 def export_mvsa_to_musicxml(
@@ -1367,556 +1356,6 @@ def _position_to_notes(
     )
 
 
-def _pitch_equal(a: Pitch | None, b: Pitch | None) -> bool:
-    if a is None or b is None:
-        return a is None and b is None
-    return a.step == b.step and a.octave == b.octave and a.alter == b.alter
-
-
-def _note_divs(ev: NoteEvent) -> int:
-    if ev.duration_divisions is not None:
-        return ev.duration_divisions
-    return ev.duration.divisions_value
-
-
-_DIVS_TO_DURATION: dict[int, Duration] = {
-    1: Duration(note_type="16th", dots=0),
-    2: Duration(note_type="eighth", dots=0),
-    3: Duration(note_type="eighth", dots=1),
-    4: Duration(note_type="quarter", dots=0),
-    6: Duration(note_type="quarter", dots=1),
-    7: Duration(note_type="quarter", dots=2),  # double-dotted quarter
-    8: Duration(note_type="half", dots=0),
-    12: Duration(note_type="half", dots=1),
-    14: Duration(note_type="half", dots=2),  # double-dotted half
-    16: Duration(note_type="whole", dots=0),
-    24: Duration(note_type="whole", dots=1),
-    28: Duration(note_type="whole", dots=2),  # _.&-&_. same-pitch (7 quarters)
-    # Geen 32→breve: MuseScore zet durationType=breve en rekt de maat (corrupt).
-}
-
-# Melisma-collapse partituur/MSCZ: alleen ongestipt (MuseScore dropte dots
-# bij senza-misura-import → stem-len mismatch → “corrupt score”).
-_COLLAPSE_SAFE_DIVS = frozenset({1, 2, 4, 8, 16})
-_PACK_ORDER = (16, 8, 4, 2, 1)
-# Playback/Coria: gestipte standaardduuren ok (geen MuseScore-import).
-_PACK_ORDER_DOTTED = (28, 24, 16, 14, 12, 8, 7, 6, 4, 3, 2, 1)
-
-
-def _duration_from_divs(divs: int) -> tuple[Duration, int | None]:
-    """Map divisions → (Duration, optional duration_divisions override).
-
-    Nooit MusicXML ``type=breve``: MuseScore gebruikt dat als maatbreedte
-    (vaak 8/4) en stemmen lopen uit sync. Wel tot dubbelgepunt whole (28).
-    """
-    if divs in _DIVS_TO_DURATION:
-        return _DIVS_TO_DURATION[divs], None
-    for note_type, base in (
-        ("whole", 16),
-        ("half", 8),
-        ("quarter", 4),
-        ("eighth", 2),
-        ("16th", 1),
-    ):
-        if divs == base:
-            return Duration(note_type=note_type, dots=0), None
-        if divs == base + base // 2:
-            return Duration(note_type=note_type, dots=1), None
-        if base >= 4 and divs == base + base // 2 + base // 4:
-            return Duration(note_type=note_type, dots=2), None
-    return Duration(note_type="quarter", dots=0), divs
-
-
-def _pack_safe_divs(total: int, *, allow_dotted: bool = False) -> list[int]:
-    """Split ``total`` into standaardduuren ≤ dotted-whole.
-
-    Partituur (``allow_dotted=False``): alleen ongestipt ≤ whole (I1+I2).
-    Playback: gestipte waarden toegestaan.
-    """
-    if total <= 0:
-        return []
-    parts: list[int] = []
-    remaining = total
-    order = _PACK_ORDER_DOTTED if allow_dotted else _PACK_ORDER
-    for size in order:
-        while remaining >= size:
-            parts.append(size)
-            remaining -= size
-    return parts
-
-
-# L-uitvoeraanwijzingen op ``NoteEvent``: ``attach=before`` hoort bij de eerste
-# noot, ``attach=after`` bij de laatste noot van wat wordt samengevoegd.
-_MARKS_BEFORE = ("dynamics", "wedge_start", "direction_words")
-_MARKS_AFTER = ("caesura", "caesura_elm", "breath", "fermata", "wedge_stop")
-
-
-def _carry_marks(run: list[NoteEvent], out: list[NoteEvent]) -> list[NoteEvent]:
-    """Behoud de uitvoeraanwijzingen van *run* op de samengevoegde noten *out*."""
-    for name in _MARKS_BEFORE:
-        for note in run:
-            if getattr(note, name):
-                setattr(out[0], name, getattr(note, name))
-                break
-    for name in _MARKS_AFTER:
-        for note in reversed(run):
-            if getattr(note, name):
-                setattr(out[-1], name, getattr(note, name))
-                break
-    for note in run:
-        for mark in note.nav_marks:
-            if mark not in out[0].nav_marks:
-                out[0].nav_marks.append(mark)
-    return out
-
-
-def _pack_same_pitch_run(
-    run: list[NoteEvent], *, allow_dotted: bool = False
-) -> list[NoteEvent]:
-    """One same-pitch melisma run → one note or a tie-chain (I2)."""
-    # S8 recite-print: breve + spacers niet samentrekken (zelfde pitch).
-    # Korte recite (n < 6, nog geen ||O||): ook niet — één noot per lettergreep.
-    if any(n.spacer or n.breve_head or n.recite for n in run):
-        return list(run)
-    # Eén noot in deze pitch-run: niet herbouwen (behoud extend/slur van
-    # multi-pitch-melisma). Alleen langere same-pitch-runs packen/collapsen.
-    if len(run) == 1:
-        return list(run)
-    first = run[0]
-    total = sum(_note_divs(n) for n in run)
-
-    if allow_dotted:
-        # Coria stript ``<tie>``: prefer one sounding note when representable.
-        dur, div_override = _duration_from_divs(total)
-        if div_override is None:
-            # ≤ double-dotted whole: één MusicXML-duur, type en duration matchen.
-            # Collapse: geen melisma-extender op de ene klinkende noot.
-            lyrics = [
-                LyricSyllable(
-                    text=ly.text,
-                    syllabic=ly.syllabic,
-                    number=ly.number,
-                    extend=False,
-                )
-                for ly in first.lyrics
-            ]
-            single = NoteEvent(
-                pitch=first.pitch,
-                duration=dur,
-                lyrics=lyrics,
-                recite=first.recite,
-                spacer=first.spacer,
-                breve_head=first.breve_head,
-                duration_divisions=None,
-                stemless=first.stemless,
-            )
-            return _carry_marks(run, [single])
-        # Langer dan één standaardduur (bijv. 8 kwarten = 32): nooit
-        # ``type=quarter`` + ``duration=32`` — MuseScore heraanslaat elke
-        # kwart. Fall through naar I2-tie-keten (ongestipt ≤ whole).
-        # Coria kan bij tie-joins heraanslaan; beter dan per-kwart chops.
-
-    parts = _pack_safe_divs(total, allow_dotted=False)
-    if not parts:
-        lyrics = [
-            LyricSyllable(
-                text=ly.text,
-                syllabic=ly.syllabic,
-                number=ly.number,
-                extend=False,
-            )
-            for ly in first.lyrics
-        ]
-        single = NoteEvent(
-            pitch=first.pitch,
-            duration=first.duration,
-            lyrics=lyrics,
-            recite=first.recite,
-            spacer=first.spacer,
-            breve_head=first.breve_head,
-            duration_divisions=first.duration_divisions,
-            stemless=first.stemless,
-        )
-        return _carry_marks(run, [single])
-    out: list[NoteEvent] = []
-    for i, divs in enumerate(parts):
-        dur, div_override = _duration_from_divs(divs)
-        if i == 0:
-            lyrics = [
-                LyricSyllable(
-                    text=ly.text,
-                    syllabic=ly.syllabic,
-                    number=ly.number,
-                    # Collapse/tie-keten: extender alleen bij multi-pitch elders.
-                    extend=False,
-                )
-                for ly in first.lyrics
-            ]
-        else:
-            lyrics = []
-        out.append(
-            NoteEvent(
-                pitch=first.pitch,
-                duration=dur,
-                lyrics=lyrics,
-                recite=first.recite,
-                spacer=first.spacer,
-                breve_head=first.breve_head if i == 0 else False,
-                duration_divisions=div_override,
-                stemless=first.stemless,
-                tie_start=(i < len(parts) - 1),
-                tie_stop=(i > 0),
-            )
-        )
-    return _carry_marks(run, out)
-
-
-def _finalize_same_pitch_run(packed: list[NoteEvent]) -> list[NoteEvent]:
-    """Lyric/slur-opschoning binnen één same-pitch-run (niet over S8-spacers)."""
-    # S8 / korte recite: per-lettergreep-lyrics behouden; geen frase-slur.
-    if any(n.spacer or n.breve_head or n.recite for n in packed):
-        return list(packed)
-
-    n = len(packed)
-    if n == 1:
-        only = packed[0]
-        # Enkele noot in deze pitch-run: behoud extend/slur van multi-pitch-
-        # melisma (gezet in ``_position_to_notes``). Same-pitch-collapse heeft
-        # extend al uitgezet in ``_pack_same_pitch_run``.
-        # Soft hyphen (L3/K4): ``begin`` zonder extend blijft ``begin`` —
-        # dat opent het streepje naar de volgende lettergreep; niet naar
-        # ``single`` terugzetten.
-        lyrics = [
-            LyricSyllable(
-                text=ly.text,
-                syllabic=ly.syllabic,
-                number=ly.number,
-                extend=ly.extend,
-            )
-            for ly in only.lyrics
-        ]
-        return [replace(only, lyrics=lyrics)]
-
-    use_slur = any(
-        packed[i].pitch is not None
-        and packed[i + 1].pitch is not None
-        and not _pitch_equal(packed[i].pitch, packed[i + 1].pitch)
-        for i in range(n - 1)
-    )
-    n_sounding = sum(1 for note in packed if note.pitch is not None)
-    out: list[NoteEvent] = []
-    for i, note in enumerate(packed):
-        lyrics = list(note.lyrics)
-        if i == 0 and lyrics:
-            lyrics = [
-                LyricSyllable(
-                    text=ly.text,
-                    # Soft hyphen (L3/K4) en melisma-syllabic uit
-                    # ``_position_to_notes`` behouden; niet herschrijven.
-                    # Extend wel: klinkende vervolgnoten in deze run.
-                    syllabic=ly.syllabic,
-                    number=ly.number,
-                    # Geen extender over rustslots.
-                    extend=n_sounding > 1,
-                )
-                for ly in lyrics
-            ]
-        elif i > 0:
-            lyrics = []
-        out.append(
-            replace(
-                note,
-                lyrics=lyrics,
-                slur_start=(use_slur and i == 0),
-                slur_stop=(use_slur and i == n - 1),
-            )
-        )
-    return out
-
-
-def _note_has_lyric_text(note: NoteEvent) -> bool:
-    """True als de noot gezongen lettergreeptekst draagt (K2/K3)."""
-    return any((ly.text or "").strip() for ly in note.lyrics)
-
-
-def _collapse_same_pitch_melisma(
-    notes: list[NoteEvent], *, allow_dotted: bool = False
-) -> list[NoteEvent]:
-    """Same-pitch melisma → collapse and/or tie-keten (S13/R7 / M5a).
-
-    *allow_dotted* (playback/Coria): behoud gestipte ELM's; same-pitch → één
-    noot zolang de som ≤ dubbelgepunt whole (28). Langer → I2-tie-keten
-    (geen ``type``/``duration``-mismatch; MuseScore heraanslaat anders).
-    Partituur/MSCZ (default): **I1** ongestipt ≤ whole; **I2** tie-keten.
-
-    Collapse alleen **binnen één lettergreep** (K2/L3/M5a): een noot met
-    eigen lyric-tekst is een nieuwe lettergreep en mag niet met de vorige
-    same-pitch-noot worden samengevoegd (hyphen ≠ melisma).
-
-    Slur alleen bij toonwissels binnen die lettergreep (S2/S13); pure hold
-    → ties (partituur, of playback bij overflow) of één noot (playback ≤ 28).
-    """
-    if not notes:
-        return notes
-    if len(notes) == 1:
-        return _apply_melisma_slurs_by_syllable(notes)
-
-    runs: list[list[NoteEvent]] = []
-    for note in notes:
-        # Vervolgslot zonder eigen tekst mag same-pitch bij de vorige;
-        # nieuwe lettergreep (lyric) breekt de run — ook bij gelijke toon.
-        if (
-            runs
-            and _pitch_equal(runs[-1][-1].pitch, note.pitch)
-            and not _note_has_lyric_text(note)
-        ):
-            runs[-1].append(note)
-        else:
-            runs.append([note])
-
-    out: list[NoteEvent] = []
-    for run in runs:
-        packed = _pack_same_pitch_run(run, allow_dotted=allow_dotted)
-        out.extend(_finalize_same_pitch_run(packed))
-    return _apply_melisma_slurs_by_syllable(out)
-
-
-def _apply_melisma_slurs_by_syllable(notes: list[NoteEvent]) -> list[NoteEvent]:
-    """S2/S13: melisma-slur per lettergreep bij toonwissels; nooit open slur.
-
-    Groep = noot met lyric-tekst + lyric-loze vervolgnoten tot de volgende
-    lettergreep. Recite/spacers: geen slur (R4).
-    """
-    if not notes:
-        return notes
-
-    groups: list[list[int]] = []
-    for i, note in enumerate(notes):
-        if not groups or _note_has_lyric_text(note):
-            groups.append([i])
-        else:
-            groups[-1].append(i)
-
-    slur_start = [False] * len(notes)
-    slur_stop = [False] * len(notes)
-    force_extend = [False] * len(notes)
-
-    for group in groups:
-        group_notes = [notes[i] for i in group]
-        if any(n.spacer or n.breve_head or n.recite for n in group_notes):
-            continue
-        sounding = [i for i in group if notes[i].pitch is not None]
-        if len(sounding) < 2:
-            continue
-        if not any(
-            not _pitch_equal(notes[sounding[j]].pitch, notes[sounding[j + 1]].pitch)
-            for j in range(len(sounding) - 1)
-        ):
-            continue
-        slur_start[sounding[0]] = True
-        slur_stop[sounding[-1]] = True
-        force_extend[sounding[0]] = True
-
-    out: list[NoteEvent] = []
-    for i, note in enumerate(notes):
-        lyrics = list(note.lyrics)
-        if force_extend[i] and lyrics:
-            lyrics = [
-                LyricSyllable(
-                    text=ly.text,
-                    syllabic=(
-                        "begin"
-                        if ly.syllabic == "single"
-                        else ly.syllabic
-                    ),
-                    number=ly.number,
-                    extend=True,
-                )
-                for ly in lyrics
-            ]
-        out.append(
-            replace(
-                note,
-                lyrics=lyrics,
-                slur_start=slur_start[i],
-                slur_stop=slur_stop[i],
-            )
-        )
-    return out
-
-
-def _collapse_recite_for_partituur(
-    notes: list[NoteEvent],
-    *,
-    edge_dur: Duration,
-) -> list[NoteEvent]:
-    """Printmodel 1-(n-2)-1 met spacers (model A) voor ``n ≥ RECITE_PRINT_COLLAPSE_MIN``.
-
-    Eerste en laatste lettergreep: zichtbare randnoot (``edge_dur``).
-    Midden: één stokloze breve (``||O||``) met de **eerste** midden-lettergreep
-    gecentreerd; overige midden-lettergrepen elk op een spacer-noot (onzichtbare
-    kop, **zichtbare** lyric — geen ``print-object=no`` op de hele noot).
-    Elke slot duurt ``edge_dur``, zodat de speelduur = ``n ×`` rand = Coria.
-    Geen melisma-extender onder de recite-body.
-    """
-    n = len(notes)
-    if n < RECITE_PRINT_COLLAPSE_MIN:
-        return notes
-    first = notes[0]
-    last = notes[-1]
-    middle = notes[1:-1]
-    # Midden: stokloos + breve-kop in MSCZ; metrisch = edge (geen type=breve).
-    out: list[NoteEvent] = [
-        NoteEvent(
-            pitch=first.pitch,
-            duration=edge_dur,
-            lyrics=list(first.lyrics),
-            recite=True,
-        ),
-        NoteEvent(
-            pitch=middle[0].pitch,
-            duration=edge_dur,
-            lyrics=list(middle[0].lyrics),
-            recite=True,
-            stemless=True,
-            breve_head=True,
-        ),
-    ]
-    for body in middle[1:]:
-        out.append(
-            NoteEvent(
-                pitch=body.pitch,
-                duration=edge_dur,
-                lyrics=list(body.lyrics),
-                recite=True,
-                spacer=True,
-                stemless=True,
-            )
-        )
-    out.append(
-        NoteEvent(
-            pitch=last.pitch,
-            duration=edge_dur,
-            lyrics=list(last.lyrics),
-            recite=True,
-        )
-    )
-    for source, target in zip(notes, out):
-        _carry_marks([source], [target])
-    return out
-
-
-def _duration_key(dur: Duration) -> tuple[str, int]:
-    return (dur.note_type, dur.dots)
-
-
-def _extend_recite_run_for_print(notes: list[NoteEvent], start: int) -> int:
-    """Einde (exclusief) van recite-run vanaf *start*, incl. zelfde-toon-vervolg.
-
-    Na een korte ``(…)``-recite mag een volgende lettergreep op dezelfde toon
-    en duur (bijv. ``-le`` na ``(Al-le-lu-ja, Al)``) meetellen voor S8.
-    """
-    first = notes[start]
-    end = start + 1
-    while end < len(notes):
-        nxt = notes[end]
-        if nxt.spacer or nxt.breve_head:
-            break
-        if not _pitch_equal(first.pitch, nxt.pitch):
-            break
-        if _duration_key(nxt.duration) != _duration_key(first.duration):
-            break
-        if not nxt.recite and not nxt.lyrics:
-            break
-        end += 1
-        if not nxt.recite:
-            # Eén of meer vervolgnoten na de haakjes-recite; blijf zoeken.
-            continue
-    return end
-
-
-def _measure_has_s8_eligible_run(notes: list[NoteEvent]) -> bool:
-    """True als deze stem in de maat minstens één S8-collapse zou krijgen.
-
-    Telt reeds ge-collapse'de breve/spacers mee, én verse recite-runs na
-    zelfde-toon-vervolg (``_extend_recite_run_for_print``).
-    """
-    if not notes:
-        return False
-    i = 0
-    while i < len(notes):
-        cur = notes[i]
-        if cur.spacer or cur.breve_head:
-            return True
-        if not cur.recite:
-            i += 1
-            continue
-        end = _extend_recite_run_for_print(notes, i)
-        if end - i >= RECITE_PRINT_COLLAPSE_MIN:
-            return True
-        i = end
-    return False
-
-
-def _apply_recite_print_collapse_gated(
-    measure_by_voice: dict[str, list[NoteEvent]],
-) -> dict[str, list[NoteEvent]]:
-    """S8-breve alleen als **alle** klinkende stemmen S8-geschikt zijn.
-
-    Contract S8 stemmen-sync: heeft één stem géén (lange) recite — bijv.
-    toonwissels terwijl een andere stem doorhoudt en via zelfde-toon-vervolg
-    wél ``n ≥ 6`` haalt — dan géén breve; elke stem houdt één noot per
-    lettergreep (zelfde aantallen als de stemmen zonder collapse).
-    """
-    sounding = {
-        key: evs
-        for key, evs in measure_by_voice.items()
-        if any(ev.pitch is not None for ev in evs)
-    }
-    if sounding and not all(
-        _measure_has_s8_eligible_run(evs) for evs in sounding.values()
-    ):
-        return measure_by_voice
-    return {
-        key: _apply_recite_print_collapse_to_measure(evs)
-        for key, evs in measure_by_voice.items()
-    }
-
-
-def _apply_recite_print_collapse_to_measure(
-    notes: list[NoteEvent],
-) -> list[NoteEvent]:
-    """S8 op maatniveau: korte recite + zelfde-toon-vervolg → 1-(n-2)-1.
-
-    Reeds ge-collapse'de S8 (breve/spacers) blijft onaangeroerd. Alleen
-    partituur-layout roept dit aan (via ``_apply_recite_print_collapse_gated``).
-    """
-    if not notes:
-        return notes
-    out: list[NoteEvent] = []
-    i = 0
-    while i < len(notes):
-        cur = notes[i]
-        if cur.spacer or cur.breve_head:
-            out.append(cur)
-            i += 1
-            continue
-        if not cur.recite:
-            out.append(cur)
-            i += 1
-            continue
-        end = _extend_recite_run_for_print(notes, i)
-        run = notes[i:end]
-        if len(run) >= RECITE_PRINT_COLLAPSE_MIN:
-            out.extend(
-                _collapse_recite_for_partituur(run, edge_dur=run[0].duration)
-            )
-        else:
-            out.extend(run)
-        i = end
-    return out
-
-
 def _apply_volta_ab_ac(
     volta,
     blok_measure_range: dict[str, tuple[int, int]],
@@ -2099,8 +1538,6 @@ def _resolve_slot(
             f"{where}onbekende hoogte-token {tok!r}",
             line=line,
         ) from exc
-
-
 
 
 def _emit_staff_text_directions(
