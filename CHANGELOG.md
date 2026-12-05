@@ -6,6 +6,7 @@
 - **Nieuw (Score-IR):** maatveld `tempo` uit `@tempo`.
 - **Nieuw (voorbeelden):** testbladen `examples/mvsa/schilder-*.mvsa`.
 - **Nieuw (eigen schilder, O26–O33):** `mvsa svg --engine eigen` tekent in de beelden `notes` en `vsa-notes` dynamiek, haarspelden, fermate, cesuur, adem, `rit.`/`a tempo`, tempowoord, segno, coda, sprongteksten en volledige voltahaken; `@tekst` schuift omhoog in plaats van door een boog of teken te lopen.
+- **Fix (eigen schilder, O34):** het zangteken aan het begin van een tweede volta en van de coda telt vanaf de toon die dan echt voorafging.
 
 ## 0.3.0 - 2026-12-02 - catalogus-code in tooling, nieuwe CLI-namen, MVSA-verbeteringen
 

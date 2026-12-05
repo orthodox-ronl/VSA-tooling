@@ -1,6 +1,6 @@
 # Eigen partituur-SVG (O-reeks)
 
-**Contract-id:** O1–O33 (opmaak).  
+**Contract-id:** O1–O34 (opmaak).  
 Canonieke hub voor `mvsa svg --engine eigen` (Score-IR → eigen schilder).  
 Overzicht: [contract-index](contract-index.md). Samenvatting op
 [mvsa-svg](mvsa-svg.md) §Leesbaarheid. Achtergrond en drie beelden:
@@ -28,7 +28,7 @@ Drie beelden van dezelfde Score-IR (`--view`):
 
 ## Canoniciteit
 
-Canoniek voor dit kanaal = voldoet aan O1–O33 hieronder plus de
+Canoniek voor dit kanaal = voldoet aan O1–O34 hieronder plus de
 toepasselijke checklistregels die de schilder deelt met partituur-SVG
 (L3/K4 soft hyphen, S13 melisma/extender, S1 ties, S18/S10 systeembegin,
 K2 Leland-glyphs, …). C1–C4:
@@ -66,7 +66,7 @@ SATB-partituur. EHM/ELM volgen de **melodiestem**
 
 ## Leesbaarheid
 
-Horizontale en verticale opmaak: checklist O1–O33 hieronder. Kort:
+Horizontale en verticale opmaak: checklist O1–O34 hieronder. Kort:
 
 - Soft hyphen midden tussen glyph-randen (O1); maatvulling O2–O4, O6, O8,
   O12, O16–O17.
@@ -100,7 +100,7 @@ standaardproduct.
 Regressie: `tests/test_eigen_svg.py` (testnamen `test_o…` noemen het
 regel-id). Visueel steekproef op Hemelum-/Alleluia-fixtures.
 
-## Opmaakchecklist (O1–O33)
+## Opmaakchecklist (O1–O34)
 
 Geldt voor `mvsa svg --engine eigen`. Soft hyphen blijft L3/K4 (welk
 streepje); O\* regelt plaatsing en maatvulling.
@@ -140,6 +140,7 @@ streepje); O\* regelt plaatsing en maatvulling.
 | **O31** | **Tekst-aanwijzingen:** `rit.` en `a tempo` cursief boven de bovenbalk bij de noot; het woord uit `@tempo n "woord"` halfvet boven het begin van de maat. Een `@tempo` zonder woord is niet zichtbaar (zoals in het MuseScore-product).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | **O32** | **Sprongtekens:** segno en coda als Leland-teken boven het begin van de maat; `Fine`, `To Coda`, `D.S. …` en `D.C. …` halfvet, rechts uitgelijnd op het maateinde.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | **O33** | **Voltahaak:** volledig over alle maten van het slot, met nummer en punt (`1.`). Begin met haak omlaag; eind met haak omlaag alleen bij een herhaalteken, anders open. Over een systeemgrens loopt de haak door zonder nieuwe beginhaak.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| **O34** | **Zangtekens na een sprong** tellen vanaf de toon die dan echt voorafging: bij de tweede en latere volta vanaf de laatste toon vóór de eerste volta; bij de coda vanaf de laatste toon van de maat met `To Coda`. Bij een herhaling staat er één teken, dat van de eerste keer.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 
 ### VSA-strepen (beelden `vsa` / `vsa-notes`)
 

@@ -639,7 +639,18 @@ def soprano_vsa_plan(
     prev: int | None = None
     marks: list[tuple[int, int, str, str]] = []
     underlines: list[tuple[int, int, str]] = []
+    before_volta: int | None = None  # O34: toon vóór de eerste volta
+    at_to_coda: int | None = None  # O34: toon bij To Coda
     for measure_i, measure in enumerate(doc.get("measures") or []):
+        ending = str((measure.get("ending") or {}).get("start") or "")
+        if ending:
+            if ending.split(",")[0].strip() == "1":
+                before_volta = prev
+            elif before_volta is not None:
+                prev = before_volta
+        navigation = measure.get("navigation") or []
+        if "coda" in navigation and at_to_coda is not None:
+            prev = at_to_coda
         events = _events_for_voice(
             list((measure.get("voices") or {}).get(voice) or []), voice
         )
@@ -652,6 +663,8 @@ def soprano_vsa_plan(
             token = "-" if prev is None else format_ehm(prev, pitch, do, intervals)
             prev = degree
             pitched.append((ev, token, _ehm_glyph(token)))
+            if "to_coda" in navigation:
+                at_to_coda = prev
             if not ev.spacer and not ev.rest and _shows_length(ev.elm):
                 underlines.append((measure_i, ev.index, ev.elm))
         group: list[tuple[Ev, str, str]] = []

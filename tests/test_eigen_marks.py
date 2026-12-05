@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from vsa.bravura_glyphs import GLYPHS
-from vsa.eigen_svg import SP, render_score_ir_svg
+from vsa.eigen_svg import SP, render_score_ir_svg, soprano_vsa_plan
 from vsa.score_ir import export_mvsa_to_score_ir
 
 EXAMPLES = Path(__file__).resolve().parents[1] / "examples" / "mvsa"
@@ -131,3 +131,22 @@ def test_o33_voltas_share_a_height_and_only_the_first_closes() -> None:
     heights = {re.search(r"V ([-0-9.]+) H", d).group(1) for d in (first, second)}
     assert len(heights) == 1
     assert ">1.<" in svg and ">2.<" in svg
+
+
+def _first_mark_per_measure(name: str) -> dict[int, str]:
+    marks, _underlines = soprano_vsa_plan(_doc(name))
+    first: dict[int, str] = {}
+    for measure_i, index, token, _glyph in marks:
+        if index == 0:
+            first[measure_i] = token
+    return first
+
+
+def test_o34_second_ending_counts_from_before_the_first_ending() -> None:
+    # "der" is a'; de tweede volta begint op g': één trap omlaag.
+    assert _first_mark_per_measure("schilder-volta.mvsa")[2] == "\\"
+
+
+def test_o34_coda_counts_from_the_to_coda_measure() -> None:
+    # Bij To Coda klinkt a'; de coda begint op f': twee trappen omlaag.
+    assert _first_mark_per_measure("schilder-coda.mvsa")[2] == "\\2"
