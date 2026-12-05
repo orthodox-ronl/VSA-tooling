@@ -15,11 +15,12 @@ from __future__ import annotations
 import base64
 import html
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
 from .bravura_glyphs import GLYPHS, STAFF_UNITS
+from .eigen_marks import MarkPainter, MeasureBox, Skyline, trailing_mark_width
 from .music import Pitch
 from .mvsa_normalize import format_ehm
 from .pitch_resolver import _SCALE_INTERVALS, pitch_to_degree_and_chrom
@@ -147,18 +148,6 @@ def _sync_lyric_metrics() -> None:
     LYRIC_GAP = 10.0 * (LYRIC_PT / 13.0) * 1.25
     LYRIC_ASCENT = 0.80 * LYRIC_FONT
     LYRIC_DESCENT = 0.28 * LYRIC_FONT
-
-_NAV_LABEL = {
-    "segno": "Segno",
-    "fine": "Fine",
-    "to_coda": "To Coda",
-    "coda": "Coda",
-    "ds_al_fine": "D.S. al Fine",
-    "dc_al_fine": "D.C. al Fine",
-    "ds_al_coda": "D.S. al Coda",
-    "dc_al_coda": "D.C. al Coda",
-}
-
 
 class EigenSvgError(Exception):
     """Eigen SVG-export mislukt."""
@@ -501,6 +490,10 @@ def _piece_staff_protrusions(doc: dict[str, Any]) -> tuple[float, float]:
                         drop = max(drop, ly + 1.0 - treble_bottom)
                 else:
                     rise = max(rise, bass_top - head_hi)
+                    if ev.marks.get("caesura"):
+                        rise = max(rise, 1.0 * SP)
+                    if ev.marks.get("breath"):
+                        rise = max(rise, 1.8 * SP)
                     if letter == "T":
                         # O21: tenor-stok omhoog minimaal 2,5 SP vanaf nootcentrum.
                         rise = max(rise, bass_top - (cy - ALT_TENOR_STEM_MIN))
@@ -738,6 +731,7 @@ class Ev:
     tie_stop: bool
     extend: bool
     rest: bool
+    marks: dict[str, Any] = field(default_factory=dict)
 
 
 def _q(value: float) -> float:
@@ -857,6 +851,7 @@ def _events_for_voice(raw: list[dict[str, Any]], voice: str) -> list[Ev]:
                 tie_stop=bool(melisma.get("tieStop")),
                 extend=bool(melisma.get("extend")),
                 rest=rest,
+                marks=dict(ev.get("marks") or {}),
             )
         )
         cursor += dur
@@ -1049,6 +1044,10 @@ def _column_right_hang(
             continue
         rx = _half_width(_head_name(ev))
         hangs.append(rx)
+        after = trailing_mark_width(ev.marks, SP)
+        if after:
+            dots = _dots(ev.elm)
+            hangs.append(rx + after + (UNISON_DOT_PAD + dots * 8.0 if dots else 0.0))
         # Seconde-punten: gedeelde kolom rechts van de meest rechtse kop (hieronder).
         if _dots(ev.elm) > 0 and (ev.voice, ev.index) not in second_keys:
             hangs.append(rx + UNISON_DOT_PAD + _glyph_width("augmentationDot") / 2.0)
@@ -1342,8 +1341,11 @@ def _font_face_css(
     )
 
 
-def _font_css() -> str:
-    """Embed Source Sans 3 (lyrics) en Edwin Italic (maatnummers) in het SVG."""
+def _font_css(*, italic: bool = False, semibold: bool = False) -> str:
+    """Embed Source Sans 3 (lyrics) en Edwin Italic (maatnummers) in het SVG.
+
+    ``italic`` / ``semibold``: alleen als het blad zulke tekst bevat (O31/O32).
+    """
     root = _repo_root()
     faces: list[str] = []
     for candidate in (
@@ -1356,6 +1358,21 @@ def _font_css() -> str:
         if css:
             faces.append(css)
             break
+    for wanted, name, style, weight in (
+        (italic, "source-sans-3-400-italic.woff2", "italic", "400"),
+        (semibold, "source-sans-3-600.woff2", "normal", "600"),
+    ):
+        if not wanted:
+            continue
+        css = _font_face_css(
+            family=FONT_FAMILY,
+            path=root / "scripts" / "osmd-svg" / "fonts" / name,
+            style=style,
+            weight=weight,
+            fmt="woff2",
+        )
+        if css:
+            faces.append(css)
     for candidate in (
         root / "assets" / "fonts" / "edwin" / "Edwin-Italic.otf",
         Path.cwd() / "assets" / "fonts" / "edwin" / "Edwin-Italic.otf",
@@ -2221,6 +2238,23 @@ def render_score_ir_svg(
         LYRIC_PT, CUE_PT, LYRIC_FONT, LYRIC_GAP = saved
 
 
+def _without_note_marks(doc: dict[str, Any]) -> dict[str, Any]:
+    """Kopie zonder uitvoeringsaanwijzingen op de noten."""
+    measures = [
+        {
+            **measure,
+            "voices": {
+                letter: [
+                    {k: v for k, v in ev.items() if k != "marks"} for ev in evs or []
+                ]
+                for letter, evs in (measure.get("voices") or {}).items()
+            },
+        }
+        for measure in doc.get("measures") or []
+    ]
+    return {**doc, "measures": measures}
+
+
 def _render_score_ir_svg(
     doc: dict[str, Any],
     chosen: str,
@@ -2232,6 +2266,8 @@ def _render_score_ir_svg(
     vsa_stroke_mul: float = 1.9,
     vsa_length_mul: float = 1.75,
 ) -> str:
+    if chosen == "vsa":
+        doc = _without_note_marks(doc)  # O26: ook geen ruimte reserveren
     marks, underlines = soprano_vsa_plan(doc)
     melodie = _melodie_voice(doc)
     chunks: list[str] = []
@@ -2344,13 +2380,16 @@ def _render_score_ir_svg(
         y = prev_ink_bot
     height = max(y, 80.0)
     title = html.escape(str((doc.get("meta") or {}).get("title") or "partituur"))
+    body_text = "".join(chunks)
+    italic = 'class="direction-words"' in body_text
+    semibold = 'font-weight="600"' in body_text
     return (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width:.1f} {height:.1f}" '
         f'width="{width:.0f}" height="{height:.0f}" '
         f'preserveAspectRatio="xMinYMin meet" role="img" data-view="{chosen}">\n'
         f"<title>{title}</title>\n"
-        f"{_font_css()}\n"
+        f"{_font_css(italic=italic, semibold=semibold)}\n"
         f'<rect class="page" x="0" y="0" width="{width:.1f}" height="{height:.1f}" fill="white"/>\n'
         + "\n".join(chunks)
         + "\n</svg>\n"
@@ -2735,7 +2774,8 @@ def _render_system(
                 f'font-size="{size:.4f}" fill="#000">{number}</text>'
             )
 
-    volta_boxes: list[tuple[dict[str, Any], float, float]] = []
+    mark_boxes: list[MeasureBox] = []
+    sky = Skyline(floor=treble_bottom - 4 * SP)
     bow_bottom = 0.0  # O20: een boog onder de basbalk telt mee in de systeemspleet
     # Ruimte voor maatnummer (baseline yTop-1.90sp, cijferhoogte ~1.18sp).
     ink_top = (
@@ -2806,15 +2846,15 @@ def _render_system(
                 below_lyric_clear=below_clear,
             )
             slur_top, slur_low = _draw_slurs(
-                svg, voices, note_centers, tips, slur_voices=slur_voices
+                svg, voices, note_centers, tips, slur_voices=slur_voices,
+                boxes=sky.boxes,
             )
-            tie_top, tie_low = _draw_ties(svg, voices, note_centers, tips)
+            tie_top, tie_low = _draw_ties(
+                svg, voices, note_centers, tips, boxes=sky.boxes
+            )
             bow_bottom = max(bow_bottom, slur_low, tie_low)
-            ink_top = min(
-                ink_top, stem_top, slur_top, tie_top, _cue_top(measure, treble_bottom)
-            )
-            if (measure.get("ending") or {}).get("start"):
-                ink_top = min(ink_top, treble_bottom - 4 * SP - 32.0)
+            ink_top = min(ink_top, stem_top, slur_top, tie_top)
+            _note_boxes(sky, voices, note_centers, tips, visible)
             right_style = _effective_right_bar_style(
                 measure,
                 measure_index=measure_i,
@@ -2829,14 +2869,18 @@ def _render_system(
                     bass_bottom,
                     staff_bottom,
                 )
-            _draw_navigation(svg, measure, measure_x, treble_bottom)
-            volta_boxes.append((measure, measure_x, bar_x - _bar_extent(right_style)))
-        _draw_cues(
-            svg,
-            measure,
-            measure_x,
-            treble_bottom if show_music else lyric_y + 4 * SP,
-        )
+            mark_boxes.append(
+                MeasureBox(
+                    index=measure_i,
+                    measure=measure,
+                    voices=voices,
+                    centers=dict(note_centers),
+                    left=measure_x,
+                    right=bar_x - _bar_extent(right_style),
+                )
+            )
+        else:
+            _draw_cues(svg, measure, measure_x, lyric_y + 4 * SP)
         _draw_lyrics(
             svg,
             lyrics,
@@ -2857,10 +2901,33 @@ def _render_system(
             vsa_centers=vsa_centers if show_music else note_centers,
         )
 
+    marks_bottom = 0.0
     if show_music:
-        _draw_voltas(svg, volta_boxes, treble_bottom)
+        painter = MarkPainter(
+            parts=svg.parts,
+            sky=sky,
+            sp=SP,
+            head_half=lambda ev: _half_width(_head_name(ev)),
+            text_width=_text_width,
+            text_face=_font_attrs,
+            text_pt=CUE_PT,
+            pt_to_px=_PT,
+        )
+        if measures and not measures[0].get("_continuation"):
+            # Maatnummer links boven de balk.
+            sky.add(left - 4.0, left + 2.5 * SP, ink_top + 4.0)
+        _paint_marks(
+            painter,
+            mark_boxes,
+            list(doc.get("measures") or []),
+            content_start=content_start,
+            content_end=end_x,
+            bass_bottom=bass_bottom,
+        )
+        marks_bottom = painter.ink_bottom
+        ink_top = min(ink_top, sky.highest())
     # O20: inktgrenzen voor systeemspleet (vóór headroom-shift).
-    ink_bottom = max(bass_bottom + 2.0 * SP, bow_bottom)
+    ink_bottom = max(bass_bottom + 2.0 * SP, bow_bottom, marks_bottom)
     if show_vsa and strip is not None:
         ink_bottom = max(ink_bottom, lyric_y + strip.below_lyric_clear)
     else:
@@ -2873,6 +2940,49 @@ def _render_system(
         ink_top += pad
         ink_bottom += pad
     return width, height, body, ink_top, ink_bottom
+
+
+def _note_boxes(
+    sky: Skyline,
+    voices: dict[str, list[Ev]],
+    centers: dict[tuple[str, int], tuple[float, float]],
+    tips: dict[tuple[str, int], tuple[float, float]],
+    visible: dict[tuple[str, int], str | None],
+) -> None:
+    """O26: koppen, voortekens en stokken waar tekens boven moeten blijven."""
+    for letter, evs in voices.items():
+        for ev in evs:
+            key = (letter, ev.index)
+            if key not in centers or ev.rest or ev.spacer:
+                continue
+            cx, cy = centers[key]
+            rx = _half_width(_head_name(ev))
+            sky.add(cx - rx, cx + rx, cy - SP / 2.0)
+            if visible.get(key):
+                width = _glyph_width(visible[key]) + ACCIDENTAL_HEAD_GAP
+                sky.add(cx - rx - width, cx - rx, cy - 2.0 * SP)
+            if key in tips:
+                x, y = tips[key]
+                sky.add(x - 1.0, x + (SP if _short_level(ev) else 1.0), y)
+
+
+def _paint_marks(
+    painter: MarkPainter,
+    boxes: list[MeasureBox],
+    doc_measures: list[dict[str, Any]],
+    *,
+    content_start: float,
+    content_end: float,
+    bass_bottom: float,
+) -> None:
+    """O26: van binnen naar buiten."""
+    painter.fermatas(boxes, bass_bottom)
+    painter.breaks(boxes, bass_bottom - 4.0 * SP)
+    painter.dynamics_and_hairpins(boxes, doc_measures, content_start, content_end)
+    painter.words(boxes, content_end)
+    painter.cues(boxes, _cue_lines, _cue_bottom_baseline(painter.sky.floor + 4.0 * SP))
+    painter.voltas(boxes, doc_measures, content_start)
+    painter.jumps_and_tempo(boxes, content_end)
 
 
 def _draw_clefs_and_signature(
@@ -3395,6 +3505,7 @@ def _draw_slurs(
     tips: dict[tuple[str, int], tuple[float, float]],
     *,
     slur_voices: frozenset[str] | None = None,
+    boxes: list[tuple[float, float, float]] | None = None,
 ) -> tuple[float, float]:
     """Melismaboog (S13/L4/S2 + O18): gevulde boog, ankers op stokzijde."""
     ink_top = 10_000.0
@@ -3429,6 +3540,8 @@ def _draw_slurs(
                 f'data-to="{stop}" d="{path}" {BOW_PAINT}/>'
             )
             ink_top = min(ink_top, top)
+            if boxes is not None:
+                boxes.append((a[0], b[0], top))
             ink_bottom = max(ink_bottom, bottom)
     return ink_top, ink_bottom
 
@@ -3463,6 +3576,7 @@ def _draw_ties(
     voices: dict[str, list[Ev]],
     centers: dict[tuple[str, int], tuple[float, float]],
     tips: dict[tuple[str, int], tuple[float, float]],
+    boxes: list[tuple[float, float, float]] | None = None,
 ) -> tuple[float, float]:
     """S13/M5a: same-pitch hold als tie (geen melisma-slur)."""
     ink_top = 10_000.0
@@ -3485,6 +3599,8 @@ def _draw_ties(
                         f'd="{path}" {BOW_PAINT}/>'
                     )
                     ink_top = min(ink_top, top)
+                    if boxes is not None:
+                        boxes.append((a[0], b[0], top))
                     ink_bottom = max(ink_bottom, bottom)
                 pending = None
             if ev.tie_start:
@@ -3825,16 +3941,6 @@ def _cue_bottom_baseline(treble_bottom: float) -> float:
     return treble_bottom - 5 * SP
 
 
-def _cue_top(measure: dict[str, Any], treble_bottom: float) -> float:
-    """Bovenkant van de hoogste priesterregel, of ver onder de rand als er geen is."""
-    lines = _cue_lines(measure)
-    if not lines:
-        return 10_000.0
-    step = CUE_PT * _PT + 2.0
-    first_baseline = _cue_bottom_baseline(treble_bottom) - step * (len(lines) - 1)
-    return first_baseline - CUE_PT * _PT * 0.8
-
-
 def _draw_cues(svg: _Svg, measure: dict[str, Any], x: float, treble_bottom: float) -> None:
     """O7: onderste regel op de denkbeeldige lijn één spatium boven de balk."""
     lines = _cue_lines(measure)
@@ -3846,67 +3952,6 @@ def _draw_cues(svg: _Svg, measure: dict[str, Any], x: float, treble_bottom: floa
             f'<text class="cue" x="{x:.1f}" y="{y:.1f}" {face}>{html.escape(text)}</text>'
         )
         y += step
-
-
-def _draw_navigation(
-    svg: _Svg,
-    measure: dict[str, Any],
-    x: float,
-    treble_bottom: float,
-) -> None:
-    labels = [
-        _NAV_LABEL.get(str(key), str(key))
-        for key in (measure.get("navigation") or [])
-    ]
-    if not labels:
-        return
-    y = treble_bottom - 4 * SP - 40.0
-    face = _font_attrs(12.0)
-    svg.add(
-        f'<text class="nav-mark" x="{x:.1f}" y="{y:.1f}" {face}>{html.escape("  ".join(labels))}</text>'
-    )
-
-
-def _draw_voltas(
-    svg: _Svg,
-    boxes: list[tuple[dict[str, Any], float, float]],
-    treble_bottom: float,
-) -> None:
-    """Haak boven de sopraan-alt-balk, over de maten van het slot."""
-    y = treble_bottom - 4 * SP - 16.0
-    index = 0
-    while index < len(boxes):
-        measure, left, right = boxes[index]
-        ending = measure.get("ending") or {}
-        if not ending.get("start") and not ending.get("stop"):
-            index += 1
-            continue
-        number = str(ending.get("start") or "")
-        last = index
-        while last + 1 < len(boxes):
-            this = boxes[last][0].get("ending") or {}
-            nxt = boxes[last + 1][0].get("ending") or {}
-            if this.get("stop") or not nxt:
-                break
-            if nxt.get("start") and nxt.get("start") != number:
-                break
-            last += 1
-            if (boxes[last][0].get("ending") or {}).get("stop"):
-                break
-        x2 = boxes[last][2]
-        hook = 9.0
-        svg.add(
-            f'<path class="volta" data-number="{html.escape(number)}" '
-            f'd="M {left:.1f} {y + hook:.1f} V {y:.1f} H {x2:.1f} V {y + hook:.1f}" '
-            f'fill="none" stroke="black" stroke-width="1.1"/>'
-        )
-        if number:
-            face = _font_attrs(12.0)
-            svg.add(
-                f'<text class="volta-number" x="{left + 4:.1f}" y="{y - 3:.1f}" {face}>'
-                f'{html.escape(number)}</text>'
-            )
-        index = last + 1
 
 
 def _draw_lyrics(

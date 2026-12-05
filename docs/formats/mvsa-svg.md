@@ -59,7 +59,7 @@ volgende greep); noten/lyrics verdelen beschikbare maatbreedte; witruimte
 bij maatstrepen; systemen even breed **inclusief de laatste** (O4/S7/L5);
 balklijnen zwart 0,11 sp; voortekening gecentreerd tussen sleutel en eerste
 maatstreep; zijpad links=rechts ≈ ½ nootafstand (gemeten vanaf inkt);
-`@tekst`-baseline op denkbeeldige 6e balklijn; systeemafbreuk alleen tussen
+`@tekst`-baseline op denkbeeldige 6e balklijn (hoger als iets daarboven uitkomt); uitvoeringsaanwijzingen, sprongtekens en volta gestapeld boven de bovenbalk (O26–O33); systeemafbreuk alleen tussen
 complete maten; mol/kruis met witruimte t.o.v. de vorige noot;
 lettergreep-glyphs houden `LYRIC_GAP` tussen randen ook ná die verdeling
 (O10; mscz-leesbaarheid reviewpunt 2 / P3a); O12: kolomminima uit duur/punt/
@@ -83,7 +83,7 @@ breedte 1,25×–2,4×; half alleen uit `.` in `_.`/`-.`/`~.`), EHM blijft 1,5×
 
 
 
-[eigen-partituur-svg (O1–O25)](eigen-partituur-svg.md).
+[eigen-partituur-svg (O1–O33)](eigen-partituur-svg.md).
 EHM/ELM volgen de melodiestem (`meta.melodie`, default `S`; §4.2);
 EHM-breedte = **1,5×** zwarte nootkop (**O15**); ELM-breedte variabel
 (**O13**: `_`/`__` volle streep zelfde breedte 1,25×–2,4×; half alleen uit `.`);
