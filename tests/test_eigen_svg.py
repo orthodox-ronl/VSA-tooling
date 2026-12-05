@@ -2017,6 +2017,185 @@ def test_o11_hemelum_m3_m12_unison_offset_measured() -> None:
     assert matched, "gedeelde A-kop deelt centrum met S"
 
 
+def test_o11_hemelum_seconds_heads_do_not_overlap() -> None:
+    """O11 seconde: alle S/A- en T/B-seconden in Hemelum — kopcontouren vrij.
+
+    Bovenste stem blijft op de kolomas; onderste schuift naar rechts.
+    """
+    from vsa.eigen_svg import (
+        GLYPH_SCALE,
+        GLYPHS,
+        SP,
+        _dots,
+        _events_for_voice,
+        _half_width,
+        _head_name,
+        _is_second,
+    )
+
+    assert HEMELUM.is_file()
+    doc = _doc(HEMELUM)
+    svg = render_score_ir_svg(doc, view="notes")
+
+    def _painted(voice: str, measure: int, index: int) -> tuple[float, float, str]:
+        for m in re.finditer(rf'<g class="note[^"]*" data-voice="{voice}"[^>]*>', svg):
+            tag = m.group(0)
+            if f'data-measure="{measure}"' not in tag:
+                continue
+            if f'data-index="{index}"' not in tag:
+                continue
+            if "data-shared-head" in tag:
+                continue
+            cx = re.search(r'data-cx="([0-9.]+)"', tag)
+            cy = re.search(r'data-cy="([0-9.]+)"', tag)
+            assert cx and cy, (voice, measure, index, tag)
+            kind = "noteheadBlack"
+            if " whole" in tag or 'data-kind="whole"' in tag:
+                kind = "noteheadWhole"
+            elif " breve" in tag:
+                kind = "noteheadDoubleWhole"
+            elif re.search(r'class="note[^"]*\bhalf\b', tag):
+                kind = "noteheadHalf"
+            # Open half from class kind=note + open head is still black/half via elm;
+            # gebruik glyph-naam via bron-event hieronder.
+            return float(cx.group(1)), float(cy.group(1)), kind
+        raise AssertionError(f"geen getekende kop {voice} m{measure} i{index}")
+
+    def _box(cx: float, cy: float, head: str) -> tuple[float, float, float, float]:
+        _d, x0, y0, x1, y1 = GLYPHS[head]
+        rx = (x1 - x0) * GLYPH_SCALE / 2.0
+        ry = (y1 - y0) * GLYPH_SCALE / 2.0
+        return (cx - rx, cy - ry, cx + rx, cy + ry)
+
+    def _overlap(
+        a: tuple[float, float, float, float], b: tuple[float, float, float, float]
+    ) -> bool:
+        return not (a[2] <= b[0] or b[2] <= a[0] or a[3] <= b[1] or b[3] <= a[1])
+
+    pairs_checked = 0
+    for mi, measure in enumerate(doc["measures"]):
+        raw_voices = measure.get("voices") or {}
+        voices = {
+            letter: _events_for_voice(list(raw_voices.get(letter) or []), letter)
+            for letter in ("S", "A", "T", "B")
+        }
+        for up_v, down_v in (("S", "A"), ("T", "B")):
+            for upper in voices[up_v]:
+                for lower in voices[down_v]:
+                    if abs(upper.start - lower.start) >= 1e-9:
+                        continue
+                    if not _is_second(upper, lower):
+                        continue
+                    ux, uy, _uk = _painted(up_v, mi + 1, upper.index)
+                    lx, ly, _lk = _painted(down_v, mi + 1, lower.index)
+                    # Kolomas: bovenste blijft; onderste rechts.
+                    assert lx > ux + 1.0, (
+                        f"m{mi + 1} {up_v}/{down_v}: onderste niet rechts "
+                        f"(up={ux:.1f}, down={lx:.1f})"
+                    )
+                    u_head = _head_name(upper)
+                    l_head = _head_name(lower)
+                    assert not _overlap(_box(ux, uy, u_head), _box(lx, ly, l_head)), (
+                        f"m{mi + 1} {up_v}/{down_v} i{upper.index}/{lower.index}: "
+                        f"kopcontouren overlappen (Δx={lx - ux:.2f}, Δy={abs(uy - ly):.2f})"
+                    )
+                    # Stip bovenste niet op/tegen onderste kop.
+                    if _dots(upper.elm) > 0:
+                        u_rx = _half_width(u_head)
+                        dot_cx = ux + u_rx + 7.0
+                        l_rx = _half_width(l_head)
+                        assert dot_cx + _half_width("augmentationDot") <= lx - l_rx + 1e-6, (
+                            f"m{mi + 1}: stip bovenste tegen onderste kop"
+                        )
+                    pairs_checked += 1
+    assert pairs_checked >= 4, pairs_checked
+    # Hemelum noemt o.a. maat 3/4/12/13; verticale seconde ≈ ½ SP.
+    assert abs(SP / 2.0 - 6.0) < 1e-9
+
+
+def test_o11_second_tb_and_dotted_fixture() -> None:
+    """O11 seconde: T/B én gepunteerde S/A op klein voorbeeld — koppen vrij."""
+    from vsa.eigen_svg import (
+        GLYPH_SCALE,
+        GLYPHS,
+        UNISON_DOT_PAD,
+        _events_for_voice,
+        _glyph_width,
+        _half_width,
+        _head_name,
+        _is_second,
+        _second_center_separation,
+    )
+
+    text = """\
+@do F4
+@mode major
+@oct S=0 A=0 T=-1 B=-1
+@sectie x
+L: He__ He_. ||
+S: sol__ sol_. ||
+A: fa__ fa_. ||
+T: sol__ sol_. ||
+B: fa__ fa_. ||
+"""
+    doc = export_mvsa_to_score_ir(text, title="o11-second-tb-dot")
+    svg = render_score_ir_svg(doc, view="notes", system_width=None)
+
+    def _cx_cy(voice: str, index: int) -> tuple[float, float]:
+        for m in re.finditer(rf'<g class="note[^"]*" data-voice="{voice}"[^>]*>', svg):
+            tag = m.group(0)
+            if f'data-index="{index}"' not in tag:
+                continue
+            if "data-shared-head" in tag:
+                continue
+            cx = re.search(r'data-cx="([0-9.]+)"', tag)
+            cy = re.search(r'data-cy="([0-9.]+)"', tag)
+            assert cx and cy
+            return float(cx.group(1)), float(cy.group(1))
+        raise AssertionError(f"geen noot {voice} index {index}")
+
+    def _box(cx: float, cy: float, head: str) -> tuple[float, float, float, float]:
+        _d, x0, y0, x1, y1 = GLYPHS[head]
+        rx = (x1 - x0) * GLYPH_SCALE / 2.0
+        ry = (y1 - y0) * GLYPH_SCALE / 2.0
+        return (cx - rx, cy - ry, cx + rx, cy + ry)
+
+    measure = doc["measures"][0]
+    raw_voices = measure.get("voices") or {}
+    voices = {
+        letter: _events_for_voice(list(raw_voices.get(letter) or []), letter)
+        for letter in ("S", "A", "T", "B")
+    }
+    # Hele noten (index 0) én gepunteerd (index 1), S/A én T/B.
+    for up_v, down_v in (("S", "A"), ("T", "B")):
+        for idx in (0, 1):
+            upper = voices[up_v][idx]
+            lower = voices[down_v][idx]
+            assert _is_second(upper, lower), (up_v, down_v, idx)
+            ux, uy = _cx_cy(up_v, upper.index)
+            lx, ly = _cx_cy(down_v, lower.index)
+            assert lx > ux + 1.0
+            assert lx - ux == pytest.approx(
+                _second_center_separation(upper, lower), abs=0.6
+            )
+            u_head = _head_name(upper)
+            l_head = _head_name(lower)
+            ub = _box(ux, uy, u_head)
+            lb = _box(lx, ly, l_head)
+            assert ub[2] <= lb[0] + 1e-6, (
+                f"{up_v}/{down_v} i{idx}: overlap {ub} vs {lb}"
+            )
+            if idx == 1:
+                # Beide gepunteerd: stip bovenste vrij van onderste kop;
+                # stip onderste rechts van die kop.
+                u_rx = _half_width(u_head)
+                l_rx = _half_width(l_head)
+                upper_dot = ux + u_rx + UNISON_DOT_PAD
+                assert upper_dot + _glyph_width("augmentationDot") / 2.0 <= lx - l_rx + 1.0
+                lower_dot = lx + l_rx + UNISON_DOT_PAD
+                assert lower_dot > lx + l_rx
+
+
 def test_o12_hemelum_column_gaps_notes_and_vsa_notes() -> None:
     """O12: Hemelum maten 1/3/9/10/12/15 — kolomcentra houden inkt+wit; VSA breder."""
     from vsa.source_sans3_advances import (

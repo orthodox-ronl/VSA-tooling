@@ -100,7 +100,9 @@ punten, herhaalpunten, voortekens, haak).
 Slotstreep dun+dik aan het eind (S9). Overbindingen volgen Score-IR
 `tieStart`/`tieStop` inclusief ketens (S1). Unisono (O11/M6): gedeelde kop alleen bij gelijke kopvorm+stippen;
 anders koppen (vrijwel) volledig naast elkaar, stip vrij, kolom breed
-genoeg. Melisma-slur en tie: gevulde boog, spits, midden
+genoeg. Seconde (O11): S/T op de kolomas, A/B naar rechts zonder
+kopoverlap (ook helen en stippen); lyrics/EHM/ELM op de as; O6/O12/bogen
+rekenen met de verschuiving. Melisma-slur en tie: gevulde boog, spits, midden
 ~0,2 sp (S13/L4/S2); slur op stokuiteinde + wit of midden kop (**O18**),
 tilt tot tussenstokken vrij blijven; tie dichter bij de kop (O18 wijzigt
 ties niet). Verlengstreep alleen ná woord-eindlettergreep (**O19**);
