@@ -1,6 +1,6 @@
 # Eigen partituur-SVG (O-reeks)
 
-**Contract-id:** O1–O20 (opmaak).  
+**Contract-id:** O1–O23 (opmaak).  
 Canonieke hub voor `mvsa svg --engine eigen` (Score-IR → eigen schilder).  
 Overzicht: [contract-index](contract-index.md). Samenvatting op
 [mvsa-svg](mvsa-svg.md) §Leesbaarheid. Achtergrond en drie beelden:
@@ -28,7 +28,7 @@ Drie beelden van dezelfde Score-IR (`--view`):
 
 ## Canoniciteit
 
-Canoniek voor dit kanaal = voldoet aan O1–O20 hieronder plus de
+Canoniek voor dit kanaal = voldoet aan O1–O23 hieronder plus de
 toepasselijke checklistregels die de schilder deelt met partituur-SVG
 (L3/K4 soft hyphen, S13 melisma/extender, S1 ties, S18/S10 systeembegin,
 K2 Leland-glyphs, …). C1–C4:
@@ -66,10 +66,11 @@ SATB-partituur. EHM/ELM volgen de **melodiestem**
 
 ## Leesbaarheid
 
-Horizontale en verticale opmaak: checklist O1–O20 hieronder. Kort:
+Horizontale en verticale opmaak: checklist O1–O23 hieronder. Kort:
 
 - Soft hyphen midden tussen glyph-randen (O1); maatvulling O2–O4, O6, O8,
   O12, O16–O17.
+- Lijndiktes, hulplijnen en bogen O23; stoklengte O21; tekstbreedte O22.
 - Unisono én seconde O11; lettergreep-randen O10; voortekening O5/O9/O17.
 - VSA-beelden: EHM vast 1,5× kop (O15); ELM variabel (O13); vrije
   EHM/ELM-strook stuk-breed (O14); oker EHM / rode ELM.
@@ -96,7 +97,7 @@ standaardproduct.
 Regressie: `tests/test_eigen_svg.py` (testnamen `test_o…` noemen het
 regel-id). Visueel steekproef op Hemelum-/Alleluia-fixtures.
 
-## Opmaakchecklist (O1–O20)
+## Opmaakchecklist (O1–O23)
 
 Geldt voor `mvsa svg --engine eigen`. Soft hyphen blijft L3/K4 (welk
 streepje); O\* regelt plaatsing en maatvulling.
@@ -119,12 +120,13 @@ streepje); O\* regelt plaatsing en maatvulling.
 | **O14** | In `vsa-notes`/`vsa`: **vrije EHM- en ELM-strook** — geen overlap met stokken, koppen, punten, bogen **of de tekst-bbox**. Hele EHM-stapel **boven** de bovenkant van de lettergreep en onder alle inkt van de bovenbalk; ELM **onder** de onderkant van de lettergreep en boven alle inkt van de onderbalk (ook bij `/5` en `\\5`). Gestapelde EHM (2–5): wit tussen strepen ≥ **2× streepdikte**. Strookhoogte = hoogste stapel **in het hele stuk**, **gelijk in elk systeem**. Sprongen groter dan 5 → één streep + cijfer. |
 | **O15** | Default **EHM**-breedte (x-projectie) = **1,5×** zwarte nootkop (`DEFAULT_VSA_WIDTH`); geen vaste pt-waarde. Kale `.vsa`-SVG ongemoeid.                                                                                                                                                                                                                                                                                                                                     |
 | **O16** | Binnen elk segment tot `@nieuw-systeem`: maten zo verdelen dat (1) zo min mogelijk **één-maat-systemen**, (2) daarna zo gelijk mogelijke vulgraad, (3) daarna zo weinig mogelijk systemen. O8 blijft. Gelijke systeembreedte (O4) blijft.                                                                                                                                                                                                                                   |
-| **O17** | Afstand **voortekening → eerste noot** in elk systeem **vast**; die spleet rekt niet mee met surplusbreedte (O2/O4/O12). O5 blijft.                                                                                                                                                                                                                                                                                                                                         |
+| **O17** | Systeembegin: de **linkerrand van de eerste nootkop** staat **2,5 SP** na de voortekening (zonder voortekening: na de sleutel), in elk systeem **vast**; die spleet rekt niet mee met surplusbreedte (O2/O4/O12). Lettergreep en EHM/ELM mogen daarvóór uitsteken, maar niet voorbij de linkerrand van de voortekening; dan schuift de noot naar rechts. Een eigen voorteken van de eerste noot houdt wit (O9). De onderlinge nootafstand in de eerste maat verandert hierdoor niet; de systeemindeling (O16) rekent met de smallere eerste maat. Een herhaal- of zware beginstreep houdt haar eigen ruimte. O5 blijft. |
 | **O18** | Melisma-**slurs** aan de **stokzijde**: begin en eind bij het stokuiteinde (x én y) met een klein beetje wit; vrij van tussenstokken. Bij hele noot of kopzijde: midden van de kop. **Ties** niet wijzigen.                                                                                                                                                                                                                                                                 |
 | **O19** | Lyrics: binnen een woord bij melisma alleen **koppelteken(s)**; **verlengstreep** alleen ná de laatste lettergreep van het woord. Bouwt op L3/K4 en O1.                                                                                                                                                                                                                                                                                                                     |
 | **O20** | **Verticale ruimte** op werkelijke inkt (kop, stok, punt, voorteken, hulplijn, boog, EHM, lyrics incl. stok-/staartletters, ELM), in spatium (`SP`). Meet op de **buitenranden van de inkt** (lijndikte meegerekend), ook op stokuiteinden. Wit **laagste inkt bovenbalk → EHM-strook** = wit **ELM-strook → hoogste inkt onderbalk**: streef **0,75 SP** (tolerantie 1 eenheid). EHM–tekst en tekst–ELM even krap, zonder overlap. De krapste plek in het **hele stuk** bepaalt de balkafstand; die is in **elk systeem gelijk** (O14 blijft). Beeld `notes`: geen lege EHM/ELM-strook reserveren. Wit tussen systemen op werkelijke inkt, minimaal **1,5 SP**. |
 | **O21** | **Alt- en tenorstokken** zijn minimaal **2,5 SP** lang. Tekst of EHM/ELM-strook mag die stokken niet inkorten; in dat geval wordt de balkafstand groter. **Sopraan- en basstokken blijven ongewijzigd**. |
 | **O22** | **Tekstbreedte** gebruikt de echte Source Sans 3 advance-widths (weight 400), uit een versieerde tabel in de repo; geen `len × factor`-schatting. O6/O12-regressietests meten onafhankelijk met dezelfde fontdata, niet via de schilderfunctie `_text_width`. |
+| **O23** | **Lijndiktes en bogen** als in het MuseScore-product: maatstreep **0,18 SP** (slotstreep dik **0,50 SP**, tussenwit **0,37 SP**); hulplijn **0,16 SP** dik en **0,33 SP** buiten de kop aan beide kanten; melismaboog en overbinding **0,29 SP** in het midden, met een omtrek van 0,05 SP zodat de spitsen op papier zichtbaar blijven. Een dubbele maatstreep eindigt op haar buitenrand; de slotstreep sluit dus gelijk met de balklijnen. Balklijnen (0,11 SP) en stokken ongewijzigd. |
 
 ### VSA-strepen (beelden `vsa` / `vsa-notes`)
 

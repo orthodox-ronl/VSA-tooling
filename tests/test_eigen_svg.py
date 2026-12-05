@@ -2669,3 +2669,92 @@ def test_o6_barline_L_equals_R_on_painted_svg() -> None:
             f"O6 {view} sys{si} bar={bx:.1f} L={L:.2f} "
             f"R={('n/a' if R is None else f'{R:.2f}')}"
         )
+
+
+@pytest.mark.parametrize("view", ["notes", "vsa-notes"])
+def test_o17_first_notehead_close_after_key_signature(view: str) -> None:
+    """O17: eerste kop 2,5 SP na de voortekening, in elk systeem."""
+    from vsa.eigen_svg import FIRST_NOTE_AFTER_SIG_SP
+
+    svg = render_score_ir_svg(_doc(HEMELUM), view=view)
+    systems = svg.split('<g class="system"')[1:]
+    assert len(systems) > 1
+    for system in systems:
+        sig_x = float(
+            re.search(r'class="key-signature"[^>]*translate\(([-0-9.]+)', system)[1]
+        )
+        sig_right = sig_x + _glyph_width("accidentalFlat")
+        # Linkerkant van de linkse kop (translate = oorsprong van de Leland-kop).
+        left = min(
+            float(x)
+            for x in re.findall(r'class="notehead"[^>]*translate\(([-0-9.]+)', system)
+        )
+        assert (left - sig_right) / SP == pytest.approx(
+            FIRST_NOTE_AFTER_SIG_SP, abs=0.2
+        )
+
+
+def test_o17_lyric_never_left_of_key_signature() -> None:
+    """O17: een lange eerste greep duwt de noot naar rechts i.p.v. onder de sleutel."""
+    from vsa.eigen_svg import _first_column_x, _voice_map
+
+    measure = _doc(HEMELUM)["measures"][0]
+    voices = _voice_map(measure)
+    lyrics = [dict(item) for item in measure["lyrics"]]
+    visible: dict = {}
+    kw = dict(
+        key_ref=(105.0, 94.0),
+        visible=visible,
+        vsa_width=0.0,
+        ehm_indices=None,
+        melodie="S",
+    )
+    t0 = min(ev.start for ev in voices["S"])
+    short = _first_column_x(voices, [], t0, **kw)
+    long_lyrics = [
+        {"syllables": [{"text": "Allerheiligste", "syllabic": "single"}],
+         "layers": {"1": ["Allerheiligste"]}}
+    ]
+    long = _first_column_x(voices, long_lyrics, t0, **kw)
+    assert long > short
+
+
+def test_o23_line_weights_and_bows() -> None:
+    """O23: maatstreep, hulplijn en boog op de maat van het MuseScore-product."""
+    from vsa.eigen_svg import (
+        BARLINE_THIN_SP,
+        BOW_MID_THICK_SP,
+        LEDGER_OVERHANG_SP,
+        LEDGER_WIDTH_SP,
+    )
+
+    assert (BARLINE_THIN_SP, BOW_MID_THICK_SP) == (0.18, 0.29)
+    assert (LEDGER_WIDTH_SP, LEDGER_OVERHANG_SP) == (0.16, 0.33)
+    svg = render_score_ir_svg(_doc(HEMELUM), view="notes")
+    thin = f'stroke-width="{BARLINE_THIN_SP * SP:.2f}"'
+    singles = re.findall(r'<line class="barline" data-style="single"[^>]*>', svg)
+    assert singles and all(thin in line for line in singles)
+    ledgers = re.findall(
+        r'<line class="ledger" x1="([0-9.]+)"[^>]*x2="([0-9.]+)"[^>]*'
+        r'stroke-width="([0-9.]+)"',
+        svg,
+    )
+    assert ledgers
+    for x1, x2, width in ledgers:
+        assert float(width) == pytest.approx(LEDGER_WIDTH_SP * SP, abs=0.01)
+        assert float(x2) - float(x1) >= _glyph_width("noteheadBlack") + 7.5
+    for kind in ("melisma-slur", "tie"):
+        bows = re.findall(rf'<path class="{kind}"[^>]*>', svg)
+        assert bows and all('stroke="#000"' in bow for bow in bows)
+    # De slotstreep sluit gelijk met de balklijnen (steekt niet uit).
+    last = svg.split('<g class="system"')[-1]
+    staff_right = max(
+        float(x) for x in re.findall(r'class="staff"[^>]*x2="([0-9.]+)"', last)
+    )
+    edge = max(
+        float(x) + float(w) / 2.0
+        for x, w in re.findall(
+            r'class="barline"[^>]*x2="([0-9.]+)"[^>]*stroke-width="([0-9.]+)"', last
+        )
+    )
+    assert edge == pytest.approx(staff_right, abs=0.2)

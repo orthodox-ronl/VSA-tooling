@@ -90,6 +90,15 @@ _ACCIDENTAL_BRAVURA = {
 CLEF_INSET = 10.0
 MIN_CLEF_SIG_GAP = 10.0
 MIN_SIG_BAR_GAP = 10.0
+# O23: lijndiktes en bogen als in het MuseScore-product (in spatium).
+BARLINE_THIN_SP = 0.18
+BARLINE_THICK_SP = 0.50
+BARLINE_SPACE_SP = 0.37
+LEDGER_WIDTH_SP = 0.16
+LEDGER_OVERHANG_SP = 0.33
+BOW_EDGE_SP = 0.05  # omtrek van de gevulde boog: de spitsen blijven zichtbaar
+# O17: voortekening → linkerrand eerste nootkop (MuseScore-maat).
+FIRST_NOTE_AFTER_SIG_SP = 2.5
 # Systeemhaak (S18): Leland bracketTop/Bottom; maten in spatium (sp = SP).
 # x=0 = linkerkant beginmaatstreep. Zie docs/plans/eigen-partituur-svg.md.
 SYSTEM_BAR_WIDTH_SP = 0.18
@@ -272,6 +281,46 @@ def _system_preamble(left: float, *, flats: int = 0) -> tuple[float, float | Non
     sig_left = max(sig_left, clef_r + MIN_CLEF_SIG_GAP)
     sig_left = min(sig_left, bar_x - MIN_SIG_BAR_GAP - sig_w)
     return bar_x, sig_left
+
+
+def _system_key_ref(left: float, *, flats: int = 0) -> tuple[float, float]:
+    """O17: (rechterrand, linkerrand) van de voortekening; zonder: de sleutel."""
+    _bar_x, sig_left = _system_preamble(left, flats=flats)
+    if sig_left is None:
+        clef_r = _clef_right(left)
+        return clef_r, clef_r
+    return sig_left + _key_sig_width(flats=flats), sig_left
+
+
+def _first_column_x(
+    voices: dict[str, list[Ev]],
+    lyrics: list[dict[str, Any]],
+    t: float,
+    *,
+    key_ref: tuple[float, float],
+    visible: dict[tuple[str, int], str | None],
+    vsa_width: float,
+    ehm_indices: frozenset[int] | None,
+    melodie: str,
+) -> float:
+    """O17: x van de eerste kolom van een systeem.
+
+    De eerste kop begint ``FIRST_NOTE_AFTER_SIG_SP`` na de voortekening. Tekst en
+    EHM/ELM mogen daarvóór uitsteken (andere hoogte), maar niet voorbij de
+    linkerrand van de voortekening. Een eigen voorteken houdt O9-wit.
+    """
+    sig_right, sig_left = key_ref
+    kw = dict(visible=visible, ehm_indices=ehm_indices, melodie=melodie)
+    # Linkerinkt van de koppen zelf (incl. O11-spreiding), zonder en met voorteken.
+    head = _column_left_hang(
+        voices, [], t, vsa_width=0.0, **{**kw, "visible": {}}
+    )
+    music = _column_left_hang(voices, [], t, vsa_width=0.0, **kw)
+    full = _column_left_hang(voices, lyrics, t, vsa_width=vsa_width, **kw)
+    x = sig_right + FIRST_NOTE_AFTER_SIG_SP * SP + head
+    if music > head + 0.01:
+        x = max(x, sig_right + SP + music)
+    return max(x, sig_left + full)
 
 
 def _head_name(ev: Ev) -> str:
@@ -1331,10 +1380,23 @@ def _voice_map(measure: dict[str, Any]) -> dict[str, list[Ev]]:
     }
 
 
+def _bar_extent(style: str) -> float:
+    """O23: eerste streep → buitenrand van de laatste (0 bij een enkele streep).
+
+    Een dubbele maatstreep aan het maateinde eindigt op die buitenrand, zodat
+    de slotstreep gelijk met de balklijnen sluit.
+    """
+    strokes = _bar_strokes(style)
+    if len(strokes) < 2:
+        return 0.0
+    return max(offset + width / 2.0 for offset, width in strokes)
+
+
 def _bar_tail(style: str) -> float:
-    if style in {"repeat-end", "repeat-end-section", "light-heavy", "light-light", "heavy-heavy"}:
-        return 18.0
-    return 0.0
+    """Ruimte die de maatstreep na de eerste streep inneemt (O6 meet tot daar)."""
+    if style in {"repeat-end", "repeat-end-section"}:
+        return _bar_extent(style) + 18.0  # puntjes links van de streep
+    return _bar_extent(style)
 
 
 def _effective_right_bar_style(
@@ -1917,11 +1979,13 @@ def _measure_end(
     pin_system_left: bool = False,
     ehm_indices: frozenset[int] | None = None,
     melodie: str = "S",
+    key_ref: tuple[float, float] | None = None,
 ) -> tuple[dict[str, list[Ev]], dict[float, float], float, float]:
     """Stemmen, x per tijd, x van de eerste noot, x van de rechterstreep.
 
     ``pin_system_left`` (O17): eerste maat na voortekening — linker zijpad
-    vast op de natuurlijke O6-waarde; cue/surplus rekt die spleet niet mee.
+    vast; cue/surplus rekt die spleet niet mee. Met ``key_ref`` bepaalt de
+    voortekening de plaats van de eerste kolom.
     """
     lyrics = list(measure.get("lyrics") or [])
     voices = _voice_map(measure)
@@ -1970,6 +2034,19 @@ def _measure_end(
             right_bar,
             _content_right(voices, lyrics, x_at, **pack_kw) + side,
         )
+    if (
+        pin_system_left
+        and key_ref is not None
+        and x_at
+        and origin == x  # niet bij een herhaal-/zware beginstreep
+    ):
+        # O17: de maat in zijn geheel naar links; onderlinge nootafstand blijft.
+        t0 = min(x_at)
+        first = _first_column_x(voices, lyrics, t0, key_ref=key_ref, **pack_kw)
+        shift = first - x_at[t0]
+        x_at = {t: cx + shift for t, cx in x_at.items()}
+        right_bar += shift
+        origin = first - _column_left_hang(voices, lyrics, t0, **pack_kw) - MIN_BAR_CLEAR
     end_x = right_bar + tail
     return voices, x_at, origin, end_x
 
@@ -1977,6 +2054,7 @@ def _measure_end(
 def _pack_segment_balanced(
     spans: list[float],
     capacity: float,
+    first_extra: list[float] | None = None,
 ) -> list[list[int]]:
     """O16: partitie van één segment (tot ``@nieuw-systeem``) in systemen.
 
@@ -1995,7 +2073,8 @@ def _pack_segment_balanced(
         width = 0.0
         for j in range(i - 1, -1, -1):
             width += spans[j]
-            too_wide = width > capacity + 1e-6
+            used = width + (first_extra[j] if first_extra else 0.0)
+            too_wide = used > capacity + 1e-6
             if too_wide and j < i - 1:
                 break
             prev = dp[j]
@@ -2004,7 +2083,7 @@ def _pack_segment_balanced(
                     break
                 continue
             # Enige maat breder dan de regel: toch toestaan (O8).
-            fill = min(1.0, width / capacity) if capacity > 1e-9 else 1.0
+            fill = min(1.0, used / capacity) if capacity > 1e-9 else 1.0
             lonely = prev[0] + (1 if (i - j) == 1 else 0)
             nsys = prev[2] + 1
             sum_f = prev[3] + fill
@@ -2040,10 +2119,12 @@ def _systems(
 ) -> list[list[tuple[int, dict[str, Any]]]]:
     """Groepeer complete maten per systeem (O8 + O16 dichtheidsbalans)."""
     left = 36.0 if show_music else 16.0
+    key_ref: tuple[float, float] | None = None
     if show_music:
         flats = 1 if f_major else 0
         content_start, _sig = _system_preamble(left, flats=flats)
         prefix = content_start
+        key_ref = _system_key_ref(left, flats=flats)
     else:
         prefix = left + 8.0
 
@@ -2072,7 +2153,24 @@ def _systems(
             + MEASURE_GLUE
             for _i, m in segment
         ]
-        for local_group in _pack_segment_balanced(spans, capacity):
+        first_extra = None
+        if key_ref is not None:
+            # O17: als eerste maat van een systeem is een maat smaller.
+            first_extra = [
+                _measure_end(
+                    m,
+                    prefix,
+                    f_major=f_major,
+                    vsa_width=vsa_width,
+                    pin_system_left=True,
+                    key_ref=key_ref,
+                )[3]
+                - prefix
+                + MEASURE_GLUE
+                - span
+                for (_i, m), span in zip(segment, spans)
+            ]
+        for local_group in _pack_segment_balanced(spans, capacity, first_extra):
             groups.append([segment[k] for k in local_group])
     return groups or [[]]
 
@@ -2566,6 +2664,11 @@ def _render_system(
             pin_system_left=(local_i == 0 and show_music),
             ehm_indices=ehm,
             melodie=voice,
+            key_ref=(
+                _system_key_ref(left, flats=flats)
+                if local_i == 0 and show_music
+                else None
+            ),
         )
         # S9: laatste maat van het stuk → ruimte voor slotstreep (dun+dik).
         eff = _effective_right_bar_style(
@@ -2718,13 +2821,13 @@ def _render_system(
                 _draw_barline(
                     svg,
                     right_style,
-                    bar_x,
+                    bar_x - _bar_extent(right_style),
                     treble_bottom,
                     bass_bottom,
                     staff_bottom,
                 )
             _draw_navigation(svg, measure, measure_x, treble_bottom)
-            volta_boxes.append((measure, measure_x, bar_x))
+            volta_boxes.append((measure, measure_x, bar_x - _bar_extent(right_style)))
         _draw_cues(
             svg,
             measure,
@@ -2867,9 +2970,10 @@ def _draw_note(
         return
     for line_pos in _ledger_positions(pos):
         y = cy + (pos - line_pos) * (SP / 2.0)
+        half = _half_width(_head_name(ev)) + LEDGER_OVERHANG_SP * SP
         svg.add(
-            f'<line class="ledger" x1="{cx - 11:.1f}" y1="{y:.1f}" x2="{cx + 11:.1f}" y2="{y:.1f}" '
-            f'stroke="black" stroke-width="1"/>'
+            f'<line class="ledger" x1="{cx - half:.1f}" y1="{y:.1f}" x2="{cx + half:.1f}" y2="{y:.1f}" '
+            f'stroke="black" stroke-width="{LEDGER_WIDTH_SP * SP:.2f}"/>'
         )
     head = _head_name(ev)
     rx = _half_width(head)
@@ -3113,8 +3217,8 @@ def _beam_segments(
         i = j + 1
 
 
-# Gevulde boog (S13/L4/S2): spits aan de einden, midden ~0.2 sp dik.
-BOW_MID_THICK_SP = 0.20
+# Gevulde boog (S13/L4/S2): spits aan de einden, midden ~0.29 sp dik (O23).
+BOW_MID_THICK_SP = 0.29
 BOW_HEIGHT_MIN_SP = 0.35
 BOW_HEIGHT_MAX_SP = 1.25
 BOW_HEIGHT_CLEAR_MAX_SP = 4.0  # mag hoger om tussenstokken te ontwijken
@@ -3183,6 +3287,12 @@ def _bow_height_clearing_obstacles(
     if need_inner <= 0.0:
         return 0.0
     return need_inner + thick
+
+
+BOW_PAINT = (
+    f'fill="#000" stroke="#000" stroke-width="{BOW_EDGE_SP * SP:.2f}" '
+    'stroke-linecap="round" stroke-linejoin="round"'
+)
 
 
 def _filled_bow(
@@ -3289,7 +3399,7 @@ def _draw_slurs(
             )
             svg.add(
                 f'<path class="melisma-slur" data-voice="{letter}" data-from="{start}" '
-                f'data-to="{stop}" d="{path}" fill="#000" stroke="none"/>'
+                f'data-to="{stop}" d="{path}" {BOW_PAINT}/>'
             )
             ink_top = min(ink_top, top)
     return ink_top
@@ -3340,7 +3450,7 @@ def _draw_ties(
                     svg.add(
                         f'<path class="tie" data-voice="{letter}" '
                         f'data-from="{pending.index}" data-to="{ev.index}" '
-                        f'd="{path}" fill="#000" stroke="none"/>'
+                        f'd="{path}" {BOW_PAINT}/>'
                     )
                     ink_top = min(ink_top, top)
                 pending = None
@@ -3615,17 +3725,23 @@ def _draw_bracket(
     return (x_bar, y_top - MEASURE_NUMBER_BASELINE_SP * sp)
 
 
+def _bar_gap() -> float:
+    """Hart-op-hart van twee strepen in een dubbele maatstreep (O23)."""
+    return (BARLINE_THIN_SP + BARLINE_THICK_SP) * SP / 2.0 + BARLINE_SPACE_SP * SP
+
+
 def _bar_strokes(style: str) -> list[tuple[float, float]]:
     """Afstand vanaf het anker, en lijndikte. Enkele streep is één dunne lijn."""
-    thin, thick, gap = 1.35, 3.8, 5.2
+    thin, thick = BARLINE_THIN_SP * SP, BARLINE_THICK_SP * SP
+    gap = _bar_gap()
     if style in {"repeat-end", "repeat-end-section", "light-heavy"}:
         return [(0.0, thin), (gap, thick)]
     if style in {"repeat-start", "heavy-light"}:
         return [(0.0, thick), (gap, thin)]
     if style == "light-light":
-        return [(0.0, thin), (gap, thin)]
+        return [(0.0, thin), (thin + BARLINE_SPACE_SP * SP, thin)]
     if style == "heavy-heavy":
-        return [(0.0, thick), (gap, thick)]
+        return [(0.0, thick), (thick + BARLINE_SPACE_SP * SP, thick)]
     return [(0.0, thin)]
 
 
@@ -3646,7 +3762,7 @@ def _draw_barline(
             f'x2="{bx:.1f}" y2="{y2:.1f}" stroke="black" stroke-width="{stroke:.2f}"/>'
         )
     if style in {"repeat-start", "heavy-light"}:
-        dot_x = x + 5.2 + 12.0
+        dot_x = x + _bar_gap() + 12.0
     elif style in {"repeat-end", "repeat-end-section"}:
         dot_x = x - 12.0
     else:

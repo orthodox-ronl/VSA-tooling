@@ -318,7 +318,7 @@ ziet hoe dan ook drie beelden van dezelfde bron, niet drie zangstukken.
 
 ### 4.3 Horizontale layout (eigen schilder)
 
-**Canonieke hub** voor O1–O19:
+**Canonieke hub** voor O1–O23:
 [formats/eigen-partituur-svg.md](../formats/eigen-partituur-svg.md)
 (§Opmaakchecklist). Samenvatting ook op
 [mvsa-svg](../formats/mvsa-svg.md) §Leesbaarheid.
@@ -364,6 +364,8 @@ stappen (naleving achteraf waar nog een gat staat). Zie
 | Vrije VSA-strook + gestapelde EHM (stap 9)       | O14        | formats/eigen-partituur-svg; mvsa-svg; contract-index                                                        | `test_o14_ehm_stack_gap_at_least_two_stroke_widths`; `test_o14_strip_height_equal_across_systems`; `test_o14_low_alto_stem_clears_max_ehm_stack` | ok                                          |
 | Variabele ELM-breedte (stap 10)                  | O13        | formats/eigen-partituur-svg; mvsa-svg; contract-index                                                        | `test_o13_full_underscore_same_width_half_only_from_dot`                                                                                         | ok                                          |
 | Verticale ruimte op inkt (0,75 SP / 1,5 SP)      | O20        | formats/eigen-partituur-svg; mvsa-svg; contract-index                                                        | `test_o20_vertical_gaps_balanced_on_ink`                                                                                                         | ok                                          |
+| Eerste noot dicht na de voortekening             | O17        | formats/eigen-partituur-svg; mvsa-svg                                                                        | `test_o17_first_notehead_close_after_key_signature`                                                                                              | ok                                          |
+| Lijndiktes en bogen                              | O23        | formats/eigen-partituur-svg; mvsa-svg                                                                        | `test_o23_line_weights_and_bows`                                                                                                                 | ok                                          |
 | Eigen format-contractpagina (ná laatste stap)    | O1–O19     | [formats/eigen-partituur-svg.md](../formats/eigen-partituur-svg.md)                                          | n.v.t.                                                                                                                                           | ok                                          |
 
 ---
