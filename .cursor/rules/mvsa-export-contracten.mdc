@@ -1,6 +1,6 @@
 ---
 description: MVSA/MXL/MSCZ-export volgt canonieke contracten (checklists)
-globs: src/vsa/mvsa_musicxml.py,src/vsa/musicxml_*.py,src/vsa/mscz_*.py,src/vsa/mvsa_mscz.py,src/vsa/cli_mxl.py,src/vsa/cli_mscz.py,tests/test_mvsa_musicxml.py,tests/test_musicxml_*.py,tests/test_mvsa_mscz.py,docs/formats/canonical-checklists.md,docs/formats/mxl.md,docs/formats/mscz*.md
+globs: src/vsa/mvsa_musicxml.py,src/vsa/mvsa_melisma.py,src/vsa/mvsa_recite.py,src/vsa/mvsa_note_events.py,src/vsa/musicxml_*.py,src/vsa/mscz_*.py,src/vsa/mvsa_mscz.py,src/vsa/cli_mxl.py,src/vsa/cli_mscz.py,tests/test_mvsa_musicxml.py,tests/test_musicxml_*.py,tests/test_mvsa_mscz.py,docs/formats/canonical-checklists.md,docs/formats/mxl.md,docs/formats/mscz*.md
 alwaysApply: false
 ---
 
