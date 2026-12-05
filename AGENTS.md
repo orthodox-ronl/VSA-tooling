@@ -103,7 +103,7 @@ C3/C4-toets + uitzonderingen, sibling-uitvoer, gedeelde vlaggen
 
 - Helpers: `vsa.input_paths.collect_cli_sources` /
   `resolve_cli_path` (via `_cli_collect_sources` /
-  `_cli_resolve_existing` in `cli.py`).
+  `_cli_resolve_existing` in `cli_gedeeld.py`).
 - Geen ad-hoc `Path.rglob` in `src/vsa/cli*.py` zonder
   `# G2-allow: …`.
 - Handhaving: `tests/test_cli_input_contract_scan.py` +
