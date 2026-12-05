@@ -1445,6 +1445,31 @@ def _pack_safe_divs(total: int, *, allow_dotted: bool = False) -> list[int]:
     return parts
 
 
+# L-uitvoeraanwijzingen op ``NoteEvent``: ``attach=before`` hoort bij de eerste
+# noot, ``attach=after`` bij de laatste noot van wat wordt samengevoegd.
+_MARKS_BEFORE = ("dynamics", "wedge_start", "direction_words")
+_MARKS_AFTER = ("caesura", "caesura_elm", "breath", "fermata", "wedge_stop")
+
+
+def _carry_marks(run: list[NoteEvent], out: list[NoteEvent]) -> list[NoteEvent]:
+    """Behoud de uitvoeraanwijzingen van *run* op de samengevoegde noten *out*."""
+    for name in _MARKS_BEFORE:
+        for note in run:
+            if getattr(note, name):
+                setattr(out[0], name, getattr(note, name))
+                break
+    for name in _MARKS_AFTER:
+        for note in reversed(run):
+            if getattr(note, name):
+                setattr(out[-1], name, getattr(note, name))
+                break
+    for note in run:
+        for mark in note.nav_marks:
+            if mark not in out[0].nav_marks:
+                out[0].nav_marks.append(mark)
+    return out
+
+
 def _pack_same_pitch_run(
     run: list[NoteEvent], *, allow_dotted: bool = False
 ) -> list[NoteEvent]:
@@ -1475,18 +1500,17 @@ def _pack_same_pitch_run(
                 )
                 for ly in first.lyrics
             ]
-            return [
-                NoteEvent(
-                    pitch=first.pitch,
-                    duration=dur,
-                    lyrics=lyrics,
-                    recite=first.recite,
-                    spacer=first.spacer,
-                    breve_head=first.breve_head,
-                    duration_divisions=None,
-                    stemless=first.stemless,
-                )
-            ]
+            single = NoteEvent(
+                pitch=first.pitch,
+                duration=dur,
+                lyrics=lyrics,
+                recite=first.recite,
+                spacer=first.spacer,
+                breve_head=first.breve_head,
+                duration_divisions=None,
+                stemless=first.stemless,
+            )
+            return _carry_marks(run, [single])
         # Langer dan één standaardduur (bijv. 8 kwarten = 32): nooit
         # ``type=quarter`` + ``duration=32`` — MuseScore heraanslaat elke
         # kwart. Fall through naar I2-tie-keten (ongestipt ≤ whole).
@@ -1503,18 +1527,17 @@ def _pack_same_pitch_run(
             )
             for ly in first.lyrics
         ]
-        return [
-            NoteEvent(
-                pitch=first.pitch,
-                duration=first.duration,
-                lyrics=lyrics,
-                recite=first.recite,
-                spacer=first.spacer,
-                breve_head=first.breve_head,
-                duration_divisions=first.duration_divisions,
-                stemless=first.stemless,
-            )
-        ]
+        single = NoteEvent(
+            pitch=first.pitch,
+            duration=first.duration,
+            lyrics=lyrics,
+            recite=first.recite,
+            spacer=first.spacer,
+            breve_head=first.breve_head,
+            duration_divisions=first.duration_divisions,
+            stemless=first.stemless,
+        )
+        return _carry_marks(run, [single])
     out: list[NoteEvent] = []
     for i, divs in enumerate(parts):
         dur, div_override = _duration_from_divs(divs)
@@ -1545,7 +1568,7 @@ def _pack_same_pitch_run(
                 tie_stop=(i > 0),
             )
         )
-    return out
+    return _carry_marks(run, out)
 
 
 def _finalize_same_pitch_run(packed: list[NoteEvent]) -> list[NoteEvent]:
@@ -1572,22 +1595,7 @@ def _finalize_same_pitch_run(packed: list[NoteEvent]) -> list[NoteEvent]:
             )
             for ly in only.lyrics
         ]
-        return [
-            NoteEvent(
-                pitch=only.pitch,
-                duration=only.duration,
-                lyrics=lyrics,
-                recite=only.recite,
-                spacer=only.spacer,
-                breve_head=only.breve_head,
-                duration_divisions=only.duration_divisions,
-                stemless=only.stemless,
-                slur_start=only.slur_start,
-                slur_stop=only.slur_stop,
-                tie_start=only.tie_start,
-                tie_stop=only.tie_stop,
-            )
-        ]
+        return [replace(only, lyrics=lyrics)]
 
     use_slur = any(
         packed[i].pitch is not None
@@ -1616,19 +1624,11 @@ def _finalize_same_pitch_run(packed: list[NoteEvent]) -> list[NoteEvent]:
         elif i > 0:
             lyrics = []
         out.append(
-            NoteEvent(
-                pitch=note.pitch,
-                duration=note.duration,
+            replace(
+                note,
                 lyrics=lyrics,
-                recite=note.recite,
-                spacer=note.spacer,
-                breve_head=note.breve_head,
-                duration_divisions=note.duration_divisions,
-                stemless=note.stemless,
                 slur_start=(use_slur and i == 0),
                 slur_stop=(use_slur and i == n - 1),
-                tie_start=note.tie_start,
-                tie_stop=note.tie_stop,
             )
         )
     return out
@@ -1801,6 +1801,8 @@ def _collapse_recite_for_partituur(
             recite=True,
         )
     )
+    for source, target in zip(notes, out):
+        _carry_marks([source], [target])
     return out
 
 

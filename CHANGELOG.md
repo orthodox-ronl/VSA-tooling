@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Fix (Score-IR):** uitvoeraanwijzingen (cesuur, adem, fermate, dynamiek, cresc/dim, rit./a tempo, sprongtekens) gingen verloren bij het samenvoegen van noten; ze staan nu in de Score-IR en in de from-ir MusicXML. De MuseScore- en Coria-export veranderen niet voor bestaande bronnen.
+- **Nieuw (Score-IR):** maatveld `tempo` uit `@tempo`.
+- **Nieuw (voorbeelden):** testbladen `examples/mvsa/schilder-*.mvsa`.
+
 ## 0.3.0 - 2026-12-02 - catalogus-code in tooling, nieuwe CLI-namen, MVSA-verbeteringen
 
 - **Fix:** een kruis of mol in een beginmarkering (`[b/:]`), rechterzijde van een overgang of `.mvsa`-beginanker klinkt nu ook in MusicXML, audio en stanza-export; eerder klonk de begintoon zonder voorteken.

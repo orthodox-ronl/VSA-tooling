@@ -106,6 +106,26 @@ mvsa score-ir examples\mvsa\1a-vredeslitanie.mvsa --musicxml
 mvsa score-ir examples\mvsa --musicxml
 ```
 
+## Uitvoeringsaanwijzingen en tempo (type-specifiek)
+
+De Score-IR bewaart alle
+[uitvoeraanwijzingen](../specification-mvsa/uitvoeraanwijzingen.md) uit de
+`.mvsa`-bron, ook als noten worden samengevoegd (S13, S8). Aanwijzingen
+vóór de lettergreep staan op de eerste noot van de samengevoegde noten,
+aanwijzingen na de lettergreep op de laatste noot.
+
+| Waar in de JSON    | Velden                                                                     | Stemmen         |
+| ------------------ | -------------------------------------------------------------------------- | --------------- |
+| noot, `marks`      | `caesura`, `caesuraElm`, `breath`, `fermata`                               | alle stemmen    |
+| noot, `marks`      | `dynamics`, `wedgeStart` (`crescendo`/`diminuendo`), `wedgeStop`, `words`  | alleen sopraan  |
+| maat, `navigation` | `segno`, `coda`, `fine`, `to_coda`, `ds_al_fine`, `ds_al_coda` e.d.        | geldt voor maat |
+| maat, `tempo`      | `bpm` en eventueel `label`, uit `@tempo` vóór het systeem                  | eerste maat     |
+
+Voorbeeldbestanden:
+`examples/mvsa/schilder-aanwijzingen.mvsa`, `schilder-coda.mvsa` en
+`schilder-volta.mvsa`. De from-ir MusicXML neemt `marks` en `navigation`
+over; het maatveld `tempo` gebruikt from-ir niet.
+
 ## Zie ook
 
 - [from-ir](from-ir.md) · [mvsa-svg](mvsa-svg.md)
