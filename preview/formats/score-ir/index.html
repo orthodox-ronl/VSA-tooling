@@ -97,8 +97,8 @@
             
   
   <strong>Preview</strong>
-   — branch <code>development</code>
-  , gebouwd 2026-12-05 22:33 CET.
+   — branch <code>feat/schilder-aanwijzingen</code>
+  , gebouwd 2026-12-05 22:56 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -1025,6 +1025,17 @@
     <span class="md-ellipsis">
       
         Recite / print-collapse (type-specifiek)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#uitvoeringsaanwijzingen-en-tempo-type-specifiek" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Uitvoeringsaanwijzingen en tempo (type-specifiek)
       
     </span>
   </a>
@@ -5794,6 +5805,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#uitvoeringsaanwijzingen-en-tempo-type-specifiek" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Uitvoeringsaanwijzingen en tempo (type-specifiek)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#zie-ook" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5989,6 +6011,47 @@ Nog geen aparte S8/S13-checklistgate op het JSON-bestand.</p>
 mvsa score-ir examples\mvsa\1a-vredeslitanie.mvsa --musicxml
 mvsa score-ir examples\mvsa --musicxml
 </code></pre></div>
+<h2 id="uitvoeringsaanwijzingen-en-tempo-type-specifiek">Uitvoeringsaanwijzingen en tempo (type-specifiek)<a class="headerlink" href="#uitvoeringsaanwijzingen-en-tempo-type-specifiek" title="Permanent link">&para;</a></h2>
+<p>De Score-IR bewaart alle
+<a href="../../specification-mvsa/uitvoeraanwijzingen/">uitvoeraanwijzingen</a> uit de
+<code>.mvsa</code>-bron, ook als noten worden samengevoegd (S13, S8). Aanwijzingen
+vóór de lettergreep staan op de eerste noot van de samengevoegde noten,
+aanwijzingen na de lettergreep op de laatste noot.</p>
+<table>
+<thead>
+<tr>
+<th>Waar in de JSON</th>
+<th>Velden</th>
+<th>Stemmen</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>noot, <code>marks</code></td>
+<td><code>caesura</code>, <code>caesuraElm</code>, <code>breath</code>, <code>fermata</code></td>
+<td>alle stemmen</td>
+</tr>
+<tr>
+<td>noot, <code>marks</code></td>
+<td><code>dynamics</code>, <code>wedgeStart</code> (<code>crescendo</code>/<code>diminuendo</code>), <code>wedgeStop</code>, <code>words</code></td>
+<td>alleen sopraan</td>
+</tr>
+<tr>
+<td>maat, <code>navigation</code></td>
+<td><code>segno</code>, <code>coda</code>, <code>fine</code>, <code>to_coda</code>, <code>ds_al_fine</code>, <code>ds_al_coda</code> e.d.</td>
+<td>geldt voor maat</td>
+</tr>
+<tr>
+<td>maat, <code>tempo</code></td>
+<td><code>bpm</code> en eventueel <code>label</code>, uit <code>@tempo</code> vóór het systeem</td>
+<td>eerste maat</td>
+</tr>
+</tbody>
+</table>
+<p>Voorbeeldbestanden:
+<code>examples/mvsa/schilder-aanwijzingen.mvsa</code>, <code>schilder-coda.mvsa</code> en
+<code>schilder-volta.mvsa</code>. De from-ir MusicXML neemt <code>marks</code> en <code>navigation</code>
+over; het maatveld <code>tempo</code> gebruikt from-ir niet.</p>
 <h2 id="zie-ook">Zie ook<a class="headerlink" href="#zie-ook" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../from-ir/">from-ir</a> · <a href="../mvsa-svg/">mvsa-svg</a></li>
@@ -6031,7 +6094,7 @@ mvsa score-ir examples\mvsa --musicxml
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-12-04
+        Bijgewerkt: 2026-12-05
         
       </p>
       
