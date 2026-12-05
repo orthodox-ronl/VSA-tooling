@@ -17,6 +17,7 @@ _SRC = _REPO / "src" / "vsa"
 _CLI_ENTRYPOINTS = (
     "cli.py",
     "cli_gedeeld.py",
+    "cli_syllabify.py",
     "cli_mxl.py",
     "cli_mscz.py",
     "cli_md.py",
