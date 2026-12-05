@@ -1,4 +1,4 @@
-"""Gedeelde optiegroepen (translit, partituurstijl) en hun kwargs.
+"""Gedeelde optiegroepen (translit, partituurstijl, lyrics-taal) en hun kwargs.
 
 Verplaatst uit ``vsa.cli`` (migratieplan stap 10); ``cli`` importeert de namen opnieuw.
 """
@@ -206,3 +206,15 @@ def _has_partituur_style_cli(args) -> bool:
         return True
     kw = _partituur_style_kwargs(args)
     return any(v is not None for v in kw.values())
+
+
+def _add_lyrics_lang_arg(parser) -> None:
+    parser.add_argument(
+        "--lyrics-lang",
+        choices=("auto", "nl", "ksl"),
+        default="auto",
+        help=(
+            "Woordenlijst: auto = per woord Latijns schrift→nl / Cyrillisch schrift→ksl; "
+            "of forceer alleen nl / ksl. Default: auto."
+        ),
+    )

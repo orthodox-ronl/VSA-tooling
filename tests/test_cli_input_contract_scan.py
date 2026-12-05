@@ -21,6 +21,7 @@ _CLI_ENTRYPOINTS = (
     "cli_audio.py",
     "cli_bron.py",
     "cli_mvsa_omzet.py",
+    "cli_mvsa_druk.py",
     "cli_mxl.py",
     "cli_mscz.py",
     "cli_md.py",

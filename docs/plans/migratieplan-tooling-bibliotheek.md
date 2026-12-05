@@ -348,7 +348,10 @@ Eén vingerafdruk per product, berekend door `vsa.products_meta`:
 
 **Voortgang (2026-12-06):** C0-C4 gedaan: `cli_gedeeld.py`, `cli_syllabify.py`, `cli_audio.py`,
 `cli_bron.py`, `cli_mvsa_omzet.py` en (extra) `cli_opties.py` voor de translit- en
-partituurstijl-opties. `cli.py` ging van 4934 naar ca. 2880 regels. Open: punt 6.
+partituurstijl-opties. `cli.py` ging van 4934 naar ca. 2880 regels.
+Punt 6 (deels): `cli_mvsa_druk.py` (mvsa pdf/svg), `cli_parser_mvsa.py` en
+`cli_parser_vsa.py`; `cli.py` ca. 1150 regels. Open (niet nodig): de twee
+parserfuncties verder splitsen in `add_<naam>_parser` per subcommando.
 
 Elke PR: `tests/test_cli_input_contract_scan.py` (G2: geen ad-hoc `rglob`), alle tests,
 en een vergelijking van `vsa -h` en `vsa <commando> -h` voor en na.
