@@ -304,6 +304,10 @@ Eén vingerafdruk per product, berekend door `vsa.products_meta`:
   Slice 2 (2026-12-02) = navigatiemarkeringen (`_emit_nav_marks` e.a.) naar
   `src/vsa/mvsa_nav_marks.py` en maatstreep-codes/-uitvoer (`_mvsa_bar_to_style`,
   `_emit_measure_barlines` e.a.) naar `src/vsa/mvsa_barlines.py`; zelfde werkwijze.
+  Slice 3 (2026-12-05) = melisma naar `src/vsa/mvsa_melisma.py`, recite-printmodel naar
+  `src/vsa/mvsa_recite.py`, en `NoteEvent`/`LyricSyllable`/`_carry_marks` naar
+  `src/vsa/mvsa_note_events.py`; zuivere verplaatsing, namen blijven importeerbaar.
+  Open: `musicxml_recite_expand.py` (XML-niveau) samenvoegen of niet is een ontwerpvraag.
 - **Eerst afstemmen:** de werkplannen `eigen-partituur-svg.md` en
   `partituur-ir.md` (open PR's #76 en #77) raken dezelfde export- en
   Score-IR-keten. Begin pas aan een slice als duidelijk is welke bestanden
