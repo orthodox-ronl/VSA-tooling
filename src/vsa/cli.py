@@ -537,7 +537,7 @@ def _build_mvsa_parser() -> argparse.ArgumentParser:
         dest="system_width",
         help=(
             "Alleen bij --engine eigen. Regelbreedte in tekening-eenheden "
-            "(default 1200). Een langere regel breekt af. 'none' breekt alleen "
+            "(default 1270). Een langere regel breekt af. 'none' breekt alleen "
             "op @nieuw-systeem."
         ),
     )

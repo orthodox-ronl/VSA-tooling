@@ -387,7 +387,7 @@ B: sol&la&si&do ||
     )
     assert slur
     path = slur.group(1)
-    assert path.count("Q") == 2
+    assert path.count("C") == 2
     assert path.rstrip().endswith("Z")
     assert 'fill="#000"' in svg or "fill='#000'" in svg
     beam = re.search(
@@ -1143,7 +1143,7 @@ B: do&re ||
 
 def test_toon2_bass_same_pitch_uses_tie_not_slur() -> None:
     """S13: B «lu» is same-pitch hold → tie tussen de twee helen; geen slur daar."""
-    from vsa.eigen_svg import TIE_FROM_HEAD_SP
+    from vsa.eigen_svg import TIE_HEAD_OFF_SP
 
     svg = render_score_ir_svg(_doc(TOON2), view="notes", system_width=None)
     m = re.search(
@@ -1151,11 +1151,11 @@ def test_toon2_bass_same_pitch_uses_tie_not_slur() -> None:
         svg,
     )
     assert m
-    # Gevulde kom: buitenste Q-controlepunt lager dan begin/eind.
+    # Gevulde kom: buitenste stuurpunt lager dan begin/eind.
     nums = [float(x) for x in re.findall(r"[-0-9.]+", m.group(1))]
-    # M x1 y1 Q mx outer_cy x2 y2 Q ...
-    assert len(nums) >= 6
-    y1, outer_cy, y2 = nums[1], nums[3], nums[5]
+    # M x1 y1 C c1x c1y c2x c2y x2 y2 C ...
+    assert len(nums) >= 8
+    y1, outer_cy, y2 = nums[1], nums[3], nums[7]
     assert outer_cy > y1 and outer_cy > y2
     assert m.group(1).rstrip().endswith("Z")
     # Tie dicht bij de kop (niet op stokpunt).
@@ -1164,7 +1164,7 @@ def test_toon2_bass_same_pitch_uses_tie_not_slur() -> None:
         svg,
     )
     assert note_cy
-    assert abs(y1 - float(note_cy.group(1))) <= TIE_FROM_HEAD_SP * SP + 2.0
+    assert abs(y1 - float(note_cy.group(1))) <= TIE_HEAD_OFF_SP * SP + 0.05
     assert not re.search(
         r'class="melisma-slur" data-voice="B"[^>]*data-from="14"',
         svg,
@@ -1173,34 +1173,32 @@ def test_toon2_bass_same_pitch_uses_tie_not_slur() -> None:
 
 
 def test_s13_filled_bow_thickness_and_tie_slur_separation() -> None:
-    """S13/L4/S2: middendikte ~0.2sp; tie dichter bij de kop dan melismaboog."""
+    """S13/O23/O25: middendikte; tie dichter bij de kop dan de melismaboog."""
     from vsa.eigen_svg import (
         BOW_MID_THICK_SP,
-        SLUR_TIP_CLEAR_SP,
-        TIE_FROM_HEAD_SP,
+        SLUR_HEAD_OFF_SP,
+        TIE_HEAD_OFF_SP,
         _filled_bow,
     )
 
-    path, _top = _filled_bow(0.0, 100.0, 100.0, 100.0, up=True)
-    # Buiten/binnen Q: mid_y + sign*2*h → dikte op t=0.5 = height - inner_h.
+    path, _top, _bottom = _filled_bow(0.0, 100.0, 100.0, 100.0, up=True)
     nums = [float(x) for x in re.findall(r"[-0-9.]+", path)]
-    outer_cy, inner_cy = nums[3], nums[7]
-    # Op t=0.5: y = mid + 0.5*(C-mid) = mid + (C-mid)/2; verschil = (outer-inner)/2.
-    mid_thick = abs(outer_cy - inner_cy) / 2.0
-    assert abs(mid_thick - BOW_MID_THICK_SP * SP) <= 0.05
+    outer_cy, inner_cy = nums[3], nums[11]
+    # Kubisch, vlakke koorde: op t=0.5 is de dikte 0,75 * verschil van de stuurpunten.
+    assert 0.75 * abs(outer_cy - inner_cy) == pytest.approx(BOW_MID_THICK_SP * SP, abs=0.05)
     assert path.rstrip().endswith("Z")
-    assert TIE_FROM_HEAD_SP < SLUR_TIP_CLEAR_SP
+    assert TIE_HEAD_OFF_SP < SLUR_HEAD_OFF_SP
     svg = render_score_ir_svg(_doc(COMMUNIEVERS), view="notes")
     assert re.search(r'class="melisma-slur"[^>]*fill="#000"', svg)
     assert re.search(r'class="tie"[^>]*fill="#000"', svg)
 
 
 def test_s13_slur_clears_intermediate_stem_tips() -> None:
-    """S13: melismaboog tilts tot de binnenrand tussenstokken vrijlaat."""
-    from vsa.eigen_svg import SLUR_TIP_CLEAR_SP, _filled_bow
+    """S13: melismaboog tilt tot de binnenrand tussenstokken vrijlaat."""
+    from vsa.eigen_svg import SLUR_OBSTACLE_CLEAR_SP, _filled_bow
 
     tip_y = 70.0
-    path, _top = _filled_bow(
+    path, _top, _bottom = _filled_bow(
         0.0,
         100.0,
         200.0,
@@ -1209,48 +1207,32 @@ def test_s13_slur_clears_intermediate_stem_tips() -> None:
         obstacles=[(100.0, tip_y)],
     )
     nums = [float(x) for x in re.findall(r"[-0-9.]+", path)]
-    outer_cy, inner_cy = nums[3], nums[7]
-    mid = 100.0
-    y_inner = (mid + inner_cy) / 2.0
-    assert y_inner <= tip_y - SLUR_TIP_CLEAR_SP * SP + 0.05
-    path0, _ = _filled_bow(0.0, 100.0, 200.0, 100.0, up=True)
+    y_inner = 100.0 + 0.75 * (nums[11] - 100.0)
+    assert y_inner <= tip_y - SLUR_OBSTACLE_CLEAR_SP * SP + 0.05
+    path0, _, _ = _filled_bow(0.0, 100.0, 200.0, 100.0, up=True)
     nums0 = [float(x) for x in re.findall(r"[-0-9.]+", path0)]
-    assert outer_cy <= nums0[3]  # up: kleiner y = hoger
+    assert nums[3] <= nums0[3]  # up: kleiner y = hoger
 
 
-def test_o18_slur_at_stem_tip_or_head_mid_ties_unchanged() -> None:
-    """O18: slur op stokuiteinde + wit; hele noot op midden kop; ties ongemoeid."""
+def test_o18_slur_just_inside_stem_end_or_beyond_head() -> None:
+    """O18: slur net binnen het stokuiteinde en ernaast; zonder stok buiten de kop."""
     from vsa.eigen_svg import (
-        SLUR_HEAD_MID_SP,
-        SLUR_TIP_CLEAR_SP,
-        TIE_FROM_HEAD_SP,
+        SLUR_HEAD_OFF_SP,
+        SLUR_STEM_SIDE_SP,
+        SLUR_TIP_INSET_SP,
         _slur_anchor,
-        _tie_anchor,
     )
 
-    # Stok: anker = tip + clear, op stok-x (niet op kopcentrum).
     centers = {("S", 0): (100.0, 200.0), ("S", 1): (180.0, 188.0)}
     tips = {("S", 0): (108.0, 164.0), ("S", 1): (188.0, 152.0)}
-    a = _slur_anchor("S", 0, centers, tips, up=True)
-    b = _slur_anchor("S", 1, centers, tips, up=True)
+    a = _slur_anchor("S", 0, centers, tips, up=True, start=True)
+    b = _slur_anchor("S", 1, centers, tips, up=True, start=False)
     assert a is not None and b is not None
-    assert abs(a[0] - 108.0) <= 0.05
-    assert abs(a[1] - (164.0 - SLUR_TIP_CLEAR_SP * SP)) <= 0.05
-    assert abs(b[0] - 188.0) <= 0.05
-    assert abs(b[1] - (152.0 - SLUR_TIP_CLEAR_SP * SP)) <= 0.05
+    assert a == pytest.approx((108.0 + SLUR_STEM_SIDE_SP * SP, 164.0 + SLUR_TIP_INSET_SP * SP))
+    assert b == pytest.approx((188.0 - SLUR_STEM_SIDE_SP * SP, 152.0 + SLUR_TIP_INSET_SP * SP))
 
-    # Geen stok: midden van de kop.
-    head = _slur_anchor("S", 0, centers, {}, up=True)
-    assert head is not None
-    assert abs(head[0] - 100.0) <= 0.05
-    assert abs(head[1] - (200.0 - SLUR_HEAD_MID_SP * SP)) <= 0.05
-
-    # Tie blijft dichter bij de kop dan slur-stok-/kop-ankers.
-    tie = _tie_anchor("S", 0, centers, start=True, up=True)
-    assert tie is not None
-    assert TIE_FROM_HEAD_SP < SLUR_TIP_CLEAR_SP
-    assert TIE_FROM_HEAD_SP < SLUR_HEAD_MID_SP
-    assert abs(200.0 - tie[1]) <= TIE_FROM_HEAD_SP * SP + 0.05
+    head = _slur_anchor("S", 0, centers, {}, up=True, start=True)
+    assert head == pytest.approx((100.0, 200.0 - SLUR_HEAD_OFF_SP * SP))
 
     # SVG: slur-einden liggen bij S-stokuiteinden (zestienden-melisma).
     text = """\
@@ -1270,21 +1252,11 @@ B: sol&la&si&do ||
     )
     slur = re.search(
         r'class="melisma-slur" data-voice="S"[^>]*'
-        r'd="M(-?[0-9.]+),(-?[0-9.]+) Q[^ ]+ (-?[0-9.]+),(-?[0-9.]+) Q',
+        r'd="M(-?[0-9.]+),(-?[0-9.]+) C[^ ]+ [^ ]+ (-?[0-9.]+),(-?[0-9.]+) C',
         svg,
     )
     assert slur
     x1, y1, x2, y2 = (float(slur.group(i)) for i in range(1, 5))
-    stems = [
-        (float(x), float(y1_), float(y2_))
-        for x, y1_, y2_ in re.findall(
-            r'class="stem stem-up voice-S"[^>]*'
-            r'x1="(-?[0-9.]+)"[^>]*y1="(-?[0-9.]+)"[^>]*y2="(-?[0-9.]+)"',
-            svg,
-        )
-    ]
-    assert len(stems) >= 2
-    # Melisma indices 0..3: stokken met data-index 0 en 3.
     by_idx = {
         int(i): (float(x), float(y1_), float(y2_))
         for i, x, y1_, y2_ in re.findall(
@@ -1295,12 +1267,10 @@ B: sol&la&si&do ||
     }
     assert 0 in by_idx and 3 in by_idx
     first, last = by_idx[0], by_idx[3]
-    tip1 = min(first[1], first[2])
-    tip2 = min(last[1], last[2])
-    assert abs(x1 - first[0]) <= 1.0
-    assert abs(x2 - last[0]) <= 1.0
-    assert abs(y1 - (tip1 - SLUR_TIP_CLEAR_SP * SP)) <= 1.5
-    assert abs(y2 - (tip2 - SLUR_TIP_CLEAR_SP * SP)) <= 1.5
+    assert x1 == pytest.approx(first[0] + SLUR_STEM_SIDE_SP * SP, abs=1.0)
+    assert x2 == pytest.approx(last[0] - SLUR_STEM_SIDE_SP * SP, abs=1.0)
+    assert y1 == pytest.approx(min(first[1:]) + SLUR_TIP_INSET_SP * SP, abs=1.5)
+    assert y2 == pytest.approx(min(last[1:]) + SLUR_TIP_INSET_SP * SP, abs=1.5)
 
 
 def test_alleluia_toon8_has_hyphens_lu_i_a() -> None:
@@ -2669,3 +2639,119 @@ def test_o6_barline_L_equals_R_on_painted_svg() -> None:
             f"O6 {view} sys{si} bar={bx:.1f} L={L:.2f} "
             f"R={('n/a' if R is None else f'{R:.2f}')}"
         )
+
+
+@pytest.mark.parametrize("view", ["notes", "vsa-notes"])
+def test_o17_first_notehead_close_after_key_signature(view: str) -> None:
+    """O17: eerste kop 2,5 SP na de voortekening, in elk systeem."""
+    from vsa.eigen_svg import FIRST_NOTE_AFTER_SIG_SP
+
+    svg = render_score_ir_svg(_doc(HEMELUM), view=view)
+    systems = svg.split('<g class="system"')[1:]
+    assert len(systems) > 1
+    for system in systems:
+        sig_x = float(
+            re.search(r'class="key-signature"[^>]*translate\(([-0-9.]+)', system)[1]
+        )
+        sig_right = sig_x + _glyph_width("accidentalFlat")
+        # Linkerkant van de linkse kop (translate = oorsprong van de Leland-kop).
+        left = min(
+            float(x)
+            for x in re.findall(r'class="notehead"[^>]*translate\(([-0-9.]+)', system)
+        )
+        assert (left - sig_right) / SP == pytest.approx(
+            FIRST_NOTE_AFTER_SIG_SP, abs=0.2
+        )
+
+
+def test_o17_lyric_never_left_of_key_signature() -> None:
+    """O17: een lange eerste greep duwt de noot naar rechts i.p.v. onder de sleutel."""
+    from vsa.eigen_svg import _first_column_x, _voice_map
+
+    measure = _doc(HEMELUM)["measures"][0]
+    voices = _voice_map(measure)
+    lyrics = [dict(item) for item in measure["lyrics"]]
+    visible: dict = {}
+    kw = dict(
+        key_ref=(105.0, 94.0),
+        visible=visible,
+        vsa_width=0.0,
+        ehm_indices=None,
+        melodie="S",
+    )
+    t0 = min(ev.start for ev in voices["S"])
+    short = _first_column_x(voices, [], t0, **kw)
+    long_lyrics = [
+        {"syllables": [{"text": "Allerheiligste", "syllabic": "single"}],
+         "layers": {"1": ["Allerheiligste"]}}
+    ]
+    long = _first_column_x(voices, long_lyrics, t0, **kw)
+    assert long > short
+
+
+def test_o23_line_weights_and_bows() -> None:
+    """O23: maatstreep, hulplijn en boog op de maat van het MuseScore-product."""
+    from vsa.eigen_svg import (
+        BARLINE_THIN_SP,
+        BOW_MID_THICK_SP,
+        LEDGER_OVERHANG_SP,
+        LEDGER_WIDTH_SP,
+    )
+
+    from vsa.eigen_svg import BOW_EDGE_SP
+
+    assert BARLINE_THIN_SP == 0.18
+    assert BOW_MID_THICK_SP + BOW_EDGE_SP == pytest.approx(0.29)
+    assert (LEDGER_WIDTH_SP, LEDGER_OVERHANG_SP) == (0.16, 0.33)
+    svg = render_score_ir_svg(_doc(HEMELUM), view="notes")
+    thin = f'stroke-width="{BARLINE_THIN_SP * SP:.2f}"'
+    singles = re.findall(r'<line class="barline" data-style="single"[^>]*>', svg)
+    assert singles and all(thin in line for line in singles)
+    ledgers = re.findall(
+        r'<line class="ledger" x1="([0-9.]+)"[^>]*x2="([0-9.]+)"[^>]*'
+        r'stroke-width="([0-9.]+)"',
+        svg,
+    )
+    assert ledgers
+    for x1, x2, width in ledgers:
+        assert float(width) == pytest.approx(LEDGER_WIDTH_SP * SP, abs=0.01)
+        assert float(x2) - float(x1) >= _glyph_width("noteheadBlack") + 7.5
+    for kind in ("melisma-slur", "tie"):
+        bows = re.findall(rf'<path class="{kind}"[^>]*>', svg)
+        assert bows and all('stroke="#000"' in bow for bow in bows)
+    # De slotstreep sluit gelijk met de balklijnen (steekt niet uit).
+    last = svg.split('<g class="system"')[-1]
+    staff_right = max(
+        float(x) for x in re.findall(r'class="staff"[^>]*x2="([0-9.]+)"', last)
+    )
+    edge = max(
+        float(x) + float(w) / 2.0
+        for x, w in re.findall(
+            r'class="barline"[^>]*x2="([0-9.]+)"[^>]*stroke-width="([0-9.]+)"', last
+        )
+    )
+    assert edge == pytest.approx(staff_right, abs=0.2)
+
+
+def test_o24_staff_height_relative_to_staff_length() -> None:
+    """O24: 4 SP / balklijnlengte als in het MuseScore-product (330,7 / 8504)."""
+    svg = render_score_ir_svg(_doc(HEMELUM), view="notes")
+    x1, x2 = re.search(
+        r'<line class="staff"[^>]*x1="([0-9.]+)"[^>]*x2="([0-9.]+)"', svg
+    ).groups()
+    assert 4 * SP / (float(x2) - float(x1)) == pytest.approx(330.7 / 8503.95, rel=0.002)
+
+
+def test_o25_slur_lies_outside_tie_on_shared_note() -> None:
+    """O25: delen boog en tie een noot, dan ligt de (langste) boog verder naar buiten."""
+    from vsa.eigen_svg import _slur_anchor, _tie_anchor
+
+    centers = {("A", 0): (100.0, 200.0)}
+    for up in (True, False):
+        slur = _slur_anchor("A", 0, centers, {}, up=up, start=True)
+        tie = _tie_anchor("A", 0, centers, {}, start=True, up=up)
+        assert abs(slur[1] - 200.0) - abs(tie[1] - 200.0) >= 0.5 * SP
+    # Een tie kruist een stok aan dezelfde kant niet: hij begint ernaast.
+    tips = {("S", 0): (107.0, 164.0)}
+    tie = _tie_anchor("S", 0, {("S", 0): (100.0, 200.0)}, tips, start=True, up=True)
+    assert tie[0] > 107.0
