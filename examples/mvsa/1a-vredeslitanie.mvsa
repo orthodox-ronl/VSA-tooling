@@ -27,15 +27,15 @@ L: |: Heer ont-ferm_ U__ | Heer ont-ferm_ U__ :|
 S: |: a    -   \     /   | a    -   /     \   :|a
 A: |: f    -   \     /   | f    -   \     /   :|f
 T: |: c    -   -     -   | c    -   -     -   :|c
-B: |: f    -   c     f   | f    -   c     f   :|f
+B: |: f    -   \3    /3  | f    -   \3    /3  :|f
 
 @nieuw-systeem
 @tekst "P: Onze Alheilige ... ons leven aan"
 L: Aan_ U_, O_ Heer__ |
-S: a    bb  -  a      |
-A: f    -   e  f      |
-T: c    d   c  -      |
-B: f    bb- c  f      |
+S: a    /   -  \      |
+A: f    -   \  /      |
+T: c    /   \  -      |
+B: f    \4  /  /3     |
 
 @tekst "P: Want van U ... der eeuwen"
 L: A__-men__ ||

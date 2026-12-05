@@ -57,13 +57,14 @@ Rijen = bron, kolommen = doel. Diagonaal = normaliseren naar canonieke vorm.
 | [from-ir](from-ir.md)             | MusicXML uit IR → OSMD              | S8/S13 emit                                                                             | `{straat} score-ir --musicxml`                                                           |
 | [vsa-SVG](vsa-svg.md)             | Muziek-only SVG uit `.vsa` (scherm) | Native VSA-renderer; sibling ``.vsa.svg``                                               | [`vsa svg`](../reference/cli/svg.md)                                                     |
 | [mvsa-SVG](mvsa-svg.md)           | Muziek-only partituur-SVG (koormap) | MuseScore-brug; layout ``muziek``; Style o.a. ``--compact``                             | [`mvsa svg`](../reference/cli/mvsa.md#mvsa-svg) / [`mscz svg`](../reference/cli/mscz.md) |
-| [translit-SVG](translit-svg.md)   | Transliteratie-SVG                  | tweede schriftlaag                                                                      | `--translit` / consumer                                                                  |
-| [`.mxl` / `.musicxml`](mxl.md)    | MusicXML (Coria / bewerking)        | [checklists](canonical-checklists.md) · [MusicXML-export](../guides/musicxml-export.md) | [`mxl`](../reference/cli/mxl.md)                                                         |
-| [`.mscz`](mscz.md)                | MuseScore-partituur                 | [checklists](canonical-checklists.md) · templates                                       | [`mscz`](../reference/cli/mscz.md)                                                       |
-| [lyrics.txt](lyrics.txt.md)       | Platte gezongen tekst               | strip soft `-`                                                                          | `{straat} text`                                                                          |
-| [`.mp3` / audio](audio.md)        | Preview-luisteren (afgeleide)       | checklist A\*                                                                           | [`vsa audio`](../reference/cli/audio.md)                                                 |
-| [products-meta](products-meta.md) | Herkomst-sidecar                    | schema 3                                                                                | `{straat} products`                                                                      |
-| [`.midi` / `.mid`](midi.md)       | Los MIDI (niet gepland)             | superseded door audio                                                                   | —                                                                                        |
+| [Eigen partituur-SVG](eigen-partituur-svg.md) | Optioneel; O1–O20 | Score-IR → eigen schilder; geen standaardproduct | [`mvsa svg --engine eigen`](../reference/cli/mvsa.md#mvsa-svg) |
+| [translit-SVG](translit-svg.md) | Transliteratie-SVG | tweede schriftlaag | `--translit` / consumer |
+| [`.mxl` / `.musicxml`](mxl.md)    | MusicXML (Coria / bewerking)  | [checklists](canonical-checklists.md) · [MusicXML-export](../guides/musicxml-export.md) | [`mxl`](../reference/cli/mxl.md)         |
+| [`.mscz`](mscz.md)                | MuseScore-partituur           | [checklists](canonical-checklists.md) · templates                                       | [`mscz`](../reference/cli/mscz.md)       |
+| [lyrics.txt](lyrics.txt.md)       | Platte gezongen tekst         | strip soft `-`                                                                          | `{straat} text`                          |
+| [`.mp3` / audio](audio.md)        | Preview-luisteren (afgeleide) | checklist A\*                                                                           | [`vsa audio`](../reference/cli/audio.md) |
+| [products-meta](products-meta.md) | Herkomst-sidecar              | schema 3                                                                                | `{straat} products`                      |
+| [`.midi` / `.mid`](midi.md)       | Los MIDI (niet gepland)       | superseded door audio                                                                   | —                                        |
 
 ## Commando’s
 
