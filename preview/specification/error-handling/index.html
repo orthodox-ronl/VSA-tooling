@@ -97,8 +97,8 @@
             
   
   <strong>Preview</strong>
-   — branch <code>feat/foutmeldingen-contract-vangnet</code>
-  , gebouwd 2026-12-05 23:51 CET.
+   — branch <code>stap10-c3-bron</code>
+  , gebouwd 2026-12-05 23:52 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -2628,30 +2628,13 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#fouten-melden-aan-de-beheerder" class="md-nav__link">
+  <a href="#cli-en-omgevingsfouten" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Fouten melden aan de beheerder
+        CLI- en omgevingsfouten
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Fouten melden aan de beheerder">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#stand-van-de-naleving-december-2026" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Stand van de naleving (december 2026)
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
@@ -5684,30 +5667,13 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#fouten-melden-aan-de-beheerder" class="md-nav__link">
+  <a href="#cli-en-omgevingsfouten" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Fouten melden aan de beheerder
+        CLI- en omgevingsfouten
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Fouten melden aan de beheerder">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#stand-van-de-naleving-december-2026" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Stand van de naleving (december 2026)
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
@@ -5808,83 +5774,25 @@
 <li>indien mogelijk een concrete suggestie voor herstel of een verwijzing naar documentatie die specifiek betrekking heeft op de betreffende foutcode.</li>
 </ul>
 <hr />
-<h2 id="fouten-melden-aan-de-beheerder">Fouten melden aan de beheerder<a class="headerlink" href="#fouten-melden-aan-de-beheerder" title="Permanent link">&para;</a></h2>
-<p>Deze regels gelden voor elk commando en script van VSA-tooling en van de
-<a href="https://github.com/orthodox-ronl/bibliotheek">bibliotheek</a>. De <strong>beheerder</strong>
-is degene die het commando draait; die hoeft het programma niet van binnen te
-kennen.</p>
-<table>
-<thead>
-<tr>
-<th>Regel</th>
-<th>Eis</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>F1</td>
-<td>Eerste regel: <code>pad:regel:kolom: FOUTCODE</code>. Regel verplicht bij een fout in een tekstbestand; kolom als die bekend is.</td>
-</tr>
-<tr>
-<td>F2</td>
-<td>Daaronder wat er mis is, kort, in gewone Nederlandse taal. Geen Engelse Python-melding als enige uitleg.</td>
-</tr>
-<tr>
-<td>F3</td>
-<td>Altijd een regel <code>Oplossing:</code> met een handeling die de beheerder kan uitvoeren.</td>
-</tr>
-<tr>
-<td>F4</td>
-<td>Waar zinvol een regel <code>Meer uitleg:</code> met een link naar een pagina op de site.</td>
-</tr>
-<tr>
-<td>F5</td>
-<td>Zonder <code>--verbose</code> compact, maar met F1 t/m F4. Met <code>--verbose</code> mag er meer bij (technische oorzaak, bronregel).</td>
-</tr>
-<tr>
-<td>F6</td>
-<td>Nooit een Python-traceback, behalve als de beheerder daar zelf om vraagt (<code>VSA_TRACE=1</code> of <code>BIEB_TRACE=1</code>).</td>
-</tr>
-<tr>
-<td>F7</td>
-<td>Elk startpunt heeft een vangnet op het hoogste niveau.</td>
-</tr>
-<tr>
-<td>F8</td>
-<td>Ctrl+C geeft een korte melding "Afgebroken", exitcode 130, geen traceback.</td>
-</tr>
-<tr>
-<td>F9</td>
-<td>Ook een verkeerd commando of een verkeerde optie wordt in het Nederlands gemeld, met een oplossing.</td>
-</tr>
-<tr>
-<td>F10</td>
-<td>Tests bewaken F6 t/m F9.</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Pad (bij F1).</strong> Het pad moet in de terminal aanklikbaar zijn en wordt dus
-volledig afgedrukt, gerekend vanaf de werkmap. Op een terminal met kleur is
-het voorste deel gedimd en valt het korte pad op: in
-<code>content-source/catalogus/</code> het deel daarna, elders in <code>content-source/</code> het
-deel daarna, en daarbuiten de bestandsnaam. In logbestanden en CI (of met
-<code>NO_COLOR</code>) staan er geen kleurcodes.</p>
-<p>Voorbeeld:</p>
-<div class="highlight"><pre><span></span><code>content-source\input\_werk\voorbeeld.mvsa:7: VOORBEELD-CODE
-  Dit bestand noemt een sjabloon, maar de oorspronkelijke VSA-tekst ontbreekt.
-  Oplossing: verwijder regel 7 (template: ...), of zet de .vsa met dezelfde naam ernaast.
-</code></pre></div>
-<p>Bronfouten in <code>.vsa</code> blijven via <code>vsa validate</code> foutcode en bronregel tonen.</p>
-<h3 id="stand-van-de-naleving-december-2026">Stand van de naleving (december 2026)<a class="headerlink" href="#stand-van-de-naleving-december-2026" title="Permanent link">&para;</a></h3>
-<p>Deze regels worden <strong>nog niet</strong> overal nageleefd.</p>
-<ul>
-<li><code>vsa.vangnet</code> voert F6 t/m F9 uit voor fouten die niemand anders opvangt
-  (test: <code>tests/test_vangnet.py</code>). De commando's <code>vsa</code>, <code>mvsa</code>, <code>mxl</code> en
-  <code>mscz</code> zijn er nog niet op aangesloten.</li>
-<li><code>vsa.cli_messages</code> (<code>emit_cli_error</code> / <code>emit_cli_exception</code>) gebruikt nog de
-  oudere vorm: een <code>Hint:</code>-blok en een ingekort cataloguspad.</li>
-<li>De scripts van de bibliotheek zijn nog niet aangepast.</li>
-</ul>
+<h2 id="cli-en-omgevingsfouten">CLI- en omgevingsfouten<a class="headerlink" href="#cli-en-omgevingsfouten" title="Permanent link">&para;</a></h2>
+<p>Fouten buiten de notatie-diagnostiek (verkeerde extensie, ontbrekend pad,
+MuseScore niet gevonden, CLI-misbruik) volgen dezelfde leesbaarheid voor de
+<strong>beheerder</strong>:</p>
+<ol>
+<li><strong>Locatie</strong> — <code>pad:regel:kolom:</code> wanneer bekend; anders <code>pad:regel:</code> of
+   alleen <code>pad:</code>; bij puur CLI-gebruik (geen bronbestand) alleen de tekst.
+   Cataloguspaden in logs zijn <strong>kort</strong>: zonder prefix
+   <code>content-source/catalogus/</code> (via <code>vsa.cli_messages.path_label</code>), zodat
+   <code>pad:regel:kolom</code> aanklikbaar blijft in de terminal.</li>
+<li><strong>Beschrijving</strong> — volledige Nederlandse zin: wat er misgaat. Mag over
+   <strong>meerdere regels</strong> (niet alles op één regel proppen).</li>
+<li><strong>Herstel</strong> — daarna een <code>Hint:</code>-blok (ook meerregelig) met concrete
+   actie (juiste straat-CLI, andere <code>--template</code>, <code>vsa validate</code>, …).</li>
+</ol>
+<p>Geen kale <code>ERROR:</code>-prefix zonder pad of herstelhint. Implementatie in tooling:
+<code>vsa.cli_messages</code> (<code>emit_cli_error</code> / <code>emit_cli_exception</code>).</p>
+<p>Bronfouten in <code>.vsa</code> blijven via <code>vsa validate</code> de volle diagnostiekvorm
+gebruiken (foutcode + context); zie hierboven.</p>
 <hr />
 <h2 id="compacte-uitvoer">Compacte uitvoer<a class="headerlink" href="#compacte-uitvoer" title="Permanent link">&para;</a></h2>
 <p>Implementaties behoren een optie te bieden waarmee <a class="og-termref" href="/VSA-tooling/preview/terminologie/diagnostic" title="Diagnostic: een melding die door Parser of Validator wordt geproduceerd en ten minste een foutcode, Severity / Ernstniveau, bronlocatie en uitleg of context bij een vastgestelde afwijking bevat.">diagnostische meldingen</a> in een compacte, machinevriendelijke vorm worden weergegeven.</p>
@@ -5941,7 +5849,7 @@ deel daarna, en daarbuiten de bestandsnaam. In logbestanden en CI (of met
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-12-05
+        Bijgewerkt: 2026-11-16
         
       </p>
       
