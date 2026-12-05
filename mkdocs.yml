@@ -243,6 +243,7 @@ nav:
     - ADR-001 (exportketen en catalogus): plans/adr-001-exportketen-en-catalogus.md
     - Migratiematrix tooling ↔ bibliotheek: plans/migratiematrix.md
     - Voorstel Cursor-regels: plans/cursor-regels-voorstel.md
+    - Ruff-rapport: plans/ruff-rapport.md
 
 extra_css:
   - stylesheets/extra.css
