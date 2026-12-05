@@ -126,14 +126,13 @@ een traceback. Nieuwe startpunten gebruiken `vsa.vangnet.run`.
 | Python   | 3.14 (`.\scripts` op PATH; geen bootstrap-stap)                                   |
 | Tests    | `test` / pytest                                                                   |
 | Docs     | `serve` / `build` (MkDocs Material)                                               |
-| bron     | sibling `../bron` of `vendor/bron` (**catalogus**)                                |
 
 ```cmd
 cd /d C:\Git\orthodox-ronl\VSA-tooling
 test
 ```
 
-`_ensure` installeert **catalogus** uit `vendor\bron` of `..\bron` en `vsa-tool[rendering]` in Python 3.14.
+`_ensure` installeert `vsa-tool[rendering]` in Python 3.14. De repo `bron` is niet nodig voor de code.
 Globale `vsa` op PATH blijft uit `.venv\Scripts` (zelfde Python 3.14 na herinstall).
 
 **Rendering (SVG):** Pillow via `--vsa-tool` / `requirements-rendering.txt` (DejaVu in `assets/fonts/`).
@@ -216,7 +215,7 @@ docs/guides/                   # Taakgerichte handleidingen
 docs/manuals/                  # MkDocs-handleidingen
 docs/plans/                    # Plannen en toekomstvoorstellen
 generated/                     # build-output — niet handmatig redigeren
-vendor/bron/                   # bron-checkout (CI)
+vendor/bibliotheek/            # bibliotheek-checkout (CI)
 ```
 
 Specificatie: `docs/specification/`. Consumer-integratie: `docs/manuals/consumer-site.md`.
@@ -290,7 +289,7 @@ Overzicht **wanneer welke workflow** draait: [.github/workflows/README.md](.gith
 | `pages-deploy-reusable.yml` | Herbruikbare Pages-deploy voor org-repo's                 |
 | `vsa-render-reusable.yml`   | Herbruikbaar VSA-renderen voor andere org-repo's          |
 
-CI checkt `bron` uit naar `vendor/bron` (`ref: main`).
+CI (`vsa-ci.yml`) checkt `bibliotheek` (`development`) uit naar `vendor/bibliotheek`.
 
 ---
 

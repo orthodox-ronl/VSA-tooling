@@ -8,6 +8,23 @@ Bij tegenstrijdigheid gelden de [contract-index](../formats/contract-index.md),
 Verwant: [straat-clis.md](straat-clis.md) (producten per straat) en
 [partituur-ir.md](partituur-ir.md) (Score-IR).
 
+## Stand (2026-12-06)
+
+| Stap | Stand                                                                                          |
+| ---- | ---------------------------------------------------------------------------------------------- |
+| 1-8  | Klaar (stap 8 opgegaan in "een straat, een fix" in bibliotheek).                               |
+| 9    | Drie slices klaar; `mvsa_musicxml.py` van 3168 naar ca. 2330 regels.                           |
+| 10   | `cli.py` van 4934 naar ca. 1150 regels; ruff rapporteert; `index_md_pdf.py` twee delen eruit.  |
+
+Nog open (geen haast):
+
+- `musicxml_recite_expand.py` (XML-niveau) naast `mvsa_recite.py`: samenvoegen of niet is een
+  ontwerpvraag (klaar-als van stap 9).
+- `index_md_pdf.py` (bibliotheek, ca. 2900 regels): verder splitsen vraagt eerst een eigen module
+  voor de catalogus-paden, omdat tests `CATALOGUS` en `ROOT` daar vervangen.
+- Hernoemen van `scripts/catalogus.py` in bibliotheek (genoemd onder stap 4).
+- Ruff-meldingen opruimen en daarna in CI: [ruff-rapport.md](ruff-rapport.md).
+
 ## Aanleiding
 
 Terugkerende bugs ("weer stale", fix in de ene exporter breekt de andere,
