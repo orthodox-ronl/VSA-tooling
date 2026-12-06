@@ -97,8 +97,8 @@
             
   
   <strong>Preview</strong>
-   — branch <code>development</code>
-  , gebouwd 2026-12-06 15:58 CET.
+   — branch <code>feat/diagnostiek-vorm</code>
+  , gebouwd 2026-12-06 15:59 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -5719,7 +5719,7 @@
 vsa template validate docs\specification-vsa-templates\library
 </code></pre></div>
 <p>Exitcode <code>0</code> = alle gevonden <code>template.yaml</code> geldig; <code>1</code> = minstens één fout
-(<code>bestand: ERROR: CODE: …</code>, zelfde geest als <code>vsa validate</code>).</p>
+(<code>bestand:regel:kolom: CODE</code>, zelfde geest als <code>vsa validate</code>).</p>
 <p>Toets: schema-enums (<code>mode</code> ∈ {<code>major</code>, <code>minor</code>}), documentregels, <code>of</code>-groepen,
 anker-normalisatie, <code>text_mapping</code> / <code>mapping_plans</code>. pytest dekt dezelfde
 regels (<code>tests/test_vsa_template_schema.py</code>).</p>
@@ -5759,7 +5759,7 @@ regels (<code>tests/test_vsa_template_schema.py</code>).</p>
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-08-15
+        Bijgewerkt: 2026-12-06
         
       </p>
       
