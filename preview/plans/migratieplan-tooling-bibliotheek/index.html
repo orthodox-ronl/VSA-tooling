@@ -97,8 +97,8 @@
             
   
   <strong>Preview</strong>
-   — branch <code>development</code>
-  , gebouwd 2026-12-06 09:29 CET.
+   — branch <code>recite-onderzoek</code>
+  , gebouwd 2026-12-06 09:40 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -6117,8 +6117,17 @@ Verwant: <a href="../straat-clis/">straat-clis.md</a> (producten per straat) en
 </table>
 <p>Nog open (geen haast):</p>
 <ul>
-<li><code>musicxml_recite_expand.py</code> (XML-niveau) naast <code>mvsa_recite.py</code>: samenvoegen of niet is een
-  ontwerpvraag (klaar-als van stap 9).</li>
+<li><code>musicxml_recite_expand.py</code> (XML-niveau) naast <code>mvsa_recite.py</code>: onderzocht (2026-12-06),
+  <strong>niet samenvoegen</strong>. Het zijn twee kanten van één keten, geen dubbel werk: <code>mvsa_recite.py</code>
+  maakt de partituurvorm 1-(n-2)-1 (stokloze breve-kop, <code>RECITE_PRINT_COLLAPSE_MIN = 6</code>);
+  <code>musicxml_recite_expand.py</code> herkent die vorm in MusicXML na MuseScore (breve-kop, type
+  long/breve/maxima, <code>stem none</code>) en maakt er voor het afspelen één kwart per lettergreep van.
+  Gedeelde regels: alleen de herkenning van "feathered" (de eigenschappen <code>stemless</code> en
+  <code>breve_head</code>), en die staan nergens dubbel in code, alleen als afspraak. Wel dubbel en los
+  op te lossen: de XML-hulpjes <code>local</code>, <code>_child</code>, <code>_children</code>, <code>_text</code> staan in 3-4
+  <code>musicxml_*</code>-modules, en <code>_syllables_from_lyric_text</code> hier splitst lettergrepen zelf met
+  <code>hyphenate_dutch_word</code>. Voorstel: (a) de XML-hulpjes naar één module, (b) bij <code>_syllables_from_lyric_text</code>
+  eerst nagaan of <code>syllabify</code> dezelfde splitsing kan leveren; beide met byte-gelijke exports.</li>
 <li><code>index_md_pdf.py</code> (bibliotheek, ca. 2680 regels): colofon en onderdelen staan in
   <code>pdf_onderdelen.py</code>, de bronzoekers in <code>pdf_bronnen.py</code> (catalogusmap als parameter; wrappers in
   <code>index_md_pdf.py</code> houden de testpatches op <code>CATALOGUS</code> werkend). Verder splitsen (compose-,
