@@ -84,7 +84,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#corib-mvp-oefenspeler-op-score-ir-eigen-schilder-plan" class="md-skip">
+        <a href="#corib-mvp-oefenspeler-op-score-ir-eigen-muziekrenderer-plan" class="md-skip">
           Ga naar inhoud
         </a>
       
@@ -97,8 +97,8 @@
             
   
   <strong>Preview</strong>
-   — branch <code>development</code>
-  , gebouwd 2026-12-06 10:25 CET.
+   — branch <code>docs/muziekrenderer</code>
+  , gebouwd 2026-12-06 13:58 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -5835,7 +5835,7 @@
   
 
 
-<h1 id="corib-mvp-oefenspeler-op-score-ir-eigen-schilder-plan">CoriB MVP — oefenspeler op Score-IR + eigen schilder (plan)<a class="headerlink" href="#corib-mvp-oefenspeler-op-score-ir-eigen-schilder-plan" title="Permanent link">&para;</a></h1>
+<h1 id="corib-mvp-oefenspeler-op-score-ir-eigen-muziekrenderer-plan">CoriB MVP — oefenspeler op Score-IR + eigen muziekrenderer (plan)<a class="headerlink" href="#corib-mvp-oefenspeler-op-score-ir-eigen-muziekrenderer-plan" title="Permanent link">&para;</a></h1>
 <table>
 <thead>
 <tr>
@@ -5867,7 +5867,7 @@
 <p><strong>CoriB</strong> is de oefenspeler die Coria moet vervangen. CoriB tekent niet met
 MuseScore en niet met catalogus-Coria-<code>.mxl</code>. CoriB gebruikt het afgesproken
 schermpad:</p>
-<div class="highlight"><pre><span></span><code>.mvsa  →  Score-IR (JSON)  →  eigen schilder (SVG tekenen + oefenen)
+<div class="highlight"><pre><span></span><code>.mvsa  →  Score-IR (JSON)  →  eigen muziekrenderer (SVG tekenen + oefenen)
 </code></pre></div>
 <p>MVP-kern: <strong>mute/solo per partij</strong>, <strong>cursor</strong> (positie tijdens afspelen),
 <strong>tempo</strong> (regelaar + Score-IR/<code>&lt;sound tempo&gt;</code>). Eén partituurbeeld; oefenen =
@@ -5897,17 +5897,17 @@ highlight/mute op voices, geen tweede tekenmodel (<a href="../partituur-ir/">par
 </tr>
 <tr>
 <td>S8-scherm (spacer-marker)</td>
-<td>afgerond in de eigen schilder</td>
+<td>afgerond in de eigen muziekrenderer</td>
 <td><a href="../../formats/eigen-partituur-svg/">eigen-partituur-svg</a> §Recite</td>
 </tr>
 <tr>
 <td>Productiescherm koormap</td>
-<td>eigen schilder voor canonieke <code>.mvsa</code></td>
+<td>eigen muziekrenderer voor canonieke <code>.mvsa</code></td>
 <td><a href="../kale-muziek-svg-en-uitgaven/">kale-muziek §4</a></td>
 </tr>
 <tr>
 <td>Style-CLI MuseScore / cue-width</td>
-<td>print/blad; <strong>niet</strong> het schilder-pad</td>
+<td>print/blad; <strong>niet</strong> het muziekrenderer-pad</td>
 <td>MuseScore Style; checklist C6</td>
 </tr>
 <tr>
@@ -5921,7 +5921,7 @@ highlight/mute op voices, geen tweede tekenmodel (<a href="../partituur-ir/">par
 (checklist M2). Partituur-IR tekent <strong>twee balken × twee voices</strong> (S-reeks).
 CoriB moet mute/solo dus mappen op de stemmen (<code>data-voice</code> in de eigen SVG,
 of Score-IR) — niet op Coria-playback-parts.</p>
-<p><strong>Les uit S8:</strong> print-collapse blijft in Score-IR/from-ir; de schilder tekent bij
+<p><strong>Les uit S8:</strong> print-collapse blijft in Score-IR/from-ir; de muziekrenderer tekent bij
 spacers alleen tekst. Afspelen mag later een andere timingkeuze vragen
 (open vraag Q3) — dat is géén reden om terug te vallen op Coria-<code>.mxl</code>.</p>
 <hr />
@@ -5936,7 +5936,7 @@ spacers alleen tekst. Afspelen mag later een andere timingkeuze vragen
 <tbody>
 <tr>
 <td>D1</td>
-<td>Laden van Score-IR en tekenen met de eigen schilder (zelfde brug als §7)</td>
+<td>Laden van Score-IR en tekenen met de eigen muziekrenderer (zelfde brug als §7)</td>
 </tr>
 <tr>
 <td>D2</td>
@@ -5972,7 +5972,7 @@ Coria-app.</p>
 <tbody>
 <tr>
 <td>MuseScore als scherm- of afspeelmotor</td>
-<td>Print/blad blijft MuseScore; scherm = eigen schilder (<a href="../kale-muziek-svg-en-uitgaven/">kale-muziek §4</a>)</td>
+<td>Print/blad blijft MuseScore; scherm = eigen muziekrenderer (<a href="../kale-muziek-svg-en-uitgaven/">kale-muziek §4</a>)</td>
 </tr>
 <tr>
 <td>Tweede tekenmodel of apart <code>profile: "oefen"</code>-JSON als eis</td>
@@ -5987,12 +5987,12 @@ Coria-app.</p>
 <td>Eerst spike in tooling; host later (M4)</td>
 </tr>
 <tr>
-<td>Pixel-pariteit eigen schilder ↔ MuseScore-SVG</td>
+<td>Pixel-pariteit eigen muziekrenderer ↔ MuseScore-SVG</td>
 <td>Geen eis</td>
 </tr>
 <tr>
-<td>Style-CLI (afstand/fonts/measure-spacing) op de schilder</td>
-<td>MuseScore-printpad; de schilder heeft eigen layout</td>
+<td>Style-CLI (afstand/fonts/measure-spacing) op de muziekrenderer</td>
+<td>MuseScore-printpad; de muziekrenderer heeft eigen layout</td>
 </tr>
 <tr>
 <td>Catalogus-bulk, <code>.vsa</code> zonder Score-IR, cue-SVG-pariteit</td>
@@ -6012,7 +6012,7 @@ Coria-app.</p>
 <h2 id="4-architectuur-vast-uit-eerdere-plannen">4. Architectuur (vast uit eerdere plannen)<a class="headerlink" href="#4-architectuur-vast-uit-eerdere-plannen" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>.mvsa
   → Score-IR  (format score-ir, version 0.1, profile partituur)
-  → eigen schilder  (SVG met data-voice per noot)
+  → eigen muziekrenderer  (SVG met data-voice per noot)
   → CoriB: Playback + mute/solo + cursor + tempo
 </code></pre></div>
 <table>
@@ -6047,7 +6047,7 @@ Coria-app.</p>
 nieuwe docs).</p>
 <hr />
 <h2 id="5-mijlpalen-m1m4">5. Mijlpalen M1–M4<a class="headerlink" href="#5-mijlpalen-m1m4" title="Permanent link">&para;</a></h2>
-<p>Eén run = één mijlpaal. Geen MuseScore + schilder + bibliotheek + CoriB tegelijk.</p>
+<p>Eén run = één mijlpaal. Geen MuseScore + muziekrenderer + bibliotheek + CoriB tegelijk.</p>
 <h3 id="m1-kleinste-werkende-oefen-spike">M1 — Kleinste werkende oefen-spike<a class="headerlink" href="#m1-kleinste-werkende-oefen-spike" title="Permanent link">&para;</a></h3>
 <p><strong>Doel:</strong> browser-spike die de eigen SVG toont <strong>én</strong> afspeelt met
 minstens <strong>mute van één partij</strong> (bijv. alleen S hoorbaar of S gedempt).</p>
