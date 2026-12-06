@@ -52,7 +52,7 @@ SA/TB zoals partituur-bron.
 
 Trim `viewBox` op getekende inhoud; lyric-spacing ~0,45 spatium na export.
 S8-recite op het scherm: [eigen-partituur-svg](eigen-partituur-svg.md) §Recite.
-Eigen schilder: Source Sans 3; letterhoogte ≈ 2,6 × balkstap (L2/K1;
+Eigen muziekrenderer: Source Sans 3; letterhoogte ≈ 2,6 × balkstap (L2/K1;
 default ≈ 23 pt zangtekst / 22 pt cues bij `SP=12`). Horizontaal (O1–O10):
 soft hyphen midden tussen glyph-randen (na extender: tussen streep-einde en
 volgende greep); noten/lyrics verdelen beschikbare maatbreedte; witruimte
@@ -122,7 +122,7 @@ Merge key `svg` in [products-meta](products-meta.md) voor
 | ------- | ---------------------------------------------------------------------------- |
 | `.mvsa` | [`mvsa svg`](../reference/cli/mvsa.md#mvsa-svg) (default compact)            |
 | `.mscz` | [`mscz svg`](../reference/cli/mscz.md)                                       |
-| Eigen   | `mvsa svg --engine eigen` (Score-IR → eigen schilder; geen standaardproduct) |
+| Eigen   | `mvsa svg --engine eigen` (Score-IR → eigen muziekrenderer; geen standaardproduct) |
 
 ## Validatie
 
@@ -132,7 +132,7 @@ Visueel + versheid; eigen (incl. S8): `tests/test_eigen_svg.py`.
 
 ## Recite / eigen (type-specifiek)
 
-Scherm-hoofdpad site: de eigen schilder
+Scherm-hoofdpad site: de eigen muziekrenderer
 ([kale-muziek-svg](../plans/kale-muziek-svg-en-uitgaven.md) §4).
 
 `--engine eigen`: Score-IR → `vsa.eigen_svg` met `--view notes` /

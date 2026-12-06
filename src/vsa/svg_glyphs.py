@@ -49,10 +49,10 @@ class SVGGlyphRenderer:
         # Gestapelde lengtestrepen (``_`` / ``__``): onderlinge afstand in *unit.
         lower_stack_gap_factor: float = 0.62,
         # Gestapelde hoogtestrepen (``//``…``/////``): centrum↔centrum in *unit.
-        # Default ≈ kale VSA; eigen schilder (O14) zet groter zodat wit ≥ 2× dikte.
+        # Default ≈ kale VSA; eigen muziekrenderer (O14) zet groter zodat wit ≥ 2× dikte.
         upper_stack_gap_factor: float = 0.46,
         # Absolute max. glyph-breedte (x-projectie). ``None`` = ``unit * cap_factor``
-        # per aanroep (kale-VSA-default ≈ één letter). Eigen schilder zet dit
+        # per aanroep (kale-VSA-default ≈ één letter). Eigen muziekrenderer zet dit
         # expliciet zodat ``vsa_width`` wél zichtbaar langer wordt.
         glyph_width_cap: float | None = None,
         prefix_symbols: dict[str, str] | None = None,

@@ -1,4 +1,4 @@
-"""Uitvoeringsaanwijzingen, sprongtekens en volta voor de eigen schilder (O26–O33).
+"""Uitvoeringsaanwijzingen, sprongtekens en volta voor de eigen muziekrenderer (O26–O33).
 
 Alles boven de bovenbalk wordt van binnen naar buiten gestapeld op een
 ``Skyline``: elk teken komt vrij boven wat er al staat. Norm:

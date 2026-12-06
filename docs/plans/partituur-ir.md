@@ -160,7 +160,7 @@ VoiceEvent
 (stokloze `||O||`) en `print.spacer` (onzichtbare kop, zichtbare lyric).
 from-ir MusicXML: spacers → `notehead none` + `stem none`; midden →
 `notehead breve` + `stem none` (geen `type=breve`). `notehead none` is de
-marker voor een spacer. De eigen schilder tekent daar alleen tekst — zie
+marker voor een spacer. De eigen muziekrenderer tekent daar alleen tekst — zie
 [eigen-partituur-svg](../formats/eigen-partituur-svg.md) §Recite.
 
 **S13 in IR:** same-pitch melisma al als compacte (gestipte) noot waar
@@ -223,15 +223,15 @@ Hulptekst: in IR als lyric-laag `"2"` (later); **niet** als nep-extra-stemparts.
 Gedeelde **productieschermketen** (geen MuseScore als schermmotor):
 
 ```text
-.mvsa  →  Score-IR (JSON)  →  eigen schilder (SVG)
+.mvsa  →  Score-IR (JSON)  →  eigen muziekrenderer (SVG)
                           └→  MusicXML (from-ir)  →  Inzet-knop
 ```
 
 | Consument                         | Wat laden                                                                 | Tekenen                                      |
 | --------------------------------- | ------------------------------------------------------------------------- | -------------------------------------------- |
-| Koormap / shortcode `muziek`      | Score-IR                                                                  | Eigen schilder (`mvsa svg --engine eigen`)   |
+| Koormap / shortcode `muziek`      | Score-IR                                                                  | Eigen muziekrenderer (`mvsa svg --engine eigen`)   |
 | Inzet-knop                        | from-ir MusicXML (`--musicxml`)                                           | n.v.t. (leest beginnoten)                    |
-| CoriB (later, MVP)                | Zelfde Score-IR als broncontract; zelfde schilder (`data-voice` per noot) | Highlight/mute op voices; geen tweede model  |
+| CoriB (later, MVP)                | Zelfde Score-IR als broncontract; zelfde muziekrenderer (`data-voice` per noot) | Highlight/mute op voices; geen tweede model  |
 
 **Versiepoort:** weiger onbekende `format` / major van `version` (nu
 `format: "score-ir"`, `version: "0.1"`). Zie §4.
@@ -255,11 +255,11 @@ mvsa score-ir map-met-mvsa --musicxml
 
 - Geen MuseScore-paginamodel op de site; geen tall MuseScore-scherm-SVG als
   hoofdpad ([kale-muziek §4](kale-muziek-svg-en-uitgaven.md)).
-- Geen tweede tekenmodel naast de schilder-uit-IR voor CoriB.
+- Geen tweede tekenmodel naast de muziekrenderer-uit-IR voor CoriB.
 - Geen CoriB-product-UI in VSA-tooling; alleen dit consumptiecontract.
 - Print/blad blijft MuseScore (`mvsa svg` bladreeks, MSCZ, pagina-pdf).
 
-**Klaar genoeg voor CoriB later:** Score-IR v0.1 + de eigen schilder is
+**Klaar genoeg voor CoriB later:** Score-IR v0.1 + de eigen muziekrenderer is
 het afgesproken aansluitpunt; CoriB bouwt speler/oefenen daarop, niet op
 catalogus-MXL of MuseScore-SVG.
 
@@ -272,9 +272,9 @@ catalogus-MXL of MuseScore-SVG.
 3. ~~Exporter `.mvsa` → Score-IR v0.1~~ (`mvsa score-ir`, tests)
 4. ~~Koormap-SVG (MuseScore-brug)~~ — [`mvsa svg`](../reference/cli/mvsa.md#mvsa-svg) / [mvsa-svg](../formats/mvsa-svg.md)
 5. ~~Score-IR → MusicXML (from-ir)~~ — `vsa.score_ir_musicxml`, CLI ``--musicxml``
-6. ~~Scherm-/CoriB-brugcontract~~ (§7; richting Score-IR → eigen schilder vast in
+6. ~~Scherm-/CoriB-brugcontract~~ (§7; richting Score-IR → eigen muziekrenderer vast in
    [kale-muziek §4](kale-muziek-svg-en-uitgaven.md))
-7. ~~**Productiescherm** (mvsa / S8)~~ — bibliotheek toont de eigen schilder;
+7. ~~**Productiescherm** (mvsa / S8)~~ — bibliotheek toont de eigen muziekrenderer;
    S8 in [eigen-partituur-svg](../formats/eigen-partituur-svg.md); rest kale-muziek §4 (`.vsa`, CoriB, …)
 8. ~~Eigen SVG CLI~~ (`mvsa svg --engine eigen`; OSMD is in december 2026 vervallen)
 9. CoriB-MVP (speler op §7-brug) — plan: [corib-mvp.md](corib-mvp.md) (M1–M4; branch `corib`)

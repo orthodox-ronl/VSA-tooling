@@ -225,7 +225,7 @@ Hergebruik: `docs/guides/reuse-vsa-tooling.md`.
 [`docs/specification-vsa-templates/rendering-pitfalls.md`](docs/specification-vsa-templates/rendering-pitfalls.md)
 lezen (maatstrepen, collapse-regels, MuseScore `position`, Coria vs print).
 
-**Contracten (alle formaten / eigen schilder):** start bij
+**Contracten (alle formaten / eigen muziekrenderer):** start bij
 [`docs/formats/contract-index.md`](docs/formats/contract-index.md)
 (§Contract-skelet, §Canoniciteit C1–C4, §Nieuwe regel → naleving).
 **MVSA → MXL/MSCZ:** checklists in

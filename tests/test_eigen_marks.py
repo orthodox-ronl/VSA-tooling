@@ -1,4 +1,4 @@
-"""Eigen schilder: uitvoeringsaanwijzingen, sprongtekens en volta (O26–O33)."""
+"""Eigen muziekrenderer: uitvoeringsaanwijzingen, sprongtekens en volta (O26–O33)."""
 
 from __future__ import annotations
 

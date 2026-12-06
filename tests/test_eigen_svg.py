@@ -1273,7 +1273,7 @@ B: sol&la&si&do ||
 
 
 def test_alleluia_toon8_has_hyphens_lu_i_a() -> None:
-    """L-regel: soft hyphens tussen lu–i–a (L3); schilder toont streepjes."""
+    """L-regel: soft hyphens tussen lu–i–a (L3); muziekrenderer toont streepjes."""
     svg = render_score_ir_svg(_doc(ALLELUIA), view="notes", system_width=None)
     lyrics = {
         text: float(x)
@@ -1315,7 +1315,7 @@ def test_stacked_elm_gap_is_wider_than_legacy() -> None:
 
 
 def test_eigen_vsa_width_actually_changes_x_span() -> None:
-    """Eigen schilder: grotere vsa_width → langere EHM op de x-as (geen unit-cap)."""
+    """Eigen muziekrenderer: grotere vsa_width → langere EHM op de x-as (geen unit-cap)."""
     from vsa.svg_glyphs import SVGGlyphRenderer
 
     narrow = SVGGlyphRenderer(unit=9.0, upper_width_factor=1.0, glyph_width_cap=20.0)

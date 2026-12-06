@@ -43,7 +43,7 @@ LYRIC_WEIGHT = "400"
 _PT = 96.0 / 72.0
 SP = 12.0
 # L2/S7 bij MuseScore: 13 pt zangtekst bij standaard spatium ≈ letterhoogte
-# 2,6 × spatium. Eigen schilder (keuze B): die *verhouding* is leidend;
+# 2,6 × spatium. Eigen muziekrenderer (keuze B): die *verhouding* is leidend;
 # absolute pt volgt SP zodat nootkop en letter dezelfde optiek houden.
 LYRIC_TO_SPATIUM = 2.60
 LYRIC_PT = LYRIC_TO_SPATIUM * SP / _PT
