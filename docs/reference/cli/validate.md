@@ -116,8 +116,8 @@ Voorbeeldinvoer (`examples\expected-fail\unclosed-scope.vsa`):
 Verwachte output:
 
 ```text
-unclosed-scope.vsa:1:1
-ERROR: VSA-SYNTAX-UNCLOSED-SCOPE: Scope zonder afsluitende accolade.
+unclosed-scope.vsa:1:1: VSA-SYNTAX-UNCLOSED-SCOPE
+  Scope zonder afsluitende accolade.
 {tekst
 ^
 ```
@@ -136,8 +136,8 @@ vsa validate examples\minimal\050_svg_demo.vsa
 Verwachte output:
 
 ```text
-050_svg_demo.vsa:1:32
-ERROR: VSA-SEMANTIC-HEIGHT-MARKER-MISMATCH: computed = marker + 2
+050_svg_demo.vsa:1:32: VSA-SEMANTIC-HEIGHT-MARKER-MISMATCH
+  computed = marker + 2
 [:] {/Hei_}{/lig_} is de Heer. [:]
                                ^
 ```

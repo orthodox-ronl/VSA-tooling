@@ -483,9 +483,9 @@ def test_pitch_mismatch_in_laatste_raises() -> None:
     assert "demo.vsa" in err.format_compact()
     assert f"demo.vsa:{err.line}:{err.column}" == err.location_label()
     lines = err.format_lines()
-    assert lines[0] == err.location_label()
-    assert lines[1].startswith(f"ERROR: {CODE_CADENCE_PATH}:")
-    assert any(line.startswith("Hint:") for line in lines)
+    assert lines[0] == f"{err.location_label()}: {CODE_CADENCE_PATH}"
+    assert lines[1].startswith("  ")
+    assert any(line.startswith("  Oplossing:") for line in lines)
 
 
 def test_vsa_note_line_column_elia_en() -> None:

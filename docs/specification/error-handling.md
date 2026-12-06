@@ -102,6 +102,9 @@ Deze regels worden **nog niet** overal nageleefd.
   Nog oud: het cataloguspad is nog ingekort (K1) en de diagnostiekweergave
   (`validation_display`, `ERROR:`/`Hint:` per diagnose).
 - De scripts van de bibliotheek gebruiken `vsa.vangnet` (met terugval).
+- `vsa validate` en de template-fouten tonen `pad:regel:kolom: CODE`, de uitleg,
+  `Oplossing:` en `Meer uitleg:` (de diagnostiekweergave is dus niet meer oud).
+  Nog oud: `mvsa validate` (`format_diagnostic`, één regel).
 
 ---
 

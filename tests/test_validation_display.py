@@ -64,8 +64,8 @@ def test_format_validation_message_default_layout():
     )
 
     assert lines == [
-        "subdir/testm.md:19:13",
-        "ERROR: VSA-SEMANTIC-HEIGHT-MARKER-MISMATCH: computed = marker - 1",
+        "subdir/testm.md:19:13: VSA-SEMANTIC-HEIGHT-MARKER-MISMATCH",
+        "  computed = marker - 1",
         "   {tekst} [:]",
         "            ^",
     ]
@@ -85,10 +85,10 @@ def test_format_validation_message_includes_hint_and_doc():
     lines = format_validation_message(message)
 
     assert lines == [
-        "demo.md:2:1",
-        "ERROR: VSA-INCLUDE-VSA-ERROR: Include-vsa-fout.",
-        "Hint: Controleer @include-vsa id=.",
-        "Zie: https://example.test/docs",
+        "demo.md:2:1: VSA-INCLUDE-VSA-ERROR",
+        "  Include-vsa-fout.",
+        "  Oplossing: Controleer @include-vsa id=.",
+        "  Meer uitleg: https://example.test/docs",
     ]
 
 
@@ -117,7 +117,7 @@ def test_validation_detail_headline_uses_short_message_for_other_codes():
 
     assert (
         validation_detail_headline(message)
-        == "ERROR: VSA-SYNTAX-MODIFIER-IN-SUNG-TEXT: Modifierteken in gezongen tekst."
+        == "Modifierteken in gezongen tekst."
     )
 
 
@@ -137,10 +137,11 @@ def test_cli_validate_default_output(capsys, tmp_path: Path, monkeypatch):
 
     assert exit_code == 1
     assert "demo.md:2:22" in output
-    assert "ERROR: VSA-SEMANTIC-HEIGHT-MARKER-MISMATCH: computed = marker + 4" in output
+    assert "demo.md:2:22: VSA-SEMANTIC-HEIGHT-MARKER-MISMATCH" in output
+    assert "  computed = marker + 4" in output
     assert "declareert hoogte" not in output
     assert "^" in output
-    assert "Hint:" in output
+    assert "Oplossing:" in output
 
 
 def test_cli_validate_summary_output(capsys, tmp_path: Path, monkeypatch):

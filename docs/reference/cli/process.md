@@ -88,12 +88,12 @@ vsa process examples\minimal tmp\process-out
 Verwachte output (verkort):
 
 ```text
-021_hugo_block_with_metadata.md:2:32
-ERROR: VSA-SEMANTIC-HEIGHT-MARKER-MISMATCH: computed = marker + 2
+021_hugo_block_with_metadata.md:2:32: VSA-SEMANTIC-HEIGHT-MARKER-MISMATCH
+  computed = marker + 2
 do="F4"
                                ^
-031_markdown_block_metadata.md:4:32
-ERROR: VSA-SEMANTIC-HEIGHT-MARKER-MISMATCH: computed = marker + 2
+031_markdown_block_metadata.md:4:32: VSA-SEMANTIC-HEIGHT-MARKER-MISMATCH
+  computed = marker + 2
 do="C4"
                                ^
 ```

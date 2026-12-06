@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Fix (foutmeldingen):** `vsa validate` en de template-fouten tonen `pad:regel:kolom: CODE`, daaronder de uitleg, `Oplossing:` en `Meer uitleg:` (contract F1-F4); het woord `ERROR:` en de losse `Hint:`/`Zie:` zijn vervallen. Een waarschuwing zegt dat achter de code.
 - **Fix (foutmeldingen):** `emit_cli_error` schrijft `Oplossing:` in plaats van `Hint:` (contract F4); de losse `ERROR:`-regels bij `products` en `mvsa`-omzettingen gebruiken dezelfde meldingsvorm.
 - **Besluit (Score-IR):** `score-ir` is geen standaardproduct meer. `{straat} products` maakt de Score-IR tijdelijk om `from-ir` te schrijven en bewaart hem niet; de key staat niet meer in `products-meta.json` (een oude key wordt bij `products` weggehaald, het bestand blijft staan). Het commando `{straat} score-ir` schrijft het bestand nog wel, zonder meta-registratie.
 - **Besluit (fase 4):** de eigen schilder (`mvsa svg --engine eigen`) vervangt OSMD als scherm. Verwijderd: `mvsa svg --engine osmd`, `scripts/osmd-svg` (Node), `vsa.osmd_svg`, de OSMD-toetsbestanden onder `examples/bug-cases/corib/` en het plan `osmd-s8-recite`. Het S8-recite-beeld staat nu in `docs/formats/eigen-partituur-svg.md` (§Recite) met een test. De lettertypen staan in `assets/fonts/source-sans-3/`. De from-ir MusicXML blijft (bron van de Inzet-knop) en is byte-identiek.
