@@ -97,7 +97,7 @@
             
   
   <strong>Preview</strong>
-   — branch <code>development</code>
+   — branch <code>plan-recite-klaar</code>
   , gebouwd 2026-12-06 10:13 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
@@ -6135,9 +6135,9 @@ Verwant: <a href="../straat-clis/">straat-clis.md</a> (producten per straat) en
   terminal (TTY) raadt Pyphen dan lettergrepen voor onbekende woorden (30 van de 2583 teksten, vooral
   Kerkslavische transliteratie: <code>svja</code> wordt <code>sv-ja</code>), in CI niet. De afspeelketen draait niet
   onder <code>force_noninteractive()</code>, dus lokaal en in CI kunnen de expansies uiteenlopen. De
-  syllabify-variant (<code>allow_pyphen=False</code>, schrijver beslist) is overal deterministisch. Voorstel:
-  <code>_syllables_from_lyric_text</code> laten steunen op <code>hyphenate_token_parts</code> (met de rand-streepjes-stap),
-  exports in CI-modus byte-gelijk; alleen het TTY-gedrag verandert, bewust.</li>
+  syllabify-variant (<code>allow_pyphen=False</code>, schrijver beslist) is overal deterministisch. Gedaan (#161):
+  <code>_syllables_from_lyric_text</code> steunt op <code>hyphenate_token_parts</code> (met de rand-streepjes-stap);
+  exports en 360 <code>.mxl</code>-bestanden byte-gelijk, alleen het TTY-gedrag is veranderd, bewust.</li>
 <li><code>index_md_pdf.py</code> (bibliotheek, ca. 2680 regels): colofon en onderdelen staan in
   <code>pdf_onderdelen.py</code>, de bronzoekers in <code>pdf_bronnen.py</code> (catalogusmap als parameter; wrappers in
   <code>index_md_pdf.py</code> houden de testpatches op <code>CATALOGUS</code> werkend). Verder splitsen (compose-,
