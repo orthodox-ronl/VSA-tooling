@@ -118,8 +118,10 @@ Voorbeelden: `lied.vsa.products-meta.json`, `lied.mvsa.products-meta.json`,
 | `products.*.generated_at`    | Ja        | UTC-tijdstip waarop **dit** productbestand geschreven werd (informatief). |
 
 **Universele standaardkeys** (zelfde set voor `vsa` / `mvsa` / `mscz`
-`products`): `mxl`, `score-ir`, `from-ir`, `mscz`, `mp3`,
-`lyrics`, `svg`. Geen `pdf`. Zie
+`products`): `mxl`, `from-ir`, `mscz`, `mp3`,
+`lyrics`, `svg`. Geen `pdf` en geen `score-ir`
+(tussenbestand van `from-ir`; niemand leest de inhoud; `products` haalt een
+oude `score-ir`-key uit de sidecar en laat het bestand staan). Zie
 [contract-index — universele productcatalogus](contract-index.md#universele-productcatalogus).
 
 Key `pdf` is geen standaardproduct. `{straat} products` haalt die key

@@ -185,7 +185,7 @@ Straat-CLI’s: [straat-CLIs (plan)](../plans/straat-clis.md).
 | `svg`      | `lied.mscz.svg`              | kale tall compacte SVG — [mvsa-svg](mvsa-svg.md)                                 |
 | `mp3`      | `lied.mscz.mp3`              | [audio.md](audio.md) (ogg/wav alleen los)                                        |
 | `lyrics`   | `lied.mscz.lyrics.txt`       | platte tekst — [zoektekst](zoektekst.md) / text                                  |
-| `score-ir` | `lied.mvsa.score-ir.json`    | [score-ir.md](score-ir.md) / partituur-ir                                        |
+| (`score-ir`) | `lied.mvsa.score-ir.json`  | Geen standaardproduct: tussenbestand van `from-ir`; alleen met `{straat} score-ir`. [score-ir.md](score-ir.md) |
 | `from-ir`  | `lied.mvsa.from-ir.musicxml` | MusicXML uit IR (Inzet-bron)                                                     |
 | `mscz`     | `lied.vsa.mscz`              | checklists S* / leesbaarheid (partituur-`.mscz`)                                 |
 | `vsa`      | `lied.mvsa.vsa`              | [mvsa-vsa-contract](mvsa-vsa-contract.md) (E*) — **mvsa-straat**; default stem S |
@@ -242,7 +242,7 @@ street-`products` of individuele product-subs (merge).
 
 | CLI                               | Standaardkeys (universeel)                                                                         |
 | --------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `vsa`/`mvsa`/`mscz products`      | `mxl`, `score-ir`, `from-ir`, `mscz`, `mp3`, `lyrics` + `svg` (tenzij `--skip-svg`). Geen `pdf`.   |
+| `vsa`/`mvsa`/`mscz products`      | `mxl`, `from-ir`, `mscz`, `mp3`, `lyrics` + `svg` (tenzij `--skip-svg`). Geen `pdf`.   |
 | Individuele `{straat} {product}`  | merge van de bijbehorende key(s) in dezelfde sidecar                                               |
 
 Flags: `--force`, `--dry-run`. Geen tweede inhoudsnorm in meta.
