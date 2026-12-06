@@ -31,7 +31,7 @@ niet opnieuw uit het MuseScore-titelblok wanneer je een pagina-PDF bouwt.
 | **Print-PDF**  | `index.md.pdf` (Download/Print pagina)    | Zelfde tall-SVG, gesneden op systeembrenzen naar A4                              |
 
 Zelfde sibling-SVG voor scherm-fallback én print-compose. Scherm-hoofdpad
-is Score-IR → eigen schilder (§4). A4-bladreeks (`stem-N.svg`) is verlaten.
+is Score-IR → eigen muziekrenderer (§4). A4-bladreeks (`stem-N.svg`) is verlaten.
 
 ### 1.3 PDF voor de pagina
 
@@ -59,7 +59,7 @@ maakt ze niet. Een losse partituur-PDF kan nog met `mvsa pdf` of
 | `mvsa`/`mscz` `svg` + `products`             | Eén tall compacte kale SVG (geen bladreeks)                                                        |
 | Partituur-PDF                                | Geen standaardproduct. Los: `mvsa pdf` / `mscz pdf` (P*)                                           |
 | bibliotheek `pdf.cmd` / `index.md.pdf`       | Bestaande tall-SVG + Markdown; systeemsnee naar A4 (lokaal exporteren alleen indien SVG ontbreekt) |
-| Lange stukken                                | Tall-SVG + snede; scherm: Score-IR → eigen schilder (fase 3)                                                   |
+| Lange stukken                                | Tall-SVG + snede; scherm: Score-IR → eigen muziekrenderer (fase 3)                                                   |
 
 ---
 
@@ -70,17 +70,17 @@ maakt ze niet. Een losse partituur-PDF kan nog met `mvsa pdf` of
 | 0    | Deze afspraak vastleggen + herinnering schermpad / Score-IR                                  | VSA-tooling (+ pointer bibliotheek) | **gedaan**        |
 | 1    | ~~Bladreeks~~ → **één tall compacte SVG** als product (scherm-fallback + print-bouwsteen)    | VSA-tooling                         | **gedaan** (tall) |
 | 2    | `pagina-pdf`: samenstellen uit blad-SVG’s + Markdown; catalogus-PDF-plakpad uitfaseren       | bibliotheek                         | **gedaan**        |
-| 3    | **Score-IR → eigen schilder** als productieschermpad (geen MuseScore-paginamodel op de site) | VSA-tooling + bibliotheek           | **deels** — §4    |
+| 3    | **Score-IR → eigen muziekrenderer** als productieschermpad (geen MuseScore-paginamodel op de site) | VSA-tooling + bibliotheek           | **deels** — §4    |
 
 Fase 3: richting is vast (besluit 2026-12-06, fase 4 van het
 [werkplan](eigen-partituur-svg.md): doorgaan). OSMD is uit tooling en site
-verwijderd; de bibliotheek toont de eigen schilder. Rest open: zie §4.
+verwijderd; de bibliotheek toont de eigen muziekrenderer. Rest open: zie §4.
 
 ---
 
-## 4. Open verplichting: Score-IR → eigen schilder als schermpad
+## 4. Open verplichting: Score-IR → eigen muziekrenderer als schermpad
 
-**Richting (vastgelegd):** productiescherm = **Score-IR → eigen schilder**
+**Richting (vastgelegd):** productiescherm = **Score-IR → eigen muziekrenderer**
 (`mvsa svg --engine eigen`, beelden `notes` en `vsa-notes`). MuseScore-tall-SVG is **fallback** + bouwsteen voor `index.md.pdf`,
 niet de schermmotor. MSCZ / blad-PDF blijven MuseScore.
 
@@ -89,7 +89,7 @@ Contract voor koormap (shortcode `muziek`) en latere CoriB-consumptie:
 `lied.mvsa.score-ir.json` + `lied.mvsa.from-ir.musicxml` (Inzet-bron) via
 `mvsa score-ir … --musicxml`.
 
-**Stand:** de bibliotheek toont de eigen schilder voor canonieke `.mvsa`
+**Stand:** de bibliotheek toont de eigen muziekrenderer voor canonieke `.mvsa`
 (S8: [eigen-partituur-svg](../formats/eigen-partituur-svg.md) §Recite).
 **Nog open t.o.v. eindbeeld §4:** o.a. `.vsa` zonder Score-IR en CoriB.
 MuseScore-SVG blijft fallback/print.
@@ -107,4 +107,4 @@ MuseScore-SVG blijft fallback/print.
 
 - De norm voor wel of geen product-PDF staat in de
   [contract-index](../formats/contract-index.md#universele-productcatalogus).
-- Geen vervanging van de eigen schilder door tall-SVG op het scherm (§4); tall-SVG = fallback + print.
+- Geen vervanging van de eigen muziekrenderer door tall-SVG op het scherm (§4); tall-SVG = fallback + print.

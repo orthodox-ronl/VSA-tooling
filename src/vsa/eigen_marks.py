@@ -1,4 +1,4 @@
-"""Uitvoeringsaanwijzingen, sprongtekens en volta voor de eigen schilder (O26–O33).
+"""Uitvoeringsaanwijzingen, sprongtekens en volta voor de eigen muziekrenderer (O26–O33).
 
 Alles boven de bovenbalk wordt van binnen naar buiten gestapeld op een
 ``Skyline``: elk teken komt vrij boven wat er al staat. Norm:
@@ -107,6 +107,29 @@ class MeasureBox:
     centers: dict[tuple[str, int], tuple[float, float]]
     left: float
     right: float  # linkerkant van de rechter maatstreep
+
+
+CUE_RIGHT_GAP = 14.0  # zelfde marge als in de maatbreedte (eigen_svg, cue_w + 14)
+
+
+def collapse_cue_lines(
+    cue_regels: list[str],
+    available: float,
+    text_width: Callable[[str], float],
+) -> list[str]:
+    """O7a: een cue van meer regels klapt in tot één regel als die in de maat past.
+
+    ``available`` is de breedte van de getekende maat (linkerrand tot
+    rechterstreep). De regels worden met één spatie aan elkaar gezet; past die
+    ene regel (met ``CUE_RIGHT_GAP`` marge) niet, dan blijft de tekst staan
+    zoals hij is. De onderste regel blijft op de baseline van O7.
+    """
+    if len(cue_regels) < 2:
+        return cue_regels
+    joined = " ".join(cue_regels)
+    if text_width(joined) + CUE_RIGHT_GAP <= available:
+        return [joined]
+    return cue_regels
 
 
 def _open_hairpin_before(doc_measures: list[dict[str, Any]], index: int) -> str | None:
@@ -387,6 +410,11 @@ class MarkPainter:
             lines = lines_of(box.measure)
             if not lines:
                 continue
+            lines = collapse_cue_lines(
+                lines,
+                box.right - box.left,
+                lambda t: self.text_width(t, self.text_pt),
+            )
             size = self.text_pt * self.pt_to_px
             width = max(self.text_width(t, self.text_pt) for t in lines)
             free = self.sky.baseline(

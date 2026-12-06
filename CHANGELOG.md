@@ -4,12 +4,14 @@
 
 - **Besluit (Score-IR):** `score-ir` is geen standaardproduct meer. `{straat} products` maakt de Score-IR tijdelijk om `from-ir` te schrijven en bewaart hem niet; de key staat niet meer in `products-meta.json` (een oude key wordt bij `products` weggehaald, het bestand blijft staan). Het commando `{straat} score-ir` schrijft het bestand nog wel, zonder meta-registratie.
 - **Besluit (fase 4):** de eigen schilder (`mvsa svg --engine eigen`) vervangt OSMD als scherm. Verwijderd: `mvsa svg --engine osmd`, `scripts/osmd-svg` (Node), `vsa.osmd_svg`, de OSMD-toetsbestanden onder `examples/bug-cases/corib/` en het plan `osmd-s8-recite`. Het S8-recite-beeld staat nu in `docs/formats/eigen-partituur-svg.md` (§Recite) met een test. De lettertypen staan in `assets/fonts/source-sans-3/`. De from-ir MusicXML blijft (bron van de Inzet-knop) en is byte-identiek.
+- **Nieuw (eigen muziekrenderer, O7a):** een `@tekst` van meer regels klapt in tot één regel als die in de getekende maat past (zoals OSMD deed); anders blijven het twee regels.
+- **Besluit (fase 4):** de eigen muziekrenderer (`mvsa svg --engine eigen`) vervangt OSMD als scherm. Verwijderd: `mvsa svg --engine osmd`, `scripts/osmd-svg` (Node), `vsa.osmd_svg`, de OSMD-toetsbestanden onder `examples/bug-cases/corib/` en het plan `osmd-s8-recite`. Het S8-recite-beeld staat nu in `docs/formats/eigen-partituur-svg.md` (§Recite) met een test. De lettertypen staan in `assets/fonts/source-sans-3/`. De from-ir MusicXML blijft (bron van de Inzet-knop) en is byte-identiek.
 - **Nieuw (foutmeldingen):** contract F1-F10 voor meldingen aan de beheerder en module `vsa.vangnet` (geen traceback, Ctrl+C, Nederlandse commandofouten). `vsa`, `mvsa`, `mxl`, `mscz` en `markdown` gebruiken het vangnet.
 - **Fix (Score-IR):** uitvoeraanwijzingen (cesuur, adem, fermate, dynamiek, cresc/dim, rit./a tempo, sprongtekens) gingen verloren bij het samenvoegen van noten; ze staan nu in de Score-IR en in de from-ir MusicXML. De MuseScore- en Coria-export veranderen niet voor bestaande bronnen.
 - **Nieuw (Score-IR):** maatveld `tempo` uit `@tempo`.
 - **Nieuw (voorbeelden):** testbladen `examples/mvsa/schilder-*.mvsa`.
-- **Nieuw (eigen schilder, O26–O33):** `mvsa svg --engine eigen` tekent in de beelden `notes` en `vsa-notes` dynamiek, haarspelden, fermate, cesuur, adem, `rit.`/`a tempo`, tempowoord, segno, coda, sprongteksten en volledige voltahaken; `@tekst` schuift omhoog in plaats van door een boog of teken te lopen.
-- **Fix (eigen schilder, O34):** het zangteken aan het begin van een tweede volta en van de coda telt vanaf de toon die dan echt voorafging.
+- **Nieuw (eigen muziekrenderer, O26–O33):** `mvsa svg --engine eigen` tekent in de beelden `notes` en `vsa-notes` dynamiek, haarspelden, fermate, cesuur, adem, `rit.`/`a tempo`, tempowoord, segno, coda, sprongteksten en volledige voltahaken; `@tekst` schuift omhoog in plaats van door een boog of teken te lopen.
+- **Fix (eigen muziekrenderer, O34):** het zangteken aan het begin van een tweede volta en van de coda telt vanaf de toon die dan echt voorafging.
 
 ## 0.3.0 - 2026-12-02 - catalogus-code in tooling, nieuwe CLI-namen, MVSA-verbeteringen
 
