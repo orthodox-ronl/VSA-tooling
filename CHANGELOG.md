@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **Nieuw (foutmeldingen):** contract F1-F10 voor meldingen aan de beheerder en module `vsa.vangnet` (geen traceback, Ctrl+C, Nederlandse commandofouten). De commando's zijn er nog niet op aangesloten.
+- **Nieuw (foutmeldingen):** contract F1-F10 voor meldingen aan de beheerder en module `vsa.vangnet` (geen traceback, Ctrl+C, Nederlandse commandofouten). `vsa`, `mvsa`, `mxl`, `mscz` en `markdown` gebruiken het vangnet.
 - **Fix (Score-IR):** uitvoeraanwijzingen (cesuur, adem, fermate, dynamiek, cresc/dim, rit./a tempo, sprongtekens) gingen verloren bij het samenvoegen van noten; ze staan nu in de Score-IR en in de from-ir MusicXML. De MuseScore- en Coria-export veranderen niet voor bestaande bronnen.
 - **Nieuw (Score-IR):** maatveld `tempo` uit `@tempo`.
 - **Nieuw (voorbeelden):** testbladen `examples/mvsa/schilder-*.mvsa`.

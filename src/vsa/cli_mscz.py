@@ -19,7 +19,14 @@ from .input_paths import InputPathError, collect_cli_sources
 _MSCZ_SUFFIXES = (".mscz",)
 
 
-def main(argv: list[str] | None = None) -> int:
+def main(argv=None):
+    """Startpunt met vangnet (docs/specification/error-handling.md, F6-F9)."""
+    from . import vangnet
+
+    return vangnet.run(lambda: _main_binnen(argv), command="mscz", argv=argv)
+
+
+def _main_binnen(argv: list[str] | None = None) -> int:
     args = list(sys.argv[1:] if argv is None else argv)
     parser = _build_parser()
     ns = parser.parse_args(args)

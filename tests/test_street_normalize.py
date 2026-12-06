@@ -43,7 +43,7 @@ def test_vsa_has_no_normalize_subcommand(capsys) -> None:
         vsa_main(["normalize", "-h"])
     assert exc.value.code == 2
     err = capsys.readouterr().err
-    assert "invalid choice" in err or "unrecognized" in err.lower()
+    assert "Ongeldige keuze" in err
 
 
 def test_normalize_subhelp_mvsa_mxl_mscz() -> None:
