@@ -98,7 +98,7 @@
   
   <strong>Preview</strong>
    — branch <code>development</code>
-  , gebouwd 2026-12-06 09:28 CET.
+  , gebouwd 2026-12-06 09:29 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -6111,7 +6111,7 @@ Verwant: <a href="../straat-clis/">straat-clis.md</a> (producten per straat) en
 </tr>
 <tr>
 <td>10</td>
-<td><code>cli.py</code> van 4934 naar ca. 1150 regels; ruff schoon en in CI; <code>index_md_pdf.py</code> drie delen eruit.</td>
+<td><code>cli.py</code> van 4934 naar ca. 1150 regels; ruff schoon en in CI (beide repo's); <code>index_md_pdf.py</code> vier delen eruit.</td>
 </tr>
 </tbody>
 </table>
@@ -6119,13 +6119,14 @@ Verwant: <a href="../straat-clis/">straat-clis.md</a> (producten per straat) en
 <ul>
 <li><code>musicxml_recite_expand.py</code> (XML-niveau) naast <code>mvsa_recite.py</code>: samenvoegen of niet is een
   ontwerpvraag (klaar-als van stap 9).</li>
-<li><code>index_md_pdf.py</code> (bibliotheek, ca. 2750 regels): colofon en onderdelen staan in
-  <code>pdf_onderdelen.py</code> (catalogusmap als parameter; wrappers in <code>index_md_pdf.py</code> houden de
-  testpatches op <code>CATALOGUS</code> werkend). Volgend stuk: de zoekfuncties <code>find_*</code> en <code>_leaf_dir</code>
-  op dezelfde manier.</li>
+<li><code>index_md_pdf.py</code> (bibliotheek, ca. 2680 regels): colofon en onderdelen staan in
+  <code>pdf_onderdelen.py</code>, de bronzoekers in <code>pdf_bronnen.py</code> (catalogusmap als parameter; wrappers in
+  <code>index_md_pdf.py</code> houden de testpatches op <code>CATALOGUS</code> werkend). Verder splitsen (compose-,
+  build- en tekstbladfuncties) is optioneel en geen haast.</li>
 <li>Gedaan: <code>scripts/catalogus.py</code> is <code>scripts/catalogus_root.py</code> (bibliotheek #177).</li>
 <li>Gedaan in tooling: ruff-meldingen opgeruimd en <code>ruff check</code> in <code>scripts/check.cmd</code> (#155).
-  Nog open: hetzelfde voor bibliotheek <code>scripts</code> (48 meldingen, <a href="../ruff-rapport/">ruff-rapport.md</a>).</li>
+  Bibliotheek <code>scripts</code> is ook schoon, met <code>ruff check scripts</code> in <code>pages.yml</code> en <code>ruff.toml</code>
+  (bibliotheek #178); zie <a href="../ruff-rapport/">ruff-rapport.md</a>.</li>
 </ul>
 <h2 id="aanleiding">Aanleiding<a class="headerlink" href="#aanleiding" title="Permanent link">&para;</a></h2>
 <p>Terugkerende bugs ("weer stale", fix in de ene exporter breekt de andere,
