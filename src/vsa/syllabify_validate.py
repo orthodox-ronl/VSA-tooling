@@ -13,7 +13,6 @@ from .monosyllable_exceptions import (
 from .syllabify import (
     HARD_HYPHEN,
     dutch_hyphen_positions,
-    hyphenate_dutch_word,
     pyphen_hyphenate_core,
 )
 

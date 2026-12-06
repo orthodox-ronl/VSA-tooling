@@ -9,7 +9,6 @@ import pytest
 
 from vsa.cli_mvsa import main as mvsa_main
 from vsa.eigen_svg import (
-    BAR_PAD,
     CLEF_INSET,
     CUE_PT,
     DEFAULT_VSA_WIDTH,
@@ -2614,7 +2613,7 @@ def test_o6_barline_L_equals_R_on_painted_svg() -> None:
             # Interieur + eindstreep: sla systeembegin (bars[0]) over.
             for bx in bars[1:]:
                 left_ink = [r for _l, r in boxes if r < bx - 0.5]
-                right_ink = [l for l, _r in boxes if l > bx + 0.5]
+                right_ink = [lk for lk, _r in boxes if lk > bx + 0.5]
                 L = (bx - max(left_ink)) if left_ink else None
                 R = (min(right_ink) - bx) if right_ink else None
                 report.append((view, si, bx, L, R))
@@ -2670,7 +2669,6 @@ def test_o17_lyric_never_left_of_key_signature() -> None:
 
     measure = _doc(HEMELUM)["measures"][0]
     voices = _voice_map(measure)
-    lyrics = [dict(item) for item in measure["lyrics"]]
     visible: dict = {}
     kw = dict(
         key_ref=(105.0, 94.0),

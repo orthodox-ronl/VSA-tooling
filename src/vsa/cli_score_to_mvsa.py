@@ -9,7 +9,6 @@ from __future__ import annotations
 from .cli_messages import emit_cli_error, emit_cli_exception, path_label
 
 import argparse
-import sys
 from pathlib import Path
 
 from .derived_path import derived_output_path

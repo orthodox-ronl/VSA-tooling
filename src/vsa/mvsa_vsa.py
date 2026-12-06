@@ -692,8 +692,8 @@ def convert_mvsa_to_vsa_text(
     if resolved is None:
         keuze = ", ".join(voices)
         reden = (
-            f"Zonder --voice wordt de sopraan (stem 'S') gebruikt, en die staat "
-            f"niet in dit bestand."
+            "Zonder --voice wordt de sopraan (stem 'S') gebruikt, en die staat "
+            "niet in dit bestand."
             if not explicit
             else f"Stem {voice_key!r} komt niet voor in dit bestand."
         )

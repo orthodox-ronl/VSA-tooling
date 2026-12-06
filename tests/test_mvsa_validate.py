@@ -884,7 +884,6 @@ B: c3              -  ||
 
 def test_validate_text_without_path_does_not_tty_prompt(monkeypatch):
     """Interne validate (o.a. na syllabify) mag geen TTY zonder pad starten."""
-    import vsa.mvsa_validate as mv
     import vsa.syllable_dict_check as check
 
     calls: list[int] = []

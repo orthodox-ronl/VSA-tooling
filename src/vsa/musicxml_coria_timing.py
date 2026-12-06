@@ -358,7 +358,6 @@ def strip_coria_identification_source(root: ET.Element) -> int:
     Bewaar de tekst in ``miscellaneous-field name="bron"`` als die nog leeg is.
     Returns aantal verwijderde ``<source>``-elementen.
     """
-    n = 0
     ident = _child(root, "identification")
     if ident is None:
         return 0

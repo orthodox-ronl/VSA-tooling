@@ -13,7 +13,7 @@ from .markdown_coria import (
     resolve_coria_directives,
 )
 from .markdown_directives import process_directives
-from .markdown_include import IncludeError, resolve_includes
+from .markdown_include import resolve_includes
 from .include_vsa import prepare_markdown_block_body
 from .svg_display import notation_style_attr, svg_natural_width, vsa_shortcode
 from .svg_renderer import SVGRenderer

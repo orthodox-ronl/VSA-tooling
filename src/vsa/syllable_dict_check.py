@@ -654,7 +654,7 @@ def _dictionary_findings_for_lang_cores(
                         f"Woord `{core}` hoort als `{expected}` "
                         f"(canonieke zing-deling, {lang}"
                         + (
-                            f"; ook toegestaan: "
+                            "; ook toegestaan: "
                             + ", ".join(
                                 sorted(f"`{a}`" for a in allowed if a != expected)
                             )
@@ -1209,7 +1209,6 @@ def _replace_lemma_in_scope_bridged_words(
         return text
 
     out: list[str] = []
-    changed_any = False
     for kind, group in _group_runs(atoms):
         if kind == "sep":
             out.extend(atom.source for atom in group)
@@ -1319,8 +1318,6 @@ def _replace_lemma_in_scope_bridged_words(
         else:
             rebuilt = "".join(new_group)
             out.append(rebuilt)
-            if rebuilt != "".join(atom.source for atom in group):
-                changed_any = True
 
     return "".join(out) if out else text
 

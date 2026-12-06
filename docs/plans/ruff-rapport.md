@@ -1,7 +1,7 @@
 # Ruff: eerste rapport (2026-12-06)
 
-Migratieplan stap 10. Alleen rapporteren: er is nog niets gerepareerd en CI
-controleert nog niet met ruff.
+Migratieplan stap 10. Bijgewerkt 2026-12-06: de meldingen in tooling zijn opgeruimd en
+`scripts/check.cmd` (dus ook CI) draait nu `ruff check src tests`.
 
 Instelling: `[tool.ruff]` in `pyproject.toml` (regels E4, E7, E9, F; ruff 0.17).
 De standaardregels van ruff 0.17 zelf zijn veel breder (549 meldingen in
@@ -34,8 +34,8 @@ Geen onbekende namen of syntaxisfouten (F821, E9).
 
 ## Voorstel voor later
 
-1. De 45 meldingen in tooling opruimen in een eigen PR.
-2. Daarna `ruff check` als stap in CI, zodat het niet terugkomt.
+1. ~~De meldingen in tooling opruimen~~ (gedaan).
+2. ~~`ruff check` als stap in CI~~ (gedaan, in `scripts/check.cmd`).
 3. Dan hetzelfde in bibliotheek.
 
 ## Opnieuw draaien

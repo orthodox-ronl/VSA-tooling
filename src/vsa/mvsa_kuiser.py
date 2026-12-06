@@ -54,7 +54,6 @@ from .mvsa_validate import (
     _split_bars,
     is_lyrics_stem,
     parse_regelidentifier,
-    validate_mvsa_text,
 )
 from .syllabify import dehyphenate_dutch_word, hyphenate_dutch_word
 

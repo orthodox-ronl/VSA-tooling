@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from vsa.cli_messages import emit_cli_error, format_cli_error, path_label
+from vsa.cli_messages import format_cli_error, path_label
 from vsa.cli import main as vsa_main
 
 
