@@ -99,7 +99,8 @@ Deze regels worden **nog niet** overal nageleefd.
 - `vsa.cli_messages` (`emit_cli_error` / `emit_cli_exception`) schrijft nu
   het blok `Oplossing:` (een oude `Hint:`-aanroep wordt omgezet). De losse
   `ERROR:`-regels in `products` en de `mvsa`-omzettingen lopen erdoorheen.
-  Nog oud: het cataloguspad is nog ingekort (K1) en de diagnostiekweergave
+  Het pad is volledig (vanaf de werkmap) en dus aanklikbaar; op een terminal
+  valt het korte deel op door kleur (K1). Nog oud: de diagnostiekweergave
   (`validation_display`, `ERROR:`/`Hint:` per diagnose).
 - De scripts van de bibliotheek gebruiken `vsa.vangnet` (met terugval).
 

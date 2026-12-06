@@ -8,16 +8,28 @@ from vsa.cli_messages import format_cli_error, path_label
 from vsa.cli import main as vsa_main
 
 
-def test_path_label_strips_content_source_catalogus(
+def test_path_label_blijft_volledig_en_aanklikbaar(
     tmp_path: Path, monkeypatch
 ) -> None:
+    """K1: niet inkorten; een ingekort pad is niet te openen met een klik."""
     cat = tmp_path / "content-source" / "catalogus" / "lied" / "default" / "x"
     cat.mkdir(parents=True)
     f = cat / "lied-default-x.mvsa"
     f.write_text("L: a\n", encoding="utf-8")
     monkeypatch.chdir(tmp_path)
-    assert path_label(f) == "lied/default/x/lied-default-x.mvsa"
-    assert path_label(Path("catalogus") / "lied" / "a.mvsa") == "lied/a.mvsa"
+    volledig = "content-source/catalogus/lied/default/x/lied-default-x.mvsa"
+    assert path_label(f) == volledig
+    assert path_label(Path(volledig)) == volledig
+
+
+def test_foutmelding_kleurt_alleen_het_korte_pad(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.chdir(tmp_path)
+    pad = Path("content-source") / "catalogus" / "lied" / "a.mvsa"
+    kaal = format_cli_error("Fout.", path=pad, line=3, kleur=False)
+    assert kaal == "content-source/catalogus/lied/a.mvsa:3: Fout."
+    kleur = format_cli_error("Fout.", path=pad, line=3, kleur=True)
+    assert "\x1b[" in kleur
+    assert "content-source/catalogus/" in kleur and "lied/a.mvsa:3" in kleur
 
 
 def test_format_cli_error_path_line_column() -> None:
