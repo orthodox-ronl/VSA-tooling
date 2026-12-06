@@ -93,8 +93,8 @@
             
   
   <strong>Preview</strong>
-   — branch <code>development</code>
-  , gebouwd 2026-12-06 10:15 CET.
+   — branch <code>feat/osmd-opruimen</code>
+  , gebouwd 2026-12-06 10:23 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -863,7 +863,7 @@
   <span class="md-ellipsis">
     
   
-    from-ir (OSMD MusicXML)
+    from-ir (MusicXML, Inzet-bron)
   
 
     
@@ -5206,34 +5206,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../osmd-s8-recite/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    OSMD S8-recite (plan)
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../eigen-partituur-svg/" class="md-nav__link">
         
   
@@ -5568,10 +5540,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#4-open-verplichting-score-irosmd-als-schermpad" class="md-nav__link">
+  <a href="#4-open-verplichting-score-ir-eigen-schilder-als-schermpad" class="md-nav__link">
     <span class="md-ellipsis">
       
-        4. Open verplichting: Score-IR/OSMD als schermpad
+        4. Open verplichting: Score-IR → eigen schilder als schermpad
       
     </span>
   </a>
@@ -5696,7 +5668,7 @@ niet opnieuw uit het MuseScore-titelblok wanneer je een pagina-PDF bouwt.</p>
 </tbody>
 </table>
 <p>Zelfde sibling-SVG voor scherm-fallback én print-compose. Scherm-hoofdpad
-blijft Score-IR/OSMD (§4). A4-bladreeks (<code>stem-N.svg</code>) is verlaten.</p>
+is Score-IR → eigen schilder (§4). A4-bladreeks (<code>stem-N.svg</code>) is verlaten.</p>
 <h3 id="13-pdf-voor-de-pagina">1.3 PDF voor de pagina<a class="headerlink" href="#13-pdf-voor-de-pagina" title="Permanent link">&para;</a></h3>
 <p>Print en download gebruiken <code>index.md.pdf</code> (site-Markdown plus kale SVG,
 commando <code>markdown pdf</code>). <code>.vsa.pdf</code>, <code>.mvsa.pdf</code> en <code>.mscz.pdf</code> zijn
@@ -5736,7 +5708,7 @@ maakt ze niet. Een losse partituur-PDF kan nog met <code>mvsa pdf</code> of
 </tr>
 <tr>
 <td>Lange stukken</td>
-<td>Tall-SVG + snede; scherm: Score-IR/OSMD (fase 3)</td>
+<td>Tall-SVG + snede; scherm: Score-IR → eigen schilder (fase 3)</td>
 </tr>
 </tbody>
 </table>
@@ -5772,31 +5744,28 @@ maakt ze niet. Een losse partituur-PDF kan nog met <code>mvsa pdf</code> of
 </tr>
 <tr>
 <td>3</td>
-<td><strong>Score-IR/OSMD</strong> als productieschermpad (geen MuseScore-paginamodel op de site)</td>
+<td><strong>Score-IR → eigen schilder</strong> als productieschermpad (geen MuseScore-paginamodel op de site)</td>
 <td>VSA-tooling + bibliotheek</td>
 <td><strong>deels</strong> — §4</td>
 </tr>
 </tbody>
 </table>
-<p>Fase 3: richting is vast; bibliotheek toont canonieke <code>.mvsa</code> via from-ir →
-OSMD (incl. S8 A1 — <a href="../osmd-s8-recite/">osmd-s8-recite</a>). Rest open: zie §4.</p>
+<p>Fase 3: richting is vast (besluit 2026-12-06, fase 4 van het
+<a href="../eigen-partituur-svg/">werkplan</a>: doorgaan). OSMD is uit tooling en site
+verwijderd; de bibliotheek toont de eigen schilder. Rest open: zie §4.</p>
 <hr />
-<h2 id="4-open-verplichting-score-irosmd-als-schermpad">4. Open verplichting: Score-IR/OSMD als schermpad<a class="headerlink" href="#4-open-verplichting-score-irosmd-als-schermpad" title="Permanent link">&para;</a></h2>
-<p><strong>Richting (vastgelegd):</strong> productiescherm = <strong>Score-IR → MusicXML (uit IR) →
-OSMD</strong>. MuseScore-tall-SVG is <strong>fallback</strong> + bouwsteen voor <code>index.md.pdf</code>,
+<h2 id="4-open-verplichting-score-ir-eigen-schilder-als-schermpad">4. Open verplichting: Score-IR → eigen schilder als schermpad<a class="headerlink" href="#4-open-verplichting-score-ir-eigen-schilder-als-schermpad" title="Permanent link">&para;</a></h2>
+<p><strong>Richting (vastgelegd):</strong> productiescherm = <strong>Score-IR → eigen schilder</strong>
+(<code>mvsa svg --engine eigen</code>, beelden <code>notes</code> en <code>vsa-notes</code>). MuseScore-tall-SVG is <strong>fallback</strong> + bouwsteen voor <code>index.md.pdf</code>,
 niet de schermmotor. MSCZ / blad-PDF blijven MuseScore.</p>
 <p>Contract voor koormap (shortcode <code>muziek</code>) en latere CoriB-consumptie:
 <a href="../partituur-ir/">partituur-ir</a> §7 (Scherm- en CoriB-brug). Tooling-siblings:
-<code>lied.mvsa.score-ir.json</code> + <code>lied.mvsa.from-ir.musicxml</code> via
-<code>mvsa score-ir … --musicxml</code>. Bewijs: spike
-spike <code>partituur-browser</code> (verwijderd, zie git-geschiedenis).</p>
-<p><strong>Stand:</strong> bibliotheek-shortcode <code>muziek</code> / catalogus gebruikt from-ir → OSMD
-voor canonieke <code>.mvsa</code> (S8: A1-adapter, geen SVG-bypass —
-<a href="../osmd-s8-recite/">osmd-s8-recite</a>). Optioneel bestand:
-<code>mvsa svg --engine osmd</code> (headless OSMD uit Score-IR;
-<a href="https://github.com/orthodox-ronl/VSA-tooling/tree/main/scripts/osmd-svg"><code>scripts/osmd-svg</code></a>). <strong>Nog open t.o.v. eindbeeld
-§4:</strong> o.a. <code>.vsa</code> zonder Score-IR, cue-/SVG-pariteit, CoriB. MuseScore-SVG
-blijft fallback/print, niet het S8-schermpad.</p>
+<code>lied.mvsa.score-ir.json</code> + <code>lied.mvsa.from-ir.musicxml</code> (Inzet-bron) via
+<code>mvsa score-ir … --musicxml</code>.</p>
+<p><strong>Stand:</strong> de bibliotheek toont de eigen schilder voor canonieke <code>.mvsa</code>
+(S8: <a href="../../formats/eigen-partituur-svg/">eigen-partituur-svg</a> §Recite).
+<strong>Nog open t.o.v. eindbeeld §4:</strong> o.a. <code>.vsa</code> zonder Score-IR en CoriB.
+MuseScore-SVG blijft fallback/print.</p>
 <p><strong>Herinneringsborging (naast dit plan):</strong></p>
 <ul>
 <li>Cursor-regel <code>.cursor/rules/kale-muziek-svg-uitgaven.mdc</code> — bij werk aan
@@ -5809,7 +5778,7 @@ blijft fallback/print, niet het S8-schermpad.</p>
 <ul>
 <li>De norm voor wel of geen product-PDF staat in de
   <a href="../../formats/contract-index/#universele-productcatalogus">contract-index</a>.</li>
-<li>Geen vervanging van OSMD door tall-SVG op het scherm (§4); tall-SVG = fallback + print.</li>
+<li>Geen vervanging van de eigen schilder door tall-SVG op het scherm (§4); tall-SVG = fallback + print.</li>
 </ul>
 
 
@@ -5847,7 +5816,7 @@ blijft fallback/print, niet het S8-schermpad.</p>
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-12-01
+        Bijgewerkt: 2026-12-06
         
       </p>
       

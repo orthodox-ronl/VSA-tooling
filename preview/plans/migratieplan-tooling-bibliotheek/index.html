@@ -97,8 +97,8 @@
             
   
   <strong>Preview</strong>
-   — branch <code>development</code>
-  , gebouwd 2026-12-06 10:15 CET.
+   — branch <code>feat/osmd-opruimen</code>
+  , gebouwd 2026-12-06 10:23 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -869,7 +869,7 @@
   <span class="md-ellipsis">
     
   
-    from-ir (OSMD MusicXML)
+    from-ir (MusicXML, Inzet-bron)
   
 
     
@@ -5215,34 +5215,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../osmd-s8-recite/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    OSMD S8-recite (plan)
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../eigen-partituur-svg/" class="md-nav__link">
         
   
@@ -6432,7 +6404,7 @@ bibliotheek schakelt de sporen om naar deze ene functie en naar <code>streng</co
 <li>Klaar als: geen exporter meer een eigen kopie van melisma/recite-logica
   heeft en <code>mvsa_musicxml.py</code> aanmerkelijk kleiner is.</li>
 <li><strong>Voortgang:</strong> slice 1 (2026-12-02) = cue-tekst-helpers (<code>cue_text_for_score</code>,
-  <code>wrap_tekst_at_ellipsis</code>, <code>estimate_cue_width_tenths</code>, <code>osmd_width_factor_for_cues</code>,
+  <code>wrap_tekst_at_ellipsis</code>, <code>estimate_cue_width_tenths</code>, <code>osmd_width_factor_for_cues</code> (inmiddels vervallen),
   <code>_prepare_partituur_tekst_frames</code>) naar <code>src/vsa/mvsa_cue_tekst.py</code>; <code>mvsa_musicxml.py</code>
   importeert de namen opnieuw. Gedrag en regels ongewijzigd (geen checklist-wijziging).
   Slice 2 (2026-12-02) = navigatiemarkeringen (<code>_emit_nav_marks</code> e.a.) naar
