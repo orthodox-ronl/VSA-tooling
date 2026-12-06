@@ -97,8 +97,8 @@
             
   
   <strong>Preview</strong>
-   — branch <code>development</code>
-  , gebouwd 2026-12-06 14:43 CET.
+   — branch <code>feat/meldingen-oplossing</code>
+  , gebouwd 2026-12-06 15:17 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -5881,9 +5881,12 @@ deel daarna, en daarbuiten de bestandsnaam. In logbestanden en CI (of met
 <li><code>vsa.vangnet</code> voert F6 t/m F9 uit voor fouten die niemand anders opvangt
   (test: <code>tests/test_vangnet.py</code>). De commando's <code>vsa</code>, <code>mvsa</code>, <code>mxl</code>, <code>mscz</code> en
   <code>markdown</code> zijn erop aangesloten.</li>
-<li><code>vsa.cli_messages</code> (<code>emit_cli_error</code> / <code>emit_cli_exception</code>) gebruikt nog de
-  oudere vorm: een <code>Hint:</code>-blok en een ingekort cataloguspad.</li>
-<li>De scripts van de bibliotheek zijn nog niet aangepast.</li>
+<li><code>vsa.cli_messages</code> (<code>emit_cli_error</code> / <code>emit_cli_exception</code>) schrijft nu
+  het blok <code>Oplossing:</code> (een oude <code>Hint:</code>-aanroep wordt omgezet). De losse
+  <code>ERROR:</code>-regels in <code>products</code> en de <code>mvsa</code>-omzettingen lopen erdoorheen.
+  Nog oud: het cataloguspad is nog ingekort (K1) en de diagnostiekweergave
+  (<code>validation_display</code>, <code>ERROR:</code>/<code>Hint:</code> per diagnose).</li>
+<li>De scripts van de bibliotheek gebruiken <code>vsa.vangnet</code> (met terugval).</li>
 </ul>
 <hr />
 <h2 id="compacte-uitvoer">Compacte uitvoer<a class="headerlink" href="#compacte-uitvoer" title="Permanent link">&para;</a></h2>
