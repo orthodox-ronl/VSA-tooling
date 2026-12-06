@@ -18,8 +18,17 @@ Verwant: [straat-clis.md](straat-clis.md) (producten per straat) en
 
 Nog open (geen haast):
 
-- `musicxml_recite_expand.py` (XML-niveau) naast `mvsa_recite.py`: samenvoegen of niet is een
-  ontwerpvraag (klaar-als van stap 9).
+- `musicxml_recite_expand.py` (XML-niveau) naast `mvsa_recite.py`: onderzocht (2026-12-06),
+  **niet samenvoegen**. Het zijn twee kanten van één keten, geen dubbel werk: `mvsa_recite.py`
+  maakt de partituurvorm 1-(n-2)-1 (stokloze breve-kop, `RECITE_PRINT_COLLAPSE_MIN = 6`);
+  `musicxml_recite_expand.py` herkent die vorm in MusicXML na MuseScore (breve-kop, type
+  long/breve/maxima, `stem none`) en maakt er voor het afspelen één kwart per lettergreep van.
+  Gedeelde regels: alleen de herkenning van "feathered" (de eigenschappen `stemless` en
+  `breve_head`), en die staan nergens dubbel in code, alleen als afspraak. Wel dubbel en los
+  op te lossen: de XML-hulpjes `local`, `_child`, `_children`, `_text` staan in 3-4
+  `musicxml_*`-modules, en `_syllables_from_lyric_text` hier splitst lettergrepen zelf met
+  `hyphenate_dutch_word`. Voorstel: (a) de XML-hulpjes naar één module, (b) bij `_syllables_from_lyric_text`
+  eerst nagaan of `syllabify` dezelfde splitsing kan leveren; beide met byte-gelijke exports.
 - `index_md_pdf.py` (bibliotheek, ca. 2680 regels): colofon en onderdelen staan in
   `pdf_onderdelen.py`, de bronzoekers in `pdf_bronnen.py` (catalogusmap als parameter; wrappers in
   `index_md_pdf.py` houden de testpatches op `CATALOGUS` werkend). Verder splitsen (compose-,
