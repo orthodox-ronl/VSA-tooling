@@ -178,3 +178,18 @@ def test_o7a_collapse_function_needs_room() -> None:
     assert collapse_cue_lines(["ab", "cd"], 100.0, width) == ["ab cd"]
     assert collapse_cue_lines(["ab", "cd"], 50.0, width) == ["ab", "cd"]
     assert collapse_cue_lines(["ab"], 5.0, width) == ["ab"]
+
+
+def test_o7a_cue_may_run_into_following_measures_without_cue() -> None:
+    import copy
+
+    tekst = ("Aanwijzing woord " * 8)[:30] + "\n...en verder"
+    doc = copy.deepcopy(_doc("schilder-aanwijzingen.mvsa"))
+    for measure in doc["measures"]:
+        measure["cues"] = []
+    doc["measures"][1]["cues"] = [{"text": tekst}]
+    vrij = re.findall(r'class="cue"[^>]*>([^<]*)<', render_score_ir_svg(doc, view="notes"))
+    assert len(vrij) == 1  # volgende maten zonder cue: één regel
+    doc["measures"][2]["cues"] = [{"text": "Koor"}]
+    bezet = re.findall(r'class="cue"[^>]*>([^<]*)<', render_score_ir_svg(doc, view="notes"))
+    assert len(bezet) == 3  # volgende maat heeft eigen cue: twee regels + Koor

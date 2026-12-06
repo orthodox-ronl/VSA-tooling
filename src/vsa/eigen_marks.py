@@ -117,10 +117,11 @@ def collapse_cue_lines(
     available: float,
     text_width: Callable[[str], float],
 ) -> list[str]:
-    """O7a: een cue van meer regels klapt in tot één regel als die in de maat past.
+    """O7a: een cue van meer regels klapt in tot één regel als die past.
 
-    ``available`` is de breedte van de getekende maat (linkerrand tot
-    rechterstreep). De regels worden met één spatie aan elkaar gezet; past die
+    ``available`` is de breedte vanaf de linkerrand van de cue-maat tot de
+    rechterstreep van de laatste maat waar de regel nog over mag (de volgende
+    maten van het systeem zonder eigen cue tellen mee). De regels worden met één spatie aan elkaar gezet; past die
     ene regel (met ``CUE_RIGHT_GAP`` marge) niet, dan blijft de tekst staan
     zoals hij is. De onderste regel blijft op de baseline van O7.
     """
@@ -406,13 +407,20 @@ class MarkPainter:
     ) -> None:
         """O7/O26: onderste regel op de 6e balklijn, hoger als daar iets staat."""
         step = self.text_pt * self.pt_to_px + 2.0
-        for box in boxes:
+        for n, box in enumerate(boxes):
             lines = lines_of(box.measure)
             if not lines:
                 continue
+            # O7a: de ene regel mag doorlopen in de volgende maten van dit
+            # systeem zolang die zelf geen cue hebben.
+            end = box.right
+            for volgende in boxes[n + 1 :]:
+                if lines_of(volgende.measure):
+                    break
+                end = volgende.right
             lines = collapse_cue_lines(
                 lines,
-                box.right - box.left,
+                end - box.left,
                 lambda t: self.text_width(t, self.text_pt),
             )
             size = self.text_pt * self.pt_to_px
