@@ -11,7 +11,7 @@ CoriB). Geen MuseScore-bestand; geen A4/colofon. Start:
 | Extensie | `.score-ir.json`                                         |
 | Rol      | Standaardproduct (meta-key `score-ir`)                   |
 | Sibling  | `{bron}.score-ir.json` (bijv. `lied.mvsa.score-ir.json`) |
-| Wanneer  | Schermpad vóór OSMD; product uit elke notatiebron        |
+| Wanneer  | Bron van de eigen schilder; product uit elke notatiebron |
 
 Bijbehorend emit-product: [from-ir](from-ir.md)
 (`{bron}.from-ir.musicxml`).
@@ -58,8 +58,9 @@ letter vervalt). Ontbreekt de sleutel, dan is de melodiestem **S**.
 
 ## Leesbaarheid
 
-Bedoelde printvorm = checklists; scherm-emit:
-[osmd-s8-recite](../plans/osmd-s8-recite.md). Geen MuseScore-paginamodel.
+Bedoelde printvorm = checklists; scherm: de
+[eigen schilder](eigen-partituur-svg.md) (S8: §Recite). Geen
+MuseScore-paginamodel.
 Maatveld `newSystem` (uit `@nieuw-systeem`) stuurt regeleinden in de
 eigen schilder.
 
@@ -73,7 +74,6 @@ Merge key `score-ir` (+ vaak `from-ir`) in [products-meta](products-meta.md).
 | --------------------------------- | -------------------------------------- |
 | `.vsa`/`.mvsa`/`.mscz` → Score-IR | `{straat} score-ir`                    |
 | Score-IR → from-ir MusicXML       | zelfde CLI met `--musicxml`            |
-| → OSMD-SVG                        | `mvsa svg --engine osmd`               |
 | → eigen SVG                       | `mvsa svg --engine eigen` (optioneel)  |
 
 ## Validatie
@@ -93,12 +93,12 @@ Nog geen aparte S8/S13-checklistgate op het JSON-bestand.
 
 | Id  | Regel                                                |
 | --  | -----                                                |
-| S8  | Spacers/breve in IR; from-ir emit markers voor OSMD  |
+| S8  | Spacers/breve in IR; from-ir emit markers            |
 | M10 | n.v.t. — geen Coria-playback-collapse in dit product |
 
-**S8 / OSMD (contract A1):** `print.spacer` → from-ir
-`<stem>none</stem>` + `<notehead>none</notehead>`. Adapter:
-[`scripts/osmd-svg`](https://github.com/orthodox-ronl/VSA-tooling/tree/main/scripts/osmd-svg).
+**S8:** `print.spacer` → from-ir `<stem>none</stem>` +
+`<notehead>none</notehead>`; de eigen schilder tekent op die plek alleen
+tekst ([eigen-partituur-svg](eigen-partituur-svg.md) §Recite).
 
 ```cmd
 cd /d C:\Git\orthodox-ronl\VSA-tooling

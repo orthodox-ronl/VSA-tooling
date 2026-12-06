@@ -10,7 +10,7 @@ from __future__ import annotations
 import re
 
 
-# NBSP: MuseScore/OSMD trimmen leidende/eindspaties en comprimeren runs;
+# NBSP: MuseScore trimt leidende/eindspaties en comprimeert runs;
 # single spaties tussen woorden blijven ASCII (S19).
 _CUE_SPACE = "\u00a0"
 
@@ -103,25 +103,3 @@ def _prepare_partituur_tekst_frames(
                 "none",
             ):
                 bar_styles[i - 1] = "light-light"
-
-
-def osmd_width_factor_for_cues(texts: list[str]) -> float | None:
-    """OSMD ``osmdWidthFactor`` zodat lange ``@tekst``-cues in de maat passen.
-
-    OSMD negeert MusicXML ``width``; wel ``osmdWidthFactor`` op ``<measure>``.
-    """
-    if not texts:
-        return None
-    lines: list[str] = []
-    for t in texts:
-        lines.extend(str(t).splitlines() or [str(t)])
-    max_len = max((len(line) for line in lines), default=0)
-    if max_len < 8:
-        return None
-    # Lichte verbreding: OSMD past de factor echt toe (1.8.9+). Te hoog
-    # (bijv. 2.5) → één maat per regel en cues die links van de sleutel
-    # buiten het SVG vallen. Doel: iets ruimer, niet een hele regel.
-    factor = max(1.05, min(1.28, 1.0 + (max_len - 8) / 80.0))
-    if len(lines) >= 2:
-        factor = max(factor, 1.1)
-    return round(factor, 2)

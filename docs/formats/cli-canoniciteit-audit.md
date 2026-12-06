@@ -59,7 +59,7 @@ Prioriteit fase 3 (uit plan): eerst `products` / `mscz` / `text` / `svg` / `audi
 | `vsa`                                | `.mvsa.vsa`                | ja     | ja     | `--allow-noncanonical`           | library/`products` nog niet | midden   |
 | `mxl`                                | `.mxl`                     | ja     | ja     | translit-as-parts slaat C4 over  | C4 satb na standaard write | —        |
 | `mscz`                               | `.mscz`                    | ext    | deel   | layout flags                     | C3; C4 S*                  | **hoog** |
-| `svg`                                | `.svg`                     | ext    | deel   | `--engine osmd`                  | C3; C4 mvsa-svg            | **hoog** |
+| `svg`                                | `.svg`                     | ext    | deel   | `--engine eigen`                 | C3; C4 mvsa-svg            | **hoog** |
 | `pdf`                                | PDF                        | ja     | ja     | `--allow-noncanonical`           | C4 structureel (%PDF)      | midden   |
 | `mp3`/`ogg`/`wav`                    | audio                      | ja     | ja     | `--allow-noncanonical`           | C4 structureel (header)    | midden   |
 | `score-ir`                           | IR (+ from-ir)             | ja     | ja     | `--allow-noncanonical`           | C4 structureel+emit        | midden   |

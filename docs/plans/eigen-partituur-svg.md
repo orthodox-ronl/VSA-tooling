@@ -2,17 +2,19 @@
 
 | Veld            | Waarde                                                                                                                                                          |
 | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Status**      | werkplan; **niet normatief**. Schilder en `mvsa svg --engine eigen` bestaan. Nog geen standaardproduct en geen wijziging van het productiescherm.               |
-| **Doel**        | Vastleggen hoe een eigen tekening uit Score-IR de keuzes van MuseScore en OSMD kan overnemen, en wanneer die tekening het schermpad mag worden                  |
+| **Status**      | werkplan; **niet normatief**. Fase 4 is besloten (2026-12-06): **doorgaan**. De schilder vervangt OSMD; OSMD is uit tooling verwijderd, de site volgt in fase 5. |
+| **Doel**        | Vastleggen hoe een eigen tekening uit Score-IR de keuzes van MuseScore (en eerder OSMD) kan overnemen, en wanneer die tekening het schermpad mag worden                  |
 | **Bewijs**      | Spike op [pull request 75](https://github.com/orthodox-ronl/VSA-tooling/pull/75): Alleluia toon 8, Alleluia toon 2, vredeslitanie (1a)                          |
 | **Eigenaar**    | Tekening en contracten: [VSA-tooling](@bron). Inbedden op de site: bibliotheek. Samenstelling en colofon: bibliotheek, niet deze tekening                       |
 | **Gerelateerd** | [contract-index](../formats/contract-index.md), [kale-muziek §4](kale-muziek-svg-en-uitgaven.md), [partituur-ir](partituur-ir.md), [CoriB](corib-mvp.md)        |
 
-Het productiescherm blijft tot een apart besluit:
-Score-IR → MusicXML uit die Score-IR → OSMD.
-OSMD is het programma waarmee de site de partituur nu tekent.
-MuseScore blijft het pad voor bewerken en voor de afdruk.
-Dit werkplan vervangt dat pad niet.
+**Besluit fase 4 (2026-12-06):** de eigen schilder vervangt OSMD als
+schermpad. `mvsa svg --engine osmd`, `scripts/osmd-svg` en het
+OSMD-plan voor S8 zijn uit VSA-tooling verwijderd; de S8-eis is
+overgenomen in [eigen-partituur-svg](../formats/eigen-partituur-svg.md)
+§Recite. MuseScore blijft het pad voor bewerken en voor de afdruk.
+De tekst hieronder is het oorspronkelijke werkplan; waar «OSMD» staat,
+is dat de toestand vóór dit besluit.
 
 ---
 
@@ -38,7 +40,7 @@ gewicht 400, in de maten van MuseScore (checklist S7, leesbaarheid L2:
 bij standaard spatium 13 pt / 12 pt; optisch ≈ 2,6 × spatium). De eigen
 schilder houdt die verhouding aan (keuze B: `SP=12`, letters ≈ 23/22 pt).
 De bestanden liggen in
-`scripts/osmd-svg/fonts/`. De spike zette DejaVu Sans. DejaVu wordt
+`assets/fonts/source-sans-3/`. De spike zette DejaVu Sans. DejaVu wordt
 niet het productlettertype. Of een zwaarder gewicht later prettiger
 leest, blijft open; de tekening volgt MuseScore tot dat opnieuw
 bekeken wordt.
@@ -68,7 +70,7 @@ Wat op de spike nog een schets was: de bogen zijn eenvoudige krommen,
 de afstand tussen noten is grof, er was één systeem per stuk (ook waar
 de bron `@nieuw-systeem` zet), en de zangtekst was nog niet Source Sans 3.
 De schilder in `src/vsa/eigen_svg.py` zet Source Sans 3 (gewicht 400,
-ingebed vanuit `scripts/osmd-svg/fonts/`), een nieuw systeem waar
+ingebed vanuit `assets/fonts/source-sans-3/`), een nieuw systeem waar
 Score-IR `newSystem` zet, de S13-extender, een volta-haak over het
 slot, bundels op achtsten en korter (balkdikte 0,5 spatium), en één
 melismaboog van de eerste stok naar de laatste. Maten plakken aan
@@ -98,15 +100,15 @@ Eén bedoelde partituurvorm. Drie manieren om die vorm uit te voeren:
         ▼
     Score-IR          ← de bedoelde vorm (al de contracten S8, S13, …)
         │
-        ├── MusicXML uit Score-IR → OSMD          (huidig scherm)
+        ├── MusicXML uit Score-IR (from-ir)       (Inzet-knop)
         ├── MuseScore (mscz, svg, pdf)            (bewerken en afdruk)
-        └── eigen schilder → SVG                  (dit werkplan)
+        └── eigen schilder → SVG                  (scherm)
 ```
 
 Score-IR is het JSON-tussenmodel. De schilder leest dat model.
 De schilder leest geen MusicXML en geen MuseScore-bestand.
 Daardoor hoeft een afspraak niet nog eens door OSMD of door MuseScore
-heen voordat het beeld klopt.
+heen voordat het beeld klopt. (OSMD is vervallen.)
 
 De contracten blijven in de hubs van de
 [contract-index](../formats/contract-index.md).
@@ -147,7 +149,7 @@ voltanummer en een kort streepje. Checklist S20 blijft daarmee open.
 | CLI                           | `--lyrics-font` / `--cue-font` mogen het lettertype overschrijven     | nee                           | 3    |
 
 De bestanden staan al in de repo:
-`scripts/osmd-svg/fonts/` (WOFF2, SIL Open Font License via Fontsource).
+`assets/fonts/source-sans-3/` (WOFF2, SIL Open Font License via Fontsource).
 De schilder gebruikt die bestanden, niet een lettertype dat toevallig
 op de pc van de beheerder staat. Anders valt de zangtekst terug op
 een ander gezicht, zoals bij MuseScore gebeurt wanneer Source Sans 3
@@ -239,7 +241,7 @@ Een stuk met volta of Segno hoort in de proefset vóórdat checklist S20
 | --- | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | K1  | gekozen      | Zangtekst en cues in Source Sans 3, gewicht 400. **Verhouding** uit L2/S7 is leidend (letterhoogte ≈ 2,6 × spatium; bij MuseScore-Style 13/12 pt). Eigen schilder: balkstap `SP=12`, letters volgen die ratio (≈ 23/22 pt) — niet star CSS 13 pt naast een grotere nootkop. Een zwaarder gewicht kan later. |
 | K2  | gekozen      | Alle muziektekens als Leland-contouren in het SVG (OFL, `assets/fonts/leland/`). Maatnummers Edwin Italic; tekst Source Sans 3. Geen afhankelijkheid van fonts op de pc.                                                                                                                                    |
-| K4  | uitgangspunt | OSMD en MuseScore blijven staan tot fase 4. De site en de afdruk hebben een werkend pad.                                                                                                                                                                                                                    |
+| K4  | besloten     | OSMD is vervallen (fase 4, 2026-12-06). MuseScore blijft voor afdruk en bewerken; de site gaat over op de schilder (fase 5).                                                                                                                                                                                                                    |
 
 ### 4.2 Drie beelden, plus schrift
 
@@ -253,7 +255,7 @@ welk beeld de pagina opent.
 | ---------------------- | --------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
 | Kale VSA               | Lettergrepen met hoogte- en lengtestrepen. Geen notenbalk.                        | [`vsa svg`](../formats/vsa-svg.md) voor eenstemmige `.vsa`       |
 | VSA met noten          | Dezelfde strepen, plus de partituur (twee balken, recite, melisma).               | De spike                                                         |
-| Noten zonder strepen   | De partituur zonder die VSA-strepen.                                              | OSMD en de MuseScore-SVG                                         |
+| Noten zonder strepen   | De partituur zonder die VSA-strepen.                                              | De eigen schilder (`--view notes`) en de MuseScore-SVG           |
 
 Regels voor de strepen, in de twee beelden die ze tonen:
 
@@ -377,7 +379,7 @@ stappen (naleving achteraf waar nog een gat staat). Zie
 Geen tweede checklist. De hubs blijven de norm.
 
 Wel een nieuw **kanaal** in de contract-index, pas als fase 3 een
-aanroep heeft: «eigen SVG» naast OSMD en MuseScore. Dat kanaal linkt
+aanroep heeft: «eigen SVG» naast MuseScore. Dat kanaal linkt
 naar dezelfde checklistregels. Alleen waar de verf anders móet dan de
 hub nu beschrijft, komt er één zin bij de bestaande regel, in dezelfde
 wijziging als de code. Voorbeelden die zo'n zin kunnen worden, en niet
@@ -385,7 +387,7 @@ eerder:
 
 | Onderwerp                | Waarom een zin, geen nieuwe checklist                                                                                                                                                                  |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Spacer van checklist S8  | De schilder zet geen nootkop. OSMD heeft daar een marker plus een adapter voor nodig (`notehead none`). Die adapter is een OSMD-oplossing, geen eigenschap van de partituur                            |
+| Spacer van checklist S8  | De schilder zet geen nootkop; zie [eigen-partituur-svg](../formats/eigen-partituur-svg.md) §Recite. (De OSMD-adapter voor `notehead none` is vervallen.) |
 | Extender en VSA          | Twee lagen in het beeld «VSA met noten». De extender hoort bij checklist S13. De strepen horen bij het beeld uit §4.2, niet bij een aparte checklist.                                                  |
 | Maatstreep               | Lijn plus, bij herhaling, twee Leland-`repeatDot`. Geen aparte glyph-norm                                                                                                                              |
 | Systeemhaak              | Rechte Leland-bracket (verticale balk + `bracketTop`/`bracketBottom`) + beginmaatstreep 0,18 sp; alleen aan systeembegin (S18). Maatnummer (S10) Edwin Italic, links op x=0, baseline yTop-1,90 sp     |
@@ -404,9 +406,8 @@ eerder:
 | Slurs stokzijde          | **O18** — hub [eigen-partituur-svg](../formats/eigen-partituur-svg.md)                                                                                                                                 |
 | Koppel vs verleng        | **O19** — hub [eigen-partituur-svg](../formats/eigen-partituur-svg.md)                                                                                                                                 |
 
-Niet doen in de contract-hubs zolang fase 4 geen besluit is:
+Fase 4 is besloten. Nog niet doen in de contract-hubs:
 
-- [kale muziek §4](kale-muziek-svg-en-uitgaven.md) omzetten van OSMD naar de eigen schilder.
 - Een nieuw standaardproduct in de productcatalogus.
 - De M-reeks (Coria) wijzigen. Die reeks blijft het afspeelbestand.
 
@@ -425,7 +426,7 @@ regel als bij elke export-wijziging
 | ----------------------------------------- | ------------------------------------------------------------------------------------------ |
 | Score-IR, profiel `partituur`, versie 0.1 | De enige invoer van de schilder                                                            |
 | `.mvsa`, `.vsa`, `.mscz`                  | Bron voor `{straat} score-ir`. De schilder roept die export aan of krijgt het JSON-bestand |
-| MusicXML, inclusief `*.from-ir.musicxml`  | Blijft de invoer van OSMD. De schilder gebruikt dat bestand niet                           |
+| MusicXML, inclusief `*.from-ir.musicxml`  | Blijft de bron van de Inzet-knop. De schilder gebruikt dat bestand niet                    |
 | MuseScore-SVG                             | Blijft fallback en afdrukbouwsteen                                                         |
 
 De schilder weigert een onbekende `format` of een onbekende major van
@@ -504,11 +505,11 @@ een losse achtste krijgt een vlag. Melisma-slur en tie zijn gevulde
 bogen (spits, midden ~0,2 sp); de slur ankert voorbij de stok, de tie
 dicht bij de kop (S13/L4/S2).
 
-Buiten fase 2: site, `products`, OSMD uitschakelen, A4, cursor.
+Buiten fase 2: site, `products`, A4, cursor.
 
-### Fase 3 — naast OSMD kunnen draaien
+### Fase 3 — naast OSMD kunnen draaien (gedaan)
 
-De aanroep is `mvsa svg --engine eigen`, naast `--engine osmd`.
+De aanroep is `mvsa svg --engine eigen`.
 De default blijft MuseScore. `--view` is `notes` (default),
 `vsa-notes` of `vsa`. Zonder `-o` heet het bestand
 `lied.mvsa.eigen-notes.svg` (of `eigen-vsa-notes` / `eigen-vsa`).
@@ -525,19 +526,15 @@ De aanroep schrijft geen products-meta en overschrijft `lied.mvsa.svg` niet.
 
 Klaar wanneer dezelfde drie spike-stukken én de trisagion via die
 aanroep een SVG geven, de test in CI draait, en de bibliotheek nog
-steeds OSMD toont. Die aanroep en die test zijn er. Het productiescherm
-is OSMD gebleven.
+steeds OSMD toont. Die aanroep en die test zijn er.
 
 ### Fase 4 — besluit
 
-Vergelijk de eigen SVG met de OSMD-SVG en met de MuseScore-SVG op de
-proefset. Het besluit wijzigt [kale muziek §4](kale-muziek-svg-en-uitgaven.md)
-of laat die paragraaf staan.
-
-Doorgaan alleen als de fase-2-rijen groen zijn én een beheerder de
-platen naast de koormap legt en het beeld als partituur herkent.
-Stoppen is een geldige uitkomst: OSMD blijft, de spike blijft als
-verkenning, en er komt geen product.
+**Besloten op 2026-12-06: doorgaan.** De beheerder keurde de proefplaten
+goed. De schilder vervangt OSMD: `--engine osmd`, `scripts/osmd-svg` en het
+S8-plan van OSMD zijn verwijderd, de S8-eis staat in
+[eigen-partituur-svg](../formats/eigen-partituur-svg.md) §Recite en
+[kale muziek §4](kale-muziek-svg-en-uitgaven.md) is omgezet.
 
 ### Fase 5 — smal venster en de site
 
@@ -582,15 +579,15 @@ De regelindeling volgt `@nieuw-systeem` en `--system-width`.
 Een smaller venster verkleint de plaat; een andere regelbreedte
 maak je met `--system-width`.
 
-### Naast OSMD
+### Naast MuseScore
 
 De beheerder draait de gewone straat, met `--engine eigen`, en legt
-het bestand naast de OSMD-SVG en de MuseScore-SVG.
+het bestand naast de MuseScore-SVG.
 De site verandert niet vanzelf.
 
 ### Voor een koorlid
 
-Op de site blijft OSMD het beeld, tot fase 5. Een telefoon krijgt pas
+Op de site volgt het beeld de schilder in fase 5. Een telefoon krijgt pas
 een eigen indeling in fase 5. Tot die tijd is meeschalen een zoom, geen
 nieuwe regelafbreuk. Dat verschil hoort in de besluitfase genoemd te
 worden, omdat [gebruikseisen §2](gebruikseisen-dragers.md) «zonder
@@ -612,13 +609,12 @@ noten, geen tweede partituur.
 | ---------        | --                                                                        | -----                                              |
 | Schilder         | `src/vsa/eigen_svg.py` (`render_score_ir_svg`, `mvsa svg --engine eigen`) | Blijft één codepad voor de drie beelden            |
 | Leland-contouren | `src/vsa/bravura_glyphs.py` + `assets/fonts/leland/` (OFL)                | Contouren in SVG; OTF alleen als extractiebron     |
-| Source Sans 3    | `scripts/osmd-svg/fonts/*.woff2`                                          | Hergebruiken. Geen tweede kopie van het lettertype |
-| OSMD-adapter S8  | `scripts/osmd-svg/`                                                       | Blijft zolang OSMD het scherm is                   |
+| Source Sans 3    | `assets/fonts/source-sans-3/*.woff2`                                      | Geen tweede kopie van het lettertype               |
 | MuseScore Style  | `vsa.mscz_partituur`                                                      | Blijft het afdruk- en bewerkpad                    |
 
 De schilder houdt één codepad. Scherm, latere afdruk en CoriB delen
 die schilder. Een aparte «mooie» en «snelle» variant is precies de
-splijt die OSMD en MuseScore nu al kosten.
+splijt die OSMD en MuseScore kostten.
 
 ### Tests
 
@@ -636,10 +632,10 @@ Geen extra workflow: de aanroep is Python, zonder Node en zonder MuseScore.
 
 | Wijziging                                              | Waar                                                                                     |
 | ------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
-| Een partituur-afspraak (stok, recite, melisma, streep) | De hub in de contract-index. Daarna de schilder én, zolang ze bestaan, OSMD en MuseScore |
+| Een partituur-afspraak (stok, recite, melisma, streep) | De hub in de contract-index. Daarna de schilder én MuseScore                         |
 | Alleen de verf (dikte van een lijn, vorm van een boog) | De schilder en de spike-plaat. Geen hub                                                  |
 | Lettertype of puntgrootte                              | Checklist S7 en leesbaarheid L2, niet een lokale constante                               |
-| Of de site OSMD of de eigen SVG toont                  | Kale muziek §4, pas in fase 4                                                            |
+| Welk beeld de site toont                               | Kale muziek §4 (besloten: de schilder)                                                   |
 | Colofon, titel, koormapnummer                          | Bibliotheek-samenstelling, niet de schilder                                              |
 
 Bron (de org-repo met de normatieve termen) krijgt geen kopie van dit
@@ -648,7 +644,6 @@ beschrijft.
 
 ### Kosten die dit plan bewust nog niet maakt
 
-- OSMD uit de site halen voordat de tabel groen is.
 - MuseScore uit de afdruk halen.
 - De catalogus opnieuw genereren.
 - Een tweede Score-IR voor «oefenen».
@@ -691,7 +686,7 @@ Daarboven wordt het duur, en dat hoort niet in deze ronde:
 - gelijkheid op de pixel met een MuseScore-export.
 
 Als fase 2 die eerste lijst nodig blijkt te hebben om überhaupt
-leesbaar te zijn, stopt het werkplan en blijft OSMD het scherm.
+leesbaar te zijn, zou het werkplan stoppen (niet gebeurd: fase 4 is «doorgaan»).
 De spike is dan het bewijs dat het model klopt en de verf duurder is
 dan een ander programma bijsturen.
 

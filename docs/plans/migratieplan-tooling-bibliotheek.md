@@ -338,7 +338,7 @@ Eén vingerafdruk per product, berekend door `vsa.products_meta`:
 - Klaar als: geen exporter meer een eigen kopie van melisma/recite-logica
   heeft en `mvsa_musicxml.py` aanmerkelijk kleiner is.
 - **Voortgang:** slice 1 (2026-12-02) = cue-tekst-helpers (`cue_text_for_score`,
-  `wrap_tekst_at_ellipsis`, `estimate_cue_width_tenths`, `osmd_width_factor_for_cues`,
+  `wrap_tekst_at_ellipsis`, `estimate_cue_width_tenths`, `osmd_width_factor_for_cues` (inmiddels vervallen),
   `_prepare_partituur_tekst_frames`) naar `src/vsa/mvsa_cue_tekst.py`; `mvsa_musicxml.py`
   importeert de namen opnieuw. Gedrag en regels ongewijzigd (geen checklist-wijziging).
   Slice 2 (2026-12-02) = navigatiemarkeringen (`_emit_nav_marks` e.a.) naar

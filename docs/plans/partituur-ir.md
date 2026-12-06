@@ -111,7 +111,7 @@ Measure
 
 Speelplan-bladvorm (volta / herhaal / D.S. / coda) volgt
 `docs/specification-mvsa/speelplan.md` en dezelfde helpers als partituur-MusicXML;
-from-ir emitteert de navigatiemarkeringen voor OSMD.
+from-ir emitteert de navigatiemarkeringen.
 
 **Sync-regel:** binnen één maat is het aantal *lengte-posities* op `lyrics` gelijk aan het aantal events per stem die meezingen (holds/melisma zoals in `.mvsa` / huidige export). Exacte telling volgt de bestaande L↔SATB-validator; IR exporteert al-uitgelijnde events.
 
@@ -159,12 +159,12 @@ VoiceEvent
 **S8 in IR:** na partituur-collapse blijven midden-events met `print.breveHead`
 (stokloze `||O||`) en `print.spacer` (onzichtbare kop, zichtbare lyric).
 from-ir MusicXML: spacers → `notehead none` + `stem none`; midden →
-`notehead breve` + `stem none` (geen `type=breve`). **A1:** `notehead none`
-is scherm-**marker** voor de OSMD-adapter; OSMD tekent die kop niet vanzelf
-weg — zie [osmd-s8-recite](osmd-s8-recite.md).
+`notehead breve` + `stem none` (geen `type=breve`). `notehead none` is de
+marker voor een spacer. De eigen schilder tekent daar alleen tekst — zie
+[eigen-partituur-svg](../formats/eigen-partituur-svg.md) §Recite.
 
 **S13 in IR:** same-pitch melisma al als compacte (gestipte) noot waar
-representeerbaar — OSMD-eindvorm, niet de MuseScore-import I1-tie-keten.
+representeerbaar — eindvorm, niet de MuseScore-import I1-tie-keten.
 Gestipte whole = ELM ``__.`` (dubbelgepunt ``__..``); die tokens zijn
 Score-IR/from-ir-only (niet als gewone ``.mvsa``-invoer). Zonder die
 mapping viel de serializer terug op ``~`` (gevulde kwart) — regressie
@@ -223,13 +223,15 @@ Hulptekst: in IR als lyric-laag `"2"` (later); **niet** als nep-extra-stemparts.
 Gedeelde **productieschermketen** (geen MuseScore als schermmotor):
 
 ```text
-.mvsa  →  Score-IR (JSON)  →  MusicXML (uit IR)  →  OSMD (tekenen)
+.mvsa  →  Score-IR (JSON)  →  eigen schilder (SVG)
+                          └→  MusicXML (from-ir)  →  Inzet-knop
 ```
 
 | Consument                         | Wat laden                                                                 | Tekenen                                      |
 | --------------------------------- | ------------------------------------------------------------------------- | -------------------------------------------- |
-| Koormap / shortcode `muziek`      | Score-IR **of** MusicXML die uit die Score-IR komt (`--musicxml`)         | OSMD op die MusicXML                         |
-| CoriB (later, MVP)                | Zelfde Score-IR als broncontract; tekenen via dezelfde OSMD-brug          | Highlight/mute op voices; geen tweede model  |
+| Koormap / shortcode `muziek`      | Score-IR                                                                  | Eigen schilder (`mvsa svg --engine eigen`)   |
+| Inzet-knop                        | from-ir MusicXML (`--musicxml`)                                           | n.v.t. (leest beginnoten)                    |
+| CoriB (later, MVP)                | Zelfde Score-IR als broncontract; zelfde schilder (`data-voice` per noot) | Highlight/mute op voices; geen tweede model  |
 
 **Versiepoort:** weiger onbekende `format` / major van `version` (nu
 `format: "score-ir"`, `version: "0.1"`). Zie §4.
@@ -247,20 +249,17 @@ mvsa score-ir lied.mvsa --musicxml
 mvsa score-ir map-met-mvsa --musicxml
 ```
 
-**Bewijs (spike + optionele CLI):** spike `partituur-browser` (verwijderd, zie git-geschiedenis)
-(OSMD in de browser); headless SVG:
-spike `partituur-osmd-svg` (verwijderd, zie git-geschiedenis) / `scripts/osmd-svg/`;
-`mvsa svg --engine osmd` (Score-IR → from-ir MusicXML → OSMD-bestand).
+**Bewijs:** `mvsa svg --engine eigen` (Score-IR → SVG) en `tests/test_eigen_svg.py`.
 
 **Non-goals van deze brug:**
 
 - Geen MuseScore-paginamodel op de site; geen tall MuseScore-scherm-SVG als
   hoofdpad ([kale-muziek §4](kale-muziek-svg-en-uitgaven.md)).
-- Geen tweede tekenmodel naast OSMD-uit-IR voor CoriB.
+- Geen tweede tekenmodel naast de schilder-uit-IR voor CoriB.
 - Geen CoriB-product-UI in VSA-tooling; alleen dit consumptiecontract.
 - Print/blad blijft MuseScore (`mvsa svg` bladreeks, MSCZ, pagina-pdf).
 
-**Klaar genoeg voor CoriB later:** Score-IR v0.1 + MusicXML-uit-IR + OSMD is
+**Klaar genoeg voor CoriB later:** Score-IR v0.1 + de eigen schilder is
 het afgesproken aansluitpunt; CoriB bouwt speler/oefenen daarop, niet op
 catalogus-MXL of MuseScore-SVG.
 
@@ -272,13 +271,12 @@ catalogus-MXL of MuseScore-SVG.
 2. ~~Spike: partituur-MXL in de browser + cues~~ (spike `partituur-browser` (verwijderd, zie git-geschiedenis))
 3. ~~Exporter `.mvsa` → Score-IR v0.1~~ (`mvsa score-ir`, tests)
 4. ~~Koormap-SVG (MuseScore-brug)~~ — [`mvsa svg`](../reference/cli/mvsa.md#mvsa-svg) / [mvsa-svg](../formats/mvsa-svg.md)
-5. ~~Score-IR → MusicXML → OSMD~~ — `vsa.score_ir_musicxml`, spike `partituur-browser` (verwijderd, zie git-geschiedenis), CLI ``--musicxml``
-6. ~~Scherm-/CoriB-brugcontract~~ (§7; richting Score-IR/OSMD vast in
+5. ~~Score-IR → MusicXML (from-ir)~~ — `vsa.score_ir_musicxml`, CLI ``--musicxml``
+6. ~~Scherm-/CoriB-brugcontract~~ (§7; richting Score-IR → eigen schilder vast in
    [kale-muziek §4](kale-muziek-svg-en-uitgaven.md))
-7. ~~**Productiescherm** (mvsa / S8)~~ — bibliotheek from-ir → OSMD; S8 A1
-   ([osmd-s8-recite](osmd-s8-recite.md)); rest kale-muziek §4 (`.vsa`, CoriB, …)
-8. ~~Optionele OSMD-SVG CLI~~ (`mvsa svg --engine osmd`; D2-vergelijking in
-   spike `partituur-osmd-svg` (verwijderd, zie git-geschiedenis))
+7. ~~**Productiescherm** (mvsa / S8)~~ — bibliotheek toont de eigen schilder;
+   S8 in [eigen-partituur-svg](../formats/eigen-partituur-svg.md); rest kale-muziek §4 (`.vsa`, CoriB, …)
+8. ~~Eigen SVG CLI~~ (`mvsa svg --engine eigen`; OSMD is in december 2026 vervallen)
 9. CoriB-MVP (speler op §7-brug) — plan: [corib-mvp.md](corib-mvp.md) (M1–M4; branch `corib`)
 
 ---

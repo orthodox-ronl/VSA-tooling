@@ -1,6 +1,6 @@
 # Contract-index (canonieke afspraken)
 
-**Start hier** als je export, normalize, layout, Score-IR/from-ir, OSMD,
+**Start hier** als je export, normalize, layout, Score-IR/from-ir, de eigen schilder,
 **of VSA+template→MVSA** (`vsa mvsa` / mapper / emit) aanraakt. Normatieve
 regels staan **alleen** in de hubs hieronder. Elders (man-pages, plans,
 bibliotheek-specs) **linken** — niet herformuleren.
@@ -10,7 +10,7 @@ bibliotheek-specs) **linken** — niet herformuleren.
 1. Wijzig een afspraak alleen in de canonieke hub; elders alleen een link.
 2. Elke CLI, test of consumer-doc die gedrag raakt noemt het **contract-id**
    (checklistregel of layoutprofiel), niet alleen een vrije samenvatting.
-3. Kanalen (Coria-`.mxl`, MuseScore-`.mscz`, Score-IR, from-ir, OSMD) delen
+3. Kanalen (Coria-`.mxl`, MuseScore-`.mscz`, Score-IR, from-ir, eigen schilder) delen
    dezelfde **bedoelde** print-/recite-/melisma-vorm; alleen de *emit* mag
    per kanaal verschillen als de hub dat zo scheidt (bijv. M10 vs R5).
 4. `normalize` / `products` / `import` **implementeren** deze hubs; ze
@@ -51,7 +51,7 @@ formatpagina’s. Type-specifieke H2’s komen **na** §11.
 | 11  | Validatie            | Hoe je canoniciteit controleert (`validate`, checklists); severity                                                                                             |
 
 **Type-specifiek** (na §11): checklists M*/S*/R*/T*/E*/O*/P*, recite/print-collapse,
-Score-IR-velden, kuiser, OSMD-emit, audio-parameters, enz.
+Score-IR-velden, kuiser, from-ir-emit, audio-parameters, enz.
 
 Afspraken die **geen** vaste H2 zijn (recite-collapse, normalisatie-details,
 bibliotheek-publicatiekeuze, CLI-invoerpad) moeten wél op **alle toepasselijke**
@@ -138,7 +138,7 @@ id + link). Gat = migratieschuld. Diepte-hubs blijven normtekst.
 | Transliteratie                          | [kerkslavisch-transliteratie](../plans/kerkslavisch-transliteratie.md)                      | [translit-svg](translit-svg.md); §Transliteratie op bron/SVG                                                                                                                                                    |
 | Layoutprofielen                         | [mscz.md](mscz.md)#layoutprofielen---layout                                                 | [mscz](mscz.md), [mvsa-svg](mvsa-svg.md)                                                                                                                                                                        |
 | Audio A1–A5                             | [audio](audio.md)                                                                           | [audio](audio.md)                                                                                                                                                                                               |
-| Score-IR / from-ir / OSMD               | [score-ir](score-ir.md) · [from-ir](from-ir.md) · osmd-s8-recite                            | die pagina’s + [mvsa-svg](mvsa-svg.md)                                                                                                                                                                          |
+| Score-IR / from-ir / eigen schilder     | [score-ir](score-ir.md) · [from-ir](from-ir.md) · [eigen-partituur-svg](eigen-partituur-svg.md) | die pagina’s + [mvsa-svg](mvsa-svg.md)                                                                                                                                                                          |
 
 ## Hubs (onderwerp → canonieke plek)
 
@@ -156,7 +156,6 @@ id + link). Gat = migratieschuld. Diepte-hubs blijven normtekst.
 | **`vsa format`** (body strofe-layout)                                                                       | [vsa-format.md](vsa-format.md) · [format man](../reference/cli/format.md)                                                                                                                                                         | `vsa format` · niet stil vanuit kuiser                                                                 |
 | Conversiematrix bron↔doel                                                                                   | [mvsa-conversions](../plans/mvsa-conversions.md) · [formats-overzicht](index.md)                                                                                                                                                  | `mxl mvsa`, `mscz mvsa`, …                                                                             |
 | Score-IR / from-ir (bedoelde printvorm)                                                                     | [score-ir.md](score-ir.md) · [partituur-ir](../plans/partituur-ir.md)                                                                                                                                                             | `{straat} score-ir` (uit `.vsa`/`.mvsa`/`.mscz`)                                                       |
-| OSMD-scherm (S8 e.d.; emit, zelfde bedoeling)                                                               | [osmd-s8-recite](../plans/osmd-s8-recite.md) → checklists S8/R3                                                                                                                                                                   | from-ir → OSMD                                                                                         |
 | Eigen partituur-SVG (optioneel; O1–O34 layout en uitvoeringsaanwijzingen; EHM/ELM via `meta.melodie`)       | [eigen-partituur-svg.md](eigen-partituur-svg.md) · samenvatting [mvsa-svg](mvsa-svg.md) §Leesbaarheid · plan [eigen-partituur-svg](../plans/eigen-partituur-svg.md) · `@melodie` in [keywords](../specification-mvsa/keywords.md) | `mvsa svg --engine eigen`                                                                              |
 | Kale muziek-SVG / scherm vs blad                                                                            | [mvsa-svg.md](mvsa-svg.md) · [kale-muziek-svg-en-uitgaven](../plans/kale-muziek-svg-en-uitgaven.md)                                                                                                                               | `{straat} svg`                                                                                         |
 | Eenstemmig `.vsa`                                                                                           | [vsa.md](vsa.md) · [specification](../specification/README.md) · frontmatter (`soort`/`toon`): [bibliotheek](https://github.com/orthodox-ronl/bibliotheek/blob/main/docs/specs/vsa-frontmatter.md)                                | `vsa …`                                                                                                |
@@ -167,7 +166,7 @@ id + link). Gat = migratieschuld. Diepte-hubs blijven normtekst.
 | **Syllabificatie** (zing-deling; soft `-` / hard `=`; dictionary; uitzonderingslijst)                       | [syllabificatie.md](syllabificatie.md) · [`vsa syllabify`](../reference/cli/syllabify.md) · [`mvsa syllabify`](../reference/cli/mvsa.md#mvsa-syllabify)                                                                           | `.vsa`: `vsa validate`/`syllabify`; `.mvsa`: `mvsa validate`/`syllabify` (L-lyrics); strip in text/SVG |
 | **Taal en schrift** (begrippen, namen, regels)                                                              | [taal-en-schrift.md](taal-en-schrift.md)                                                                                                                                                                                          | alle straten met gezongen tekst                                                                        |
 | Translit-SVG                                                                                                | [translit-svg.md](translit-svg.md) · [kerkslavisch-transliteratie](../plans/kerkslavisch-transliteratie.md)                                                                                                                       | `--translit` / consumer siblings                                                                       |
-| from-ir MusicXML (OSMD)                                                                                     | [from-ir.md](from-ir.md) · [score-ir.md](score-ir.md)                                                                                                                                                                             | `{straat} score-ir --musicxml`                                                                         |
+| from-ir MusicXML (Inzet-bron)                                                                               | [from-ir.md](from-ir.md) · [score-ir.md](score-ir.md)                                                                                                                                                                             | `{straat} score-ir --musicxml`                                                                         |
 | Audio-preview                                                                                               | [audio.md](audio.md)                                                                                                                                                                                                              | `{straat} mp3` / `ogg` / `wav`                                                                         |
 | CLI-canoniciteit-audit (C3/C4 gaps)                                                                         | [cli-canoniciteit-audit.md](cli-canoniciteit-audit.md)                                                                                                                                                                            | fase 2 inventaris; fase 3 gates                                                                        |
 | Scherm/Download in de **bibliotheek**-site                                                                  | bibliotheek [`schermpartituur.md`](https://github.com/orthodox-ronl/bibliotheek/blob/main/docs/specs/schermpartituur.md) — **linkt** hierheen, geen tweede checklist                                                              | Hugo / shortcode `muziek`                                                                              |
@@ -187,7 +186,7 @@ Straat-CLI’s: [straat-CLIs (plan)](../plans/straat-clis.md).
 | `mp3`      | `lied.mscz.mp3`              | [audio.md](audio.md) (ogg/wav alleen los)                                        |
 | `lyrics`   | `lied.mscz.lyrics.txt`       | platte tekst — [zoektekst](zoektekst.md) / text                                  |
 | `score-ir` | `lied.mvsa.score-ir.json`    | [score-ir.md](score-ir.md) / partituur-ir                                        |
-| `from-ir`  | `lied.mvsa.from-ir.musicxml` | MusicXML uit IR → OSMD                                                           |
+| `from-ir`  | `lied.mvsa.from-ir.musicxml` | MusicXML uit IR (Inzet-bron)                                                     |
 | `mscz`     | `lied.vsa.mscz`              | checklists S* / leesbaarheid (partituur-`.mscz`)                                 |
 | `vsa`      | `lied.mvsa.vsa`              | [mvsa-vsa-contract](mvsa-vsa-contract.md) (E*) — **mvsa-straat**; default stem S |
 

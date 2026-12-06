@@ -8,8 +8,9 @@
 [`docs/specification-mvsa/speelplan.md`](../specification-mvsa/speelplan.md)
 
 Dit bestand was de verenigings-/besluitnotitie (2026-10-23). Inhoud is
-opgenomen in `schermpartituur.md`. OSMD-zichtbaarheidscheck (besluit 9):
-`bibliotheek/scripts/osmd-nav-check/`.
+opgenomen in `schermpartituur.md`. De OSMD-onderdelen hieronder zijn
+historisch: OSMD is in december 2026 vervangen door de eigen schilder
+([eigen-partituur-svg](../formats/eigen-partituur-svg.md)).
 
 ## Score-IR / from-ir (deze repo)
 

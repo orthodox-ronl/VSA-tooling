@@ -26,7 +26,7 @@ Geen frontmatter. Default witte achtergrond; `--transparent` leeg.
 
 ## Syllabificatie
 
-Underlay volgens MuseScore/OSMD/eigen-pad. **Contract (L3/K4):** een
+Underlay volgens MuseScore/eigen-pad. **Contract (L3/K4):** een
 partituur-SVG (`.mvsa.svg`, `.mscz.svg`, en `--engine eigen`) toont
 **alle** lettergreep-streepjes — ook binnen recite (`wor-de ge-hei-ligd`)
 en bij melisma’s (`ko_-me_`), net als `.mvsa.mxl`. De afgeleide `.vsa.svg`
@@ -36,7 +36,7 @@ Lyric-bboxes niet aan elkaar plakken (trailing space / postprocess).
 
 ## Melisma en binding
 
-S13 / R7 via partituurketen; OSMD- en eigen-pad: zelfde bedoeling.
+S13 / R7 via partituurketen; eigen pad: zelfde bedoeling.
 
 ## Transliteratie
 
@@ -51,7 +51,7 @@ SA/TB zoals partituur-bron.
 ## Leesbaarheid
 
 Trim `viewBox` op getekende inhoud; lyric-spacing ~0,45 spatium na export.
-OSMD: S8 A1-adapter — [osmd-s8-recite](../plans/osmd-s8-recite.md).
+S8-recite op het scherm: [eigen-partituur-svg](eigen-partituur-svg.md) §Recite.
 Eigen schilder: Source Sans 3; letterhoogte ≈ 2,6 × balkstap (L2/K1;
 default ≈ 23 pt zangtekst / 22 pt cues bij `SP=12`). Horizontaal (O1–O10):
 soft hyphen midden tussen glyph-randen (na extender: tussen streep-einde en
@@ -114,7 +114,7 @@ binnen een woord bij melisma alleen soft hyphen (L3/O1).
 ## Herkomst
 
 Merge key `svg` in [products-meta](products-meta.md) voor
-`musescore`/`osmd`. `--engine eigen` schrijft **geen** products-meta.
+`musescore`. `--engine eigen` schrijft **geen** products-meta.
 
 ## Conversies
 
@@ -122,20 +122,17 @@ Merge key `svg` in [products-meta](products-meta.md) voor
 | ------- | ---------------------------------------------------------------------------- |
 | `.mvsa` | [`mvsa svg`](../reference/cli/mvsa.md#mvsa-svg) (default compact)            |
 | `.mscz` | [`mscz svg`](../reference/cli/mscz.md)                                       |
-| OSMD    | `mvsa svg --engine osmd` (Score-IR → from-ir → headless OSMD)                |
 | Eigen   | `mvsa svg --engine eigen` (Score-IR → eigen schilder; geen standaardproduct) |
 
 ## Validatie
 
-Visueel + versheid; S8 bij `--engine osmd`; eigen: `tests/test_eigen_svg.py`.
+Visueel + versheid; eigen (incl. S8): `tests/test_eigen_svg.py`.
 
 ---
 
-## Recite / OSMD / eigen (type-specifiek)
+## Recite / eigen (type-specifiek)
 
-`--engine osmd`: Score-IR → [from-ir](from-ir.md) →
-[`scripts/osmd-svg`](https://github.com/orthodox-ronl/VSA-tooling/tree/main/scripts/osmd-svg)
-(S8 spacer-hide + breve-pad). Scherm-hoofdpad site: OSMD-embed
+Scherm-hoofdpad site: de eigen schilder
 ([kale-muziek-svg](../plans/kale-muziek-svg-en-uitgaven.md) §4).
 
 `--engine eigen`: Score-IR → `vsa.eigen_svg` met `--view notes` /
@@ -147,12 +144,11 @@ glyph-randen).
 cd /d C:\Git\orthodox-ronl\VSA-tooling
 scripts\mvsa.cmd svg examples\mvsa\1a-vredeslitanie.mvsa -o generated\spike-svg\1a-muziek.svg
 scripts\mscz.cmd svg generated\spike-mscz\1a.mscz -o generated\spike-svg\1a-from-mscz.svg
-mvsa svg examples\mvsa\1a-vredeslitanie.mvsa -o generated\spike-svg\1a-osmd.svg --engine osmd
 mvsa svg examples\mvsa\1a-vredeslitanie.mvsa --engine eigen --view vsa-notes
 ```
 
 ## Zie ook
 
 - [score-ir](score-ir.md) · [`.mscz`](mscz.md) · [vsa-svg](vsa-svg.md)
-- [eigen-partituur-svg](../plans/eigen-partituur-svg.md)
+- [eigen-partituur-svg](eigen-partituur-svg.md) · [plan](../plans/eigen-partituur-svg.md)
 - [Formaten & CLI — overzicht](index.md)
