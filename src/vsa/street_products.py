@@ -10,7 +10,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from .cli_messages import path_label
+from .cli_messages import emit_cli_exception, path_label
 from .derived_path import derived_output_path
 from .input_paths import InputPathError, collect_cli_sources
 from .products_meta import freshness, load_meta, strip_retired_product_keys, write_meta
@@ -296,7 +296,7 @@ def products_mvsa_one(
         emit_noncanonical_error(exc)
         return 1
     except MvsaVsaError as exc:
-        print(f"{path_label(bron)}: ERROR: {exc}", file=sys.stderr)
+        emit_cli_exception(exc, path=bron)
         return 1
     except MvsaValidationError as exc:
         for d in exc.diagnostics:
@@ -311,10 +311,10 @@ def products_mvsa_one(
         MuseScoreNotFoundError,
         MuseScoreConvertError,
     ) as exc:
-        print(f"{path_label(bron)}: ERROR: {exc}", file=sys.stderr)
+        emit_cli_exception(exc, path=bron)
         return 1
     except Exception as exc:
-        print(f"{path_label(bron)}: ERROR: {exc}", file=sys.stderr)
+        emit_cli_exception(exc, path=bron)
         return 1
 
     meta = write_meta(bron, products)
@@ -410,10 +410,10 @@ def products_mscz_one(
         MuseScoreNotFoundError,
         MuseScoreConvertError,
     ) as exc:
-        print(f"{path_label(bron)}: ERROR: {exc}", file=sys.stderr)
+        emit_cli_exception(exc, path=bron)
         return 1
     except Exception as exc:
-        print(f"{path_label(bron)}: ERROR: {exc}", file=sys.stderr)
+        emit_cli_exception(exc, path=bron)
         return 1
 
     meta = write_meta(bron, products)
@@ -527,10 +527,10 @@ def products_vsa_one(
         MuseScoreNotFoundError,
         MuseScoreConvertError,
     ) as exc:
-        print(f"{path_label(bron)}: ERROR: {exc}", file=sys.stderr)
+        emit_cli_exception(exc, path=bron)
         return 1
     except Exception as exc:
-        print(f"{path_label(bron)}: ERROR: {exc}", file=sys.stderr)
+        emit_cli_exception(exc, path=bron)
         return 1
 
     meta = write_meta(bron, products)

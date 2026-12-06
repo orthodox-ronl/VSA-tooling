@@ -6,7 +6,7 @@ Vorm:
 - met bronlocatie: ``pad:regel:kolom: beschrijving`` (kolom weglaten als onbekend);
 - alleen pad: ``pad: beschrijving``;
 - zonder pad (CLI-gebruik): alleen de beschrijving;
-- optioneel tweede regel: ``Hint: …`` (wat de beheerder kan doen).
+- optioneel tweede regel: ``Oplossing: …`` (wat de beheerder kan doen).
 """
 
 from __future__ import annotations
@@ -79,7 +79,7 @@ def format_cli_error(
     """Bouw een beheerder-leesbare fouttekst (meerdere regels toegestaan).
 
     Locatie op de eerste regel; verdere regels van ``message`` blijven
-    onder elkaar. Hint-blok daaronder, eveneens regel-per-regel.
+    onder elkaar. Oplossing-blok daaronder, eveneens regel-per-regel.
     """
     raw = (message or "").strip() or "Onbekende fout."
     msg_lines = raw.splitlines() or [raw]
@@ -104,8 +104,11 @@ def format_cli_error(
     if hint_text:
         hint_lines = hint_text.splitlines()
         first_hint = hint_lines[0].strip()
-        if not first_hint.lower().startswith("hint:"):
-            first_hint = f"Hint: {first_hint}"
+        low = first_hint.lower()
+        if low.startswith("hint:"):  # oudere aanroepers
+            first_hint = first_hint[5:].strip()
+        if not low.startswith("oplossing:"):
+            first_hint = f"Oplossing: {first_hint}"
         parts.append("")
         parts.append(first_hint)
         for ln in hint_lines[1:]:

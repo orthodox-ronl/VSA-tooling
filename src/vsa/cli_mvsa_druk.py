@@ -189,12 +189,7 @@ def _cmd_mvsa_svg_eigen(args, files: list[Path], tkw: dict) -> int:
             exit_code = 1
             continue
         except (MvsaExportError, EigenSvgError) as exc:
-            loc = (
-                f"{path}:{exc.line}: "
-                if getattr(exc, "line", None)
-                else f"{path}: "
-            )
-            print(f"{loc}ERROR: {exc}", file=sys.stderr)
+            emit_cli_exception(exc, path=path)
             exit_code = 1
             continue
         print(f"Geschreven: {written}")

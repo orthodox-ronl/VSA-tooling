@@ -20,7 +20,7 @@ def test_mvsa_import_rejects_wrong_extension(tmp_path: Path, capsys) -> None:
     assert mvsa_main(["import", str(bad)]) == 1
     err = capsys.readouterr().err
     assert "weigert .vsa" in err
-    assert "Hint:" in err
+    assert "Oplossing:" in err
     assert ".mscz" in err
 
 
@@ -30,7 +30,7 @@ def test_mscz_import_rejects_wrong_extension(tmp_path: Path, capsys) -> None:
     assert mscz_main(["import", str(bad)]) == 1
     err = capsys.readouterr().err
     assert "weigert .vsa" in err
-    assert "Hint:" in err
+    assert "Oplossing:" in err
     assert ".mvsa" in err
 
 

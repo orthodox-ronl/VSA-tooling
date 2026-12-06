@@ -14,7 +14,7 @@ from .cli_gedeeld import (
     _reject_non_street_file,
     _reject_wrong_street_source,
 )
-from .cli_messages import emit_cli_exception, path_label
+from .cli_messages import emit_cli_error, emit_cli_exception, path_label
 from .cli_opties import _cli_translit_kwargs, _partituur_style_kwargs
 from .derived_path import derived_output_path
 from .musicxml_package import musicxml_output_suffix
@@ -496,10 +496,9 @@ def _cmd_mvsa_vsa(args) -> int:
     voice = str(getattr(args, "voice", None) or "").strip()
     all_voices = voice.lower() == "all"
     if all_voices and getattr(args, "output", None):
-        print(
-            "ERROR: -o is niet toegestaan bij --voice all "
-            "(meerdere uitvoerbestanden).",
-            file=sys.stderr,
+        emit_cli_error(
+            "-o is niet toegestaan bij --voice all (meerdere uitvoerbestanden).",
+            hint="Laat -o weg: de uitvoer komt dan naast elke bron.",
         )
         return 2
     if _cli_reject_multi_single_opts(files, args):
@@ -534,7 +533,7 @@ def _cmd_mvsa_vsa(args) -> int:
             exit_code = 1
             continue
         except Exception as exc:
-            print(f"{path_label(path)}: ERROR: {exc}", file=sys.stderr)
+            emit_cli_exception(exc, path=path)
             exit_code = 1
             continue
     return exit_code

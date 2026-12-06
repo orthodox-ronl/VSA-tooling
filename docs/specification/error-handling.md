@@ -96,9 +96,12 @@ Deze regels worden **nog niet** overal nageleefd.
 - `vsa.vangnet` voert F6 t/m F9 uit voor fouten die niemand anders opvangt
   (test: `tests/test_vangnet.py`). De commando's `vsa`, `mvsa`, `mxl`, `mscz` en
   `markdown` zijn erop aangesloten.
-- `vsa.cli_messages` (`emit_cli_error` / `emit_cli_exception`) gebruikt nog de
-  oudere vorm: een `Hint:`-blok en een ingekort cataloguspad.
-- De scripts van de bibliotheek zijn nog niet aangepast.
+- `vsa.cli_messages` (`emit_cli_error` / `emit_cli_exception`) schrijft nu
+  het blok `Oplossing:` (een oude `Hint:`-aanroep wordt omgezet). De losse
+  `ERROR:`-regels in `products` en de `mvsa`-omzettingen lopen erdoorheen.
+  Nog oud: het cataloguspad is nog ingekort (K1) en de diagnostiekweergave
+  (`validation_display`, `ERROR:`/`Hint:` per diagnose).
+- De scripts van de bibliotheek gebruiken `vsa.vangnet` (met terugval).
 
 ---
 
