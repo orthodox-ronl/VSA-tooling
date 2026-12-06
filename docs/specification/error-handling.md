@@ -94,8 +94,8 @@ Bronfouten in `.vsa` blijven via `vsa validate` foutcode en bronregel tonen.
 Deze regels worden **nog niet** overal nageleefd.
 
 - `vsa.vangnet` voert F6 t/m F9 uit voor fouten die niemand anders opvangt
-  (test: `tests/test_vangnet.py`). De commando's `vsa`, `mvsa`, `mxl` en
-  `mscz` zijn er nog niet op aangesloten.
+  (test: `tests/test_vangnet.py`). De commando's `vsa`, `mvsa`, `mxl`, `mscz` en
+  `markdown` zijn erop aangesloten.
 - `vsa.cli_messages` (`emit_cli_error` / `emit_cli_exception`) gebruikt nog de
   oudere vorm: een `Hint:`-blok en een ingekort cataloguspad.
 - De scripts van de bibliotheek zijn nog niet aangepast.

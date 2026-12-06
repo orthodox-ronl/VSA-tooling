@@ -92,6 +92,13 @@ from .cli_gedeeld import (  # noqa: F401  (stap 10: namen blijven hier importeer
 
 
 def main(argv=None):
+    """Startpunt met vangnet (docs/specification/error-handling.md, F6-F9)."""
+    from . import vangnet
+
+    return vangnet.run(lambda: _main_binnen(argv), command="vsa", argv=argv)
+
+
+def _main_binnen(argv=None):
     parser = _build_parser()
     args = parser.parse_args(argv)
 

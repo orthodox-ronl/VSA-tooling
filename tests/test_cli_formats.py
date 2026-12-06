@@ -88,4 +88,4 @@ def test_vsa_mvsa_is_not_mvsa_validate_cli(capsys):
         vsa_main(["mvsa", "validate", "examples/mvsa/alleluia-toon-8.mvsa"])
     assert exc.value.code == 2
     err = capsys.readouterr().err
-    assert "unrecognized arguments" in err
+    assert "Onbekende optie of extra argument" in err
