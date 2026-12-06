@@ -7,10 +7,8 @@ Playback (vier parts) krijgt altijd piano-MIDI op elke stempartij (M8).
 from __future__ import annotations
 
 import copy
-import re
 from xml.etree import ElementTree as ET
-
-_NS_STRIP = re.compile(r"^\{[^}]+\}")
+from .musicxml_xml import local
 
 _PLAYBACK_MIDI_SOUND = "keyboard.piano.grand"
 _PLAYBACK_MIDI_PROGRAM = "1"
@@ -24,10 +22,6 @@ _PLAYBACK_PART_NAMES = {
     "P4": ("Bass", "B"),
 }
 _PLAYBACK_CHANNELS = {"P1": 1, "P2": 2, "P3": 3, "P4": 4}
-
-
-def local(tag: str) -> str:
-    return _NS_STRIP.sub("", tag)
 
 
 def ensure_partituur_musicxml(xml: str) -> str:

@@ -11,21 +11,7 @@ from xml.etree import ElementTree as ET
 
 from .musicxml_satb_layout import local
 from .syllabify import hyphenate_dutch_word
-
-
-def _text(el: ET.Element | None) -> str:
-    return (el.text or "").strip() if el is not None else ""
-
-
-def _child(el: ET.Element, name: str) -> ET.Element | None:
-    for c in el:
-        if local(c.tag) == name:
-            return c
-    return None
-
-
-def _children(el: ET.Element, name: str) -> list[ET.Element]:
-    return [c for c in el if local(c.tag) == name]
+from .musicxml_xml import child as _child, children as _children, text as _text
 
 
 def _music_parts(root: ET.Element) -> list[ET.Element]:
