@@ -52,7 +52,7 @@ vsa template validate docs\specification-vsa-templates\library
 ```
 
 Exitcode `0` = alle gevonden `template.yaml` geldig; `1` = minstens één fout
-(`bestand: ERROR: CODE: …`, zelfde geest als `vsa validate`).
+(`bestand:regel:kolom: CODE`, zelfde geest als `vsa validate`).
 
 Toets: schema-enums (`mode` ∈ {`major`, `minor`}), documentregels, `of`-groepen,
 anker-normalisatie, `text_mapping` / `mapping_plans`. pytest dekt dezelfde

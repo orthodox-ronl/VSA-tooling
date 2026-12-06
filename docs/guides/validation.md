@@ -80,8 +80,8 @@ vsa validate examples\docs-walkthroughs\validate-unclosed-scope.vsa
 ```
 
 ```text
-validate-unclosed-scope.vsa:1:1
-ERROR: VSA-SYNTAX-UNCLOSED-SCOPE: Scope zonder afsluitende accolade.
+validate-unclosed-scope.vsa:1:1: VSA-SYNTAX-UNCLOSED-SCOPE
+  Scope zonder afsluitende accolade.
 {tekst
 ^
 ```

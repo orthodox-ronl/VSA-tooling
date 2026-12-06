@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Fix (foutmeldingen):** `vsa validate` en de template-fouten tonen `pad:regel:kolom: CODE`, daaronder de uitleg, `Oplossing:` en `Meer uitleg:` (contract F1-F4); het woord `ERROR:` en de losse `Hint:`/`Zie:` zijn vervallen. Een waarschuwing zegt dat achter de code.
 - **Fix (foutmeldingen, K1):** `path_label` kort het cataloguspad niet meer in; het pad in een melding is volledig en aanklikbaar. Op een terminal (niet bij `NO_COLOR`/CI) is het voorste deel gedimd en het korte deel opvallend gekleurd.
 - **Fix (foutmeldingen):** `emit_cli_error` schrijft `Oplossing:` in plaats van `Hint:` (contract F4); de losse `ERROR:`-regels bij `products` en `mvsa`-omzettingen gebruiken dezelfde meldingsvorm.
 - **Besluit (Score-IR):** `score-ir` is geen standaardproduct meer. `{straat} products` maakt de Score-IR tijdelijk om `from-ir` te schrijven en bewaart hem niet; de key staat niet meer in `products-meta.json` (een oude key wordt bij `products` weggehaald, het bestand blijft staan). Het commando `{straat} score-ir` schrijft het bestand nog wel, zonder meta-registratie.

@@ -100,9 +100,10 @@ Deze regels worden **nog niet** overal nageleefd.
   het blok `Oplossing:` (een oude `Hint:`-aanroep wordt omgezet). De losse
   `ERROR:`-regels in `products` en de `mvsa`-omzettingen lopen erdoorheen.
   Het pad is volledig (vanaf de werkmap) en dus aanklikbaar; op een terminal
-  valt het korte deel op door kleur (K1). Nog oud: de diagnostiekweergave
-  (`validation_display`, `ERROR:`/`Hint:` per diagnose).
+  valt het korte deel op door kleur (K1).
 - De scripts van de bibliotheek gebruiken `vsa.vangnet` (met terugval).
+- `vsa validate` en de template-fouten tonen `pad:regel:kolom: CODE`, de uitleg,
+  `Oplossing:` en `Meer uitleg:`. Nog oud: `mvsa validate` (`format_diagnostic`, één regel).
 
 ---
 

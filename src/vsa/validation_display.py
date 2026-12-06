@@ -65,7 +65,7 @@ def validation_short_message(message: ValidationMessage) -> str:
 
 
 def validation_detail_headline(message: ValidationMessage) -> str:
-    severity = getattr(message, "severity", "error").upper()
+    """Wat er mis is, in gewone taal (F2); zonder code en severity."""
     if message.code in {
         "VSA-SEMANTIC-HEIGHT-MARKER-MISMATCH",
         "VSA-SEMANTIC-PITCH-TRANSITION-MISMATCH",
@@ -73,7 +73,7 @@ def validation_detail_headline(message: ValidationMessage) -> str:
         detail = message.message_nl
     else:
         detail = validation_short_message(message)
-    return f"{severity}: {message.code}: {detail}"
+    return detail
 
 
 def format_validation_message(
@@ -87,9 +87,12 @@ def format_validation_message(
     if summary:
         return [f"{location}: {message.code}"]
 
+    # F1: ``pad:regel:kolom: CODE``; een waarschuwing of info zegt dat erbij.
+    severity = str(getattr(message, "severity", "error") or "error").lower()
+    soort = {"warning": " (waarschuwing)", "info": " (info)"}.get(severity, "")
     lines = [
-        location,
-        validation_detail_headline(message),
+        f"{location}: {message.code}{soort}",
+        f"  {validation_detail_headline(message)}",
     ]
 
     if source_line is not None:
@@ -98,10 +101,10 @@ def format_validation_message(
 
     hint = (getattr(message, "hint_nl", "") or "").strip()
     if hint:
-        lines.append(f"Hint: {hint}")
+        lines.append(f"  Oplossing: {hint}")
 
     doc_url = (getattr(message, "doc_url", "") or "").strip()
     if doc_url:
-        lines.append(f"Zie: {doc_url}")
+        lines.append(f"  Meer uitleg: {doc_url}")
 
     return lines

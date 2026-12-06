@@ -565,7 +565,7 @@ vsa template validate docs\specification-vsa-templates\library\tropaar-toon-4\te
 
 ### Output
 
-Bij succes: één `OK`-regel per bestand. Bij fout: `pad: ERROR: CODE: …` en
+Bij succes: één `OK`-regel per bestand. Bij fout: `pad:regel:kolom: CODE`, daaronder de uitleg, `Oplossing:` en `Meer uitleg:` (zie [foutafhandeling](error-handling.md)), en
 exitcode `1`.
 
 ## `vsa text <pad>`

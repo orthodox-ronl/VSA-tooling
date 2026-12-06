@@ -162,8 +162,8 @@ vsa build-markdown examples\minimal generated\content generated\static\vsa
 [`vsa svg`](svg.md)), dus dit faalt met een validatiemelding, bijvoorbeeld:
 
 ```text
-021_hugo_block_with_metadata.md:2:32
-ERROR: VSA-SEMANTIC-HEIGHT-MARKER-MISMATCH: computed = marker + 2
+021_hugo_block_with_metadata.md:2:32: VSA-SEMANTIC-HEIGHT-MARKER-MISMATCH
+  computed = marker + 2
 do="F4"
                                ^
 ```

@@ -127,14 +127,14 @@ class TemplateInstanceError(Exception):
         if summary:
             return [self.format_compact()]
         lines = [
-            self.location_label(),
-            f"ERROR: {self.code}: {self.message_nl}",
+            f"{self.location_label()}: {self.code}",
+            f"  {self.message_nl}",
         ]
         if source_line is not None and self.column > 0:
             lines.append(source_line)
             lines.append(" " * max(0, self.column - 1) + "^")
         if self.hint_nl:
-            lines.append(f"Hint: {self.hint_nl}")
+            lines.append(f"  Oplossing: {self.hint_nl}")
         return lines
 
 
