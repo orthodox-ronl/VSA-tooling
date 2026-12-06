@@ -1,7 +1,9 @@
-# `*.from-ir.musicxml` — MusicXML uit Score-IR (OSMD)
+# `*.from-ir.musicxml` — MusicXML uit Score-IR
 
-MusicXML geëmit uit [Score-IR](score-ir.md) voor het **schermpad** (OSMD),
-niet voor Coria-playback. Start: [contract-index](contract-index.md).
+MusicXML geëmit uit [Score-IR](score-ir.md). De site gebruikt het voor de
+knop **Inzet** (beginnoten, zie §Beginnoten); het scherm tekent de
+[eigen schilder](eigen-partituur-svg.md) uit Score-IR, niet uit dit bestand.
+Niet voor Coria-playback. Start: [contract-index](contract-index.md).
 
 ## Identiteit
 
@@ -10,14 +12,14 @@ niet voor Coria-playback. Start: [contract-index](contract-index.md).
 | Extensie | `.from-ir.musicxml`                                            |
 | Rol      | Standaardproduct (meta-key `from-ir`)                          |
 | Sibling  | `{bron}.from-ir.musicxml` (bijv. `lied.mvsa.from-ir.musicxml`) |
-| Wanneer  | Scherm-OSMD / `--musicxml` bij `{straat} score-ir`             |
+| Wanneer  | Inzet-knop / `--musicxml` bij `{straat} score-ir`              |
 
 ## Canoniciteit
 
 Canoniek = bedoelde printvorm uit Score-IR (S8/S13 e.d.), niet M\* Coria.
 C1–C4: [contract-index §C\*](contract-index.md#canoniciteit-en-conversiegates-c).
 Hubs: [partituur-ir](../plans/partituur-ir.md) ·
-[osmd-s8-recite](../plans/osmd-s8-recite.md).
+[eigen-partituur-svg](eigen-partituur-svg.md) (S8-beeld).
 
 ## Inhoud en metadata
 
@@ -50,7 +52,8 @@ Zoals in Score-IR (SATB-structuur van de bron).
 ## Leesbaarheid
 
 Scherm ≠ A4-blad. Emit-markers (spacer `stem/notehead none`, breve): zie
-[score-ir](score-ir.md) · [osmd-s8-recite](../plans/osmd-s8-recite.md).
+[score-ir](score-ir.md). Het scherm tekent S8 zelf, uit Score-IR
+([eigen-partituur-svg](eigen-partituur-svg.md) §Recite).
 
 ## Herkomst
 
@@ -61,7 +64,6 @@ Merge key `from-ir` in [products-meta](products-meta.md).
 | Richting              | CLI                                          |
 | --------------------- | -------------------------------------------- |
 | Notatiebron → from-ir | `{straat} score-ir … --musicxml`             |
-| from-ir → OSMD-SVG    | `mvsa svg --engine osmd` / bibliotheek embed |
 
 ## Validatie
 

@@ -51,7 +51,7 @@ mvsa pdf [-h] [-o OUTPUT] [--section SECTION] [--musescore PATH]
 mvsa svg [-h] [-o OUTPUT] [--section SECTION] [--musescore PATH]
          [--keep-mscz PATH] [--keep-mxl PATH]
          [--translit] [--translit-modus {latn,cyrl}] [--no-trim]
-         [--transparent] [--engine {musescore,osmd,eigen}]
+         [--transparent] [--engine {musescore,eigen}]
          [--view {notes,vsa-notes,vsa}] [--system-width PX] [--compact]
          [--min-system-distance SP] [--max-system-distance SP]
          [--staff-distance SP]
@@ -83,7 +83,7 @@ mvsa vsa [-h] [-o OUTPUT] [--allow-noncanonical] [--voice ID|all] path
 | [`score-ir`](#mvsa-score-ir)           | Exporteer `.mvsa` naar Score-IR JSON (partituur; scherm/CoriB). Merget `score-ir` (+ `from-ir` bij `--musicxml`). |
 | [`mscz`](#mvsa-mscz)                   | Exporteer `.mvsa` naar MuseScore (`.mscz`).                                                                       |
 | [`pdf`](#mvsa-pdf)                     | Losse print-PDF (P*). Niet via `products`. Bron `.mscz`: [`mscz pdf`](mscz.md).                                   |
-| [`svg`](#mvsa-svg)                     | Exporteer `.mvsa` naar muziek-only partituur-SVG (koormap). `musescore`/`osmd` mergen `svg`; `eigen` niet.        |
+| [`svg`](#mvsa-svg)                     | Exporteer `.mvsa` naar muziek-only partituur-SVG (koormap). `musescore` merget `svg`; `eigen` niet.               |
 | [`mp3`](#mvsa-mp3) / `ogg` / `wav`     | Exporteer naar preview-audio (``.mp3`` / ``.ogg`` / ``.wav``).                                                    |
 | [`normalize`](#mvsa-normalize)         | Canoniseer `.mvsa` (default: behoud noteernamen).                                                                 |
 | [`transpose`](#mvsa-transpose)         | Transponeer naar een andere tonica (`@do`); `@mode` blijft.                                                       |
@@ -311,16 +311,14 @@ schermweergave (koormap-SVG / CoriB). Contract:
 [partituur-ir](../../plans/partituur-ir.md). Alias: `ir`.
 
 Optioneel ``--musicxml``: schrijf partituur-MusicXML **uit** die Score-IR
-(OSMD-brug; module `vsa.score_ir_musicxml`). Zonder pad: sibling
+(from-ir; bron van de Inzet-knop; module `vsa.score_ir_musicxml`). Zonder pad: sibling
 ``lied.mvsa.from-ir.musicxml`` (ook bij een map). Met pad: alleen bij één
 bron. Brugcontract:
 [partituur-ir §7](../../plans/partituur-ir.md).
 
 S8-recite in from-ir: spacers krijgen ``<notehead>none</notehead>`` als
-**marker** voor de scherm-OSMD-adapter (contract A1). OSMD verbergt die kop
-niet uit XML alleen; `mvsa svg --engine osmd` past A1 toe (spacer-hide +
-``||O||``-breve); bibliotheek-embed idem via `score-osmd.js` — zie
-[osmd-s8-recite](../../plans/osmd-s8-recite.md) en
+**marker**. Het scherm tekent S8 uit Score-IR met de eigen schilder
+([eigen-partituur-svg](../../formats/eigen-partituur-svg.md) §Recite) en
 [score-ir](../../formats/score-ir.md).
 
 Het eerste ``@tempo`` in het ``.mvsa``-bestand komt in Score-IR als
@@ -557,14 +555,12 @@ mscz pdf lied.mscz -o lied.pdf
 
 Exporteer **`.mvsa`** naar partituur-SVG voor koormap-pagina’s. Voor bron
 `.mscz`: [`mscz svg`](mscz.md). Default: MuseScore tall-SVG (print/fallback).
-Optioneel `--engine osmd`: Score-IR → from-ir MusicXML → headless OSMD +
-S8 A1-adapter ([`scripts/osmd-svg`](https://github.com/orthodox-ronl/VSA-tooling/tree/main/scripts/osmd-svg)).
-Optioneel `--engine eigen`: dezelfde Score-IR, getekend door de eigen
-schilder. Drie beelden (`--view notes`, `vsa-notes`, `vsa`). Geen
-standaardproduct, geen products-meta, geen vervanging van
-`lied.mvsa.svg`. Formaatpagina: [mvsa-svg](../../formats/mvsa-svg.md).
-Werkplan: [eigen partituur-SVG](../../plans/eigen-partituur-svg.md).
-Het productiescherm op de site blijft Score-IR → OSMD
+Met `--engine eigen`: dezelfde Score-IR, getekend door de eigen
+schilder. Drie beelden (`--view notes`, `vsa-notes`, `vsa`). Dat is het
+scherm van de site. Geen products-meta, geen vervanging van
+`lied.mvsa.svg`. Formaatpagina: [eigen-partituur-svg](../../formats/eigen-partituur-svg.md),
+samenvatting [mvsa-svg](../../formats/mvsa-svg.md).
+Werkplan: [eigen partituur-SVG](../../plans/eigen-partituur-svg.md)
 ([kale-muziek-svg-en-uitgaven](../../plans/kale-muziek-svg-en-uitgaven.md) §4).
 
 ### Synopsis
@@ -573,7 +569,7 @@ Het productiescherm op de site blijft Score-IR → OSMD
 mvsa svg [-h] [-o OUTPUT] [--section SECTION] [--musescore PATH]
              [--keep-mscz PATH] [--keep-mxl PATH]
              [--translit] [--translit-modus {latn,cyrl}] [--no-trim]
-             [--transparent] [--engine {musescore,osmd,eigen}]
+             [--transparent] [--engine {musescore,eigen}]
              [--view {notes,vsa-notes,vsa}] [--system-width PX]
              [--bibliotheek-id ID] [--compact]
              [--min-system-distance SP] [--max-system-distance SP]
@@ -588,25 +584,22 @@ mvsa svg [-h] [-o OUTPUT] [--section SECTION] [--musescore PATH]
 | Engine       | Pad                                                                                           |
 | ------------ | --------------------------------------------------------------------------------------------- |
 | `musescore`  | partituur-MXL → MSCZ (layout ``muziek``) → MuseScore SVG → trim (**default**)                 |
-| `osmd`       | Score-IR → from-ir MusicXML → headless OSMD (Node; geen MuseScore/Style-CLI)                  |
 | `eigen`      | Score-IR → eigen schilder. `--view notes` (default), `vsa-notes` of `vsa`. Geen products-meta |
 
 Bij `musescore`: **één tall-SVG** (compact Style) — scherm-fallback én
 bouwsteen voor `index.md.pdf`. Zie
 [kale-muziek-svg-en-uitgaven](../../plans/kale-muziek-svg-en-uitgaven.md).
-Bij `osmd`: optioneel bestand voor inspectie/scherm; site-embed blijft
-Score-IR/OSMD in de browser.
 Bij `eigen`: drie losse SVG’s van dezelfde Score-IR. `notes` is de
 partituur zonder VSA-strepen. `vsa-notes` zet de sopraan-VSA erbij.
 `vsa` is kale VSA, zonder notenbalk. Sibling zonder `-o`:
 `lied.mvsa.eigen-notes.svg`, `lied.mvsa.eigen-vsa-notes.svg`,
 `lied.mvsa.eigen-vsa.svg`. `--view` / `--system-width` bij `musescore`
-of `osmd` is een fout.
+is een fout.
 Na trim (`musescore`): **witte achtergrond** (default); ``--transparent``
 voor geen achtergrondvlak. Met ``--translit`` / ``--translit-modus``:
 tweede tekstregel (lyric 2), gefilterd op schrift (`latn` / `cyrl`) — zie
 [productbesluiten](../../plans/kerkslavisch-transliteratie.md#5a-besluiten-productmodel-nu).
-Geldt voor `musescore` en `eigen` (niet voor `osmd`). Sibling-namen:
+Geldt voor `musescore` en `eigen`. Sibling-namen:
 ``.translit-latn.svg`` / ``.translit-cyrl.svg``. Style: compact is
 default bij `musescore`; andere Style-vlaggen winnen. Heb je al een
 `.mscz`: gebruik [`mscz svg`](mscz.md).
@@ -616,19 +609,19 @@ default bij `musescore`; andere Style-vlaggen winnen. Heb je al een
 | Naam                         | Betekenis                                                                                                        |
 | ---------------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | `path`                       | Bron-``.mvsa``, of map met ``.mvsa``-bestanden.                                                                  |
-| `-o` / `--output`            | Uitvoer-``.svg``. Default: sibling ``lied.mvsa.svg`` (`musescore`/`osmd`) of ``…eigen-….svg``.                   |
+| `-o` / `--output`            | Uitvoer-``.svg``. Default: sibling ``lied.mvsa.svg`` (`musescore`) of ``…eigen-….svg``.                           |
 | `--section`                  | Deze ``@sectie``-id (niet ``@blok``).                                                                            |
-| `--engine`                   | `musescore` (default), `osmd` of `eigen`.                                                                        |
+| `--engine`                   | `musescore` (default) of `eigen`.                                                                                |
 | `--view`                     | Alleen `eigen`: `notes` (default), `vsa-notes` of `vsa`.                                                         |
 | `--system-width PX`          | Alleen `eigen`. Regelbreedte (default 1270); breekt tussen complete maten (O8). `none`: alleen `@nieuw-systeem`. |
 | `--musescore`                | MuseScore-executable (alleen `musescore`-engine).                                                                |
 | `--keep-mscz`                | Bewaar tussenliggende ``.mscz`` (alleen `musescore`).                                                            |
-| `--keep-mxl`                 | `musescore`: partituur-``.mxl``; `osmd`: from-ir ``.musicxml``.                                                  |
-| `--translit`                 | Tweede lyric-laag (koormap «met translit»; `musescore` en `eigen`, niet `osmd`).                                 |
+| `--keep-mxl`                 | `musescore`: partituur-``.mxl``.                                                                                  |
+| `--translit`                 | Tweede lyric-laag (koormap «met translit»; `musescore` en `eigen`).                                                |
 | `--translit-modus`           | Schrift van lyric 2: `latn` of `cyrl` (`musescore` en `eigen`; impliceert `--translit`).                         |
 | `--no-trim`                  | Sla viewBox-trim over (alleen `musescore`).                                                                      |
-| `--transparent`              | Geen witte achtergrond na trim (alleen `musescore`). `osmd` schrijft altijd witte `vsa-page-bg`.                 |
-| `--bibliotheek-id`           | Genegeerd voor layout ``muziek`` / OSMD-chrome.                                                                  |
+| `--transparent`              | Geen witte achtergrond na trim (alleen `musescore`).                                                                |
+| `--bibliotheek-id`           | Genegeerd voor layout ``muziek``.                                                                                 |
 | `--compact`                  | Compact-baseline (alleen `musescore`; default voor die engine).                                                  |
 | `--min-system-distance SP`   | Min. systeemafstand (alleen `musescore`).                                                                        |
 | `--max-system-distance SP`   | Max. systeemafstand (alleen `musescore`).                                                                        |
@@ -650,9 +643,6 @@ mvsa svg examples\mvsa\1a-vredeslitanie.mvsa -o generated\spike-svg\1a-muziek.sv
 mvsa svg examples\mvsa\1a-vredeslitanie.mvsa --lyrics-font-size 14 --cue-font-size 11
 mvsa svg examples\mvsa\1a-vredeslitanie.mvsa --measure-spacing 1.8
 mvsa svg examples\mvsa\1a-vredeslitanie.mvsa --compact
-cd scripts\osmd-svg && npm install && npx puppeteer browsers install chrome
-cd /d C:\Git\orthodox-ronl\VSA-tooling
-mvsa svg examples\mvsa\1a-vredeslitanie.mvsa -o generated\spike-svg\1a-osmd.svg --engine osmd
 mvsa svg examples\mvsa\1a-vredeslitanie.mvsa --engine eigen --view vsa-notes
 mvsa svg examples\bug-cases\corib\alleluia-toon-8.mvsa --engine eigen --view vsa
 mvsa svg examples\bug-cases\corib\alleluia-toon-8.mvsa --engine eigen --system-width 420
@@ -664,7 +654,7 @@ mscz svg generated\spike-mscz\1a.mscz -o generated\spike-svg\1a-from-mscz.svg
 | Exitcode | Betekenis                                                                         |
 | -------- | --------------------------------------------------------------------------------- |
 | `0`      | SVG succesvol geschreven.                                                         |
-| `1`      | Bestand ontbreekt, validatie-, MuseScore-/OSMD-/eigen-schilder- of trimfout.      |
+| `1`      | Bestand ontbreekt, validatie-, MuseScore-/eigen-schilder- of trimfout.      |
 
 ---
 

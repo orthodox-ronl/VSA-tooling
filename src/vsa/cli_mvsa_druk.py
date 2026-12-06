@@ -16,7 +16,6 @@ from .cli_gedeeld import (
 from .cli_messages import emit_cli_exception, path_label
 from .cli_opties import (
     _cli_translit_kwargs,
-    _has_partituur_style_cli,
     _partituur_style_kwargs,
 )
 from .derived_path import derived_output_path, derived_svg_output_path
@@ -228,29 +227,6 @@ def _cmd_mvsa_svg(args) -> int:
             file=sys.stderr,
         )
         return 1
-    if engine == "osmd":
-        if tkw.get("translit"):
-            print(
-                "mvsa svg: --translit werkt niet met --engine osmd "
-                "(translit-SVG alleen via MuseScore-keten; zie §5a).",
-                file=sys.stderr,
-            )
-            return 1
-        if args.keep_mscz or args.musescore or args.no_trim or args.transparent:
-            print(
-                "mvsa svg --engine osmd: --keep-mscz/--musescore/--no-trim/"
-                "--transparent gelden niet (alleen MuseScore-keten)",
-                file=sys.stderr,
-            )
-            return 1
-        if _has_partituur_style_cli(args):
-            print(
-                "mvsa svg --engine osmd: Style-opties (afstand/fonts/spacing) "
-                "gelden niet; die zijn MuseScore-Style. "
-                "OSMD gebruikt Score-IR/from-ir MusicXML.",
-                file=sys.stderr,
-            )
-            return 1
     from .canonicity_gate import cli_gate_source
 
     musescore = Path(args.musescore) if args.musescore else None

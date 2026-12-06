@@ -1,6 +1,6 @@
 # Eigen partituur-SVG — voorbeelden
 
-Geen standaardproduct. Het scherm op de site blijft OSMD.
+Geen standaardproduct. Dit is de proefset voor het scherm op de site.
 Deze platen laten de drie beelden zien die `mvsa svg --engine eigen` tekent.
 
 Open `index.html` in een browser. De plaat heeft de eigen breedte en

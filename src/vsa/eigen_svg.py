@@ -6,8 +6,8 @@ Drie beelden van dezelfde Score-IR:
 - ``vsa-notes`` — dezelfde partituur mét sopraan-VSA
 - ``vsa`` — kale VSA: lettergrepen en strepen, geen notenbalk
 
-OSMD en MuseScore blijven de andere engines. Dit bestand is geen
-standaardproduct.
+MuseScore blijft de andere engine (afdruk en bewerken). Dit bestand
+is geen standaardproduct (geen products-meta).
 """
 
 from __future__ import annotations
@@ -1362,8 +1362,8 @@ def _font_css(*, italic: bool = False, semibold: bool = False) -> str:
     root = _repo_root()
     faces: list[str] = []
     for candidate in (
-        root / "scripts" / "osmd-svg" / "fonts" / "source-sans-3-400.woff2",
-        Path.cwd() / "scripts" / "osmd-svg" / "fonts" / "source-sans-3-400.woff2",
+        root / "assets" / "fonts" / "source-sans-3" / "source-sans-3-400.woff2",
+        Path.cwd() / "assets" / "fonts" / "source-sans-3" / "source-sans-3-400.woff2",
     ):
         css = _font_face_css(
             family=FONT_FAMILY, path=candidate, style="normal", fmt="woff2"
@@ -1379,7 +1379,7 @@ def _font_css(*, italic: bool = False, semibold: bool = False) -> str:
             continue
         css = _font_face_css(
             family=FONT_FAMILY,
-            path=root / "scripts" / "osmd-svg" / "fonts" / name,
+            path=root / "assets" / "fonts" / "source-sans-3" / name,
             style=style,
             weight=weight,
             fmt="woff2",

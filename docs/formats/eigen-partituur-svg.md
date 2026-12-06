@@ -16,7 +16,7 @@ Letter **E\*** is voorbehouden aan [mvsa-vsa-contract](mvsa-vsa-contract.md);
 | Extensie | `.svg` (sibling, bijv. `{bron}.mvsa.eigen-vsa-notes.svg`)              |
 | Rol      | Optioneel afgeleid beeld; **geen** standaardproduct / products-meta    |
 | Sibling  | via `mvsa svg --engine eigen` (+ `--view`)                             |
-| Wanneer  | Experimenteel / demo naast MuseScore- en OSMD-SVG                      |
+| Wanneer  | Scherm op de site (beelden `notes`, `vsa-notes`); MuseScore blijft print |
 
 Drie beelden van dezelfde Score-IR (`--view`):
 
@@ -83,7 +83,7 @@ Kale `.vsa`-SVG ([vsa-svg](vsa-svg.md)) blijft ongemoeid door O13–O15.
 
 ## Herkomst
 
-`--engine eigen` schrijft **geen** products-meta. MuseScore/OSMD-SVG wel
+`--engine eigen` schrijft **geen** products-meta. MuseScore-SVG wel
 via [products-meta](products-meta.md) key `svg`.
 
 ## Conversies
@@ -99,6 +99,21 @@ standaardproduct.
 
 Regressie: `tests/test_eigen_svg.py` (testnamen `test_o…` noemen het
 regel-id). Visueel steekproef op Hemelum-/Alleluia-fixtures.
+
+## Recite (S8)
+
+Bij `n ≥ 6` lettergrepen op één recite-toon geldt **1–(n−2)–1**
+([canonical-checklists S8](canonical-checklists.md)). De schilder tekent:
+
+- eerste lettergreep: gewone noot;
+- tweede lettergreep: één stokloze **breve** (`||O||`, klasse `breve-head`);
+- middenlettergrepen: **alleen tekst**. Geen nootkop, stok, hulplijn of balk
+  op de spacer-positie (`data-kind="spacer"`, leeg element);
+- laatste noot en cadens als gewone noten.
+
+De lyrics blijven leesbaar (Source Sans 3). Pixel-pariteit met MuseScore is
+geen eis. Test: `tests/test_eigen_svg.py::test_s8_recite_spacers_are_text_only_and_breve_is_stemless`
+op het corpus in `examples/bug-cases/corib/`.
 
 ## Opmaakchecklist (O1–O34)
 
@@ -152,6 +167,6 @@ streepje); O\* regelt plaatsing en maatvulling.
 
 ## Niet in deze hub
 
-- Standaardproduct MuseScore/OSMD-SVG — [mvsa-svg](mvsa-svg.md).
+- Standaardproduct MuseScore-SVG — [mvsa-svg](mvsa-svg.md).
 - Fase-planning en open punten — [plan](../plans/eigen-partituur-svg.md).
 - Bibliotheek UI / welk beeld een pagina opent — bibliotheek-site.

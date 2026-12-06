@@ -265,7 +265,7 @@ def test_cli_eigen_writes_sibling_and_skips_product_meta(tmp_path: Path) -> None
 def test_cli_rejects_view_on_other_engines(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     src = tmp_path / "lied.mvsa"
     src.write_text(ALLELUIA.read_text(encoding="utf-8"), encoding="utf-8")
-    code = mvsa_main(["svg", str(src), "--engine", "osmd", "--view", "vsa"])
+    code = mvsa_main(["svg", str(src), "--engine", "musescore", "--view", "vsa"])
     assert code == 1
     assert "--view" in capsys.readouterr().err
 
@@ -2753,3 +2753,42 @@ def test_o25_slur_lies_outside_tie_on_shared_note() -> None:
     tips = {("S", 0): (107.0, 164.0)}
     tie = _tie_anchor("S", 0, {("S", 0): (100.0, 200.0)}, tips, start=True, up=True)
     assert tie[0] > 107.0
+
+
+_CORPUS_S8 = (
+    ALLELUIA,
+    TOON2,
+    ROOT / "examples" / "bug-cases" / "corib" / "alleluia-toon-3.mvsa",
+    ROOT / "examples" / "bug-cases" / "corib" / "derde-antifoon-zondag-hemelum.mvsa",
+)
+
+
+def _note_groups(svg: str, kind: str) -> list[str]:
+    """Binnenwerk van elke ``<g class="note ..." data-kind="kind">`` in de SVG."""
+    return [
+        m.group(2)
+        for m in re.finditer(
+            rf'<g class="note [^"]*" ([^>]*data-kind="{kind}"[^>]*)>(.*?)</g>',
+            svg,
+            flags=re.S,
+        )
+    ]
+
+
+def test_s8_recite_spacers_are_text_only_and_breve_is_stemless() -> None:
+    """S8 (was osmd-s8-recite): middenlettergrepen alleen tekst, breve stokloos."""
+    for path in _CORPUS_S8:
+        svg = render_score_ir_svg(_doc(path), view="notes", system_width=None)
+        spacers = _note_groups(svg, "spacer")
+        assert spacers, path.name
+        for inner in spacers:
+            # Geen kop, stok, hulplijn of balk op een spacer-positie.
+            assert inner.strip() == "", path.name
+        assert len(re.findall(r'data-kind="spacer"[^>]*data-lyric-index=', svg)) == len(
+            spacers
+        ), path.name
+        breves = _note_groups(svg, "breve")
+        assert breves, path.name
+        for inner in breves:
+            assert "breve-head" in inner, path.name
+            assert 'class="stem' not in inner, path.name

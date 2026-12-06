@@ -1,11 +1,11 @@
-# CoriB MVP — oefenspeler op Score-IR + OSMD (plan)
+# CoriB MVP — oefenspeler op Score-IR + eigen schilder (plan)
 
 | Veld            | Waarde                                                                                                                                                                                        |
 | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Status**      | werkplan; **niet normatief**; stap 0 (inventaris + dit document) klaar; M1–M4 nog open                                                                                                        |
 | **Doel**        | Coria-vervanger / oefenspeler (**CoriB**): partij mute/solo, cursor, tempo — op dezelfde schermbrug als koormap                                                                               |
 | **Branch**      | Productwerk op **`corib`** (Cursor-regel `.cursor/rules/branch-afstemming.mdc`); PR-richting → `development`                                                                                  |
-| **Gerelateerd** | [partituur-ir](partituur-ir.md) §7–§8, [kale-muziek §4](kale-muziek-svg-en-uitgaven.md), [osmd-s8-recite](osmd-s8-recite.md) (afgerond), [gebruikseisen-dragers](gebruikseisen-dragers.md) §5 |
+| **Gerelateerd** | [partituur-ir](partituur-ir.md) §7–§8, [kale-muziek §4](kale-muziek-svg-en-uitgaven.md), [eigen-partituur-svg](eigen-partituur-svg.md), [gebruikseisen-dragers](gebruikseisen-dragers.md) §5 |
 
 ---
 
@@ -16,7 +16,7 @@ MuseScore en niet met catalogus-Coria-`.mxl`. CoriB gebruikt het afgesproken
 schermpad:
 
 ```text
-.mvsa  →  Score-IR (JSON)  →  MusicXML (uit IR)  →  OSMD (tekenen + oefenen)
+.mvsa  →  Score-IR (JSON)  →  eigen schilder (SVG tekenen + oefenen)
 ```
 
 MVP-kern: **mute/solo per partij**, **cursor** (positie tijdens afspelen),
@@ -34,20 +34,18 @@ Deze run (stap 0) is alleen inventaris + plan. Geen productcode of UI.
 | ------------------------------------- | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
 | Score-IR v0.1 + exporter              | gedaan                                                                                        | `mvsa score-ir`; [partituur-ir](partituur-ir.md)                              |
 | MusicXML uit Score-IR (from-ir)       | gedaan                                                                                        | `vsa.score_ir_musicxml`; sibling `*.from-ir.musicxml`                         |
-| Browser-OSMD (tekenen)                | spike gedaan                                                                                  | spike `partituur-browser` (verwijderd, zie git-geschiedenis)                                          |
-| Headless OSMD-SVG                     | spike + CLI                                                                                   | spike `partituur-osmd-svg` (verwijderd, zie git-geschiedenis); `mvsa svg --engine osmd`               |
-| S8-scherm (spacer-marker + adapter)   | afgerond in tooling + bibliotheek                                                             | [osmd-s8-recite](osmd-s8-recite.md)                                           |
-| Productiescherm koormap               | from-ir → OSMD voor canonieke `.mvsa`                                                         | [kale-muziek §4](kale-muziek-svg-en-uitgaven.md)                              |
-| Style-CLI MuseScore / cue-width       | print/blad; **niet** OSMD-pad                                                                 | MuseScore Style; checklist C6                                                 |
+| S8-scherm (spacer-marker)             | afgerond in de eigen schilder                                                                 | [eigen-partituur-svg](../formats/eigen-partituur-svg.md) §Recite             |
+| Productiescherm koormap               | eigen schilder voor canonieke `.mvsa`                                                         | [kale-muziek §4](kale-muziek-svg-en-uitgaven.md)                              |
+| Style-CLI MuseScore / cue-width       | print/blad; **niet** het schilder-pad                                                                 | MuseScore Style; checklist C6                                                 |
 | CoriB-speler (mute/solo/cursor/tempo) | **nog niet**                                                                                  | partituur-ir §8 stap 9                                                        |
 
 **Les uit Coria (M-reeks):** Coria mute/solo werkt op **vier aparte parts**
-(checklist M2). Partituur-IR/OSMD tekent **twee balken × twee voices** (S-reeks).
-CoriB moet mute/solo dus mappen op OSMD-voices/staves uit from-ir — niet op
-Coria-playback-parts.
+(checklist M2). Partituur-IR tekent **twee balken × twee voices** (S-reeks).
+CoriB moet mute/solo dus mappen op de stemmen (`data-voice` in de eigen SVG,
+of Score-IR) — niet op Coria-playback-parts.
 
-**Les uit S8:** print-collapse blijft in Score-IR/from-ir; scherm-adapter
-verbergt spacer-koppen. Afspelen mag later een andere timingkeuze vragen
+**Les uit S8:** print-collapse blijft in Score-IR/from-ir; de schilder tekent bij
+spacers alleen tekst. Afspelen mag later een andere timingkeuze vragen
 (open vraag Q3) — dat is géén reden om terug te vallen op Coria-`.mxl`.
 
 ---
@@ -56,7 +54,7 @@ verbergt spacer-koppen. Afspelen mag later een andere timingkeuze vragen
 
 | Id  | Doel                                                                                                          |
 | --- | ------------------------------------------------------------------------------------------------------------- |
-| D1  | Laden van Score-IR + from-ir MusicXML in OSMD (zelfde brug als §7)                                            |
+| D1  | Laden van Score-IR en tekenen met de eigen schilder (zelfde brug als §7)                                      |
 | D2  | **Mute** en **solo** per partij S / A / T / B (oefenen één stem tegen de rest)                                |
 | D3  | **Cursor**: zichtbare afspeelpositie die meeloopt met de noten/maten                                          |
 | D4  | **Tempo**: regelaar; startwaarde uit Score-IR-meta / from-ir `<sound tempo>` waar aanwezig                    |
@@ -73,12 +71,12 @@ Coria-app.
 
 | Niet in CoriB-MVP                                              | Waarom / waar wel                                                                             |
 | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| MuseScore als scherm- of afspeelmotor                          | Print/blad blijft MuseScore; scherm = OSMD ([kale-muziek §4](kale-muziek-svg-en-uitgaven.md)) |
+| MuseScore als scherm- of afspeelmotor                          | Print/blad blijft MuseScore; scherm = eigen schilder ([kale-muziek §4](kale-muziek-svg-en-uitgaven.md)) |
 | Tweede tekenmodel of apart `profile: "oefen"`-JSON als eis     | Zelfde partituurbeeld; oefenen = view op voices (§3 partituur-ir)                             |
 | Coria-playback-`.mxl` als broncontract                         | Legacy oefenpad; CoriB voedt zich uit Score-IR (§7)                                           |
 | Product-UI in bibliotheek/koormap in dezelfde run als M1       | Eerst spike in tooling; host later (M4)                                                       |
-| Pixel-pariteit OSMD ↔ MuseScore-SVG                            | Geen eis (D2-spike toonde al “goed genoeg” voor lyrics/cues)                                  |
-| Style-CLI (afstand/fonts/measure-spacing) op OSMD              | MuseScore-printpad; OSMD heeft eigen layout                                                   |
+| Pixel-pariteit eigen schilder ↔ MuseScore-SVG                  | Geen eis                                                                                      |
+| Style-CLI (afstand/fonts/measure-spacing) op de schilder       | MuseScore-printpad; de schilder heeft eigen layout                                            |
 | Catalogus-bulk, `.vsa` zonder Score-IR, cue-SVG-pariteit       | Open rest kale-muziek §4; niet CoriB-MVP                                                      |
 | Volledige Coria-featurepariteit (alle workarounds M17–M20)     | Die constraints verdwijnen juist door van Coria af te stappen                                 |
 | Native app / offline-bundle                                    | Buiten scope; zie gebruikseisen §3                                                            |
@@ -90,8 +88,7 @@ Coria-app.
 ```text
 .mvsa
   → Score-IR  (format score-ir, version 0.1, profile partituur)
-  → from-ir MusicXML  (*.mvsa.from-ir.musicxml)
-  → OSMD tekenen
+  → eigen schilder  (SVG met data-voice per noot)
   → CoriB: Playback + mute/solo + cursor + tempo
 ```
 
@@ -99,7 +96,6 @@ Coria-app.
 | ----------------- | ---------------------------------------------- | --------------------------------------------- |
 | IR + from-ir      | **VSA-tooling** (bestaand)                     | Contract + export; geen speler-UI             |
 | Oefen-spike M1–M3 | **VSA-tooling** (verwijderd, git-geschiedenis)            | Bewijs mute/solo/cursor/tempo                 |
-| S8 A1-adapter     | **bibliotheek** + `scripts/osmd-svg`           | Spacer-koppen verbergen; product-CLI én embed |
 | Product-host M4   | **open** (bibliotheek / aparte pagina / embed) | Keuze na werkende spike                       |
 
 Versiepoort: onbekende `format` / major `version` weigeren (partituur-ir §7).
@@ -112,15 +108,14 @@ nieuwe docs).
 
 ## 5. Mijlpalen M1–M4
 
-Eén run = één mijlpaal. Geen MuseScore + OSMD + bibliotheek + CoriB tegelijk.
+Eén run = één mijlpaal. Geen MuseScore + schilder + bibliotheek + CoriB tegelijk.
 
 ### M1 — Kleinste werkende oefen-spike
 
-**Doel:** browser-spike die from-ir MusicXML in OSMD laadt **én** afspeelt met
+**Doel:** browser-spike die de eigen SVG toont **én** afspeelt met
 minstens **mute van één partij** (bijv. alleen S hoorbaar of S gedempt).
 
-**In scope:** uitbreiding van of sibling naast
-spike `partituur-browser` (verwijderd, zie git-geschiedenis); één vast voorbeeldstuk; knoppen
+**In scope:** een nieuwe spike; één vast voorbeeldstuk; knoppen
 play/stop + één mute; korte README.
 
 **Niet in M1:** solo-alle-combinaties, tempo-UI, cursor-graphics, bibliotheek-
@@ -171,8 +166,8 @@ op één catalogusstuk of demo-host; plan-status bijgewerkt.
 
 | Id  | Vraag                                                                                         | Wanneer beslissen       |
 | --- | --------------------------------------------------------------------------------------------- | ----------------------- |
-| Q1  | Welke audio-API? (OSMD PlaybackManager / Web Audio / Tone.js / MIDI-out)                      | vóór of in M1           |
-| Q2  | Hoe mappen S/A/T/B op OSMD staff/voice in from-ir MusicXML? (regressietest vastleggen)        | M1 (mute) / M2 (solo)   |
+| Q1  | Welke audio-API? (Web Audio / Tone.js / MIDI-out; OSMD-PlaybackManager vervalt)               | vóór of in M1           |
+| Q2  | Hoe mappen S/A/T/B op `data-voice` in de eigen SVG? (regressietest vastleggen)                | M1 (mute) / M2 (solo)   |
 | Q3  | Afspelen van S8-recite: print-collapse-timing of lettergreep-per-noot zoals Coria M10?        | vóór M3 op S8-stukken   |
 | Q4  | Host van product-CoriB: bibliotheek-oefenmodus, aparte URL, of npm-achtige embed?             | M4                      |
 | Q5  | Blijft Coria-`.mxl`-export (M-reeks) tijdens transitie, of alleen Score-IR-pad documenteren?  | M4 / org-besluit        |
@@ -186,7 +181,7 @@ op één catalogusstuk of demo-host; plan-status bijgewerkt.
 | Stap | Opdrachtzin (voorbeeld)                                                                 |
 | ---- | --------------------------------------------------------------------------------------- |
 | 0    | ~~alleen inventaris + `docs/plans/corib-mvp.md`~~ (deze run)                            |
-| M1   | «op `corib` — alleen M1 oefen-spike: OSMD + play + één mute; geen tempo/cursor»         |
+| M1   | «op `corib` — alleen M1 oefen-spike: eigen SVG + play + één mute; geen tempo/cursor»         |
 | M2   | «op `corib` — alleen M2: mute/solo SATB + tempo; geen cursor/host»                      |
 | M3   | «op `corib` — alleen M3: cursor + maat-seek op de spike»                                |
 | M4   | «op `corib` — alleen M4: productgrens + één host-koppeling; geen catalogus-bulk»        |

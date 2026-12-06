@@ -319,7 +319,7 @@ def export_mvsa_to_score_ir(
             )
             for voice, measures in events_by_voice.items():
                 voice_measures.setdefault(voice, [])
-                # S13 eindvorm voor OSMD: gestipte same-pitch (niet I1-ties).
+                # S13 eindvorm: gestipte same-pitch (niet I1-ties).
                 # S8-spacers/breve blijven intact via pack-guard.
                 collapsed = [
                     _collapse_same_pitch_melisma(m, allow_dotted=True)

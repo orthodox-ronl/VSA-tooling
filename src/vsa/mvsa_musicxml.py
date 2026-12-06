@@ -27,7 +27,6 @@ from .mvsa_cue_tekst import (  # noqa: F401
     _prepare_partituur_tekst_frames,
     cue_text_for_score,
     estimate_cue_width_tenths,
-    osmd_width_factor_for_cues,
     wrap_tekst_at_ellipsis,
 )
 from .mvsa_barlines import (  # noqa: F401  (stap 9: eigen module; namen blijven hier importeerbaar)
@@ -1544,14 +1543,14 @@ def _emit_staff_text_directions(
     out: list[str],
     texts: list[str],
     *,
-    osmd: bool = False,
+    default_x: bool = False,
     system_start: bool = False,
-    osmd_cue_font: str | None = None,
-    osmd_cue_font_size: str | None = None,
+    cue_font: str | None = None,
+    cue_font_size: str | None = None,
 ) -> None:
     """Staff-tekst boven de balk; newlines in ``words`` voor wrap bij ``...``.
 
-    ``osmd=True``: ``default-x`` vanaf maatbegin (tenths) richting eerste noot —
+    ``default_x=True``: ``default-x`` vanaf maatbegin (tenths) richting eerste noot —
     geen ``relative-x`` (die hing cues links naast de sleutel); font zoals
     MuseScore-partituur (Source Sans 3 / 12).
     """
@@ -1559,13 +1558,13 @@ def _emit_staff_text_directions(
         out.append('<direction placement="above">')
         out.append("<direction-type>")
         # Escape per regel; behoud echte newlines. Spaties → NBSP (S19):
-        # MuseScore/OSMD trimmen of comprimeren anders gewone spaties.
+        # MuseScore trimt of comprimeert anders gewone spaties.
         escaped = escape(cue_text_for_score(text))
-        if osmd:
+        if default_x:
             # Tenths vanaf maatbegin / systeembegin: voorbij sleutel of maatstreep.
             dx = "110" if system_start else "28"
-            face = osmd_cue_font or "Source Sans 3"
-            size = osmd_cue_font_size or "12"
+            face = cue_font or "Source Sans 3"
+            size = cue_font_size or "12"
             out.append(
                 f'<words font-family="{escape(face)}" font-size="{escape(size)}" '
                 f'justify="left" default-x="{dx}" default-y="50">{escaped}</words>'
@@ -1609,8 +1608,8 @@ def _emit_tempo_direction(
     PDF; afspelen (audio/Coria) gebruikt nog steeds ``sound tempo``.
     Optioneel tempo-woord (``@tempo 72 "Andante"``) is wél zichtbaar.
 
-    ``sound_only=True`` (Score-IR → OSMD): geen metronoom-element — OSMD
-    negeert ``print-object="no"`` en tekent anders ♩=BPM over de cues.
+    ``sound_only=True`` (from-ir): geen metronoom-element, alleen
+    ``<sound tempo>``.
     """
     if label:
         out.append('<direction placement="above">')
@@ -1942,15 +1941,14 @@ def _emit_score_partituur(
     measure_tempos: list[int | None] | None = None,
     measure_tempo_labels: list[str | None] | None = None,
     meta: dict[str, str | None] | None = None,
-    staff_text_osmd: bool = False,
+    staff_text_default_x: bool = False,
     tempo_sound_only: bool = False,
-    osmd_cue_font: str | None = None,
-    osmd_cue_font_size: str | None = None,
-    measure_osmd_width_factors: list[float | None] | None = None,
+    cue_font: str | None = None,
+    cue_font_size: str | None = None,
 ) -> str:
     """Twee balken SA/TB: voice 1 (S/T) stok omhoog, voice 2 (A/B) stok omlaag.
 
-    ``staff_text_osmd`` / ``tempo_sound_only``: Score-IR → OSMD-brug (geen
+    ``staff_text_default_x`` / ``tempo_sound_only``: Score-IR → from-ir (geen
     metronoom-glyph; cues met ``default-x`` richting eerste noot).
     """
     do_p = parse_pitch_string(context.do)
@@ -1962,7 +1960,6 @@ def _emit_score_partituur(
     new_systems = list(measure_new_system or [])
     cue_gaps = list(measure_cue_gap or [])
     widths = list(measure_widths or [])
-    osmd_factors = list(measure_osmd_width_factors or [])
     end_starts = list(measure_ending_start or [])
     end_stops = list(measure_ending_stop or [])
     rep_times = list(measure_repeat_times or [])
@@ -1979,8 +1976,6 @@ def _emit_score_partituur(
         cue_gaps.append(False)
     while len(widths) < n_measures:
         widths.append(None)
-    while len(osmd_factors) < n_measures:
-        osmd_factors.append(None)
     while len(end_starts) < n_measures:
         end_starts.append(None)
     while len(end_stops) < n_measures:
@@ -2031,12 +2026,7 @@ def _emit_score_partituur(
             upper = upper_ms[mi]
             lower = lower_ms[mi]
             wattr = f' width="{widths[mi]}"' if widths[mi] else ""
-            fattr = (
-                f' osmdWidthFactor="{osmd_factors[mi]}"'
-                if osmd_factors[mi]
-                else ""
-            )
-            out.append(f'<measure number="{mi + 1}"{wattr}{fattr}>')
+            out.append(f'<measure number="{mi + 1}"{wattr}>')
             if mi == 0:
                 clef_sign, clef_line = part["clef"]
                 out.append("<attributes>")
@@ -2068,10 +2058,10 @@ def _emit_score_partituur(
                     _emit_staff_text_directions(
                         out,
                         staff_texts[mi],
-                        osmd=staff_text_osmd,
+                        default_x=staff_text_default_x,
                         system_start=system_start,
-                        osmd_cue_font=osmd_cue_font,
-                        osmd_cue_font_size=osmd_cue_font_size,
+                        cue_font=cue_font,
+                        cue_font_size=cue_font_size,
                     )
             if cue_gaps[mi]:
                 _emit_cue_gap_rest(out, voice=1)
@@ -2273,13 +2263,13 @@ def _emit_single_note(
     elif ev.spacer:
         # S8 spacer: lyrics zichtbaar. MuseScore-PDF: geen print-object=no op
         # hele <note> (verbergt lyrics); MSCZ zet visible=0+play=0.
-        # from-ir / OSMD: ``notehead none`` is **A1-marker** voor de
-        # scherm-adapter — OSMD tekent de kop wél (zie osmd-s8-recite).
+        # from-ir: ``notehead none`` is de spacer-marker (de eigen schilder
+        # tekent daar alleen tekst).
         out.append("<stem>none</stem>")
         out.append("<notehead>none</notehead>")
     elif ev.breve_head:
         # S8 ||O||: stokloos + breve-kop; metrisch = ``type`` van rand (geen
-        # ``type=breve`` — MuseScore rekt maat). OSMD eert ``notehead breve``.
+        # ``type=breve`` — MuseScore rekt maat).
         out.append("<stem>none</stem>")
         out.append("<notehead>breve</notehead>")
     elif ev.stemless:

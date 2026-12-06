@@ -336,10 +336,8 @@ def _build_mvsa_parser() -> argparse.ArgumentParser:
         description=(
             "Bron .mvsa: kale muziek-SVG. Default --engine musescore "
             "(geen titel/colofon; layout muziek; viewBox-trim; MuseScore 4). "
-            "--engine osmd: Score-IR → from-ir MusicXML → headless OSMD "
-            "(Node + scripts/osmd-svg; geen MuseScore). "
             "--engine eigen: Score-IR → eigen schilder (drie beelden: "
-            "notes / vsa-notes / vsa; optioneel, geen standaardproduct). "
+            "notes / vsa-notes / vsa; geen MuseScore). "
             "Bron .mscz: gebruik mscz svg."
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -348,7 +346,6 @@ def _build_mvsa_parser() -> argparse.ArgumentParser:
             "  mvsa svg examples\\mvsa\\1a-vredeslitanie.mvsa\n"
             "  mvsa svg lied.mvsa -o generated\\lied.mvsa.svg\n"
             "  mvsa svg lied.mvsa --lyrics-font-size 14 --cue-font-size 11\n"
-            "  mvsa svg lied.mvsa -o generated\\lied-osmd.svg --engine osmd\n"
             "  mvsa svg lied.mvsa --engine eigen --view vsa-notes\n"
             "  mscz svg generated\\lied.mscz -o generated\\lied.svg\n"
             "  mvsa svg lied.mvsa --section schets1 --keep-mscz generated\\lied.mscz"
@@ -420,12 +417,11 @@ def _build_mvsa_parser() -> argparse.ArgumentParser:
     m_svg.add_argument(
         "--engine",
         metavar="NAME",
-        choices=["musescore", "osmd", "eigen"],
+        choices=["musescore", "eigen"],
         default="musescore",
         help=(
-            "SVG-engine: musescore (default; print/fallback), osmd "
-            "(Score-IR → headless OSMD; vereist Node + scripts/osmd-svg) "
-            "of eigen (Score-IR → eigen schilder; optioneel, geen standaardproduct)."
+            "SVG-engine: musescore (default; print/fallback) of eigen "
+            "(Score-IR → eigen schilder, zonder MuseScore)."
         ),
     )
     m_svg.add_argument(
@@ -662,7 +658,7 @@ def _build_mvsa_parser() -> argparse.ArgumentParser:
         default=None,
         metavar="PATH",
         help=(
-            "Schrijf ook partituur-MusicXML uit Score-IR (OSMD-brug). "
+            "Schrijf ook partituur-MusicXML uit Score-IR (from-ir). "
             "Zonder PATH: sibling lied.mvsa.from-ir.musicxml (ook bij "
             "map). Met PATH: alleen bij precies één bron."
         ),

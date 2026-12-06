@@ -93,7 +93,7 @@ nav:
       - .vsa: formats/vsa.md
       - .mvsa: formats/mvsa.md
       - Score-IR: formats/score-ir.md
-      - from-ir (OSMD MusicXML): formats/from-ir.md
+      - from-ir (MusicXML, Inzet-bron): formats/from-ir.md
       - vsa-SVG (scherm): formats/vsa-svg.md
       - mvsa-SVG (koormap): formats/mvsa-svg.md
       - Eigen partituur-SVG (O1–O25): formats/eigen-partituur-svg.md
@@ -235,7 +235,6 @@ nav:
     - mvsa v0 — meerstemmige invoer: plans/mvsa-v0-syntax.md
     - mvsa-conversies (mxl/mscz/normalize): plans/mvsa-conversions.md
     - Straat-CLIs (plan): plans/straat-clis.md
-    - OSMD S8-recite (plan): plans/osmd-s8-recite.md
     - Eigen partituur-SVG (plan): plans/eigen-partituur-svg.md
     - CoriB MVP (plan): plans/corib-mvp.md
     - plans/vsa-polyphony-proposal.md
