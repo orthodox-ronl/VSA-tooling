@@ -13,15 +13,10 @@ from __future__ import annotations
 import copy
 import re
 from xml.etree import ElementTree as ET
+from .musicxml_xml import child as _child, children as _children, local, text as _text
 
 CUE_RE = re.compile(r"^\s*[PDK]\s*[:;]", re.I)
 PAUSE_LYRIC = "[PAUZE]"
-
-_NS_STRIP = re.compile(r"^\{[^}]+\}")
-
-
-def local(tag: str) -> str:
-    return _NS_STRIP.sub("", tag)
 
 
 def apply_coria_timing(xml: str) -> str:
@@ -116,21 +111,6 @@ def insert_caesura_quarter_rests(parts: list[ET.Element], quarter: int) -> int:
 
 def _music_parts(root: ET.Element) -> list[ET.Element]:
     return [el for el in root if local(el.tag) == "part"]
-
-
-def _child(el: ET.Element, name: str) -> ET.Element | None:
-    for c in el:
-        if local(c.tag) == name:
-            return c
-    return None
-
-
-def _children(el: ET.Element, name: str) -> list[ET.Element]:
-    return [c for c in el if local(c.tag) == name]
-
-
-def _text(el: ET.Element | None) -> str:
-    return (el.text or "").strip() if el is not None else ""
 
 
 def _is_chord(note: ET.Element) -> bool:

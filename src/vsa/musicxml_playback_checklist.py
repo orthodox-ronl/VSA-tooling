@@ -13,6 +13,7 @@ from xml.etree import ElementTree as ET
 from .musicxml_coria_timing import CORIA_FORBIDDEN_TAGS, strip_doctype
 from .musicxml_satb_layout import local
 from .mvsa_import import read_musicxml_file
+from .musicxml_xml import child as _child, children as _children, text as _text
 
 _PLAYBACK_MIDI_SOUND = "keyboard.piano.grand"
 _PLAYBACK_MIDI_PROGRAM = "1"
@@ -36,21 +37,6 @@ class ChecklistFinding:
 
     code: str
     message: str
-
-
-def _child(el: ET.Element, name: str) -> ET.Element | None:
-    for c in el:
-        if local(c.tag) == name:
-            return c
-    return None
-
-
-def _children(el: ET.Element, name: str) -> list[ET.Element]:
-    return [c for c in el if local(c.tag) == name]
-
-
-def _text(el: ET.Element | None) -> str:
-    return (el.text or "").strip() if el is not None else ""
 
 
 def coria_importer_violations(root: ET.Element) -> list[str]:
