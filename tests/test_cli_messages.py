@@ -26,8 +26,9 @@ def test_foutmelding_kleurt_alleen_het_korte_pad(tmp_path: Path, monkeypatch) ->
     monkeypatch.chdir(tmp_path)
     pad = Path("content-source") / "catalogus" / "lied" / "a.mvsa"
     kaal = format_cli_error("Fout.", path=pad, line=3, kleur=False)
-    assert kaal == "content-source/catalogus/lied/a.mvsa:3: Fout."
-    kleur = format_cli_error("Fout.", path=pad, line=3, kleur=True)
+    # Op Windows staan er backslashes in het pad (ook aanklikbaar).
+    assert kaal.replace("\\", "/") == "content-source/catalogus/lied/a.mvsa:3: Fout."
+    kleur = format_cli_error("Fout.", path=pad, line=3, kleur=True).replace("\\", "/")
     assert "\x1b[" in kleur
     assert "content-source/catalogus/" in kleur and "lied/a.mvsa:3" in kleur
 
