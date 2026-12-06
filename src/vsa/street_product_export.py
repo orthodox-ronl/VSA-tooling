@@ -223,3 +223,25 @@ def export_bron_to_mxl(
         out, bron=bron, allow_noncanonical=allow_noncanonical
     )
     return out
+
+
+def export_bron_to_from_ir(
+    bron: Path,
+    out: Path,
+    *,
+    musescore: Path | None = None,
+    allow_noncanonical: bool = False,
+) -> None:
+    """``from-ir`` MusicXML; de Score-IR is een tijdelijk tussenbestand.
+
+    Score-IR is geen standaardproduct meer (niemand leest de inhoud na deze
+    stap). Het expliciete commando ``score-ir`` blijft het bestand schrijven.
+    """
+    from .score_ir_musicxml import export_score_ir_path_to_musicxml
+
+    with tempfile.TemporaryDirectory(prefix="score-ir-") as tmp:
+        ir = Path(tmp) / "tussen.score-ir.json"
+        export_bron_to_score_ir(
+            bron, ir, musescore=musescore, allow_noncanonical=allow_noncanonical
+        )
+        export_score_ir_path_to_musicxml(ir, Path(out))

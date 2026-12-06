@@ -23,7 +23,6 @@ from .syllable_dict_check import DICT_PROMPT_ABORT_RC
 # ``markdown pdf``). Contract: docs/formats/contract-index.md.
 UNIVERSAL_PRODUCT_KEYS = (
     "mxl",
-    "score-ir",
     "from-ir",
     "mscz",
     "mp3",
@@ -173,7 +172,6 @@ def _plan_universal_paths(
 ) -> dict[str, Path]:
     products: dict[str, Path] = {
         "mxl": derived_output_path(bron, ".mxl"),
-        "score-ir": derived_output_path(bron, ".score-ir.json"),
         "from-ir": derived_output_path(bron, ".from-ir.musicxml"),
         "mscz": derived_output_path(bron, ".mscz"),
         "mp3": derived_output_path(bron, ".mp3"),
@@ -195,7 +193,6 @@ def _log_universal_plan(
 ) -> None:
     order = (
         "mxl",
-        "score-ir",
         "from-ir",
         "mscz",
         "mp3",
@@ -235,12 +232,12 @@ def products_mvsa_one(
     from .mvsa_musicxml import MvsaExportError
     from .mvsa_validate import MvsaValidationError, format_diagnostic
     from .musescore_cli import MuseScoreConvertError, MuseScoreNotFoundError
-    from .score_ir_musicxml import ScoreIrMusicxmlError, export_score_ir_path_to_musicxml
+    from .score_ir_musicxml import ScoreIrMusicxmlError
     from .street_product_export import (
         StreetProductExportError,
         export_bron_to_mxl,
         export_bron_to_mscz_product,
-        export_bron_to_score_ir,
+        export_bron_to_from_ir,
         write_lyrics_product,
     )
 
@@ -273,14 +270,11 @@ def products_mvsa_one(
             musescore=musescore,
             allow_noncanonical=allow_noncanonical,
         )
-        export_bron_to_score_ir(
+        export_bron_to_from_ir(
             bron,
-            products["score-ir"],
+            products["from-ir"],
             musescore=musescore,
             allow_noncanonical=allow_noncanonical,
-        )
-        export_score_ir_path_to_musicxml(
-            products["score-ir"], products["from-ir"]
         )
         export_bron_to_mscz_product(
             bron, products["mscz"], musescore=musescore
@@ -348,12 +342,12 @@ def products_mscz_one(
     )
     from .mvsa_mscz import MvsaMsczError, export_mscz_to_svg
     from .musescore_cli import MuseScoreConvertError, MuseScoreNotFoundError
-    from .score_ir_musicxml import ScoreIrMusicxmlError, export_score_ir_path_to_musicxml
+    from .score_ir_musicxml import ScoreIrMusicxmlError
     from .street_product_export import (
         StreetProductExportError,
         export_bron_to_mxl,
         export_bron_to_mscz_product,
-        export_bron_to_score_ir,
+        export_bron_to_from_ir,
         write_lyrics_product,
     )
 
@@ -383,14 +377,11 @@ def products_mscz_one(
             musescore=musescore,
             allow_noncanonical=allow_noncanonical,
         )
-        export_bron_to_score_ir(
+        export_bron_to_from_ir(
             bron,
-            products["score-ir"],
+            products["from-ir"],
             musescore=musescore,
             allow_noncanonical=allow_noncanonical,
-        )
-        export_score_ir_path_to_musicxml(
-            products["score-ir"], products["from-ir"]
         )
         export_bron_to_mscz_product(
             bron, products["mscz"], musescore=musescore
@@ -452,12 +443,12 @@ def products_vsa_one(
     from .include_vsa import IncludeVsaError, prepare_vsa_body
     from .markdown_newline_policy import preserve_vsa_source_newlines
     from .parser import Parser
-    from .score_ir_musicxml import ScoreIrMusicxmlError, export_score_ir_path_to_musicxml
+    from .score_ir_musicxml import ScoreIrMusicxmlError
     from .street_product_export import (
         StreetProductExportError,
         export_bron_to_mxl,
         export_bron_to_mscz_product,
-        export_bron_to_score_ir,
+        export_bron_to_from_ir,
         write_lyrics_product,
     )
     from .svg_renderer import SVGRenderer
@@ -491,14 +482,11 @@ def products_vsa_one(
             musescore=musescore,
             allow_noncanonical=allow_noncanonical,
         )
-        export_bron_to_score_ir(
+        export_bron_to_from_ir(
             bron,
-            products["score-ir"],
+            products["from-ir"],
             musescore=musescore,
             allow_noncanonical=allow_noncanonical,
-        )
-        export_score_ir_path_to_musicxml(
-            products["score-ir"], products["from-ir"]
         )
         export_bron_to_mscz_product(
             bron, products["mscz"], musescore=musescore
@@ -627,7 +615,7 @@ def add_products_parser(
     with_skip_svg: bool,
 ) -> None:
     help_txt = (
-        "Universele standaardproducten (mxl, score-ir, from-ir, mscz, "
+        "Universele standaardproducten (mxl, from-ir, mscz, "
         "mp3, lyrics, svg) + products-meta. Geen pdf "
         "(los: vsa/mvsa/mscz pdf; pagina: markdown pdf)."
     )

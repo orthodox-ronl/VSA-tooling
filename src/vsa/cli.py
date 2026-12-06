@@ -1052,11 +1052,16 @@ def _cmd_vsa_score_ir(args) -> int:
             exit_code = 1
             continue
         print(f"Geschreven: {path_label(out)}")
-        meta_products: dict[str, Path] = {"score-ir": out}
+        # Score-IR is geen standaardproduct (tussenbestand): niet in de meta.
+        meta_products: dict[str, Path] = {}
         if mxl_path is not None:
             print(f"MusicXML: {path_label(mxl_path)}")
             meta_products["from-ir"] = mxl_path
-        meta = merge_street_product_meta(path, meta_products)
+        meta = (
+            merge_street_product_meta(path, meta_products)
+            if meta_products
+            else None
+        )
         if meta is not None:
             print(f"Meta: {meta.name}", flush=True)
     return exit_code
