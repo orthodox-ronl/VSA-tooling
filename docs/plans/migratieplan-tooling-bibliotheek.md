@@ -24,11 +24,21 @@ Nog open (geen haast):
   `musicxml_recite_expand.py` herkent die vorm in MusicXML na MuseScore (breve-kop, type
   long/breve/maxima, `stem none`) en maakt er voor het afspelen één kwart per lettergreep van.
   Gedeelde regels: alleen de herkenning van "feathered" (de eigenschappen `stemless` en
-  `breve_head`), en die staan nergens dubbel in code, alleen als afspraak. Wel dubbel en los
-  op te lossen: de XML-hulpjes `local`, `_child`, `_children`, `_text` staan in 3-4
-  `musicxml_*`-modules, en `_syllables_from_lyric_text` hier splitst lettergrepen zelf met
-  `hyphenate_dutch_word`. Voorstel: (a) de XML-hulpjes naar één module, (b) bij `_syllables_from_lyric_text`
-  eerst nagaan of `syllabify` dezelfde splitsing kan leveren; beide met byte-gelijke exports.
+  `breve_head`), en die staan nergens dubbel in code, alleen als afspraak.
+  Gedaan: de XML-hulpjes `local`, `child`, `children`, `text` staan in `musicxml_xml.py`.
+  Onderzocht: `_syllables_from_lyric_text` in `musicxml_recite_expand.py` tegenover
+  `syllabify.hyphenate_token_parts` (2583 unieke lyrictekst-aanroepen uit 360 `.mxl` en 224
+  `.mvsa`-bronnen). Uitkomst: **syllabify kan dezelfde splitsing leveren**, met één aanpassing: eerst per
+  woord de streepjes aan de rand weghalen (MuseScore-voortzetting `ge-`, `-ken`, `- lig`); zonder dat
+  geeft `hyphenate_token_parts` `['-ken']`/`['-','lig,']` en telt een voortzetting ten onrechte als
+  meerlettergrepig. Met die aanpassing: 0 verschillen. Daarnaast een **echt verschil in gedrag**: de
+  oude functie roept `hyphenate_dutch_word(word)` aan zonder `allow_pyphen=False`; in een interactieve
+  terminal (TTY) raadt Pyphen dan lettergrepen voor onbekende woorden (30 van de 2583 teksten, vooral
+  Kerkslavische transliteratie: `svja` wordt `sv-ja`), in CI niet. De afspeelketen draait niet
+  onder `force_noninteractive()`, dus lokaal en in CI kunnen de expansies uiteenlopen. De
+  syllabify-variant (`allow_pyphen=False`, schrijver beslist) is overal deterministisch. Voorstel:
+  `_syllables_from_lyric_text` laten steunen op `hyphenate_token_parts` (met de rand-streepjes-stap),
+  exports in CI-modus byte-gelijk; alleen het TTY-gedrag verandert, bewust.
 - `index_md_pdf.py` (bibliotheek, ca. 2680 regels): colofon en onderdelen staan in
   `pdf_onderdelen.py`, de bronzoekers in `pdf_bronnen.py` (catalogusmap als parameter; wrappers in
   `index_md_pdf.py` houden de testpatches op `CATALOGUS` werkend). Verder splitsen (compose-,
