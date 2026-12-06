@@ -83,11 +83,9 @@ def test_from_ir_tempo_from_mvsa_meta() -> None:
 
 
 def test_from_ir_s8_emits_spacer_noteheads() -> None:
-    """A1-marker: spacer → notehead none (+ stem none); midden → breve (S8).
+    """Marker: spacer → notehead none (+ stem none); midden → breve (S8).
 
-    ``notehead none`` is het canonieke scherm-markercontract voor de OSMD-
-    adapter (bibliotheek). OSMD zelf eert de tag niet als onzichtbare kop —
-    zie docs/plans/osmd-s8-recite.md.
+    Zie docs/formats/from-ir.md en docs/formats/eigen-partituur-svg.md.
     """
     doc = export_mvsa_to_score_ir(_S8_RECITE)
     xml = score_ir_to_musicxml(doc)
