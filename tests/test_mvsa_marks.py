@@ -21,11 +21,11 @@ B: {b}
 """
 
 
-def _doc(l: str, s: str, a: str | None = None, t: str | None = None, b: str | None = None) -> str:
+def _doc(lyrics_l: str, s: str, a: str | None = None, t: str | None = None, b: str | None = None) -> str:
     a = a if a is not None else s
     t = t if t is not None else s
     b = b if b is not None else s
-    return _MINIMAL.format(l=l, s=s, a=a, t=t, b=b)
+    return _MINIMAL.format(l=lyrics_l, s=s, a=a, t=t, b=b)
 
 
 def test_parse_caesura_after_syllable():

@@ -7,7 +7,7 @@ import sys
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 
-from .block_parser import DEFAULT_METADATA, parse_markdown_blocks
+from .block_parser import parse_markdown_blocks
 from .config import load_config
 from .markdown_builder import build_markdown_site
 from .markdown_pdf import PdfError
@@ -26,7 +26,6 @@ from .validation_display import format_validation_message
 from .validation_runner import validate_path
 from .cli_messages import emit_cli_error, emit_cli_exception, path_label
 from .derived_path import derived_output_path, derived_svg_output_path
-from .yaml_frontmatter import frontmatter_to_block_metadata, parse_vsa_frontmatter
 from .cli_parser_vsa import (  # noqa: F401  (stap 10: namen blijven hier importeerbaar)
     _build_parser,
 )

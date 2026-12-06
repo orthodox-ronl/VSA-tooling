@@ -6,7 +6,6 @@ from vsa.validation_display import (
     format_validation_message,
     validation_detail_headline,
     validation_location_label,
-    validation_short_message,
 )
 from vsa.validation_runner import ValidationMessage
 

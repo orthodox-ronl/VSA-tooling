@@ -7,7 +7,6 @@ import pytest
 from vsa.template_mapping import (
     TemplateMappingError,
     assign_stanzas_to_phrases,
-    compile_text_mapping,
     format_plan_label,
     list_mapping_plans,
     select_mapping_plan,

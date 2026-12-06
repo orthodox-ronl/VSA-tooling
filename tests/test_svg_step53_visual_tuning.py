@@ -1,4 +1,3 @@
-from vsa.config import SVGRenderingConfig
 from vsa.parser import Parser
 from vsa.scope_layout import build_scope_layout, estimate_scope_text_width, estimate_text_width
 from vsa.svg_glyphs import SVGGlyphRenderer

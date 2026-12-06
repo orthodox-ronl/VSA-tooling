@@ -9,7 +9,6 @@ from vsa.monosyllable_exceptions import (
 )
 from vsa.parser import Parser
 from vsa.syllabify_validate import (
-    CODE,
     find_missing_syllable_hyphens,
     format_missing_hyphen_message,
 )

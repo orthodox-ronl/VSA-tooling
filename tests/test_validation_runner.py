@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from vsa.validation_runner import validate_file, validate_path
+from vsa.validation_runner import validate_file
 
 
 def test_validate_valid_vsa_file(tmp_path: Path):

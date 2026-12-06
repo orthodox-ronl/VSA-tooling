@@ -11,7 +11,6 @@ Overige stemmen uit de template (T2/T3). Schrijfoctaven: zie
 from __future__ import annotations
 
 import re
-from collections import Counter
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any

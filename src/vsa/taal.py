@@ -97,12 +97,12 @@ def _met_taal_regel(text: str, regel: str) -> str:
     if lines and lines[0] == "---" and "---" in lines[1:]:
         end = lines.index("---", 1)
         kop = lines[1:end]
-        leeg = next((i for i, l in enumerate(kop) if l.startswith("taal:")), None)
+        leeg = next((i for i, kopregel in enumerate(kop) if kopregel.startswith("taal:")), None)
         if leeg is not None:
             kop[leeg] = regel
         else:
             titel = next(
-                (i for i, l in enumerate(kop) if l.startswith(("titel:", "title:"))),
+                (i for i, kopregel in enumerate(kop) if kopregel.startswith(("titel:", "title:"))),
                 None,
             )
             plek = 0

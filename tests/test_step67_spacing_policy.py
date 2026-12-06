@@ -1,4 +1,3 @@
-from pathlib import Path
 
 from vsa.spacing_policy import filler_line_geometry, whitespace_width
 from vsa.text_metrics import estimate_text_width

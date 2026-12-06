@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from vsa.mvsa_align import _build_aligned_measure, _l_tokens, _voice_tokens, align_mvsa_text
+from vsa.mvsa_align import _build_aligned_measure, _l_tokens, align_mvsa_text
 from vsa.mvsa_parse import parse_l_positions, parse_voice_positions
 from vsa.mvsa_validate import validate_mvsa_text
 from vsa.vsa_mvsa import convert_vsa_to_mvsa
@@ -31,9 +31,9 @@ def test_l_tokens_skips_stray_hyphen_before_paren():
 
 def test_align_hyphen_before_paren_keeps_sync():
     """Align na ``_-(``: L-tokens even lang als parse-L; sync met stem."""
-    l = "(als Al)-mach_-(ti-ge) ver-brij_&~-zeld_,"
-    lt = _l_tokens(l)
-    assert len(lt) == len(parse_l_positions(l))
+    tekst = "(als Al)-mach_-(ti-ge) ver-brij_&~-zeld_,"
+    lt = _l_tokens(tekst)
+    assert len(lt) == len(parse_l_positions(tekst))
     assert all(t != "-" for t in lt)
     # Stem: één token per L-positie; melisma-duur op brij via ``/&\\``.
     vt: list[str] = []

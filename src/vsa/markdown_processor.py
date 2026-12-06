@@ -4,7 +4,6 @@ from pathlib import Path
 from .block_parser import parse_markdown_blocks
 from .config import VSAConfig
 from .include_vsa import prepare_markdown_block_body
-from .parser import Parser
 from .svg_renderer import SVGRenderer
 from .validation_runner import validate_file
 

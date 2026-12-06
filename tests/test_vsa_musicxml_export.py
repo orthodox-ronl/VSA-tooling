@@ -43,7 +43,6 @@ def test_export_syllabify_adds_junction_lyric(tmp_path: Path) -> None:
         r"<text[^>]*>([^<]*)</text>", _score_xml_from_mxl(plain)
     )
     syl_xml = _score_xml_from_mxl(syl)
-    syl_texts = re.findall(r"<text[^>]*>([^<]*)</text>", syl_xml)
     syl_pairs = re.findall(
         r"<syllabic>([^<]*)</syllabic>\s*<text>([^<]*)</text>", syl_xml
     )
