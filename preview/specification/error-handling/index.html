@@ -97,8 +97,8 @@
             
   
   <strong>Preview</strong>
-   — branch <code>feat/pad-aanklikbaar</code>
-  , gebouwd 2026-12-06 15:38 CET.
+   — branch <code>feat/diagnostiek-vorm</code>
+  , gebouwd 2026-12-06 15:43 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -5884,10 +5884,12 @@ deel daarna, en daarbuiten de bestandsnaam. In logbestanden en CI (of met
 <li><code>vsa.cli_messages</code> (<code>emit_cli_error</code> / <code>emit_cli_exception</code>) schrijft nu
   het blok <code>Oplossing:</code> (een oude <code>Hint:</code>-aanroep wordt omgezet). De losse
   <code>ERROR:</code>-regels in <code>products</code> en de <code>mvsa</code>-omzettingen lopen erdoorheen.
-  Het pad is volledig (vanaf de werkmap) en dus aanklikbaar; op een terminal
-  valt het korte deel op door kleur (K1). Nog oud: de diagnostiekweergave
+  Nog oud: het cataloguspad is nog ingekort (K1) en de diagnostiekweergave
   (<code>validation_display</code>, <code>ERROR:</code>/<code>Hint:</code> per diagnose).</li>
 <li>De scripts van de bibliotheek gebruiken <code>vsa.vangnet</code> (met terugval).</li>
+<li><code>vsa validate</code> en de template-fouten tonen <code>pad:regel:kolom: CODE</code>, de uitleg,
+  <code>Oplossing:</code> en <code>Meer uitleg:</code> (de diagnostiekweergave is dus niet meer oud).
+  Nog oud: <code>mvsa validate</code> (<code>format_diagnostic</code>, één regel).</li>
 </ul>
 <hr />
 <h2 id="compacte-uitvoer">Compacte uitvoer<a class="headerlink" href="#compacte-uitvoer" title="Permanent link">&para;</a></h2>
