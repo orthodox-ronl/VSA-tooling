@@ -14,19 +14,20 @@ Verwant: [straat-clis.md](straat-clis.md) (producten per straat) en
 | ---- | ---------------------------------------------------------------------------------------------- |
 | 1-8  | Klaar (stap 8 opgegaan in "een straat, een fix" in bibliotheek).                               |
 | 9    | Drie slices klaar; `mvsa_musicxml.py` van 3168 naar ca. 2330 regels.                           |
-| 10   | `cli.py` van 4934 naar ca. 1150 regels; ruff schoon en in CI; `index_md_pdf.py` drie delen eruit. |
+| 10   | `cli.py` van 4934 naar ca. 1150 regels; ruff schoon en in CI (beide repo's); `index_md_pdf.py` vier delen eruit. |
 
 Nog open (geen haast):
 
 - `musicxml_recite_expand.py` (XML-niveau) naast `mvsa_recite.py`: samenvoegen of niet is een
   ontwerpvraag (klaar-als van stap 9).
-- `index_md_pdf.py` (bibliotheek, ca. 2750 regels): colofon en onderdelen staan in
-  `pdf_onderdelen.py` (catalogusmap als parameter; wrappers in `index_md_pdf.py` houden de
-  testpatches op `CATALOGUS` werkend). Volgend stuk: de zoekfuncties `find_*` en `_leaf_dir`
-  op dezelfde manier.
+- `index_md_pdf.py` (bibliotheek, ca. 2680 regels): colofon en onderdelen staan in
+  `pdf_onderdelen.py`, de bronzoekers in `pdf_bronnen.py` (catalogusmap als parameter; wrappers in
+  `index_md_pdf.py` houden de testpatches op `CATALOGUS` werkend). Verder splitsen (compose-,
+  build- en tekstbladfuncties) is optioneel en geen haast.
 - Gedaan: `scripts/catalogus.py` is `scripts/catalogus_root.py` (bibliotheek #177).
 - Gedaan in tooling: ruff-meldingen opgeruimd en `ruff check` in `scripts/check.cmd` (#155).
-  Nog open: hetzelfde voor bibliotheek `scripts` (48 meldingen, [ruff-rapport.md](ruff-rapport.md)).
+  Bibliotheek `scripts` is ook schoon, met `ruff check scripts` in `pages.yml` en `ruff.toml`
+  (bibliotheek #178); zie [ruff-rapport.md](ruff-rapport.md).
 
 ## Aanleiding
 
