@@ -11,7 +11,7 @@ CoriB). Geen MuseScore-bestand; geen A4/colofon. Start:
 | Extensie | `.score-ir.json`                                         |
 | Rol      | Standaardproduct (meta-key `score-ir`)                   |
 | Sibling  | `{bron}.score-ir.json` (bijv. `lied.mvsa.score-ir.json`) |
-| Wanneer  | Bron van de eigen schilder; product uit elke notatiebron |
+| Wanneer  | Bron van de eigen muziekrenderer; product uit elke notatiebron |
 
 Bijbehorend emit-product: [from-ir](from-ir.md)
 (`{bron}.from-ir.musicxml`).
@@ -59,10 +59,10 @@ letter vervalt). Ontbreekt de sleutel, dan is de melodiestem **S**.
 ## Leesbaarheid
 
 Bedoelde printvorm = checklists; scherm: de
-[eigen schilder](eigen-partituur-svg.md) (S8: §Recite). Geen
+[eigen muziekrenderer](eigen-partituur-svg.md) (S8: §Recite). Geen
 MuseScore-paginamodel.
 Maatveld `newSystem` (uit `@nieuw-systeem`) stuurt regeleinden in de
-eigen schilder.
+eigen muziekrenderer.
 
 ## Herkomst
 
@@ -97,7 +97,7 @@ Nog geen aparte S8/S13-checklistgate op het JSON-bestand.
 | M10 | n.v.t. — geen Coria-playback-collapse in dit product |
 
 **S8:** `print.spacer` → from-ir `<stem>none</stem>` +
-`<notehead>none</notehead>`; de eigen schilder tekent op die plek alleen
+`<notehead>none</notehead>`; de eigen muziekrenderer tekent op die plek alleen
 tekst ([eigen-partituur-svg](eigen-partituur-svg.md) §Recite).
 
 ```cmd

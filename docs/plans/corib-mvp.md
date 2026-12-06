@@ -1,4 +1,4 @@
-# CoriB MVP — oefenspeler op Score-IR + eigen schilder (plan)
+# CoriB MVP — oefenspeler op Score-IR + eigen muziekrenderer (plan)
 
 | Veld            | Waarde                                                                                                                                                                                        |
 | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -16,7 +16,7 @@ MuseScore en niet met catalogus-Coria-`.mxl`. CoriB gebruikt het afgesproken
 schermpad:
 
 ```text
-.mvsa  →  Score-IR (JSON)  →  eigen schilder (SVG tekenen + oefenen)
+.mvsa  →  Score-IR (JSON)  →  eigen muziekrenderer (SVG tekenen + oefenen)
 ```
 
 MVP-kern: **mute/solo per partij**, **cursor** (positie tijdens afspelen),
@@ -34,9 +34,9 @@ Deze run (stap 0) is alleen inventaris + plan. Geen productcode of UI.
 | ------------------------------------- | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
 | Score-IR v0.1 + exporter              | gedaan                                                                                        | `mvsa score-ir`; [partituur-ir](partituur-ir.md)                              |
 | MusicXML uit Score-IR (from-ir)       | gedaan                                                                                        | `vsa.score_ir_musicxml`; sibling `*.from-ir.musicxml`                         |
-| S8-scherm (spacer-marker)             | afgerond in de eigen schilder                                                                 | [eigen-partituur-svg](../formats/eigen-partituur-svg.md) §Recite             |
-| Productiescherm koormap               | eigen schilder voor canonieke `.mvsa`                                                         | [kale-muziek §4](kale-muziek-svg-en-uitgaven.md)                              |
-| Style-CLI MuseScore / cue-width       | print/blad; **niet** het schilder-pad                                                                 | MuseScore Style; checklist C6                                                 |
+| S8-scherm (spacer-marker)             | afgerond in de eigen muziekrenderer                                                                 | [eigen-partituur-svg](../formats/eigen-partituur-svg.md) §Recite             |
+| Productiescherm koormap               | eigen muziekrenderer voor canonieke `.mvsa`                                                         | [kale-muziek §4](kale-muziek-svg-en-uitgaven.md)                              |
+| Style-CLI MuseScore / cue-width       | print/blad; **niet** het muziekrenderer-pad                                                                 | MuseScore Style; checklist C6                                                 |
 | CoriB-speler (mute/solo/cursor/tempo) | **nog niet**                                                                                  | partituur-ir §8 stap 9                                                        |
 
 **Les uit Coria (M-reeks):** Coria mute/solo werkt op **vier aparte parts**
@@ -44,7 +44,7 @@ Deze run (stap 0) is alleen inventaris + plan. Geen productcode of UI.
 CoriB moet mute/solo dus mappen op de stemmen (`data-voice` in de eigen SVG,
 of Score-IR) — niet op Coria-playback-parts.
 
-**Les uit S8:** print-collapse blijft in Score-IR/from-ir; de schilder tekent bij
+**Les uit S8:** print-collapse blijft in Score-IR/from-ir; de muziekrenderer tekent bij
 spacers alleen tekst. Afspelen mag later een andere timingkeuze vragen
 (open vraag Q3) — dat is géén reden om terug te vallen op Coria-`.mxl`.
 
@@ -54,7 +54,7 @@ spacers alleen tekst. Afspelen mag later een andere timingkeuze vragen
 
 | Id  | Doel                                                                                                          |
 | --- | ------------------------------------------------------------------------------------------------------------- |
-| D1  | Laden van Score-IR en tekenen met de eigen schilder (zelfde brug als §7)                                      |
+| D1  | Laden van Score-IR en tekenen met de eigen muziekrenderer (zelfde brug als §7)                                      |
 | D2  | **Mute** en **solo** per partij S / A / T / B (oefenen één stem tegen de rest)                                |
 | D3  | **Cursor**: zichtbare afspeelpositie die meeloopt met de noten/maten                                          |
 | D4  | **Tempo**: regelaar; startwaarde uit Score-IR-meta / from-ir `<sound tempo>` waar aanwezig                    |
@@ -71,12 +71,12 @@ Coria-app.
 
 | Niet in CoriB-MVP                                              | Waarom / waar wel                                                                             |
 | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| MuseScore als scherm- of afspeelmotor                          | Print/blad blijft MuseScore; scherm = eigen schilder ([kale-muziek §4](kale-muziek-svg-en-uitgaven.md)) |
+| MuseScore als scherm- of afspeelmotor                          | Print/blad blijft MuseScore; scherm = eigen muziekrenderer ([kale-muziek §4](kale-muziek-svg-en-uitgaven.md)) |
 | Tweede tekenmodel of apart `profile: "oefen"`-JSON als eis     | Zelfde partituurbeeld; oefenen = view op voices (§3 partituur-ir)                             |
 | Coria-playback-`.mxl` als broncontract                         | Legacy oefenpad; CoriB voedt zich uit Score-IR (§7)                                           |
 | Product-UI in bibliotheek/koormap in dezelfde run als M1       | Eerst spike in tooling; host later (M4)                                                       |
-| Pixel-pariteit eigen schilder ↔ MuseScore-SVG                  | Geen eis                                                                                      |
-| Style-CLI (afstand/fonts/measure-spacing) op de schilder       | MuseScore-printpad; de schilder heeft eigen layout                                            |
+| Pixel-pariteit eigen muziekrenderer ↔ MuseScore-SVG                  | Geen eis                                                                                      |
+| Style-CLI (afstand/fonts/measure-spacing) op de muziekrenderer       | MuseScore-printpad; de muziekrenderer heeft eigen layout                                            |
 | Catalogus-bulk, `.vsa` zonder Score-IR, cue-SVG-pariteit       | Open rest kale-muziek §4; niet CoriB-MVP                                                      |
 | Volledige Coria-featurepariteit (alle workarounds M17–M20)     | Die constraints verdwijnen juist door van Coria af te stappen                                 |
 | Native app / offline-bundle                                    | Buiten scope; zie gebruikseisen §3                                                            |
@@ -88,7 +88,7 @@ Coria-app.
 ```text
 .mvsa
   → Score-IR  (format score-ir, version 0.1, profile partituur)
-  → eigen schilder  (SVG met data-voice per noot)
+  → eigen muziekrenderer  (SVG met data-voice per noot)
   → CoriB: Playback + mute/solo + cursor + tempo
 ```
 
@@ -108,7 +108,7 @@ nieuwe docs).
 
 ## 5. Mijlpalen M1–M4
 
-Eén run = één mijlpaal. Geen MuseScore + schilder + bibliotheek + CoriB tegelijk.
+Eén run = één mijlpaal. Geen MuseScore + muziekrenderer + bibliotheek + CoriB tegelijk.
 
 ### M1 — Kleinste werkende oefen-spike
 

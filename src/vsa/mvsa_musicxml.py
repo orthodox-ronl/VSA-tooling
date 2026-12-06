@@ -2263,7 +2263,7 @@ def _emit_single_note(
     elif ev.spacer:
         # S8 spacer: lyrics zichtbaar. MuseScore-PDF: geen print-object=no op
         # hele <note> (verbergt lyrics); MSCZ zet visible=0+play=0.
-        # from-ir: ``notehead none`` is de spacer-marker (de eigen schilder
+        # from-ir: ``notehead none`` is de spacer-marker (de eigen muziekrenderer
         # tekent daar alleen tekst).
         out.append("<stem>none</stem>")
         out.append("<notehead>none</notehead>")

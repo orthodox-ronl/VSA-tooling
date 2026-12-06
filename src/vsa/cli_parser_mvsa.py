@@ -336,7 +336,7 @@ def _build_mvsa_parser() -> argparse.ArgumentParser:
         description=(
             "Bron .mvsa: kale muziek-SVG. Default --engine musescore "
             "(geen titel/colofon; layout muziek; viewBox-trim; MuseScore 4). "
-            "--engine eigen: Score-IR → eigen schilder (drie beelden: "
+            "--engine eigen: Score-IR → eigen muziekrenderer (drie beelden: "
             "notes / vsa-notes / vsa; geen MuseScore). "
             "Bron .mscz: gebruik mscz svg."
         ),
@@ -421,7 +421,7 @@ def _build_mvsa_parser() -> argparse.ArgumentParser:
         default="musescore",
         help=(
             "SVG-engine: musescore (default; print/fallback) of eigen "
-            "(Score-IR → eigen schilder, zonder MuseScore)."
+            "(Score-IR → eigen muziekrenderer, zonder MuseScore)."
         ),
     )
     m_svg.add_argument(

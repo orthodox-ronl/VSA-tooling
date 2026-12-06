@@ -1,6 +1,6 @@
 # Contract-index (canonieke afspraken)
 
-**Start hier** als je export, normalize, layout, Score-IR/from-ir, de eigen schilder,
+**Start hier** als je export, normalize, layout, Score-IR/from-ir, de eigen muziekrenderer,
 **of VSA+template→MVSA** (`vsa mvsa` / mapper / emit) aanraakt. Normatieve
 regels staan **alleen** in de hubs hieronder. Elders (man-pages, plans,
 bibliotheek-specs) **linken** — niet herformuleren.
@@ -10,7 +10,7 @@ bibliotheek-specs) **linken** — niet herformuleren.
 1. Wijzig een afspraak alleen in de canonieke hub; elders alleen een link.
 2. Elke CLI, test of consumer-doc die gedrag raakt noemt het **contract-id**
    (checklistregel of layoutprofiel), niet alleen een vrije samenvatting.
-3. Kanalen (Coria-`.mxl`, MuseScore-`.mscz`, Score-IR, from-ir, eigen schilder) delen
+3. Kanalen (Coria-`.mxl`, MuseScore-`.mscz`, Score-IR, from-ir, eigen muziekrenderer) delen
    dezelfde **bedoelde** print-/recite-/melisma-vorm; alleen de *emit* mag
    per kanaal verschillen als de hub dat zo scheidt (bijv. M10 vs R5).
 4. `normalize` / `products` / `import` **implementeren** deze hubs; ze
@@ -138,7 +138,7 @@ id + link). Gat = migratieschuld. Diepte-hubs blijven normtekst.
 | Transliteratie                          | [kerkslavisch-transliteratie](../plans/kerkslavisch-transliteratie.md)                      | [translit-svg](translit-svg.md); §Transliteratie op bron/SVG                                                                                                                                                    |
 | Layoutprofielen                         | [mscz.md](mscz.md)#layoutprofielen---layout                                                 | [mscz](mscz.md), [mvsa-svg](mvsa-svg.md)                                                                                                                                                                        |
 | Audio A1–A5                             | [audio](audio.md)                                                                           | [audio](audio.md)                                                                                                                                                                                               |
-| Score-IR / from-ir / eigen schilder     | [score-ir](score-ir.md) · [from-ir](from-ir.md) · [eigen-partituur-svg](eigen-partituur-svg.md) | die pagina’s + [mvsa-svg](mvsa-svg.md)                                                                                                                                                                          |
+| Score-IR / from-ir / eigen muziekrenderer     | [score-ir](score-ir.md) · [from-ir](from-ir.md) · [eigen-partituur-svg](eigen-partituur-svg.md) | die pagina’s + [mvsa-svg](mvsa-svg.md)                                                                                                                                                                          |
 
 ## Hubs (onderwerp → canonieke plek)
 

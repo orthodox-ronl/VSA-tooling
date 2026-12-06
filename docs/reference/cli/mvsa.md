@@ -317,7 +317,7 @@ bron. Brugcontract:
 [partituur-ir §7](../../plans/partituur-ir.md).
 
 S8-recite in from-ir: spacers krijgen ``<notehead>none</notehead>`` als
-**marker**. Het scherm tekent S8 uit Score-IR met de eigen schilder
+**marker**. Het scherm tekent S8 uit Score-IR met de eigen muziekrenderer
 ([eigen-partituur-svg](../../formats/eigen-partituur-svg.md) §Recite) en
 [score-ir](../../formats/score-ir.md).
 
@@ -556,7 +556,7 @@ mscz pdf lied.mscz -o lied.pdf
 Exporteer **`.mvsa`** naar partituur-SVG voor koormap-pagina’s. Voor bron
 `.mscz`: [`mscz svg`](mscz.md). Default: MuseScore tall-SVG (print/fallback).
 Met `--engine eigen`: dezelfde Score-IR, getekend door de eigen
-schilder. Drie beelden (`--view notes`, `vsa-notes`, `vsa`). Dat is het
+muziekrenderer. Drie beelden (`--view notes`, `vsa-notes`, `vsa`). Dat is het
 scherm van de site. Geen products-meta, geen vervanging van
 `lied.mvsa.svg`. Formaatpagina: [eigen-partituur-svg](../../formats/eigen-partituur-svg.md),
 samenvatting [mvsa-svg](../../formats/mvsa-svg.md).
@@ -584,7 +584,7 @@ mvsa svg [-h] [-o OUTPUT] [--section SECTION] [--musescore PATH]
 | Engine       | Pad                                                                                           |
 | ------------ | --------------------------------------------------------------------------------------------- |
 | `musescore`  | partituur-MXL → MSCZ (layout ``muziek``) → MuseScore SVG → trim (**default**)                 |
-| `eigen`      | Score-IR → eigen schilder. `--view notes` (default), `vsa-notes` of `vsa`. Geen products-meta |
+| `eigen`      | Score-IR → eigen muziekrenderer. `--view notes` (default), `vsa-notes` of `vsa`. Geen products-meta |
 
 Bij `musescore`: **één tall-SVG** (compact Style) — scherm-fallback én
 bouwsteen voor `index.md.pdf`. Zie
@@ -654,7 +654,7 @@ mscz svg generated\spike-mscz\1a.mscz -o generated\spike-svg\1a-from-mscz.svg
 | Exitcode | Betekenis                                                                         |
 | -------- | --------------------------------------------------------------------------------- |
 | `0`      | SVG succesvol geschreven.                                                         |
-| `1`      | Bestand ontbreekt, validatie-, MuseScore-/eigen-schilder- of trimfout.      |
+| `1`      | Bestand ontbreekt, validatie-, MuseScore-/eigen-muziekrenderer- of trimfout.      |
 
 ---
 

@@ -2,13 +2,13 @@
 
 | Veld            | Waarde                                                                                                                                                          |
 | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Status**      | werkplan; **niet normatief**. Fase 4 is besloten (2026-12-06): **doorgaan**. De schilder vervangt OSMD; OSMD is uit tooling verwijderd, de site volgt in fase 5. |
+| **Status**      | werkplan; **niet normatief**. Fase 4 is besloten (2026-12-06): **doorgaan**. De muziekrenderer vervangt OSMD; OSMD is uit tooling verwijderd, de site volgt in fase 5. |
 | **Doel**        | Vastleggen hoe een eigen tekening uit Score-IR de keuzes van MuseScore (en eerder OSMD) kan overnemen, en wanneer die tekening het schermpad mag worden                  |
 | **Bewijs**      | Spike op [pull request 75](https://github.com/orthodox-ronl/VSA-tooling/pull/75): Alleluia toon 8, Alleluia toon 2, vredeslitanie (1a)                          |
 | **Eigenaar**    | Tekening en contracten: [VSA-tooling](@bron). Inbedden op de site: bibliotheek. Samenstelling en colofon: bibliotheek, niet deze tekening                       |
 | **Gerelateerd** | [contract-index](../formats/contract-index.md), [kale-muziek §4](kale-muziek-svg-en-uitgaven.md), [partituur-ir](partituur-ir.md), [CoriB](corib-mvp.md)        |
 
-**Besluit fase 4 (2026-12-06):** de eigen schilder vervangt OSMD als
+**Besluit fase 4 (2026-12-06):** de eigen muziekrenderer vervangt OSMD als
 schermpad. `mvsa svg --engine osmd`, `scripts/osmd-svg` en het
 OSMD-plan voor S8 zijn uit VSA-tooling verwijderd; de S8-eis is
 overgenomen in [eigen-partituur-svg](../formats/eigen-partituur-svg.md)
@@ -38,7 +38,7 @@ uitschakelen) hoort er niet bij.
 Het lettertype voor zangtekst, cues en woorden is **Source Sans 3**,
 gewicht 400, in de maten van MuseScore (checklist S7, leesbaarheid L2:
 bij standaard spatium 13 pt / 12 pt; optisch ≈ 2,6 × spatium). De eigen
-schilder houdt die verhouding aan (keuze B: `SP=12`, letters ≈ 23/22 pt).
+muziekrenderer houdt die verhouding aan (keuze B: `SP=12`, letters ≈ 23/22 pt).
 De bestanden liggen in
 `assets/fonts/source-sans-3/`. De spike zette DejaVu Sans. DejaVu wordt
 niet het productlettertype. Of een zwaarder gewicht later prettiger
@@ -69,7 +69,7 @@ maatstrepen en de herhaalpuntjes.
 Wat op de spike nog een schets was: de bogen zijn eenvoudige krommen,
 de afstand tussen noten is grof, er was één systeem per stuk (ook waar
 de bron `@nieuw-systeem` zet), en de zangtekst was nog niet Source Sans 3.
-De schilder in `src/vsa/eigen_svg.py` zet Source Sans 3 (gewicht 400,
+De muziekrenderer in `src/vsa/eigen_svg.py` zet Source Sans 3 (gewicht 400,
 ingebed vanuit `assets/fonts/source-sans-3/`), een nieuw systeem waar
 Score-IR `newSystem` zet, de S13-extender, een volta-haak over het
 slot, bundels op achtsten en korter (balkdikte 0,5 spatium), en één
@@ -102,11 +102,11 @@ Eén bedoelde partituurvorm. Drie manieren om die vorm uit te voeren:
         │
         ├── MusicXML uit Score-IR (from-ir)       (Inzet-knop)
         ├── MuseScore (mscz, svg, pdf)            (bewerken en afdruk)
-        └── eigen schilder → SVG                  (scherm)
+        └── eigen muziekrenderer → SVG                  (scherm)
 ```
 
-Score-IR is het JSON-tussenmodel. De schilder leest dat model.
-De schilder leest geen MusicXML en geen MuseScore-bestand.
+Score-IR is het JSON-tussenmodel. De muziekrenderer leest dat model.
+De muziekrenderer leest geen MusicXML en geen MuseScore-bestand.
 Daardoor hoeft een afspraak niet nog eens door OSMD of door MuseScore
 heen voordat het beeld klopt. (OSMD is vervallen.)
 
@@ -121,11 +121,11 @@ Dit werkplan herhaalt de regels niet. Een testrun noemt het contract-id
 
 Elke rij is een keuze die voor MuseScore of voor OSMD al gemaakt is.
 De kolom «Spike» zegt of pull request 75 die keuze al tekende.
-«Fase» wijst naar §7. De schilder in `src/vsa/eigen_svg.py` dekt de
+«Fase» wijst naar §7. De muziekrenderer in `src/vsa/eigen_svg.py` dekt de
 fase-2-rijen die `tests/test_eigen_svg.py` vastzet: drie beelden,
 Source Sans 3, stokrichting, recite, extender, herhaling, cues,
 maatnummer, `@nieuw-systeem`, en de woorden Segno / Fine / D.S.
-Een volledige volta-haak is dat nog niet: de schilder zet het
+Een volledige volta-haak is dat nog niet: de muziekrenderer zet het
 voltanummer en een kort streepje. Checklist S20 blijft daarmee open.
 
 ### 3.1 Bladbeeld
@@ -150,7 +150,7 @@ voltanummer en een kort streepje. Checklist S20 blijft daarmee open.
 
 De bestanden staan al in de repo:
 `assets/fonts/source-sans-3/` (WOFF2, SIL Open Font License via Fontsource).
-De schilder gebruikt die bestanden, niet een lettertype dat toevallig
+De muziekrenderer gebruikt die bestanden, niet een lettertype dat toevallig
 op de pc van de beheerder staat. Anders valt de zangtekst terug op
 een ander gezicht, zoals bij MuseScore gebeurt wanneer Source Sans 3
 niet geïnstalleerd is (schermeis O6).
@@ -172,7 +172,7 @@ een slotstreep blijven lijnen.
 | Checklist S9, S16, leesbaarheid M6, M9, M10        | Enkele streep, dubbele streep, slotstreep, herhaling met puntjes, geen lege maat vóór `\|:`                                                                                                                             | litanie: enkel, herhaling, dubbel                                          | 2    |
 | Checklist S13, leesbaarheid L4, leesbaarheid S2–S4 | Lyric op de eerste noot, extender ná die lettergreep, slur alleen over de noten die van toon wisselen; gevulde boog (spits, midden ~0,2 sp), vrij van kop/stok/tussenstokken; tie dichter bij de kop dan de melismaboog | gevulde boog + stokvrij + tie-scheiding; extender aanwezig                 | 2    |
 | Leesbaarheid R4                                    | Geen extender en geen fraseslur onder de recite                                                                                                                                                                         | ja (geen extender gezet)                                                   | 2    |
-| Leesbaarheid R7                                    | Same-pitch melisma al compact in Score-IR, inclusief stip                                                                                                                                                               | de schilder tekent de noot die de IR geeft                                 | 2    |
+| Leesbaarheid R7                                    | Same-pitch melisma al compact in Score-IR, inclusief stip                                                                                                                                                               | de muziekrenderer tekent de noot die de IR geeft                                 | 2    |
 | Leesbaarheid L3                                    | Koppelteken tussen lettergrepen is geen melisma                                                                                                                                                                         | ja, waar Score-IR `begin`/`middle`/`end` zet                               | 2    |
 | Checklist S10, leesbaarheid M1                     | Maatnummer bij de eerste maat van elk systeem                                                                                                                                                                           | nee                                                                        | 2    |
 | Leesbaarheid M3, schermeis O4                      | Geen maatsoort op het blad                                                                                                                                                                                              | ja (niet gezet)                                                            | 2    |
@@ -239,23 +239,23 @@ Een stuk met volta of Segno hoort in de proefset vóórdat checklist S20
 
 | #   | Stand        | Keuze                                                                                                                                                                                                                                                                                                       |
 | --- | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| K1  | gekozen      | Zangtekst en cues in Source Sans 3, gewicht 400. **Verhouding** uit L2/S7 is leidend (letterhoogte ≈ 2,6 × spatium; bij MuseScore-Style 13/12 pt). Eigen schilder: balkstap `SP=12`, letters volgen die ratio (≈ 23/22 pt) — niet star CSS 13 pt naast een grotere nootkop. Een zwaarder gewicht kan later. |
+| K1  | gekozen      | Zangtekst en cues in Source Sans 3, gewicht 400. **Verhouding** uit L2/S7 is leidend (letterhoogte ≈ 2,6 × spatium; bij MuseScore-Style 13/12 pt). Eigen muziekrenderer: balkstap `SP=12`, letters volgen die ratio (≈ 23/22 pt) — niet star CSS 13 pt naast een grotere nootkop. Een zwaarder gewicht kan later. |
 | K2  | gekozen      | Alle muziektekens als Leland-contouren in het SVG (OFL, `assets/fonts/leland/`). Maatnummers Edwin Italic; tekst Source Sans 3. Geen afhankelijkheid van fonts op de pc.                                                                                                                                    |
-| K4  | besloten     | OSMD is vervallen (fase 4, 2026-12-06). MuseScore blijft voor afdruk en bewerken; de site gaat over op de schilder (fase 5).                                                                                                                                                                                                                    |
+| K4  | besloten     | OSMD is vervallen (fase 4, 2026-12-06). MuseScore blijft voor afdruk en bewerken; de site gaat over op de muziekrenderer (fase 5).                                                                                                                                                                                                                    |
 
 ### 4.2 Drie beelden, plus schrift
 
 K3 als «VSA aan of uit» is de verkeerde vraag. Een stuk, bijvoorbeeld
 een tropaar, moet in drie beelden kunnen. De pagina die op het scherm
 staat (de Markdown van die pagina) noemt het startbeeld. De UI laat de
-lezer wisselen. De schilder levert de beelden; de schilder kiest niet
+lezer wisselen. De muziekrenderer levert de beelden; de muziekrenderer kiest niet
 welk beeld de pagina opent.
 
 | Beeld                  | Wat de lezer ziet                                                                 | Waar dat vandaag al bestaat                                      |
 | ---------------------- | --------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
 | Kale VSA               | Lettergrepen met hoogte- en lengtestrepen. Geen notenbalk.                        | [`vsa svg`](../formats/vsa-svg.md) voor eenstemmige `.vsa`       |
 | VSA met noten          | Dezelfde strepen, plus de partituur (twee balken, recite, melisma).               | De spike                                                         |
-| Noten zonder strepen   | De partituur zonder die VSA-strepen.                                              | De eigen schilder (`--view notes`) en de MuseScore-SVG           |
+| Noten zonder strepen   | De partituur zonder die VSA-strepen.                                              | De eigen muziekrenderer (`--view notes`) en de MuseScore-SVG           |
 
 Regels voor de strepen, in de twee beelden die ze tonen:
 
@@ -278,7 +278,7 @@ Regels voor de strepen, in de twee beelden die ze tonen:
   in **elk systeem gelijk** (geen verspringende balk-/tekstafstand).
   Niets mag `/5` of `\\5` raken. Sprongen groter dan 5: één streep + cijfer.
 - Breedte van EHM/ELM = lengte op de **x-as** (niet de lijndikte). De eigen
-  schilder zet `glyph_width_cap` op `vsa_width`, anders blijft de kale-VSA-
+  muziekrenderer zet `glyph_width_cap` op `vsa_width`, anders blijft de kale-VSA-
   lettercap (~`unit×1,35`) A en D even kort. **Nu:** EHM en ELM delen
   default **`vsa_width` = 1,5× zwarte nootkop** (`DEFAULT_VSA_WIDTH`,
   **O15**) voor **EHM**. **O13:** alleen **ELM** variabel — `_` en `__`
@@ -289,7 +289,7 @@ Regels voor de strepen, in de twee beelden die ze tonen:
 - Bij «VSA met noten» blijven melismabogen van alt en tenor weg (alleen
   sopraan en bas), zodat de strepen leesbaar blijven.
 - Same-pitch hold (S13/M5a): in Score-IR als `tieStart`/`tieStop`; de
-  schilder tekent een tie, geen melisma-slur. Slur alleen bij toonwissel.
+  muziekrenderer tekent een tie, geen melisma-slur. Slur alleen bij toonwissel.
 - De strepen vervangen de extender van checklist S13 niet. Die extender
   hoort bij «noten zonder strepen» en bij «VSA met noten».
 
@@ -318,7 +318,7 @@ bestaande schakelaar met/zonder transliteratie. Eén SVG met verborgen
 lagen kan later, als de wissel zonder nieuw bestand moet. De pagina
 ziet hoe dan ook drie beelden van dezelfde bron, niet drie zangstukken.
 
-### 4.3 Horizontale layout (eigen schilder)
+### 4.3 Horizontale layout (eigen muziekrenderer)
 
 **Canonieke hub** voor O1–O34:
 [formats/eigen-partituur-svg.md](../formats/eigen-partituur-svg.md)
@@ -387,7 +387,7 @@ eerder:
 
 | Onderwerp                | Waarom een zin, geen nieuwe checklist                                                                                                                                                                  |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Spacer van checklist S8  | De schilder zet geen nootkop; zie [eigen-partituur-svg](../formats/eigen-partituur-svg.md) §Recite. (De OSMD-adapter voor `notehead none` is vervallen.) |
+| Spacer van checklist S8  | De muziekrenderer zet geen nootkop; zie [eigen-partituur-svg](../formats/eigen-partituur-svg.md) §Recite. (De OSMD-adapter voor `notehead none` is vervallen.) |
 | Extender en VSA          | Twee lagen in het beeld «VSA met noten». De extender hoort bij checklist S13. De strepen horen bij het beeld uit §4.2, niet bij een aparte checklist.                                                  |
 | Maatstreep               | Lijn plus, bij herhaling, twee Leland-`repeatDot`. Geen aparte glyph-norm                                                                                                                              |
 | Systeemhaak              | Rechte Leland-bracket (verticale balk + `bracketTop`/`bracketBottom`) + beginmaatstreep 0,18 sp; alleen aan systeembegin (S18). Maatnummer (S10) Edwin Italic, links op x=0, baseline yTop-1,90 sp     |
@@ -424,12 +424,12 @@ regel als bij elke export-wijziging
 
 | Invoer                                    | Rol                                                                                        |
 | ----------------------------------------- | ------------------------------------------------------------------------------------------ |
-| Score-IR, profiel `partituur`, versie 0.1 | De enige invoer van de schilder                                                            |
-| `.mvsa`, `.vsa`, `.mscz`                  | Bron voor `{straat} score-ir`. De schilder roept die export aan of krijgt het JSON-bestand |
-| MusicXML, inclusief `*.from-ir.musicxml`  | Blijft de bron van de Inzet-knop. De schilder gebruikt dat bestand niet                    |
+| Score-IR, profiel `partituur`, versie 0.1 | De enige invoer van de muziekrenderer                                                            |
+| `.mvsa`, `.vsa`, `.mscz`                  | Bron voor `{straat} score-ir`. De muziekrenderer roept die export aan of krijgt het JSON-bestand |
+| MusicXML, inclusief `*.from-ir.musicxml`  | Blijft de bron van de Inzet-knop. De muziekrenderer gebruikt dat bestand niet                    |
 | MuseScore-SVG                             | Blijft fallback en afdrukbouwsteen                                                         |
 
-De schilder weigert een onbekende `format` of een onbekende major van
+De muziekrenderer weigert een onbekende `format` of een onbekende major van
 `version`, dezelfde poort als in [partituur-ir §7](partituur-ir.md).
 
 ### Uitvoer per fase
@@ -478,9 +478,9 @@ K2 is gekozen: Leland voor alle muziektekens in de eigen SVG.
 K4 blijft het uitgangspunt. Deze fase is daarmee klaar. Fase 2 hoeft
 niet op een extra ja te wachten.
 
-### Fase 2 — de schilder dekt de tabel
+### Fase 2 — de muziekrenderer dekt de tabel
 
-De spike-schilder groeit tot de rijen in §3 met fase 2 een test hebben.
+De spike-muziekrenderer groeit tot de rijen in §3 met fase 2 een test hebben.
 De test controleert het contract (stokrichting, géén nootkop op een
 spacer, slur alleen over de toonwissel, extender aanwezig, Source Sans 3,
 herhaalpuntjes, cue boven de maat, geen titel).
@@ -531,7 +531,7 @@ steeds OSMD toont. Die aanroep en die test zijn er.
 ### Fase 4 — besluit
 
 **Besloten op 2026-12-06: doorgaan.** De beheerder keurde de proefplaten
-goed. De schilder vervangt OSMD: `--engine osmd`, `scripts/osmd-svg` en het
+goed. De muziekrenderer vervangt OSMD: `--engine osmd`, `scripts/osmd-svg` en het
 S8-plan van OSMD zijn verwijderd, de S8-eis staat in
 [eigen-partituur-svg](../formats/eigen-partituur-svg.md) §Recite en
 [kale muziek §4](kale-muziek-svg-en-uitgaven.md) is omgezet.
@@ -587,7 +587,7 @@ De site verandert niet vanzelf.
 
 ### Voor een koorlid
 
-Op de site volgt het beeld de schilder in fase 5. Een telefoon krijgt pas
+Op de site volgt het beeld de muziekrenderer in fase 5. Een telefoon krijgt pas
 een eigen indeling in fase 5. Tot die tijd is meeschalen een zoom, geen
 nieuwe regelafbreuk. Dat verschil hoort in de besluitfase genoemd te
 worden, omdat [gebruikseisen §2](gebruikseisen-dragers.md) «zonder
@@ -607,13 +607,13 @@ noten, geen tweede partituur.
 
 | Onderdeel        | Nu                                                                        | Later                                              |
 | ---------        | --                                                                        | -----                                              |
-| Schilder         | `src/vsa/eigen_svg.py` (`render_score_ir_svg`, `mvsa svg --engine eigen`) | Blijft één codepad voor de drie beelden            |
+| Muziekrenderer         | `src/vsa/eigen_svg.py` (`render_score_ir_svg`, `mvsa svg --engine eigen`) | Blijft één codepad voor de drie beelden            |
 | Leland-contouren | `src/vsa/bravura_glyphs.py` + `assets/fonts/leland/` (OFL)                | Contouren in SVG; OTF alleen als extractiebron     |
 | Source Sans 3    | `assets/fonts/source-sans-3/*.woff2`                                      | Geen tweede kopie van het lettertype               |
 | MuseScore Style  | `vsa.mscz_partituur`                                                      | Blijft het afdruk- en bewerkpad                    |
 
-De schilder houdt één codepad. Scherm, latere afdruk en CoriB delen
-die schilder. Een aparte «mooie» en «snelle» variant is precies de
+De muziekrenderer houdt één codepad. Scherm, latere afdruk en CoriB delen
+die muziekrenderer. Een aparte «mooie» en «snelle» variant is precies de
 splijt die OSMD en MuseScore kostten.
 
 ### Tests
@@ -632,11 +632,11 @@ Geen extra workflow: de aanroep is Python, zonder Node en zonder MuseScore.
 
 | Wijziging                                              | Waar                                                                                     |
 | ------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
-| Een partituur-afspraak (stok, recite, melisma, streep) | De hub in de contract-index. Daarna de schilder én MuseScore                         |
-| Alleen de verf (dikte van een lijn, vorm van een boog) | De schilder en de spike-plaat. Geen hub                                                  |
+| Een partituur-afspraak (stok, recite, melisma, streep) | De hub in de contract-index. Daarna de muziekrenderer én MuseScore                         |
+| Alleen de verf (dikte van een lijn, vorm van een boog) | De muziekrenderer en de spike-plaat. Geen hub                                                  |
 | Lettertype of puntgrootte                              | Checklist S7 en leesbaarheid L2, niet een lokale constante                               |
-| Welk beeld de site toont                               | Kale muziek §4 (besloten: de schilder)                                                   |
-| Colofon, titel, koormapnummer                          | Bibliotheek-samenstelling, niet de schilder                                              |
+| Welk beeld de site toont                               | Kale muziek §4 (besloten: de muziekrenderer)                                                   |
+| Colofon, titel, koormapnummer                          | Bibliotheek-samenstelling, niet de muziekrenderer                                              |
 
 Bron (de org-repo met de normatieve termen) krijgt geen kopie van dit
 plan. Een zin met een link is genoeg als iemand daar het schermpad
@@ -647,7 +647,7 @@ beschrijft.
 - MuseScore uit de afdruk halen.
 - De catalogus opnieuw genereren.
 - Een tweede Score-IR voor «oefenen».
-- Optische spatiering per nootkop. De schilder houdt al een klein gat
+- Optische spatiering per nootkop. De muziekrenderer houdt al een klein gat
   tussen lettergrepen en plakt maten aan elkaar; fijnere ontwijking niet.
 
 ---
@@ -657,7 +657,7 @@ beschrijft.
 | Moment      | Bijwerken                                                                                                                                                                                         |
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Nu (fase 0) | Dit bestand, [Plannen](README.md), de navigatie, een verwijzing vanuit [kale muziek §4](kale-muziek-svg-en-uitgaven.md) en [partituur-ir §8](partituur-ir.md)                                     |
-| Fase 2      | De schilder en `tests/test_eigen_svg.py`. Voorbeelden in `examples/spikes/eigen-svg/`                                                                                                             |
+| Fase 2      | De muziekrenderer en `tests/test_eigen_svg.py`. Voorbeelden in `examples/spikes/eigen-svg/`                                                                                                             |
 | Fase 3      | Man-pagina van `mvsa svg`, [mvsa-svg](../formats/mvsa-svg.md), één rij in de contract-index («eigen SVG», link naar de bestaande id's). Die drie zijn bijgewerkt                                  |
 | Fase 4      | Kale muziek §4, alleen als het besluit «doorgaan» is. Anders een zin «bekeken en niet overgenomen» in dit plan                                                                                    |
 | Fase 5      | Bibliotheek `schermpartituur.md` (link, geen tweede checklist) en [CoriB](corib-mvp.md) als de speler het SVG gaat lezen                                                                          |
@@ -677,7 +677,7 @@ in fase 4.
 Daarboven wordt het duur, en dat hoort niet in deze ronde:
 
 - noten die elkaar per kop ontwijken, voorbij het kleine gat tussen lettergrepen;
-- een boog die per tussenstok een knik maakt (de schilder zet één boog
+- een boog die per tussenstok een knik maakt (de muziekrenderer zet één boog
   van eerste naar laatste en tilt die tot de stokpunten vrij blijven);
 - een balk die de helling per noot optisch bijstelt
   (achtsten en korter delen al één balk);
@@ -698,9 +698,9 @@ dan een ander programma bijsturen.
 | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | K1 zwaarder dan MuseScore (gewicht 600)                          | Later, als de platen in Source Sans 3 400 dat vragen. Niet in fase 2                                                                                                                                                                                          |
 | Alleen transliteratie, zonder de bronregel                       | Al «bewust later» in [kerkslavisch-transliteratie §5a](kerkslavisch-transliteratie.md#5a-besluiten-productmodel-nu). De drie beelden wachten daar niet op                                                                                                     |
-| Welk startbeeld een pagina krijgt                                | De Markdown van die pagina (bibliotheek), niet de schilder                                                                                                                                                                                                    |
-| «ont-ferm» zonder koppelteken                                    | Opgelost: de export houdt `syllabic` begin/end van het woordstreepje, ook als de lettergreep één noot is (leesbaarheid L3, checklist K4). De schilder zet dan het streepje                                                                                    |
-| Meerdere cues in één maat, of een cue midden in de maat          | Al open in [partituur-ir §9](partituur-ir.md). De schilder volgt het anker dat de IR geeft                                                                                                                                                                    |
+| Welk startbeeld een pagina krijgt                                | De Markdown van die pagina (bibliotheek), niet de muziekrenderer                                                                                                                                                                                                    |
+| «ont-ferm» zonder koppelteken                                    | Opgelost: de export houdt `syllabic` begin/end van het woordstreepje, ook als de lettergreep één noot is (leesbaarheid L3, checklist K4). De muziekrenderer zet dan het streepje                                                                                    |
+| Meerdere cues in één maat, of een cue midden in de maat          | Al open in [partituur-ir §9](partituur-ir.md). De muziekrenderer volgt het anker dat de IR geeft                                                                                                                                                                    |
 | Afspelen van een spacer (klinkt niet) tegenover de layout        | Blijft de vraag uit CoriB. De tekening volgt `print.spacer`                                                                                                                                                                                                   |
 | Of fase 6 ooit de MuseScore-SVG als afdrukbouwsteen vervangt     | Apart besluit, niet stil meenemen met fase 4                                                                                                                                                                                                                  |
 | Verbeterronde stap 6 — voortekening→eerste noot vast (O17)       | **Gedaan** (O17; `test_o17_…`; hub formats/eigen-partituur-svg).                                                                                                                                                                                              |

@@ -2,7 +2,7 @@
 
 MusicXML geëmit uit [Score-IR](score-ir.md). De site gebruikt het voor de
 knop **Inzet** (beginnoten, zie §Beginnoten); het scherm tekent de
-[eigen schilder](eigen-partituur-svg.md) uit Score-IR, niet uit dit bestand.
+[eigen muziekrenderer](eigen-partituur-svg.md) uit Score-IR, niet uit dit bestand.
 Niet voor Coria-playback. Start: [contract-index](contract-index.md).
 
 ## Identiteit

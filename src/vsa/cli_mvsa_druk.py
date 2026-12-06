@@ -97,7 +97,7 @@ def _cmd_mvsa_pdf(args) -> int:
 
 
 def _cmd_mvsa_svg_eigen(args, files: list[Path], tkw: dict) -> int:
-    """Score-IR → eigen schilder. Geen products-meta, geen MuseScore-Style."""
+    """Score-IR → eigen muziekrenderer. Geen products-meta, geen MuseScore-Style."""
     from .eigen_svg import EigenSvgError, eigen_svg_suffix, export_mvsa_to_eigen_svg
     from .mvsa_musicxml import MvsaExportError
     from .mvsa_validate import MvsaValidationError, format_diagnostic
@@ -133,7 +133,7 @@ def _cmd_mvsa_svg_eigen(args, files: list[Path], tkw: dict) -> int:
         if face and str(face).strip().casefold() != "source sans 3":
             print(
                 f"mvsa svg --engine eigen: {label} is {face!r}; "
-                "de eigen schilder zet alleen Source Sans 3 in.",
+                "de eigen muziekrenderer zet alleen Source Sans 3 in.",
                 file=sys.stderr,
             )
             return 1
