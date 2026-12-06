@@ -36,9 +36,9 @@ Nog open (geen haast):
   terminal (TTY) raadt Pyphen dan lettergrepen voor onbekende woorden (30 van de 2583 teksten, vooral
   Kerkslavische transliteratie: `svja` wordt `sv-ja`), in CI niet. De afspeelketen draait niet
   onder `force_noninteractive()`, dus lokaal en in CI kunnen de expansies uiteenlopen. De
-  syllabify-variant (`allow_pyphen=False`, schrijver beslist) is overal deterministisch. Voorstel:
-  `_syllables_from_lyric_text` laten steunen op `hyphenate_token_parts` (met de rand-streepjes-stap),
-  exports in CI-modus byte-gelijk; alleen het TTY-gedrag verandert, bewust.
+  syllabify-variant (`allow_pyphen=False`, schrijver beslist) is overal deterministisch. Gedaan (#161):
+  `_syllables_from_lyric_text` steunt op `hyphenate_token_parts` (met de rand-streepjes-stap);
+  exports en 360 `.mxl`-bestanden byte-gelijk, alleen het TTY-gedrag is veranderd, bewust.
 - `index_md_pdf.py` (bibliotheek, ca. 2680 regels): colofon en onderdelen staan in
   `pdf_onderdelen.py`, de bronzoekers in `pdf_bronnen.py` (catalogusmap als parameter; wrappers in
   `index_md_pdf.py` houden de testpatches op `CATALOGUS` werkend). Verder splitsen (compose-,
