@@ -95,8 +95,8 @@
             
   
   <strong>Preview</strong>
-   — branch <code>feat/vangnet-aansluiten</code>
-  , gebouwd 2026-12-06 08:41 CET.
+   — branch <code>ruff-opruimen</code>
+  , gebouwd 2026-12-06 08:46 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -5652,8 +5652,8 @@
 
 
 <h1 id="ruff-eerste-rapport-2026-12-06">Ruff: eerste rapport (2026-12-06)<a class="headerlink" href="#ruff-eerste-rapport-2026-12-06" title="Permanent link">&para;</a></h1>
-<p>Migratieplan stap 10. Alleen rapporteren: er is nog niets gerepareerd en CI
-controleert nog niet met ruff.</p>
+<p>Migratieplan stap 10. Bijgewerkt 2026-12-06: de meldingen in tooling zijn opgeruimd en
+<code>scripts/check.cmd</code> (dus ook CI) draait nu <code>ruff check src tests</code>.</p>
 <p>Instelling: <code>[tool.ruff]</code> in <code>pyproject.toml</code> (regels E4, E7, E9, F; ruff 0.17).
 De standaardregels van ruff 0.17 zelf zijn veel breder (549 meldingen in
 tooling); daarom is de keuze vastgelegd.</p>
@@ -5740,8 +5740,8 @@ tooling); daarom is de keuze vastgelegd.</p>
 </ul>
 <h2 id="voorstel-voor-later">Voorstel voor later<a class="headerlink" href="#voorstel-voor-later" title="Permanent link">&para;</a></h2>
 <ol>
-<li>De 45 meldingen in tooling opruimen in een eigen PR.</li>
-<li>Daarna <code>ruff check</code> als stap in CI, zodat het niet terugkomt.</li>
+<li>~~De meldingen in tooling opruimen~~ (gedaan).</li>
+<li>~~<code>ruff check</code> als stap in CI~~ (gedaan, in <code>scripts/check.cmd</code>).</li>
 <li>Dan hetzelfde in bibliotheek.</li>
 </ol>
 <h2 id="opnieuw-draaien">Opnieuw draaien<a class="headerlink" href="#opnieuw-draaien" title="Permanent link">&para;</a></h2>
@@ -5785,7 +5785,7 @@ python -m ruff check src tests scripts --statistics
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-12-05
+        Bijgewerkt: 2026-12-06
         
       </p>
       
