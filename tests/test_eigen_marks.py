@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 
 from vsa.bravura_glyphs import GLYPHS
+from vsa.eigen_marks import collapse_cue_lines
 from vsa.eigen_svg import SP, render_score_ir_svg, soprano_vsa_plan
 from vsa.score_ir import export_mvsa_to_score_ir
 
@@ -150,3 +151,30 @@ def test_o34_second_ending_counts_from_before_the_first_ending() -> None:
 def test_o34_coda_counts_from_the_to_coda_measure() -> None:
     # Bij To Coda klinkt a'; de coda begint op f': twee trappen omlaag.
     assert _first_mark_per_measure("schilder-coda.mvsa")[2] == "\\2"
+
+
+def _cue_texts(text: str) -> list[str]:
+    import copy
+
+    doc = copy.deepcopy(_doc("schilder-aanwijzingen.mvsa"))
+    for measure in doc["measures"]:
+        measure["cues"] = []
+    doc["measures"][1]["cues"] = [{"text": text}]
+    svg = render_score_ir_svg(doc, view="notes")
+    return re.findall(r'class="cue"[^>]*>([^<]*)<', svg)
+
+
+def test_o7a_short_two_line_cue_collapses_to_one_line() -> None:
+    assert _cue_texts("Zingt men\n...driemaal") == ["Zingt men ...driemaal"]
+
+
+def test_o7a_long_two_line_cue_stays_on_two_lines() -> None:
+    lang = "Een heel lange aanwijzing tekst hier\n...en nog een heel lange tweede regel erbij"
+    assert len(_cue_texts(lang)) == 2
+
+
+def test_o7a_collapse_function_needs_room() -> None:
+    width = lambda t: 10.0 * len(t)  # noqa: E731
+    assert collapse_cue_lines(["ab", "cd"], 100.0, width) == ["ab cd"]
+    assert collapse_cue_lines(["ab", "cd"], 50.0, width) == ["ab", "cd"]
+    assert collapse_cue_lines(["ab"], 5.0, width) == ["ab"]

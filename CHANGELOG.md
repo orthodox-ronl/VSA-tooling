@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Nieuw (eigen muziekrenderer, O7a):** een `@tekst` van meer regels klapt in tot één regel als die in de getekende maat past (zoals OSMD deed); anders blijven het twee regels.
 - **Besluit (fase 4):** de eigen muziekrenderer (`mvsa svg --engine eigen`) vervangt OSMD als scherm. Verwijderd: `mvsa svg --engine osmd`, `scripts/osmd-svg` (Node), `vsa.osmd_svg`, de OSMD-toetsbestanden onder `examples/bug-cases/corib/` en het plan `osmd-s8-recite`. Het S8-recite-beeld staat nu in `docs/formats/eigen-partituur-svg.md` (§Recite) met een test. De lettertypen staan in `assets/fonts/source-sans-3/`. De from-ir MusicXML blijft (bron van de Inzet-knop) en is byte-identiek.
 - **Nieuw (foutmeldingen):** contract F1-F10 voor meldingen aan de beheerder en module `vsa.vangnet` (geen traceback, Ctrl+C, Nederlandse commandofouten). `vsa`, `mvsa`, `mxl`, `mscz` en `markdown` gebruiken het vangnet.
 - **Fix (Score-IR):** uitvoeraanwijzingen (cesuur, adem, fermate, dynamiek, cresc/dim, rit./a tempo, sprongtekens) gingen verloren bij het samenvoegen van noten; ze staan nu in de Score-IR en in de from-ir MusicXML. De MuseScore- en Coria-export veranderen niet voor bestaande bronnen.
