@@ -10,7 +10,7 @@ import copy
 from xml.etree import ElementTree as ET
 
 from .musicxml_satb_layout import local
-from .syllabify import hyphenate_dutch_word
+from .syllabify import hyphenate_token_parts
 from .musicxml_xml import child as _child, children as _children, text as _text
 
 
@@ -32,17 +32,15 @@ def _lyric_elements(note: ET.Element) -> list[ET.Element]:
 
 def _syllables_from_lyric_text(raw: str) -> list[tuple[str, str]]:
     """Split lyric text to (syllable, syllabic) pairs."""
+    # ``syllabify`` is de autoriteit: canonieke lijst, nooit Pyphen-gokwerk (anders
+    # verschilt een interactieve terminal van CI). Streepjes aan de rand van een
+    # woord zijn MuseScore-voortzettingen (``ge-``, ``-ken``), geen lettergreepinhoud.
     tokens: list[str] = []
     for word in raw.split():
-        word = word.strip()
+        word = word.strip().strip("-")
         if not word:
             continue
-        if "-" in word:
-            tokens.extend(p for p in word.split("-") if p)
-        else:
-            hyphenated = hyphenate_dutch_word(word)
-            parts = [p for p in hyphenated.split("-") if p]
-            tokens.extend(parts if parts else [word])
+        tokens.extend(p for p in hyphenate_token_parts(word) if p)
     n = len(tokens)
     out: list[tuple[str, str]] = []
     for i, tok in enumerate(tokens):
