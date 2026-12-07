@@ -446,6 +446,22 @@ class _VertPack:
     height: float
     above_clear: float
     below_clear: float
+    # Baseline van de translit-regel (tweede tekstlaag); None = geen translit.
+    translit_y: float | None = None
+
+
+def _translit_ruimte() -> float:
+    """Hoogte van één extra tekstregel (translit) inclusief witruimte erboven."""
+    return LYRIC_ASCENT + LYRIC_DESCENT + 2.0 * STRIP_TEXT_PAD
+
+
+def _heeft_translit(doc: dict[str, Any]) -> bool:
+    """True als minstens één lyric een tweede tekstlaag (translit) heeft."""
+    for measure in doc.get("measures") or []:
+        for lyric in measure.get("lyrics") or []:
+            if _layer_text(lyric, "2"):
+                return True
+    return False
 
 
 def _piece_staff_protrusions(doc: dict[str, Any]) -> tuple[float, float]:
@@ -510,8 +526,14 @@ def _vert_pack_o20(
     strip: _VsaStripLayout | None,
     drop: float,
     rise: float,
+    translit: bool = False,
 ) -> _VertPack:
-    """O20: lyric/balkposities uit stuk-brede protrusions + strook (of zonder)."""
+    """O20: lyric/balkposities uit stuk-brede protrusions + strook (of zonder).
+
+    ``translit``: er komt een tweede tekstregel onder de brontekst (en onder
+    de ELM-strook bij VSA-beelden); daar wordt ruimte voor gereserveerd.
+    """
+    extra = _translit_ruimte() if translit else 0.0
     scale = SP / 12.0
     treble_bottom = TREBLE_TOP_PAD * scale
     target = STAFF_STRIP_GAP + (1.0 if show_vsa else 0.0)
@@ -522,7 +544,7 @@ def _vert_pack_o20(
                 lyric_y,
                 treble_bottom + strip.above_lyric_clear,
             )
-            height = lyric_y + strip.below_lyric_clear + 24.0
+            height = lyric_y + strip.below_lyric_clear + 24.0 + extra
             return _VertPack(
                 treble_bottom=treble_bottom,
                 lyric_y=lyric_y,
@@ -530,6 +552,11 @@ def _vert_pack_o20(
                 height=height,
                 above_clear=strip.above_lyric_clear,
                 below_clear=strip.below_lyric_clear,
+                translit_y=(
+                    lyric_y + strip.below_lyric_clear + STRIP_TEXT_PAD + LYRIC_ASCENT
+                    if translit
+                    else None
+                ),
             )
         return _VertPack(
             treble_bottom=treble_bottom,
@@ -555,7 +582,8 @@ def _vert_pack_o20(
         # onder de bovenrand stapelen.
         elm_bot = elm_top + strip.elm_height - 0.5 * strip.lower_stroke
         lower_ink_pad = 1.4
-        bass_top = elm_bot + target + rise + lower_ink_pad
+        translit_y = elm_bot + STRIP_TEXT_PAD * 2.0 + LYRIC_ASCENT if translit else None
+        bass_top = elm_bot + target + rise + lower_ink_pad + extra
         bass_bottom = bass_top + 4.0 * SP
         # O20: meet op buitenranden van inkt incl. lijndikte en stokuiteinden.
         # _stem_end clipt op lyric_y ± *_clear; kies die grens zo dat
@@ -584,12 +612,13 @@ def _vert_pack_o20(
             bass_bottom=bass_bottom,
             height=height,
             above_clear=above_clear,
-            below_clear=below_clear,
+            below_clear=below_clear + extra,
+            translit_y=translit_y,
         )
     # notes: geen lege VSA-strook
     text_top = treble_bottom + drop + target
     lyric_y = text_top + LYRIC_ASCENT
-    bass_top = lyric_y + LYRIC_DESCENT + target + rise
+    bass_top = lyric_y + LYRIC_DESCENT + target + rise + extra
     bass_bottom = bass_top + 4.0 * SP
     height = bass_bottom + 2.0 * SP + SYSTEM_BOTTOM_PAD * scale
     return _VertPack(
@@ -598,7 +627,12 @@ def _vert_pack_o20(
         bass_bottom=bass_bottom,
         height=height,
         above_clear=LYRIC_ASCENT + STRIP_TEXT_PAD,
-        below_clear=LYRIC_DESCENT + STRIP_TEXT_PAD,
+        below_clear=LYRIC_DESCENT + STRIP_TEXT_PAD + extra,
+        translit_y=(
+            lyric_y + LYRIC_DESCENT + STRIP_TEXT_PAD * 2.0 + LYRIC_ASCENT
+            if translit
+            else None
+        ),
     )
 
 
@@ -2308,6 +2342,7 @@ def _render_score_ir_svg(
         strip=strip,
         drop=drop,
         rise=rise,
+        translit=_heeft_translit(doc),
     )
     groups = _systems(
         list(doc.get("measures") or []),
@@ -2683,6 +2718,7 @@ def _render_system(
             strip=strip,
             drop=drop,
             rise=rise,
+            translit=_heeft_translit(doc),
         )
     treble_bottom = vert.treble_bottom
     lyric_y = vert.lyric_y
@@ -2912,6 +2948,7 @@ def _render_system(
             vsa_em_mul=vsa_em_mul,
             vsa_strip=strip,
             vsa_centers=vsa_centers if show_music else note_centers,
+            translit_y=vert.translit_y,
         )
 
     marks_bottom = 0.0
@@ -2945,6 +2982,8 @@ def _render_system(
         ink_bottom = max(ink_bottom, lyric_y + strip.below_lyric_clear)
     else:
         ink_bottom = max(ink_bottom, lyric_y + LYRIC_DESCENT)
+    if vert.translit_y is not None:
+        ink_bottom = max(ink_bottom, vert.translit_y + LYRIC_DESCENT)
     body = "\n".join(svg.parts)
     pad = max(0.0, 4.0 - ink_top)
     if pad > 0.4:
@@ -3986,6 +4025,7 @@ def _draw_lyrics(
     vsa_em_mul: float = 1.0,
     vsa_strip: _VsaStripLayout | None = None,
     vsa_centers: dict[tuple[str, int], tuple[float, float]] | None = None,
+    translit_y: float | None = None,
 ) -> None:
     face = _font_attrs(LYRIC_PT)
     melody = voices.get(melodie) or []
@@ -4005,7 +4045,8 @@ def _draw_lyrics(
         if second:
             svg.add(
                 f'<text class="lyric-translit" data-lyric-index="{index}" x="{cx:.1f}" '
-                f'y="{lyric_y + 18:.1f}" text-anchor="middle" {face}>{html.escape(second)}</text>'
+                f'y="{(translit_y if translit_y is not None else lyric_y + 18):.1f}" '
+                f'text-anchor="middle" {face}>{html.escape(second)}</text>'
             )
     for index, lyric in enumerate(lyrics[:-1]):
         syll = str((lyric.get("syllables") or [{}])[0].get("syllabic") or "")

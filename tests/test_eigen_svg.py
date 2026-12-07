@@ -262,7 +262,9 @@ def test_cli_eigen_writes_sibling_and_skips_product_meta(tmp_path: Path) -> None
     assert not (tmp_path / "alleluia.mvsa.svg").exists()
 
 
-def test_cli_rejects_view_on_other_engines(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+def test_cli_rejects_view_on_other_engines(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
     src = tmp_path / "lied.mvsa"
     src.write_text(ALLELUIA.read_text(encoding="utf-8"), encoding="utf-8")
     code = mvsa_main(["svg", str(src), "--engine", "musescore", "--view", "vsa"])
@@ -270,7 +272,9 @@ def test_cli_rejects_view_on_other_engines(tmp_path: Path, capsys: pytest.Captur
     assert "--view" in capsys.readouterr().err
 
 
-def test_cli_rejects_musescore_style(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+def test_cli_rejects_musescore_style(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
     src = tmp_path / "lied.mvsa"
     src.write_text(ALLELUIA.read_text(encoding="utf-8"), encoding="utf-8")
     code = mvsa_main(
@@ -402,7 +406,9 @@ def test_vsa_marks_sit_near_the_lyric() -> None:
     doc = _doc(ALLELUIA)
     svg = render_score_ir_svg(doc, view="vsa-notes", system_width=None)
     lyric = re.search(r'class="lyric"[^>]*y="([0-9.]+)"', svg)
-    mark = re.search(r'class="vsa-glyph vsa-upper-glyph[^"]*" x1="[0-9.]+" y1="([0-9.]+)"', svg)
+    mark = re.search(
+        r'class="vsa-glyph vsa-upper-glyph[^"]*" x1="[0-9.]+" y1="([0-9.]+)"', svg
+    )
     assert lyric and mark
     from vsa.eigen_svg import soprano_vsa_plan
 
@@ -460,9 +466,7 @@ def test_o17_key_sig_to_first_note_gap_does_not_stretch() -> None:
     )
     lyrics = list(measure.get("lyrics") or [])
     visible = _measure_visible_accidentals(voices, fifths=-1)
-    pin = _measure_left_clear(
-        voices, lyrics, x_at, origin, visible=visible
-    )
+    pin = _measure_left_clear(voices, lyrics, x_at, origin, visible=visible)
     # Kunstmatig brede maat (alsof O4/cue surplus): linker zijpad mag niet groeien.
     wide_bar = end_x + 280.0
     stretched, _w = _repack_measure_columns(
@@ -475,9 +479,7 @@ def test_o17_key_sig_to_first_note_gap_does_not_stretch() -> None:
         allow_widen=False,
         fixed_left_clear=pin,
     )
-    left_after = _measure_left_clear(
-        voices, lyrics, stretched, origin, visible=visible
-    )
+    left_after = _measure_left_clear(voices, lyrics, stretched, origin, visible=visible)
     assert abs(left_after - pin) <= 0.75, (pin, left_after)
     # Eerste noot-inkt schuift niet mee naar rechts met de surplusbreedte.
     starts = sorted(x_at.keys())
@@ -548,8 +550,7 @@ def test_s7_staff_line_width_and_last_system_fill() -> None:
 
     svg = render_score_ir_svg(_doc(COMMUNIEVERS), view="notes")
     strokes = {
-        float(w)
-        for w in re.findall(r'class="staff"[^>]*stroke-width="([0-9.]+)"', svg)
+        float(w) for w in re.findall(r'class="staff"[^>]*stroke-width="([0-9.]+)"', svg)
     }
     assert strokes == {round(STAFF_LINE_WIDTH_SP * SP, 2)}
     parts = re.split(r'<g class="system"', svg)[1:]
@@ -670,10 +671,7 @@ def test_o3_barline_padding() -> None:
     )
     assert m
     body = m.group(1)
-    bars = [
-        float(x)
-        for x in re.findall(r'class="barline"[^>]*x1="([0-9.]+)"', body)
-    ]
+    bars = [float(x) for x in re.findall(r'class="barline"[^>]*x1="([0-9.]+)"', body)]
     assert len(bars) >= 2
     heer = re.search(r'class="lyric"[^>]*x="([0-9.]+)"[^>]*>Heer</text>', body)
     u = re.search(r'class="lyric"[^>]*x="([0-9.]+)"[^>]*>U</text>', body)
@@ -710,9 +708,7 @@ def test_o6_hemelum_bar_side_half_note_gap_from_ink() -> None:
         visible = _measure_visible_accidentals(voices, fifths=-1)
         right_style = str((measure.get("bar") or {}).get("right") or "")
         right_bar = end_x - _bar_tail(right_style)
-        L0 = _column_left_hang(
-            voices, lyrics, starts[0], visible=visible
-        )
+        L0 = _column_left_hang(voices, lyrics, starts[0], visible=visible)
         Rn = _column_right_hang(voices, lyrics, starts[-1])
         left_clear = (x_at[starts[0]] - L0) - origin
         right_clear = right_bar - (x_at[starts[-1]] + Rn)
@@ -748,7 +744,9 @@ def test_o2_notes_fill_cue_width() -> None:
     )
     assert a and men and cue
     ax, menx, cue_x = float(a.group(1)), float(men.group(1)), float(cue.group(1))
-    cue_w = _text_width("P: Gezegend", CUE_PT)  # eerste regel; maat is breder door langere regel
+    cue_w = _text_width(
+        "P: Gezegend", CUE_PT
+    )  # eerste regel; maat is breder door langere regel
     # A–men-span vult een groot deel van de cue-breedte (niet links opeengepakt).
     span = menx - ax
     assert span > 80.0
@@ -838,7 +836,9 @@ def test_communievers_notes_stay_inside_barlines() -> None:
     parts = re.split(r'<g class="system"', svg)[1:]
     assert len(parts) >= 2
     for part in parts[:3]:
-        bars = [float(x) for x in re.findall(r'class="barline"[^>]*x1="([0-9.]+)"', part)]
+        bars = [
+            float(x) for x in re.findall(r'class="barline"[^>]*x1="([0-9.]+)"', part)
+        ]
         heads = sorted(
             float(x)
             for x in re.findall(
@@ -872,15 +872,11 @@ def test_o3_o12_every_note_inside_own_measure_with_o6_pad() -> None:
         bars = sorted(
             {
                 float(x)
-                for x in re.findall(
-                    r'class="barline[^"]*"[^>]*\bx1="([0-9.]+)"', part
-                )
+                for x in re.findall(r'class="barline[^"]*"[^>]*\bx1="([0-9.]+)"', part)
             }
             | {
                 float(x)
-                for x in re.findall(
-                    r'class="barline[^"]*"[^>]*\bx="([0-9.]+)"', part
-                )
+                for x in re.findall(r'class="barline[^"]*"[^>]*\bx="([0-9.]+)"', part)
             }
         )
         assert len(bars) >= 2
@@ -888,16 +884,12 @@ def test_o3_o12_every_note_inside_own_measure_with_o6_pad() -> None:
         measure_nos = sorted(
             {
                 int(n)
-                for n in re.findall(
-                    r'class="note[^"]*"[^>]*data-measure="(\d+)"', part
-                )
+                for n in re.findall(r'class="note[^"]*"[^>]*data-measure="(\d+)"', part)
             }
         )
         assert measure_nos
         assert len(bars) >= len(measure_nos) + 1
-        bounds = {
-            mi: (bars[i], bars[i + 1]) for i, mi in enumerate(measure_nos)
-        }
+        bounds = {mi: (bars[i], bars[i + 1]) for i, mi in enumerate(measure_nos)}
         for m in re.finditer(
             r'class="note voice-([SATB])[^"]*"[^>]*data-index="(\d+)"'
             r'[^>]*data-measure="(\d+)"[^>]*data-cx="([0-9.]+)"',
@@ -931,8 +923,7 @@ def test_o3_o12_every_note_inside_own_measure_with_o6_pad() -> None:
     assert t7
     body = re.split(r'<g class="system"', svg)[1]
     bar1 = min(
-        float(x)
-        for x in re.findall(r'class="barline[^"]*"[^>]*x1="([0-9.]+)"', body)
+        float(x) for x in re.findall(r'class="barline[^"]*"[^>]*x1="([0-9.]+)"', body)
     )
     assert float(t7.group(1)) + NOTE_HALF <= bar1 - MIN_BAR_CLEAR + 0.5
 
@@ -1011,7 +1002,9 @@ def test_o10_lyric_glyphs_do_not_overlap_after_o6() -> None:
         assert hit is not None, want
         xs.append(hit)
     for left_x, left_t, right_x, right_t in zip(xs, words, xs[1:], words[1:]):
-        gap = (right_x - _text_width(right_t) / 2.0) - (left_x + _text_width(left_t) / 2.0)
+        gap = (right_x - _text_width(right_t) / 2.0) - (
+            left_x + _text_width(left_t) / 2.0
+        )
         assert gap + 1e-6 >= LYRIC_GAP * 0.85, (left_t, right_t, gap)
 
 
@@ -1033,9 +1026,7 @@ def test_o15_default_vsa_width_measured_on_ehm_and_elm() -> None:
 
     def _spans(block_class: str) -> list[float]:
         spans: list[float] = []
-        for block in re.findall(
-            rf'class="{block_class}"[^>]*>(.*?)</g>', svg, re.S
-        ):
+        for block in re.findall(rf'class="{block_class}"[^>]*>(.*?)</g>', svg, re.S):
             for x1, x2 in re.findall(r'x1="([0-9.]+)"[^>]*x2="([0-9.]+)"', block):
                 spans.append(abs(float(x2) - float(x1)))
         return spans
@@ -1060,7 +1051,9 @@ def test_o15_default_vsa_width_measured_on_ehm_and_elm() -> None:
         for p in parts:
             m = re.search(r'x1="([0-9.]+)"[^>]*y1="([0-9.]+)"[^>]*x2="([0-9.]+)"', p)
             if m:
-                out.append((abs(float(m.group(3)) - float(m.group(1))), float(m.group(2))))
+                out.append(
+                    (abs(float(m.group(3)) - float(m.group(1))), float(m.group(2)))
+                )
         return out
 
     short_rows, long_rows = _line_span(short), _line_span(long)
@@ -1132,6 +1125,7 @@ B: do&re ||
     assert not re.search(r'class="vsa-mark" data-voice="S"', svg)
     # Ruimte tussen balken groeit mee (lyric dichter bij midden dan bij notes-only).
     notes = render_score_ir_svg(doc, view="notes", system_width=None)
+
     def _lyric_y(s: str) -> float:
         m = re.search(r'class="lyric"[^>]*y="([-0-9.]+)"', s)
         assert m
@@ -1184,7 +1178,9 @@ def test_s13_filled_bow_thickness_and_tie_slur_separation() -> None:
     nums = [float(x) for x in re.findall(r"[-0-9.]+", path)]
     outer_cy, inner_cy = nums[3], nums[11]
     # Kubisch, vlakke koorde: op t=0.5 is de dikte 0,75 * verschil van de stuurpunten.
-    assert 0.75 * abs(outer_cy - inner_cy) == pytest.approx(BOW_MID_THICK_SP * SP, abs=0.05)
+    assert 0.75 * abs(outer_cy - inner_cy) == pytest.approx(
+        BOW_MID_THICK_SP * SP, abs=0.05
+    )
     assert path.rstrip().endswith("Z")
     assert TIE_HEAD_OFF_SP < SLUR_HEAD_OFF_SP
     svg = render_score_ir_svg(_doc(COMMUNIEVERS), view="notes")
@@ -1227,8 +1223,12 @@ def test_o18_slur_just_inside_stem_end_or_beyond_head() -> None:
     a = _slur_anchor("S", 0, centers, tips, up=True, start=True)
     b = _slur_anchor("S", 1, centers, tips, up=True, start=False)
     assert a is not None and b is not None
-    assert a == pytest.approx((108.0 + SLUR_STEM_SIDE_SP * SP, 164.0 + SLUR_TIP_INSET_SP * SP))
-    assert b == pytest.approx((188.0 - SLUR_STEM_SIDE_SP * SP, 152.0 + SLUR_TIP_INSET_SP * SP))
+    assert a == pytest.approx(
+        (108.0 + SLUR_STEM_SIDE_SP * SP, 164.0 + SLUR_TIP_INSET_SP * SP)
+    )
+    assert b == pytest.approx(
+        (188.0 - SLUR_STEM_SIDE_SP * SP, 152.0 + SLUR_TIP_INSET_SP * SP)
+    )
 
     head = _slur_anchor("S", 0, centers, {}, up=True, start=True)
     assert head == pytest.approx((100.0, 200.0 - SLUR_HEAD_OFF_SP * SP))
@@ -1309,7 +1309,9 @@ def test_stacked_elm_gap_is_wider_than_legacy() -> None:
     g = SVGGlyphRenderer(unit=10.0)
     assert g.lower_stack_gap == pytest.approx(6.2)
     parts = g.render_length_modifier(["__"], 0.0, 100.0, 20.0)
-    ys = sorted(float(re.search(r'y1="([0-9.]+)"', p).group(1)) for p in parts if "y1=" in p)
+    ys = sorted(
+        float(re.search(r'y1="([0-9.]+)"', p).group(1)) for p in parts if "y1=" in p
+    )
     assert len(ys) == 2
     assert ys[1] - ys[0] == pytest.approx(6.2)
 
@@ -1361,8 +1363,8 @@ B: fa so ||
     notes = list(
         re.finditer(
             r'data-voice="T"[^>]*data-index="(\d+)"[^>]*data-cy="([0-9.]+)"[^>]*>'
-            r'(.*?)'
-            r'</g>',
+            r"(.*?)"
+            r"</g>",
             svg,
             re.S,
         )
@@ -1372,8 +1374,10 @@ B: fa so ||
     last = notes[-1].group(0)
     assert "accidental" in last
     prev = notes[-2].group(0)
-    prev_x = float(re.search(r'translate\(([0-9.]+)', prev).group(1))
-    acc_x = float(re.search(r'class="accidental"[^>]*translate\(([0-9.\-]+)', last).group(1))
+    prev_x = float(re.search(r"translate\(([0-9.]+)", prev).group(1))
+    acc_x = float(
+        re.search(r'class="accidental"[^>]*translate\(([0-9.\-]+)', last).group(1)
+    )
     assert acc_x > prev_x + 10.0
 
 
@@ -1693,8 +1697,7 @@ B: do       la ||
             r'<g class="system" transform="translate\(0,[0-9.]+\)">', svg
         )[1:]:
             lyric_ys = [
-                float(y)
-                for y in re.findall(r'class="lyric"[^>]*y="([0-9.]+)"', body)
+                float(y) for y in re.findall(r'class="lyric"[^>]*y="([0-9.]+)"', body)
             ]
             if not lyric_ys:
                 continue
@@ -1703,17 +1706,13 @@ B: do       la ||
             text_bot = lyric_y + LYRIC_DESCENT
             ehm_ys: list[float] = []
             for block in re.findall(r'class="vsa-mark"[^>]*>(.*?)</g>', body, re.S):
-                for y1, y2 in re.findall(
-                    r'y1="([0-9.]+)"[^>]*y2="([0-9.]+)"', block
-                ):
+                for y1, y2 in re.findall(r'y1="([0-9.]+)"[^>]*y2="([0-9.]+)"', block):
                     ehm_ys.extend([float(y1), float(y2)])
             elm_ys: list[float] = []
             for block in re.findall(
                 r'class="vsa-underline"[^>]*>(.*?)</g>', body, re.S
             ):
-                for y1, y2 in re.findall(
-                    r'y1="([0-9.]+)"[^>]*y2="([0-9.]+)"', block
-                ):
+                for y1, y2 in re.findall(r'y1="([0-9.]+)"[^>]*y2="([0-9.]+)"', block):
                     elm_ys.extend([float(y1), float(y2)])
             if ehm_ys:
                 # Grotere y = lager op de pagina; EHM-onderkant < tekst-bovenkant.
@@ -1776,7 +1775,9 @@ def test_o21_alt_tenor_stems_are_at_least_2_5sp() -> None:
     assert min(b_lengths) >= 7.8, min(b_lengths)
 
 
-def test_cli_rejects_a_different_lyric_font(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+def test_cli_rejects_a_different_lyric_font(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
     src = tmp_path / "lied.mvsa"
     src.write_text(ALLELUIA.read_text(encoding="utf-8"), encoding="utf-8")
     code = mvsa_main(
@@ -1793,8 +1794,7 @@ def test_s1_tie_chain_draws_each_segment() -> None:
     doc = _doc(COMMUNIEVERS)
     # Score-IR: maat-index 2, S-noten 3→4 en 4→5.
     mel = [
-        (doc["measures"][2]["voices"]["S"][i].get("melisma") or {})
-        for i in (3, 4, 5)
+        (doc["measures"][2]["voices"]["S"][i].get("melisma") or {}) for i in (3, 4, 5)
     ]
     assert mel[0].get("tieStart") and not mel[0].get("tieStop")
     assert mel[1].get("tieStart") and mel[1].get("tieStop")
@@ -1923,7 +1923,8 @@ def test_o11_hemelum_m3_m12_unison_offset_measured() -> None:
             and (s.get("pitch") or {}).get("octave") == 4
             and (a.get("pitch") or {}).get("octave") == 4
             and abs(float(s.get("start") or 0) - float(a.get("start") or 0)) < 1e-9
-            and (s.get("duration") or {}).get("elm") != (a.get("duration") or {}).get("elm")
+            and (s.get("duration") or {}).get("elm")
+            != (a.get("duration") or {}).get("elm")
         ]
         assert pairs, f"verwacht OFFSET-unisono in maat {mi + 1}"
 
@@ -1931,7 +1932,9 @@ def test_o11_hemelum_m3_m12_unison_offset_measured() -> None:
     head_w = _glyph_width("noteheadWhole")
     head_rx = _half_width("noteheadWhole")
 
-    def _g4(voice: str, measure: int, *, shared: bool | None = None) -> list[tuple[float, float]]:
+    def _g4(
+        voice: str, measure: int, *, shared: bool | None = None
+    ) -> list[tuple[float, float]]:
         out: list[tuple[float, float]] = []
         for m in re.finditer(rf'<g class="note[^"]*" data-voice="{voice}"[^>]*>', svg):
             tag = m.group(0)
@@ -1963,7 +1966,9 @@ def test_o11_hemelum_m3_m12_unison_offset_measured() -> None:
         assert pairs, f"maat {measure}: geen S/A-paar op dezelfde lijn"
         sx, ax, _cy = min(pairs, key=lambda p: abs(p[0] - p[1]))
         sep = abs(sx - ax)
-        assert sep >= head_w - 0.5, f"maat {measure}: sep={sep:.2f} < kopbreedte {head_w:.2f}"
+        assert sep >= head_w - 0.5, (
+            f"maat {measure}: sep={sep:.2f} < kopbreedte {head_w:.2f}"
+        )
         # Stip van de rechter (gestippelde) kop blijft rechts van de linker kop.
         left_cx, right_cx = (sx, ax) if sx <= ax else (ax, sx)
         left_right_edge = left_cx + head_rx
@@ -2075,7 +2080,7 @@ def test_o11_hemelum_seconds_heads_do_not_overlap() -> None:
                         )
                         for m in re.finditer(
                             rf'<g class="note[^"]*" data-voice="(?:{up_v}|{down_v})"[^>]*>'
-                            rf'(.*?)</g>',
+                            rf"(.*?)</g>",
                             svg,
                             re.S,
                         ):
@@ -2131,9 +2136,7 @@ def test_o11_second_dot_column_matrix() -> None:
             "lyricIndex": 0,
         }
 
-    def _case_doc(
-        pair_name: str, plain: str, up_elm: str, down_elm: str
-    ) -> dict:
+    def _case_doc(pair_name: str, plain: str, up_elm: str, down_elm: str) -> dict:
         if pair_name == "SA":
             voices = {
                 "S": [_ir_note("G", 4, up_elm)],
@@ -2206,7 +2209,9 @@ def test_o11_second_dot_column_matrix() -> None:
                 svg = render_score_ir_svg(doc, view="notes", system_width=None)
                 voices = {
                     letter: _events_for_voice(
-                        list((doc["measures"][0].get("voices") or {}).get(letter) or []),
+                        list(
+                            (doc["measures"][0].get("voices") or {}).get(letter) or []
+                        ),
                         letter,
                     )
                     for letter in ("S", "A", "T", "B")
@@ -2346,7 +2351,9 @@ def test_o12_hemelum_column_gaps_notes_and_vsa_notes() -> None:
             t0 = _lyric_text(lyrics[i0])
             t1 = _lyric_text(lyrics[i1])
             need = (
-                _text_width_real(t0) / 2.0 + LYRIC_GAP * 0.85 + _text_width_real(t1) / 2.0
+                _text_width_real(t0) / 2.0
+                + LYRIC_GAP * 0.85
+                + _text_width_real(t1) / 2.0
             )
             gap = row[i1] - row[i0]
             assert gap + 1e-6 >= need, (measure, i0, i1, t0, t1, gap, need)
@@ -2360,9 +2367,7 @@ def test_o20_vertical_gaps_balanced_on_ink() -> None:
     sys_min = 1.5 * SP
 
     def _metrics(svg: str) -> tuple[list[dict[str, float]], float]:
-        vb = re.search(
-            r'viewBox="[-\d.]+\s+[-\d.]+\s+[-\d.]+\s+([-\d.]+)"', svg
-        )
+        vb = re.search(r'viewBox="[-\d.]+\s+[-\d.]+\s+[-\d.]+\s+([-\d.]+)"', svg)
         assert vb
         total_h = float(vb.group(1))
         rows: list[dict[str, float]] = []
@@ -2549,9 +2554,7 @@ def test_o6_barline_L_equals_R_on_painted_svg() -> None:
             # Stip rechts van de kop (telt mee voor O6).
             if 'class="dot"' in inner or "augmentationDot" in inner:
                 boxes.append((cx + half, cx + half + 6.0))
-        for m in re.finditer(
-            r'class="lyric"[^>]*x="([0-9.]+)"[^>]*>([^<]*)', body
-        ):
+        for m in re.finditer(r'class="lyric"[^>]*x="([0-9.]+)"[^>]*>([^<]*)', body):
             x = float(m.group(1))
             w = _text_width_real(m.group(2))
             boxes.append((x - w / 2.0, x + w / 2.0))
@@ -2559,9 +2562,7 @@ def test_o6_barline_L_equals_R_on_painted_svg() -> None:
             xs = [float(v) for v in re.findall(r'x[12]="([0-9.]+)"', block)]
             if xs:
                 boxes.append((min(xs), max(xs)))
-        for block in re.findall(
-            r'class="vsa-underline"[^>]*>(.*?)</g>', body, re.S
-        ):
+        for block in re.findall(r'class="vsa-underline"[^>]*>(.*?)</g>', body, re.S):
             xs = [float(v) for v in re.findall(r'x[12]="([0-9.]+)"', block)]
             if xs:
                 boxes.append((min(xs), max(xs)))
@@ -2588,9 +2589,7 @@ def test_o6_barline_L_equals_R_on_painted_svg() -> None:
         return boxes
 
     for view in ("vsa-notes", "notes"):
-        svg = render_score_ir_svg(
-            doc, view=view, system_width=DEFAULT_SYSTEM_WIDTH
-        )
+        svg = render_score_ir_svg(doc, view=view, system_width=DEFAULT_SYSTEM_WIDTH)
         checked = 0
         for si, body in enumerate(re.split(r'<g class="system"', svg)[1:], 1):
             bars = sorted(
@@ -2680,8 +2679,10 @@ def test_o17_lyric_never_left_of_key_signature() -> None:
     t0 = min(ev.start for ev in voices["S"])
     short = _first_column_x(voices, [], t0, **kw)
     long_lyrics = [
-        {"syllables": [{"text": "Allerheiligste", "syllabic": "single"}],
-         "layers": {"1": ["Allerheiligste"]}}
+        {
+            "syllables": [{"text": "Allerheiligste", "syllabic": "single"}],
+            "layers": {"1": ["Allerheiligste"]},
+        }
     ]
     long = _first_column_x(voices, long_lyrics, t0, **kw)
     assert long > short
@@ -2792,3 +2793,31 @@ def test_s8_recite_spacers_are_text_only_and_breve_is_stemless() -> None:
         for inner in breves:
             assert "breve-head" in inner, path.name
             assert 'class="stem' not in inner, path.name
+
+
+@pytest.mark.parametrize("view", ["notes", "vsa-notes", "vsa"])
+def test_translit_regel_staat_los_onder_de_brontekst(tmp_path: Path, view: str) -> None:
+    """De translit-regel raakt de brontekst (en de ELM-streep) niet."""
+    from vsa.eigen_svg import LYRIC_ASCENT, LYRIC_DESCENT, export_mvsa_to_eigen_svg
+
+    kaal = tmp_path / "kaal.svg"
+    translit = tmp_path / "translit.svg"
+    export_mvsa_to_eigen_svg(HEMELUM, kaal, view=view)
+    export_mvsa_to_eigen_svg(
+        HEMELUM, translit, view=view, translit=True, translit_modus="cyrl"
+    )
+    svg = translit.read_text(encoding="utf-8")
+    bron = [float(y) for y in re.findall(r'<text class="lyric"[^>]* y="([\d.]+)"', svg)]
+    tweede = [
+        float(y)
+        for y in re.findall(r'<text class="lyric-translit"[^>]* y="([\d.]+)"', svg)
+    ]
+    assert bron and tweede
+    # Genoeg ruimte voor een volle tekstregel tussen de twee regels.
+    assert min(tweede) - min(bron) >= LYRIC_ASCENT + LYRIC_DESCENT
+
+    # Het blad wordt hoger om die regel te dragen.
+    def hoogte(tekst: str) -> float:
+        return float(re.search(r'viewBox="0 0 [\d.]+ ([\d.]+)"', tekst).group(1))
+
+    assert hoogte(svg) > hoogte(kaal.read_text(encoding="utf-8"))
