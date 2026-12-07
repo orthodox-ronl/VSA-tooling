@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import re
 from pathlib import Path
 
@@ -1566,7 +1567,7 @@ B: do    so     mi     fa ||
 
 
 def test_o14_ehm_stack_gap_at_least_one_stroke_width() -> None:
-    """O14: wit tussen gestapelde EHM ≥ 0,75× streepdikte (compacter dan voorheen)."""
+    """O14: wit tussen gestapelde EHM (loodrecht) ≥ 0,6× streepdikte."""
     from vsa.svg_glyphs import SVGGlyphRenderer
 
     unit = max(6.0, LYRIC_PT * 0.40)
@@ -1587,8 +1588,9 @@ def test_o14_ehm_stack_gap_at_least_one_stroke_width() -> None:
         upper_stack_gap_factor=strip.upper_stack_gap / unit,
         glyph_width_cap=DEFAULT_VSA_WIDTH,
     )
-    clear = strip.upper_stack_gap - 2.0 * strip.half_height
-    assert clear + 1e-6 >= 0.75 * strip.upper_stroke
+    slope = 2.0 * strip.half_height / DEFAULT_VSA_WIDTH
+    clear = strip.upper_stack_gap / math.sqrt(1.0 + slope * slope) - strip.upper_stroke
+    assert clear + 1e-6 >= 0.6 * strip.upper_stroke  # loodrecht wit, bijna als ELM-stapel
     for glyph in ("/////", "\\\\\\\\\\"):
         parts = glyphs.render_height_modifier([glyph], 0.0, 200.0, DEFAULT_VSA_WIDTH)
         centers = sorted(
