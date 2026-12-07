@@ -72,7 +72,7 @@ BASS_BELOW_LYRIC = 44.0
 SYSTEM_BOTTOM_PAD = 12.0
 NOTE_HALF = 6.0
 # O20: verticale witruimte op werkelijke inkt (spatium).
-STAFF_STRIP_GAP = 0.75 * SP
+STAFF_STRIP_GAP = 0.40 * SP
 SYSTEM_INK_GAP_MIN = 1.5 * SP
 ALT_TENOR_STEM_MIN = 2.5 * SP
 STRIP_TEXT_PAD = 2.0
@@ -413,8 +413,10 @@ def _vsa_strip_layout(
     """O14: strookhoogten uit de hoogste stapel in het hele stuk."""
     half_h = (float(vsa_width) / 2.0) * 0.45
     upper_stroke = max(1.0, unit * 0.14 * vsa_stroke_mul)
-    # Wit tussen bounding boxes ≥ 2× streepdikte (telbaar).
-    upper_gap = max(3.0, unit * 0.46, 2.0 * half_h + 2.0 * upper_stroke)
+    # Gestapelde EHM-strepen lopen evenwijdig: de bounding boxes mogen over elkaar
+    # schuiven. Wit tussen de strepen ≈ 1× streepdikte + ¼ streephoogte (compact,
+    # nog goed telbaar).
+    upper_gap = max(3.0, unit * 0.46, 1.5 * half_h + 2.0 * upper_stroke)
     max_ehm = max((_ehm_stack_count(g) for *_rest, g in marks), default=1)
     max_ehm = max(1, min(5, max_ehm))
     ehm_h = (max_ehm - 1) * upper_gap + 2.0 * half_h + upper_stroke
@@ -2342,7 +2344,21 @@ def _render_score_ir_svg(
         strip=strip,
         drop=drop,
         rise=rise,
-        translit=_heeft_translit(doc),
+    )
+    # Translit: alleen systemen die ook echt een translit-regel hebben krijgen
+    # de extra regelruimte (bij gedeeltelijke translit, bv. alleen ksl→Latn,
+    # blijven de andere systemen compact).
+    vert_translit = (
+        _vert_pack_o20(
+            show_music=show_music,
+            show_vsa=show_vsa,
+            strip=strip,
+            drop=drop,
+            rise=rise,
+            translit=True,
+        )
+        if _heeft_translit(doc)
+        else vert
     )
     groups = _systems(
         list(doc.get("measures") or []),
@@ -2362,8 +2378,12 @@ def _render_score_ir_svg(
         vsa_stroke_mul=vsa_stroke_mul,
         vsa_length_mul=vsa_length_mul,
         vsa_strip=strip,
-        vert=vert,
     )
+
+    def _kw(group: list[tuple[int, dict[str, Any]]]) -> dict[str, Any]:
+        heeft = _heeft_translit({"measures": [m for _i, m in group]})
+        return {**draw_kw, "vert": vert_translit if heeft else vert}
+
     for group in groups:
         staff_end, _system_h, _body, _ink_top, _ink_bot = _render_system(
             doc,
@@ -2372,7 +2392,7 @@ def _render_score_ir_svg(
             vsa_marks=marks,
             vsa_underlines=underlines,
             target_width=None,
-            **draw_kw,
+            **_kw(group),
         )
         natural.append((group, staff_end))
     # O4: bladbreedte = ruimste natuurlijke systeem; met --system-width minstens die regel.
@@ -2394,7 +2414,7 @@ def _render_score_ir_svg(
             vsa_marks=marks,
             vsa_underlines=underlines,
             target_width=_stretch_target(natural_end, page_end),
-            **draw_kw,
+            **_kw(group),
         )
         rendered.append((staff_end, system_h, body, ink_top, ink_bot))
     grown = max((end for end, _h, _b, _it, _ib in rendered), default=page_end)
@@ -2409,7 +2429,7 @@ def _render_score_ir_svg(
                 vsa_marks=marks,
                 vsa_underlines=underlines,
                 target_width=_stretch_target(natural_end, page_end),
-                **draw_kw,
+                **_kw(group),
             )
             rendered.append((staff_end, system_h, body, ink_top, ink_bot))
     # O20: systeemspleet op werkelijke inkt (≥ 1,5 SP).
@@ -2706,6 +2726,7 @@ def _render_system(
         upper_color="#b86e00",
         # O13: ELM mag tot ELM_LONG_MAX; EHM blijft vsa_width (O15) per aanroep.
         glyph_width_cap=float(max(vsa_width, ELM_LONG_MAX)),
+        dot_dash_factor=0.22,
     )
 
     if vert is None:

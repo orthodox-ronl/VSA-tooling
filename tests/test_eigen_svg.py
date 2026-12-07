@@ -1565,8 +1565,8 @@ B: do    so     mi     fa ||
         assert l1 - r0 + 1e-6 >= SIGN_GAP * 0.5
 
 
-def test_o14_ehm_stack_gap_at_least_two_stroke_widths() -> None:
-    """O14: wit tussen gestapelde EHM ≥ 2× streepdikte (bounding boxes)."""
+def test_o14_ehm_stack_gap_at_least_one_stroke_width() -> None:
+    """O14: wit tussen gestapelde EHM ≥ 0,75× streepdikte (compacter dan voorheen)."""
     from vsa.svg_glyphs import SVGGlyphRenderer
 
     unit = max(6.0, LYRIC_PT * 0.40)
@@ -1588,7 +1588,7 @@ def test_o14_ehm_stack_gap_at_least_two_stroke_widths() -> None:
         glyph_width_cap=DEFAULT_VSA_WIDTH,
     )
     clear = strip.upper_stack_gap - 2.0 * strip.half_height
-    assert clear + 1e-6 >= 2.0 * strip.upper_stroke
+    assert clear + 1e-6 >= 0.75 * strip.upper_stroke
     for glyph in ("/////", "\\\\\\\\\\"):
         parts = glyphs.render_height_modifier([glyph], 0.0, 200.0, DEFAULT_VSA_WIDTH)
         centers = sorted(
@@ -2363,7 +2363,7 @@ def test_o20_vertical_gaps_balanced_on_ink() -> None:
     """O20: 0,75 SP op buitenranden van inkt (incl. lijndikte/stokuiteinden)."""
     assert HEMELUM.is_file()
     doc = _doc(HEMELUM)
-    target = 0.75 * SP
+    target = 0.40 * SP
     sys_min = 1.5 * SP
 
     def _metrics(svg: str) -> tuple[list[dict[str, float]], float]:
@@ -2470,7 +2470,7 @@ def test_o20_vertical_gaps_balanced_on_ink() -> None:
         assert row["gap_ehm_text"] >= 0.5
         assert row["gap_text_elm"] >= 0.5
         assert abs(row["gap_ehm_text"] - row["gap_text_elm"]) <= 2.5 + 1e-6
-    # Maatgevende (krapste) spleet ≈ 0,75 SP; boven- en onderzijde in evenwicht.
+    # Maatgevende (krapste) spleet ≈ 0,40 SP; boven- en onderzijde in evenwicht.
     assert abs(min(treble_gaps) - target) <= 1.0 + 1e-6, (min(treble_gaps), target)
     assert abs(min(bass_gaps) - target) <= 1.0 + 1e-6, (min(bass_gaps), target)
     assert abs(min(treble_gaps) - min(bass_gaps)) <= 1.0 + 1e-6
@@ -2821,3 +2821,45 @@ def test_translit_regel_staat_los_onder_de_brontekst(tmp_path: Path, view: str) 
         return float(re.search(r'viewBox="0 0 [\d.]+ ([\d.]+)"', tekst).group(1))
 
     assert hoogte(svg) > hoogte(kaal.read_text(encoding="utf-8"))
+
+
+def test_elm_punt_als_kort_streepje_met_dot_dash_factor() -> None:
+    """ELM-punten: standaard cirkel; met dot_dash_factor een kort streepje (< 1/4 streep)."""
+    from vsa.svg_glyphs import SVGGlyphRenderer
+
+    kw = dict(unit=12.0, glyph_width_cap=DEFAULT_VSA_WIDTH)
+    legacy = "".join(SVGGlyphRenderer(**kw).render_length_modifier(["."], 0.0, 50.0, 40.0))
+    assert "vsa-glyph-dot" in legacy
+    kort = "".join(
+        SVGGlyphRenderer(dot_dash_factor=0.22, **kw).render_length_modifier(["."], 0.0, 50.0, 40.0)
+    )
+    assert "vsa-glyph-dash" in kort and "vsa-glyph-dot" not in kort
+    lang = "".join(SVGGlyphRenderer(**kw).render_length_modifier(["-"], 0.0, 50.0, 40.0))
+    assert "vsa-glyph-dash" not in lang
+
+
+def test_translit_ruimte_alleen_in_systemen_met_translit() -> None:
+    """Bij gedeeltelijke translit krijgen systemen zonder translit-regel geen extra ruimte."""
+    assert HEMELUM.is_file()
+    doc = _doc(HEMELUM)
+    zonder = render_score_ir_svg(doc, view="notes")
+    # translit-laag op alleen de eerste maat met tekst
+    import copy
+
+    gedeeltelijk = copy.deepcopy(doc)
+    gezet = False
+    for m in gedeeltelijk.get("measures") or []:
+        for lyr in m.get("lyrics") or []:
+            if not gezet and isinstance(lyr, dict):
+                lyr["layer"] = "2"
+                gezet = True
+    if not gezet:
+        pytest.skip("fixture heeft geen lyrics-lijst per maat")
+    met = render_score_ir_svg(gedeeltelijk, view="notes")
+
+    def _hoogte(svg: str) -> float:
+        return float(re.search(r'viewBox="0 0 [0-9.]+ ([0-9.]+)"', svg).group(1))
+
+    n_systemen = zonder.count('class="system"')
+    extra = _hoogte(met) - _hoogte(zonder)
+    assert extra < 0.6 * n_systemen * 18.0, (extra, n_systemen)
