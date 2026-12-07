@@ -905,3 +905,17 @@ S: a4          -    |
 """
     validate_mvsa_text(text)
     assert calls == []
+
+
+def test_format_diagnostic_nieuw_formaat():
+    """F1-F4: code op de eerste regel, uitleg ingesprongen, geen ``error:``-woord."""
+    from vsa.mvsa_validate import MvsaDiagnostic, format_diagnostic
+
+    d = MvsaDiagnostic("MVSA-X", "Iets klopt niet.", 3, column=5, source_line="abcdefg")
+    lines = format_diagnostic(d).splitlines()
+    assert lines[0] == "3:5: MVSA-X"
+    assert lines[1] == "  Iets klopt niet."
+    assert lines[2] == "abcdefg"
+    assert lines[3] == "    ^"
+    w = MvsaDiagnostic("MVSA-W", "Let op.", 2, severity="warning")
+    assert format_diagnostic(w).splitlines()[0] == "2: MVSA-W (waarschuwing)"
