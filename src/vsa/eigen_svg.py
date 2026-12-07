@@ -74,7 +74,7 @@ NOTE_HALF = 6.0
 # O20: verticale witruimte op werkelijke inkt (spatium).
 STAFF_STRIP_GAP = 0.40 * SP
 SYSTEM_INK_GAP_MIN = 1.5 * SP
-ALT_TENOR_STEM_MIN = 2.5 * SP
+ALT_TENOR_STEM_MIN = 2.0 * SP
 STRIP_TEXT_PAD = 2.0
 # Unisono met verschillende kopvorm: centra ≈ één kopbreedte uit elkaar
 # («vrijwel volledig naast elkaar»); extra ruimte als de linker stippen heeft.
@@ -413,10 +413,11 @@ def _vsa_strip_layout(
     """O14: strookhoogten uit de hoogste stapel in het hele stuk."""
     half_h = (float(vsa_width) / 2.0) * 0.45
     upper_stroke = max(1.0, unit * 0.14 * vsa_stroke_mul)
-    # Gestapelde EHM-strepen lopen evenwijdig: de bounding boxes mogen over elkaar
-    # schuiven. Wit tussen de strepen ≈ 1× streepdikte + ¼ streephoogte (compact,
-    # nog goed telbaar).
-    upper_gap = max(3.0, unit * 0.46, 1.5 * half_h + 2.0 * upper_stroke)
+    # Gestapelde EHM-strepen lopen evenwijdig en schuin: de loodrechte afstand
+    # tussen hun hartlijnen is ~1,85× streepdikte (wit ≈ 0,85× streepdikte, net
+    # als bij gestapelde ELM's); verticaal is dat gedeeld door cos(hoek).
+    slope = (2.0 * half_h) / max(1.0, float(vsa_width))
+    upper_gap = max(3.0, 1.85 * upper_stroke * math.sqrt(1.0 + slope * slope))
     max_ehm = max((_ehm_stack_count(g) for *_rest, g in marks), default=1)
     max_ehm = max(1, min(5, max_ehm))
     ehm_h = (max_ehm - 1) * upper_gap + 2.0 * half_h + upper_stroke
