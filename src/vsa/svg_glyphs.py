@@ -56,8 +56,12 @@ class SVGGlyphRenderer:
         # expliciet zodat ``vsa_width`` wél zichtbaar langer wordt.
         glyph_width_cap: float | None = None,
         prefix_symbols: dict[str, str] | None = None,
+        # ``None`` = ELM-punt (``.``) als cirkel. Anders: minuscuul streepje met
+        # deze fractie van de lengtestreep (eigen muziekrenderer: ~0,22).
+        dot_dash_factor: float | None = None,
     ):
         self.unit = unit
+        self.dot_dash_factor = dot_dash_factor
         self.upper_width_factor = upper_width_factor
         self.lower_width_factor = lower_width_factor
         self.upper_stroke_width = max(1.0, unit * upper_stroke_width_factor)
@@ -243,6 +247,24 @@ class SVGGlyphRenderer:
                     )
                 )
             return parts
+
+        if set(value) == {"."} and self.dot_dash_factor is not None:
+            # Kort streepje (iets minder dan een kwart lengtestreep), nooit korter
+            # dan ~1,6× de streepdikte zodat het als streepje leesbaar blijft.
+            dash = max(width * self.dot_dash_factor, 1.6 * self.lower_stroke_width)
+            spacing = max(self.unit * 0.5, 2.0 * self.lower_stroke_width)
+            return [
+                self._line(
+                    cx - dash / 2,
+                    y + index * spacing,
+                    cx + dash / 2,
+                    y + index * spacing,
+                    color=self.lower_color,
+                    stroke_width=self.lower_stroke_width,
+                    css_class="vsa-glyph vsa-lower-glyph vsa-glyph-length vsa-glyph-dash",
+                )
+                for index in range(len(value))
+            ]
 
         if set(value) == {"."}:
             r = max(1.5, self.unit * 0.20)
