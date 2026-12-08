@@ -45,3 +45,8 @@ def test_toon_uit_voortekening_krijgt_geen_los_kruis(tmp_path):
 def test_cyrillisch_lettertype_alleen_waar_nodig(tmp_path):
     assert "unicode-range:U+0400-052F" not in _svg(tmp_path)
     assert "unicode-range:U+0400-052F" in _svg(tmp_path, tekst="Бо__")
+
+
+def test_systeem_meldt_zijn_inktgrenzen(tmp_path):
+    svg = _svg(tmp_path)
+    assert 'data-top="' in svg and 'data-bottom="' in svg

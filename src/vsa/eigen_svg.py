@@ -2489,8 +2489,12 @@ def _render_score_ir_svg(
             place_y = max(0.0, -ink_top)
         else:
             place_y = prev_ink_bot + SYSTEM_INK_GAP_MIN - ink_top
+        # data-top/data-bottom: inktgrenzen op het blad, zodat een PDF-bouwer
+        # alleen tussen twee systemen snijdt (O37).
         chunks.append(
-            f'<g class="system" transform="translate(0,{place_y:.1f})">{body}</g>'
+            f'<g class="system" transform="translate(0,{place_y:.1f})" '
+            f'data-top="{place_y + ink_top:.1f}" '
+            f'data-bottom="{place_y + ink_bot:.1f}">{body}</g>'
         )
         width = max(width, staff_end + margin, page_end + margin)
         prev_ink_bot = place_y + ink_bot
