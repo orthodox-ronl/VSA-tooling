@@ -17,7 +17,7 @@ vsa validate [-h] [--config CONFIG] [--syllable-dictionary PAD]
 
 ## Beschrijving
 
-`vsa validate` voert drie controlefasen achtereenvolgens uit op elk gevonden
+`vsa validate` voert vier controlefasen achtereenvolgens uit op elk gevonden
 [VSA-blok](@) of [vsa-bestand](@bron):
 
 | Fase        | Controle                                                                   |
@@ -25,6 +25,10 @@ vsa validate [-h] [--config CONFIG] [--syllable-dictionary PAD]
 | syntaxscan  | accolades, lege [scopes](@), whitespace in [scopes](@), [pitch-markers](@) |
 | [parser](@) | of de [VSA](@) naar interne structuur kan worden omgezet                   |
 | semantiek   | of hoogte- en [lengte-modifiers](@) logisch (in aantal) bij elkaar passen  |
+| formule     | alleen `.vsa` zonder eerdere fouten: of de melodie op de formule van haar `soort` en `toon` past, net als bij `vsa mvsa`. Zonder passende formule vervalt deze fase. |
+
+Een regel die met spaties begint hoort bij dezelfde frase als de regel erboven.
+Is dat de oorzaak van een formulefout, dan noemt de melding die regelnummers.
 
 `path` volgt het [gedeelde CLI-contract](input-pad.md) (G2): bestand, map,
 korte lookup of catalogus-id (incl. soort-map zoals `alleluia`). C3/C4

@@ -69,8 +69,8 @@ def validation_detail_headline(message: ValidationMessage) -> str:
     if message.code in {
         "VSA-SEMANTIC-HEIGHT-MARKER-MISMATCH",
         "VSA-SEMANTIC-PITCH-TRANSITION-MISMATCH",
-    }:
-        detail = message.message_nl
+    } or message.category == "template":
+        detail = message.message_nl.replace("\n", "\n  ")
     else:
         detail = validation_short_message(message)
     return detail
@@ -101,7 +101,7 @@ def format_validation_message(
 
     hint = (getattr(message, "hint_nl", "") or "").strip()
     if hint:
-        lines.append(f"  Oplossing: {hint}")
+        lines.append("  Oplossing: " + hint.replace("\n", "\n  "))
 
     doc_url = (getattr(message, "doc_url", "") or "").strip()
     if doc_url:
