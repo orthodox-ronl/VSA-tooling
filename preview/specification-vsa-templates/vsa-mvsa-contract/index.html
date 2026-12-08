@@ -97,8 +97,8 @@
             
   
   <strong>Preview</strong>
-   — branch <code>development</code>
-  , gebouwd 2026-12-08 14:37 CET.
+   — branch <code>fix/validate-formule</code>
+  , gebouwd 2026-12-08 22:46 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -5911,6 +5911,9 @@ tekortschiet — eerst YAML proberen (T7).</p>
 <code>.vsa</code>). De CLI mag daarna <strong>alleen in het geheugen</strong> herstellen raden en
 dat in de Hint zetten:</p>
 <ol>
+<li><strong>Inspringen:</strong> past de formule wél als geen enkele muziekregel
+   inspringt? Dan noemt de Hint alleen die regelnummers (de andere
+   adviezen vervallen).</li>
 <li><strong>Frasescheiding:</strong> ontbreekt er een <code>*</code> / <code>**</code> tussen twee
    niet-ingesprongen muziekregels? Probeer die scheidingen; past de
    mapping dan → Hint met de <strong>werkende</strong> regel(s) (concrete <code>*</code>/<code>**</code>).</li>
@@ -5920,7 +5923,11 @@ dat in de Hint zetten:</p>
    <code>vsa mvsa … --template …</code>.</li>
 </ol>
 <p>Geen interactieve vraag. Geen automatische switch of auto-edit van de bron.</p>
-<p>Implementatie: <code>vsa.vsa_mvsa.find_fitting_phrase_separator_fix</code> /
+<p><code>vsa validate</code> voert voor elke <code>.vsa</code> dezelfde formulekeuze en mapping uit,
+zonder iets te schrijven: wat <code>vsa mvsa</code> weigert, meldt <code>validate</code> ook. Geen
+formule voor deze soort/toon (en geen <code>formule:</code>) is geen fout.</p>
+<p>Implementatie: <code>vsa.vsa_mvsa.find_fitting_dedent_fix</code> /
+<code>find_fitting_phrase_separator_fix</code> /
 <code>format_phrase_separator_hint</code> /
 <code>find_fitting_alternate_templates</code> /
 <code>format_alternate_template_hint</code>.</p>
@@ -6092,7 +6099,7 @@ template-bump is bewust (diff / checklist).</p>
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-12-04
+        Bijgewerkt: 2026-12-08
         
       </p>
       
