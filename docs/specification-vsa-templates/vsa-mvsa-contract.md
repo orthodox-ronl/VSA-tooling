@@ -78,17 +78,25 @@ Als `map_vsa_to_template` faalt (bijv. hoogte-mismatch) blijft dat een
 `.vsa`). De CLI mag daarna **alleen in het geheugen** herstellen raden en
 dat in de Hint zetten:
 
-1. **Frasescheiding:** ontbreekt er een `*` / `**` tussen twee
+1. **Inspringen:** past de formule wél als geen enkele muziekregel
+   inspringt? Dan noemt de Hint alleen die regelnummers (de andere
+   adviezen vervallen).
+2. **Frasescheiding:** ontbreekt er een `*` / `**` tussen twee
    niet-ingesprongen muziekregels? Probeer die scheidingen; past de
    mapping dan → Hint met de **werkende** regel(s) (concrete `*`/`**`).
-2. **Andere formule:** andere library-ids voor dezelfde `soort`+`toon`.
+3. **Andere formule:** andere library-ids voor dezelfde `soort`+`toon`.
    Formules met dezelfde `formula_id` (via `same_as`) tellen niet als
    alternatief. Past er minstens één: id’s + kopieerbaar
    `vsa mvsa … --template …`.
 
 Geen interactieve vraag. Geen automatische switch of auto-edit van de bron.
 
-Implementatie: `vsa.vsa_mvsa.find_fitting_phrase_separator_fix` /
+`vsa validate` voert voor elke `.vsa` dezelfde formulekeuze en mapping uit,
+zonder iets te schrijven: wat `vsa mvsa` weigert, meldt `validate` ook. Geen
+formule voor deze soort/toon (en geen `formule:`) is geen fout.
+
+Implementatie: `vsa.vsa_mvsa.find_fitting_dedent_fix` /
+`find_fitting_phrase_separator_fix` /
 `format_phrase_separator_hint` /
 `find_fitting_alternate_templates` /
 `format_alternate_template_hint`.

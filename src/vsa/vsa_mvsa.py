@@ -1337,6 +1337,60 @@ def format_phrase_separator_hint(fix: PhraseSeparatorFix) -> str:
     return "\n".join(lines)
 
 
+def find_fitting_dedent_fix(
+    *,
+    frontmatter: str,
+    body: str,
+    template: dict[str, Any],
+    melody_voice: str = "S",
+    source_name: str = "vsa",
+) -> list[int] | None:
+    """T4: past de formule wél als geen enkele regel inspringt?
+
+    Retour: bestandsregelnummers van de ingesprongen muziekregels, anders
+    ``None``. Alleen diagnose; het bronbestand blijft ongemoeid.
+    """
+    zonder_commentaar = re.sub(
+        r"<!--.*?-->", lambda m: "\n" * m.group().count("\n"), body, flags=re.S
+    )
+    offset = frontmatter.count("\n")
+    regels = [
+        offset + nr
+        for nr, regel in enumerate(zonder_commentaar.split("\n"), 1)
+        if regel[:1] in (" ", "\t") and regel.strip()
+    ]
+    if not regels:
+        return None
+    norm_body, _ = ensure_stanza_stars(re.sub(r"(?m)^[ \t]+", "", body))
+    try:
+        map_vsa_to_template(
+            template,
+            frontmatter + norm_body,
+            source=source_name,
+            melody_voice=melody_voice,
+        )
+    except TemplateInstanceError:
+        return None
+    return regels
+
+
+def format_dedent_hint(regels: list[int]) -> str:
+    """Beheerderstekst: welke regels inspringen en wat dat betekent."""
+    if len(regels) > 2 and regels[-1] - regels[0] == len(regels) - 1:
+        welke = f"Regel {regels[0]} t/m {regels[-1]} beginnen"
+    elif len(regels) > 1:
+        eerder = ", ".join(str(r) for r in regels[:-1])
+        welke = f"Regel {eerder} en {regels[-1]} beginnen"
+    else:
+        welke = f"Regel {regels[0]} begint"
+    return (
+        f"{welke} met spaties. Een regel die inspringt hoort bij dezelfde "
+        "frase als de regel erboven.\n"
+        "Zonder die spaties past de formule wel: haal ze aan het begin van "
+        "de regel weg."
+    )
+
+
 def default_vsa_mvsa_output(source: Path | str) -> Path:
     """Default-uitvoerpad: ``lied.vsa`` → ``lied.vsa.mvsa`` (stem.brontype.doeltype)."""
     src = Path(source)
@@ -1421,6 +1475,27 @@ def convert_vsa_to_mvsa(
         base_hint = (exc.hint_nl or "").rstrip()
         if base_hint:
             hint_parts.append(base_hint)
+
+        dedent = find_fitting_dedent_fix(
+            frontmatter=fm,
+            body=body,
+            template=resolved.doc,
+            melody_voice=melody_voice,
+            source_name=src.name,
+        )
+        if dedent is not None:
+            # Dit is de oorzaak; andere adviezen leiden dan alleen maar af.
+            raise TemplateInstanceError(
+                exc.message_nl,
+                code=exc.code,
+                hint_nl=format_dedent_hint(dedent),
+                source=exc.source or str(src),
+                line=exc.line,
+                column=exc.column,
+                phrase_id=exc.phrase_id,
+                lyric=exc.lyric,
+                note_index=exc.note_index,
+            ) from exc
 
         sep_fix = find_fitting_phrase_separator_fix(
             frontmatter=fm,
@@ -1539,7 +1614,7 @@ def convert_vsa_to_mvsa(
 
         text = voeg_taal_toe(text, ".mvsa")
 
-    if out_path is not None:
+    if write and out_path is not None:
         # Atomisch schrijven: bestaande ``.vsa.mvsa`` (met template:) blijft
         # staan tot de nieuwe inhoud klaar is — nodig voor T1-disambiguatie
         # bij een volgende products-run.

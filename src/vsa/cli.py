@@ -241,7 +241,7 @@ def _cmd_validate(args, config):
     ):
         return 1
     try:
-        result = validate_path(args.path, config=config)
+        result = validate_path(args.path, config=config, template_check=True)
     except KeyboardInterrupt:
         print(
             "Afgebroken (Ctrl+C).",
