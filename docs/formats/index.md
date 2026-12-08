@@ -57,7 +57,7 @@ Rijen = bron, kolommen = doel. Diagonaal = normaliseren naar canonieke vorm.
 | [from-ir](from-ir.md)             | MusicXML uit IR (Inzet-bron)        | S8/S13 emit                                                                             | `{straat} score-ir --musicxml`                                                           |
 | [vsa-SVG](vsa-svg.md)             | Muziek-only SVG uit `.vsa` (scherm) | Native VSA-renderer; sibling ``.vsa.svg``                                               | [`vsa svg`](../reference/cli/svg.md)                                                     |
 | [mvsa-SVG](mvsa-svg.md)           | Muziek-only partituur-SVG (koormap) | MuseScore-brug; layout ``muziek``; Style o.a. ``--compact``                             | [`mvsa svg`](../reference/cli/mvsa.md#mvsa-svg) / [`mscz svg`](../reference/cli/mscz.md) |
-| [Eigen partituur-SVG](eigen-partituur-svg.md) | Optioneel; O1–O34 | Score-IR → eigen muziekrenderer; geen standaardproduct | [`mvsa svg --engine eigen`](../reference/cli/mvsa.md#mvsa-svg) |
+| [Eigen partituur-SVG](eigen-partituur-svg.md) | Optioneel; O1–O36 | Score-IR → eigen muziekrenderer; geen standaardproduct | [`mvsa svg --engine eigen`](../reference/cli/mvsa.md#mvsa-svg) |
 | [translit-SVG](translit-svg.md) | Transliteratie-SVG | tweede schriftlaag | `--translit` / consumer |
 | [`.mxl` / `.musicxml`](mxl.md)    | MusicXML (Coria / bewerking)  | [checklists](canonical-checklists.md) · [MusicXML-export](../guides/musicxml-export.md) | [`mxl`](../reference/cli/mxl.md)         |
 | [`.mscz`](mscz.md)                | MuseScore-partituur           | [checklists](canonical-checklists.md) · templates                                       | [`mscz`](../reference/cli/mscz.md)       |

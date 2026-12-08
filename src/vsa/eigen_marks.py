@@ -441,6 +441,23 @@ class MarkPainter:
                 )
                 y += step
             self.sky.add(box.left, box.left + width, top)
+        # O36: aanwijzing aan het eind van de maat, rechts uitgelijnd.
+        for box in boxes:
+            for cue in box.measure.get("cues") or []:
+                text = str(cue.get("text") or "").strip()
+                if cue.get("anchor") != "measure-end" or not text:
+                    continue
+                size = self.text_pt * self.pt_to_px
+                width = self.text_width(text, self.text_pt)
+                x0 = box.right - width
+                y = base_y
+                if self.sky.top(x0, box.right) < base_y - 0.5:
+                    y = min(base_y, self.sky.baseline(x0, box.right, 0.22 * size, 0.1 * self.sp))
+                self.parts.append(
+                    f'<text class="cue" x="{box.right:.1f}" y="{y:.1f}" text-anchor="end" '
+                    f"{self.text_face(self.text_pt)}>{html.escape(text)}</text>"
+                )
+                self.sky.add(x0, box.right, y - 0.8 * size)
 
     # -- volta, sprongtekens, tempo -------------------------------------------
     def voltas(

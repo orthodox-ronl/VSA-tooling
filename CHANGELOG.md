@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Nieuw (eigen muziekrenderer, O35/O36):** een `.vsa` wordt rechtstreeks eenstemmig getekend (`export_vsa_to_eigen_svg`): één balk, een regel per bronregel, `refrein` en strofenummers boven de balk. Geen MusicXML-omweg, geen verzonnen stemmen, geen MuseScore.
 - **Fix (foutmeldingen):** `mvsa validate` en de andere `mvsa`-commando's tonen een diagnose als `pad:regel:kolom: CODE`, met de uitleg ingesprongen en de bronregel met ^ eronder; een waarschuwing krijgt " (waarschuwing)" achter de code (contract F1-F3).
 - **Fix (foutmeldingen):** `vsa validate` en de template-fouten tonen `pad:regel:kolom: CODE`, daaronder de uitleg, `Oplossing:` en `Meer uitleg:` (contract F1-F4); het woord `ERROR:` en de losse `Hint:`/`Zie:` zijn vervallen. Een waarschuwing zegt dat achter de code.
 - **Fix (foutmeldingen, K1):** `path_label` kort het cataloguspad niet meer in; het pad in een melding is volledig en aanklikbaar. Op een terminal (niet bij `NO_COLOR`/CI) is het voorste deel gedimd en het korte deel opvallend gekleurd.
