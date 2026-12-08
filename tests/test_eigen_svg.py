@@ -432,7 +432,7 @@ def test_vsa_marks_sit_near_the_lyric() -> None:
 def test_o5_key_signature_centered_between_clef_and_bar() -> None:
     """O5: mol gecentreerd tussen sleutelrand en (fictieve) eerste maatstreep."""
     left = 36.0
-    bar_x, sig_left = _system_preamble(left, flats=1)
+    bar_x, sig_left = _system_preamble(left, fifths=-1)
     assert sig_left is not None
     clef_r = _clef_right(left)
     flat_w = _glyph_width("accidentalFlat")
@@ -463,7 +463,7 @@ def test_o17_key_sig_to_first_note_gap_does_not_stretch() -> None:
     doc = _doc(HEMELUM)
     measure = doc["measures"][0]
     voices, x_at, origin, end_x = _measure_end(
-        measure, 120.0, f_major=True, pin_system_left=True
+        measure, 120.0, fifths=-1, pin_system_left=True
     )
     lyrics = list(measure.get("lyrics") or [])
     visible = _measure_visible_accidentals(voices, fifths=-1)
@@ -505,7 +505,7 @@ def test_o17_key_sig_to_first_note_gap_does_not_stretch() -> None:
         list(doc["measures"]),
         system_width=DEFAULT_SYSTEM_WIDTH,
         show_music=True,
-        f_major=True,
+        fifths=-1,
     )
     marks, underlines = soprano_vsa_plan(doc)
     nat_end, _h, body_nat, _it, _ib = _render_system(
@@ -569,14 +569,14 @@ def test_packing_avoids_lonely_inflated_measure() -> None:
 
     doc = _doc(COMMUNIEVERS)
     m0 = doc["measures"][0]
-    _v, _x, _o, end = _measure_end(m0, 0.0, f_major=True)
+    _v, _x, _o, end = _measure_end(m0, 0.0, fifths=-1)
     # Communievers maat 1 past onder system_width (geen O6-feedback-explosie).
     assert end < 700.0
     groups = _systems(
         list(doc["measures"]),
         system_width=DEFAULT_SYSTEM_WIDTH,
         show_music=True,
-        f_major=True,
+        fifths=-1,
     )
     # Meer maten per regel: eerste systeem heeft minstens twee maten.
     assert len(groups[0]) >= 2
@@ -702,7 +702,7 @@ def test_o6_hemelum_bar_side_half_note_gap_from_ink() -> None:
     for mi in (0, 2, 8, 9, 11, 14):  # maten 1, 3, 9, 10, 12, 15
         measure = doc["measures"][mi]
         lyrics = list(measure.get("lyrics") or [])
-        voices, x_at, origin, end_x = _measure_end(measure, 0.0, f_major=True)
+        voices, x_at, origin, end_x = _measure_end(measure, 0.0, fifths=-1)
         starts = sorted(x_at.keys())
         if len(starts) < 2:
             continue
@@ -951,7 +951,7 @@ def test_communievers_has_barline_after_looft_de_heer() -> None:
 
 def test_communievers_breaks_into_readable_systems() -> None:
     """O8: default regelbreedte breekt het communievers in meerdere systemen (leesbaar)."""
-    from vsa.eigen_svg import DEFAULT_SYSTEM_WIDTH, _f_major, _systems
+    from vsa.eigen_svg import DEFAULT_SYSTEM_WIDTH, _fifths, _systems
 
     doc = _doc(COMMUNIEVERS)
     svg_default = render_score_ir_svg(doc, view="notes")
@@ -968,7 +968,7 @@ def test_communievers_breaks_into_readable_systems() -> None:
         doc["measures"],
         system_width=DEFAULT_SYSTEM_WIDTH,
         show_music=True,
-        f_major=_f_major(doc),
+        fifths=_fifths(doc),
     )
     assert any(len(g) >= 2 for g in groups)
 
