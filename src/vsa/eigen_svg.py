@@ -2928,7 +2928,7 @@ def _render_system(
                         below_lyric_clear=below_clear,
                         first_dot_x=second_dot_x.get(key),
                     )
-            tips, stem_top = _draw_stems_and_beams(
+            tips, stem_top, balk_noten = _draw_stems_and_beams(
                 svg,
                 voices,
                 note_centers,
@@ -2938,7 +2938,7 @@ def _render_system(
             )
             slur_top, slur_low = _draw_slurs(
                 svg, voices, note_centers, tips, slur_voices=slur_voices,
-                boxes=sky.boxes,
+                boxes=sky.boxes, beamed=balk_noten,
             )
             tie_top, tie_low = _draw_ties(
                 svg, voices, note_centers, tips, boxes=sky.boxes
@@ -3305,9 +3305,14 @@ def _draw_stems_and_beams(
     *,
     above_lyric_clear: float = 28.0,
     below_lyric_clear: float = 12.0,
-) -> tuple[dict[tuple[str, int], tuple[float, float]], float]:
-    """Stokken, balken en vlaggen. Geeft stokuiteinde ``(x, y)`` per noot + ink-top."""
+) -> tuple[dict[tuple[str, int], tuple[float, float]], float, frozenset[tuple[str, int]]]:
+    """Stokken, balken en vlaggen.
+
+    Geeft stokuiteinde ``(x, y)`` per noot, de ink-top en de noten die aan een
+    balk hangen (``(stem, index)``; bij die noten is het uiteinde de balkmidden).
+    """
     tips: dict[tuple[str, int], tuple[float, float]] = {}
+    balk_noten: set[tuple[str, int]] = set()
     ink_top = 10_000.0
     for letter, evs in voices.items():
         drawable = [
@@ -3322,6 +3327,7 @@ def _draw_stems_and_beams(
         ]
         groups = _beam_groups(drawable)
         beamed = {ev.index for group in groups for ev in group}
+        balk_noten.update((letter, index) for index in beamed)
         up = letter in _STEM_UP
         for ev in drawable:
             if ev.index in beamed:
@@ -3381,7 +3387,7 @@ def _draw_stems_and_beams(
                 _beam_segments(svg, group, xs, beam_y, level=2, shift=shift, voice=letter)
                 if shift < 0:
                     ink_top = min(ink_top, beam_y(xs[0], shift), beam_y(xs[-1], shift))
-    return tips, ink_top
+    return tips, ink_top, frozenset(balk_noten)
 
 
 def _beam_segments(
@@ -3438,6 +3444,8 @@ SLUR_TIP_INSET_SP = 0.50
 SLUR_STEM_SIDE_SP = 0.35
 SLUR_HEAD_OFF_SP = 1.39  # zonder stok: vanaf nootcentrum, buiten de tie (O25)
 SLUR_OBSTACLE_CLEAR_SP = 0.20
+# Aan een balk hangende noot: de boog eindigt buiten de balk, niet erdoorheen of erop.
+SLUR_BEAM_CLEAR_SP = 0.30
 # Ties: aan de kop; stok aan dezelfde kant → ernaast.
 TIE_HEAD_OFF_SP = 0.74
 TIE_HEAD_SIDE_SP = 0.10
@@ -3452,8 +3460,14 @@ def _slur_anchor(
     *,
     up: bool,
     start: bool,
+    beamed: frozenset[tuple[str, int]] = frozenset(),
 ) -> tuple[float, float] | None:
-    """O18: bij een stok net binnen het uiteinde en ernaast; anders boven/onder de kop."""
+    """O18: bij een stok net binnen het uiteinde en ernaast; anders boven/onder de kop.
+
+    Hangt de noot aan een balk (``beamed``), dan eindigt de boog buiten de balk
+    (aan de stokzijde): zo loopt hij nooit door de verbindingslijn tussen twee
+    gebalkte noten en ligt hij er ook niet bovenop.
+    """
     center = centers.get((letter, index))
     if center is None:
         return None
@@ -3464,6 +3478,9 @@ def _slur_anchor(
         return cx, cy - off if up else cy + off
     tip_x, tip_y = tip
     side = SLUR_STEM_SIDE_SP * SP
+    if (letter, index) in beamed:
+        beyond = BEAM_WIDTH / 2.0 + SLUR_BEAM_CLEAR_SP * SP
+        return (tip_x + side if start else tip_x - side), tip_y - beyond if up else tip_y + beyond
     inset = SLUR_TIP_INSET_SP * SP
     return tip_x + side if start else tip_x - side, tip_y + inset if up else tip_y - inset
 
@@ -3580,15 +3597,27 @@ def _slur_obstacles(
     indices: list[int],
     centers: dict[tuple[str, int], tuple[float, float]],
     tips: dict[tuple[str, int], tuple[float, float]],
+    *,
+    up: bool = True,
+    beamed: frozenset[tuple[str, int]] = frozenset(),
 ) -> list[tuple[float, float]]:
-    """Stokuiteinden (of kopcentra zonder stok) onder de melismaboog."""
+    """Stokuiteinden (of kopcentra zonder stok) onder de melismaboog.
+
+    Bij een gebalkte noot telt de buitenrand van de balk, niet de balkmidden.
+    """
     out: list[tuple[float, float]] = []
     for index in indices:
         center = centers.get((letter, index))
         if center is None:
             continue
         tip = tips.get((letter, index))
-        out.append(tip if tip is not None else (center[0], center[1]))
+        if tip is None:
+            out.append((center[0], center[1]))
+        elif (letter, index) in beamed:
+            half = BEAM_WIDTH / 2.0
+            out.append((tip[0], tip[1] - half if up else tip[1] + half))
+        else:
+            out.append(tip)
     return out
 
 
@@ -3600,6 +3629,7 @@ def _draw_slurs(
     *,
     slur_voices: frozenset[str] | None = None,
     boxes: list[tuple[float, float, float]] | None = None,
+    beamed: frozenset[tuple[str, int]] = frozenset(),
 ) -> tuple[float, float]:
     """Melismaboog (S13/L4/S2 + O18): gevulde boog, ankers op stokzijde."""
     ink_top = 10_000.0
@@ -3621,11 +3651,11 @@ def _draw_slurs(
             ]
             if len(present) < 2:
                 continue
-            a = _slur_anchor(letter, present[0], centers, tips, up=up, start=True)
-            b = _slur_anchor(letter, present[-1], centers, tips, up=up, start=False)
+            a = _slur_anchor(letter, present[0], centers, tips, up=up, start=True, beamed=beamed)
+            b = _slur_anchor(letter, present[-1], centers, tips, up=up, start=False, beamed=beamed)
             if a is None or b is None:
                 continue
-            obstacles = _slur_obstacles(letter, present, centers, tips)
+            obstacles = _slur_obstacles(letter, present, centers, tips, up=up, beamed=beamed)
             path, top, bottom = _filled_bow(
                 a[0], a[1], b[0], b[1], up=up, obstacles=obstacles
             )

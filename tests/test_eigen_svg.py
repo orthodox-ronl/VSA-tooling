@@ -1210,9 +1210,38 @@ def test_s13_slur_clears_intermediate_stem_tips() -> None:
     assert nums[3] <= nums0[3]  # up: kleiner y = hoger
 
 
+def test_slur_bij_gebalkte_noot_eindigt_buiten_de_balk() -> None:
+    """Een boog door/op de balk tussen twee achtsten is onleesbaar: buiten de balk eindigen."""
+    from vsa.eigen_svg import (
+        BEAM_WIDTH,
+        SLUR_BEAM_CLEAR_SP,
+        SLUR_STEM_SIDE_SP,
+        _slur_anchor,
+        _slur_obstacles,
+    )
+
+    centers = {("S", 0): (100.0, 200.0), ("S", 1): (180.0, 188.0)}
+    tips = {("S", 0): (108.0, 164.0), ("S", 1): (188.0, 152.0)}
+    balk = frozenset({("S", 0), ("S", 1)})
+    beyond = BEAM_WIDTH / 2 + SLUR_BEAM_CLEAR_SP * SP
+    a = _slur_anchor("S", 0, centers, tips, up=True, start=True, beamed=balk)
+    b = _slur_anchor("S", 1, centers, tips, up=True, start=False, beamed=balk)
+    assert a == pytest.approx((108.0 + SLUR_STEM_SIDE_SP * SP, 164.0 - beyond))
+    assert b == pytest.approx((188.0 - SLUR_STEM_SIDE_SP * SP, 152.0 - beyond))
+    # Stokken naar beneden: onder de balk.
+    omlaag = _slur_anchor("A", 0, {("A", 0): (100.0, 200.0)}, {("A", 0): (92.0, 236.0)},
+                          up=False, start=True, beamed=frozenset({("A", 0)}))
+    assert omlaag is not None and omlaag[1] == pytest.approx(236.0 + beyond)
+    # Obstakel = buitenrand van de balk.
+    obst = _slur_obstacles("S", [0, 1], centers, tips, up=True, beamed=balk)
+    assert obst[0][1] == pytest.approx(164.0 - BEAM_WIDTH / 2)
+
+
 def test_o18_slur_just_inside_stem_end_or_beyond_head() -> None:
     """O18: slur net binnen het stokuiteinde en ernaast; zonder stok buiten de kop."""
     from vsa.eigen_svg import (
+        BEAM_WIDTH,
+        SLUR_BEAM_CLEAR_SP,
         SLUR_HEAD_OFF_SP,
         SLUR_STEM_SIDE_SP,
         SLUR_TIP_INSET_SP,
@@ -1269,8 +1298,10 @@ B: sol&la&si&do ||
     first, last = by_idx[0], by_idx[3]
     assert x1 == pytest.approx(first[0] + SLUR_STEM_SIDE_SP * SP, abs=1.0)
     assert x2 == pytest.approx(last[0] - SLUR_STEM_SIDE_SP * SP, abs=1.0)
-    assert y1 == pytest.approx(min(first[1:]) + SLUR_TIP_INSET_SP * SP, abs=1.5)
-    assert y2 == pytest.approx(min(last[1:]) + SLUR_TIP_INSET_SP * SP, abs=1.5)
+    # Gebalkte noten (zestienden): de boog eindigt buiten de balk.
+    buiten = BEAM_WIDTH / 2 + SLUR_BEAM_CLEAR_SP * SP
+    assert y1 == pytest.approx(min(first[1:]) - buiten, abs=1.5)
+    assert y2 == pytest.approx(min(last[1:]) - buiten, abs=1.5)
 
 
 def test_alleluia_toon8_has_hyphens_lu_i_a() -> None:
