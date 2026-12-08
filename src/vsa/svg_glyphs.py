@@ -58,10 +58,10 @@ class SVGGlyphRenderer:
         prefix_symbols: dict[str, str] | None = None,
         # ``None`` = ELM-punt (``.``) als cirkel. Anders: minuscuul streepje met
         # deze fractie van de lengtestreep (eigen muziekrenderer: ~0,22).
-        dot_dash_factor: float | None = None,
+        dot_size_factor: float | None = None,
     ):
         self.unit = unit
-        self.dot_dash_factor = dot_dash_factor
+        self.dot_size_factor = dot_size_factor
         self.upper_width_factor = upper_width_factor
         self.lower_width_factor = lower_width_factor
         self.upper_stroke_width = max(1.0, unit * upper_stroke_width_factor)
@@ -248,21 +248,20 @@ class SVGGlyphRenderer:
                 )
             return parts
 
-        if set(value) == {"."} and self.dot_dash_factor is not None:
-            # Kort streepje (iets minder dan een kwart lengtestreep), nooit korter
-            # dan ~1,6× de streepdikte zodat het als streepje leesbaar blijft.
-            dash = max(width * self.dot_dash_factor, 1.6 * self.lower_stroke_width)
-            spacing = max(self.unit * 0.5, 2.0 * self.lower_stroke_width)
+        if set(value) == {"."} and self.dot_size_factor is not None:
+            # Duidelijk punt: doorsnede = dot_size_factor × streepdikte (hoog én
+            # breed). Bij een stapel dezelfde witruimte als tussen twee ELM-strepen.
+            # Anker y = lijncentrum van een streep; het punt is hoger dan een streep
+            # en schuift daarom een halve dikteverschil naar beneden zodat de
+            # bovenrand gelijk ligt met die van een streep.
+            diameter = self.dot_size_factor * self.lower_stroke_width
+            wit = max(0.0, self.lower_stack_gap - self.lower_stroke_width)
+            spacing = diameter + wit
+            top = y - self.lower_stroke_width / 2
             return [
-                self._line(
-                    cx - dash / 2,
-                    y + index * spacing,
-                    cx + dash / 2,
-                    y + index * spacing,
-                    color=self.lower_color,
-                    stroke_width=self.lower_stroke_width,
-                    css_class="vsa-glyph vsa-lower-glyph vsa-glyph-length vsa-glyph-dash",
-                )
+                f'<circle class="vsa-glyph vsa-lower-glyph vsa-glyph-dot" '
+                f'cx="{cx:.2f}" cy="{top + diameter / 2 + index * spacing:.2f}" '
+                f'r="{diameter / 2:.2f}" fill="{self.lower_color}" stroke="none"/>'
                 for index in range(len(value))
             ]
 

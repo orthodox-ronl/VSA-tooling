@@ -2825,19 +2825,23 @@ def test_translit_regel_staat_los_onder_de_brontekst(tmp_path: Path, view: str) 
     assert hoogte(svg) > hoogte(kaal.read_text(encoding="utf-8"))
 
 
-def test_elm_punt_als_kort_streepje_met_dot_dash_factor() -> None:
-    """ELM-punten: standaard cirkel; met dot_dash_factor een kort streepje (< 1/4 streep)."""
+def test_elm_punt_als_duidelijk_punt_met_dot_size_factor() -> None:
+    """ELM-punten: standaard kleine cirkel; met dot_size_factor een punt van n× streepdikte."""
     from vsa.svg_glyphs import SVGGlyphRenderer
 
     kw = dict(unit=12.0, glyph_width_cap=DEFAULT_VSA_WIDTH)
     legacy = "".join(SVGGlyphRenderer(**kw).render_length_modifier(["."], 0.0, 50.0, 40.0))
     assert "vsa-glyph-dot" in legacy
-    kort = "".join(
-        SVGGlyphRenderer(dot_dash_factor=0.22, **kw).render_length_modifier(["."], 0.0, 50.0, 40.0)
-    )
-    assert "vsa-glyph-dash" in kort and "vsa-glyph-dot" not in kort
-    lang = "".join(SVGGlyphRenderer(**kw).render_length_modifier(["-"], 0.0, 50.0, 40.0))
-    assert "vsa-glyph-dash" not in lang
+    r = SVGGlyphRenderer(dot_size_factor=2.5, **kw)
+    punt = "".join(r.render_length_modifier(["."], 0.0, 50.0, 40.0))
+    assert "vsa-glyph-dot" in punt and "vsa-glyph-dash" not in punt
+    straal = float(re.search(r' r="([0-9.]+)"', punt).group(1))
+    assert straal * 2 == pytest.approx(2.5 * r.lower_stroke_width, abs=0.02)
+    twee = "".join(r.render_length_modifier([".."], 0.0, 50.0, 40.0))
+    cys = [float(c) for c in re.findall(r' cy="([0-9.]+)"', twee)]
+    assert len(cys) == 2
+    wit = cys[1] - cys[0] - 2 * straal
+    assert wit == pytest.approx(r.lower_stack_gap - r.lower_stroke_width, abs=0.05)
 
 
 def test_translit_ruimte_alleen_in_systemen_met_translit() -> None:

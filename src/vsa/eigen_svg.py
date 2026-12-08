@@ -76,6 +76,9 @@ NOTE_HALF = 6.0
 # gestapelde strepen = STACK_WIT × streepdikte (loodrecht), voor telbaarheid.
 STACK_STROKE_FACTOR = 0.12
 STACK_WIT = 1.5
+# ELM-punt (halve lengte): doorsnede in streepdiktes (hoog en breed); een stapel
+# punten houdt dezelfde witruimte als twee ELM-strepen.
+ELM_DOT_SIZE = 3.0
 STAFF_STRIP_GAP = 0.40 * SP
 SYSTEM_INK_GAP_MIN = 1.5 * SP
 ALT_TENOR_STEM_MIN = 2.0 * SP
@@ -434,6 +437,14 @@ def _vsa_strip_layout(
     max_elm = max((_elm_stack_count(e) for *_rest, e in underlines), default=1)
     max_elm = max(1, max_elm)
     elm_h = (max_elm - 1) * lower_gap + lower_stroke
+    dot_d = ELM_DOT_SIZE * lower_stroke
+    max_dots = max(
+        (len(e) for *_rest, e in underlines if e and set(e) == {"."}), default=0
+    )
+    if max_dots:
+        elm_h = max(
+            elm_h, (max_dots - 1) * (dot_d + lower_gap - lower_stroke) + dot_d
+        )
     return _VsaStripLayout(
         ehm_height=ehm_h,
         elm_height=elm_h,
@@ -2736,7 +2747,7 @@ def _render_system(
         upper_color="#b86e00",
         # O13: ELM mag tot ELM_LONG_MAX; EHM blijft vsa_width (O15) per aanroep.
         glyph_width_cap=float(max(vsa_width, ELM_LONG_MAX)),
-        dot_dash_factor=0.22,
+        dot_size_factor=ELM_DOT_SIZE,
     )
 
     if vert is None:
