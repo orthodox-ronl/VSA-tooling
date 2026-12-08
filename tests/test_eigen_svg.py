@@ -1567,7 +1567,7 @@ B: do    so     mi     fa ||
 
 
 def test_o14_ehm_stack_gap_at_least_one_stroke_width() -> None:
-    """O14: wit tussen gestapelde EHM (loodrecht) ≥ 0,6× streepdikte."""
+    """O14: wit tussen gestapelde EHM (loodrecht) ≈ 1,5× streepdikte (telbaar)."""
     from vsa.svg_glyphs import SVGGlyphRenderer
 
     unit = max(6.0, LYRIC_PT * 0.40)
@@ -1590,7 +1590,7 @@ def test_o14_ehm_stack_gap_at_least_one_stroke_width() -> None:
     )
     slope = 2.0 * strip.half_height / DEFAULT_VSA_WIDTH
     clear = strip.upper_stack_gap / math.sqrt(1.0 + slope * slope) - strip.upper_stroke
-    assert clear + 1e-6 >= 0.6 * strip.upper_stroke  # loodrecht wit, bijna als ELM-stapel
+    assert clear + 1e-6 >= 1.45 * strip.upper_stroke  # loodrecht wit, telbaar
     for glyph in ("/////", "\\\\\\\\\\"):
         parts = glyphs.render_height_modifier([glyph], 0.0, 200.0, DEFAULT_VSA_WIDTH)
         centers = sorted(
@@ -2865,3 +2865,17 @@ def test_translit_ruimte_alleen_in_systemen_met_translit() -> None:
     n_systemen = zonder.count('class="system"')
     extra = _hoogte(met) - _hoogte(zonder)
     assert extra < 0.6 * n_systemen * 18.0, (extra, n_systemen)
+
+
+def test_ehm_en_elm_even_dik_met_telbaar_wit() -> None:
+    """EHM- en ELM-strepen zijn even dik; ELM-stapel heeft ook 1,5× streepdikte wit."""
+    unit = max(6.0, LYRIC_PT * 0.40)
+    strip = _vsa_strip_layout(
+        [(0, 0, "/2", "//")],
+        [(0, 0, 1, "..")],
+        unit=unit,
+        vsa_width=DEFAULT_VSA_WIDTH,
+        vsa_stroke_mul=1.9,
+    )
+    assert strip.upper_stroke == pytest.approx(strip.lower_stroke)
+    assert strip.lower_stack_gap - strip.lower_stroke == pytest.approx(1.5 * strip.lower_stroke)
