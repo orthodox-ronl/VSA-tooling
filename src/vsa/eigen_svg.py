@@ -72,6 +72,10 @@ BASS_BELOW_LYRIC = 44.0
 SYSTEM_BOTTOM_PAD = 12.0
 NOTE_HALF = 6.0
 # O20: verticale witruimte op werkelijke inkt (spatium).
+# EHM- en ELM-strepen: even dik (factor × eenheid × vsa_stroke_mul); wit tussen
+# gestapelde strepen = STACK_WIT × streepdikte (loodrecht), voor telbaarheid.
+STACK_STROKE_FACTOR = 0.12
+STACK_WIT = 1.5
 STAFF_STRIP_GAP = 0.40 * SP
 SYSTEM_INK_GAP_MIN = 1.5 * SP
 ALT_TENOR_STEM_MIN = 2.0 * SP
@@ -412,18 +416,21 @@ def _vsa_strip_layout(
 ) -> _VsaStripLayout:
     """O14: strookhoogten uit de hoogste stapel in het hele stuk."""
     half_h = (float(vsa_width) / 2.0) * 0.45
-    upper_stroke = max(1.0, unit * 0.14 * vsa_stroke_mul)
+    upper_stroke = max(1.0, unit * STACK_STROKE_FACTOR * vsa_stroke_mul)
     # Gestapelde EHM-strepen lopen evenwijdig en schuin: de loodrechte afstand
-    # tussen hun hartlijnen is ~1,85× streepdikte (wit ≈ 0,85× streepdikte, net
-    # als bij gestapelde ELM's); verticaal is dat gedeeld door cos(hoek).
+    # tussen hun hartlijnen is (1 + STACK_WIT)× streepdikte (wit = 1,5× streepdikte,
+    # zodat zangers het aantal streepjes kunnen tellen, ook in partituren met
+    # stokken en bogen); verticaal is dat gedeeld door cos(hoek).
     slope = (2.0 * half_h) / max(1.0, float(vsa_width))
-    upper_gap = max(3.0, 1.85 * upper_stroke * math.sqrt(1.0 + slope * slope))
+    upper_gap = max(
+        3.0, (1.0 + STACK_WIT) * upper_stroke * math.sqrt(1.0 + slope * slope)
+    )
     max_ehm = max((_ehm_stack_count(g) for *_rest, g in marks), default=1)
     max_ehm = max(1, min(5, max_ehm))
     ehm_h = (max_ehm - 1) * upper_gap + 2.0 * half_h + upper_stroke
 
-    lower_stroke = max(1.0, unit * 0.19 * vsa_stroke_mul)
-    lower_gap = max(1.0, unit * 0.62)
+    lower_stroke = max(1.0, unit * STACK_STROKE_FACTOR * vsa_stroke_mul)
+    lower_gap = max(1.0, (1.0 + STACK_WIT) * lower_stroke)
     max_elm = max((_elm_stack_count(e) for *_rest, e in underlines), default=1)
     max_elm = max(1, max_elm)
     elm_h = (max_elm - 1) * lower_gap + lower_stroke
@@ -584,7 +591,9 @@ def _vert_pack_o20(
         # Anker = lijncentrum; onderkant ≈ anker + stroke/2 → niet volle elm_height
         # onder de bovenrand stapelen.
         elm_bot = elm_top + strip.elm_height - 0.5 * strip.lower_stroke
-        lower_ink_pad = 1.4
+        # De onderrand van de ELM-inkt ligt een halve lijndikte onder elm_bot; zo houdt
+        # de spleet naar de bas gelijke tred met de dikte (voorheen vast 1,4 bij 3,4).
+        lower_ink_pad = max(0.0, 0.5 * strip.lower_stroke - 0.29)
         translit_y = elm_bot + STRIP_TEXT_PAD * 2.0 + LYRIC_ASCENT if translit else None
         bass_top = elm_bot + target + rise + lower_ink_pad + extra
         bass_bottom = bass_top + 4.0 * SP
@@ -2720,9 +2729,9 @@ def _render_system(
         unit=unit,
         upper_width_factor=1.0,
         lower_width_factor=1.0,
-        upper_stroke_width_factor=0.14 * vsa_stroke_mul,
-        lower_stroke_width_factor=0.19 * vsa_stroke_mul,
-        lower_stack_gap_factor=0.62,
+        upper_stroke_width_factor=STACK_STROKE_FACTOR * vsa_stroke_mul,
+        lower_stroke_width_factor=STACK_STROKE_FACTOR * vsa_stroke_mul,
+        lower_stack_gap_factor=(1.0 + STACK_WIT) * STACK_STROKE_FACTOR * vsa_stroke_mul,
         upper_stack_gap_factor=upper_gap_factor,
         upper_color="#b86e00",
         # O13: ELM mag tot ELM_LONG_MAX; EHM blijft vsa_width (O15) per aanroep.
