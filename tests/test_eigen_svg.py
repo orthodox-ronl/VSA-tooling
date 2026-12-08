@@ -1659,7 +1659,7 @@ B: la ti ||
 """
     doc = export_mvsa_to_score_ir(big, title="o14-systems")
     svg = render_score_ir_svg(doc, view="vsa-notes", system_width=None)
-    chunks = re.split(r'<g class="system" transform="translate\(0,[0-9.]+\)">', svg)[1:]
+    chunks = re.split(r'<g class="system" transform="translate\(0,[0-9.]+\)"[^>]*>', svg)[1:]
     assert len(chunks) >= 2
     lyric_ys = []
     for body in chunks:
@@ -1727,7 +1727,7 @@ B: do       la ||
     for doc in docs:
         svg = render_score_ir_svg(doc, view="vsa-notes", system_width=None)
         for body in re.split(
-            r'<g class="system" transform="translate\(0,[0-9.]+\)">', svg
+            r'<g class="system" transform="translate\(0,[0-9.]+\)"[^>]*>', svg
         )[1:]:
             lyric_ys = [
                 float(y) for y in re.findall(r'class="lyric"[^>]*y="([0-9.]+)"', body)
@@ -2524,7 +2524,7 @@ def test_o20_vertical_gaps_balanced_on_ink() -> None:
     def _system_ink_bottoms(svg: str) -> list[tuple[float, float]]:
         out: list[tuple[float, float]] = []
         for m in re.finditer(
-            r'<g class="system" transform="translate\(0,([-\d.]+)\)">(.*?)</g>\s*(?=<g class="system"|</svg>)',
+            r'<g class="system" transform="translate\(0,([-\d.]+)\)"[^>]*>(.*?)</g>\s*(?=<g class="system"|</svg>)',
             svg,
             re.S,
         ):
