@@ -23,7 +23,7 @@ from .bravura_glyphs import GLYPHS, STAFF_UNITS
 from .eigen_marks import MarkPainter, MeasureBox, Skyline, trailing_mark_width
 from .music import Pitch
 from .mvsa_normalize import format_ehm
-from .pitch_resolver import _SCALE_INTERVALS, pitch_to_degree_and_chrom
+from .pitch_resolver import _SCALE_INTERVALS, key_fifths, pitch_to_degree_and_chrom
 from .source_sans3_advances import (
     SOURCE_SANS3_ADVANCES,
     SOURCE_SANS3_DEFAULT_ADVANCE,
@@ -251,22 +251,23 @@ def _clef_right(left: float) -> float:
     return max(rights)
 
 
-def _key_sig_width(*, flats: int = 0) -> float:
-    """Breedte van het voortekening-setje (molen; kruisen later zelfde regel)."""
-    if flats <= 0:
+def _key_sig_width(*, fifths: int = 0) -> float:
+    """Breedte van het voortekening-setje (kruisen bij +, mollen bij -)."""
+    count = abs(fifths)
+    if count == 0:
         return 0.0
-    unit = _glyph_width("accidentalFlat")
-    return flats * unit + max(0, flats - 1) * SIG_INNER_GAP
+    unit = _glyph_width("accidentalSharp" if fifths > 0 else "accidentalFlat")
+    return count * unit + (count - 1) * SIG_INNER_GAP
 
 
-def _system_preamble(left: float, *, flats: int = 0) -> tuple[float, float | None]:
+def _system_preamble(left: float, *, fifths: int = 0) -> tuple[float, float | None]:
     """O5: x van de (fictieve) eerste maatstreep, en linker x van de voortekening.
 
     De voortekening staat **gecentreerd** tussen sleutelrand en die maatstreep,
     met minstens ``MIN_CLEF_SIG_GAP`` / ``MIN_SIG_BAR_GAP`` witruimte.
     """
     clef_r = _clef_right(left)
-    sig_w = _key_sig_width(flats=flats)
+    sig_w = _key_sig_width(fifths=fifths)
     if sig_w <= 0:
         return clef_r + MIN_CLEF_SIG_GAP + MIN_SIG_BAR_GAP, None
     span = max(
@@ -280,13 +281,13 @@ def _system_preamble(left: float, *, flats: int = 0) -> tuple[float, float | Non
     return bar_x, sig_left
 
 
-def _system_key_ref(left: float, *, flats: int = 0) -> tuple[float, float]:
+def _system_key_ref(left: float, *, fifths: int = 0) -> tuple[float, float]:
     """O17: (rechterrand, linkerrand) van de voortekening; zonder: de sleutel."""
-    _bar_x, sig_left = _system_preamble(left, flats=flats)
+    _bar_x, sig_left = _system_preamble(left, fifths=fifths)
     if sig_left is None:
         clef_r = _clef_right(left)
         return clef_r, clef_r
-    return sig_left + _key_sig_width(flats=flats), sig_left
+    return sig_left + _key_sig_width(fifths=fifths), sig_left
 
 
 def _first_column_x(
@@ -851,17 +852,13 @@ def _text_width(text: str, pt: float | None = None) -> float:
     return (units / SOURCE_SANS3_UNITS_PER_EM) * px
 
 
-def _f_major(doc: dict[str, Any]) -> bool:
+def _fifths(doc: dict[str, Any]) -> int:
+    """Circle-of-fifths voor de voortekening (G-majeur = +1, F-majeur = -1)."""
     ctx = doc.get("pitchContext") or {}
     do = str(ctx.get("do") or "")
-    return do.upper().startswith("F") and ctx.get("mode") == "major"
-
-
-def _fifths(doc: dict[str, Any]) -> int:
-    """Circle-of-fifths voor de voortekening (F-majeur = −1)."""
-    if _f_major(doc):
-        return -1
-    return 0
+    if not do.strip():
+        return 0
+    return key_fifths(_parse_do(do), str(ctx.get("mode") or "major"))
 
 
 def _measure_visible_accidentals(
@@ -1420,10 +1417,13 @@ def _font_face_css(
     )
 
 
-def _font_css(*, italic: bool = False, semibold: bool = False) -> str:
+def _font_css(
+    *, italic: bool = False, semibold: bool = False, cyrillic: bool = False
+) -> str:
     """Embed Source Sans 3 (lyrics) en Edwin Italic (maatnummers) in het SVG.
 
     ``italic`` / ``semibold``: alleen als het blad zulke tekst bevat (O31/O32).
+    ``cyrillic``: alleen als er Cyrillische tekst op het blad staat.
     """
     root = _repo_root()
     faces: list[str] = []
@@ -1452,6 +1452,24 @@ def _font_css(*, italic: bool = False, semibold: bool = False) -> str:
         )
         if css:
             faces.append(css)
+    if cyrillic:
+        for wanted, name, style, weight in (
+            (True, "source-sans-3-cyrillic-400.woff2", "normal", "400"),
+            (italic, "source-sans-3-cyrillic-400-italic.woff2", "italic", "400"),
+            (semibold, "source-sans-3-cyrillic-600.woff2", "normal", "600"),
+        ):
+            if not wanted:
+                continue
+            css = _font_face_css(
+                family=FONT_FAMILY,
+                path=root / "assets" / "fonts" / "source-sans-3" / name,
+                style=style,
+                weight=weight,
+                fmt="woff2",
+            )
+            if css:
+                # Na de latijnse letters, alleen voor het Cyrillische blok.
+                faces.append(css[:-1] + "unicode-range:U+0400-052F;}")
     for candidate in (
         root / "assets" / "fonts" / "edwin" / "Edwin-Italic.otf",
         Path.cwd() / "assets" / "fonts" / "edwin" / "Edwin-Italic.otf",
@@ -2071,7 +2089,7 @@ def _measure_end(
     measure: dict[str, Any],
     x: float,
     *,
-    f_major: bool = False,
+    fifths: int = 0,
     vsa_width: float = 0.0,
     pin_system_left: bool = False,
     ehm_indices: frozenset[int] | None = None,
@@ -2086,7 +2104,6 @@ def _measure_end(
     """
     lyrics = list(measure.get("lyrics") or [])
     voices = _voice_map(measure)
-    fifths = -1 if f_major else 0
     visible = _measure_visible_accidentals(voices, fifths=fifths)
     left_style = str((measure.get("bar") or {}).get("left") or "")
     # Herhaal-/zware beginstreep: ruimte voor streep+puntjes, in balans met _bar_tail rechts.
@@ -2214,17 +2231,16 @@ def _systems(
     *,
     system_width: float | None,
     show_music: bool,
-    f_major: bool,
+    fifths: int,
     vsa_width: float = 0.0,
 ) -> list[list[tuple[int, dict[str, Any]]]]:
     """Groepeer complete maten per systeem (O8 + O16 dichtheidsbalans)."""
     left = 36.0 if show_music else 16.0
     key_ref: tuple[float, float] | None = None
     if show_music:
-        flats = 1 if f_major else 0
-        content_start, _sig = _system_preamble(left, flats=flats)
+        content_start, _sig = _system_preamble(left, fifths=fifths)
         prefix = content_start
-        key_ref = _system_key_ref(left, flats=flats)
+        key_ref = _system_key_ref(left, fifths=fifths)
     else:
         prefix = left + 8.0
 
@@ -2249,7 +2265,7 @@ def _systems(
     groups: list[list[tuple[int, dict[str, Any]]]] = []
     for segment in segments:
         spans = [
-            _measure_end(m, 0.0, f_major=f_major, vsa_width=vsa_width)[3]
+            _measure_end(m, 0.0, fifths=fifths, vsa_width=vsa_width)[3]
             + MEASURE_GLUE
             for _i, m in segment
         ]
@@ -2260,7 +2276,7 @@ def _systems(
                 _measure_end(
                     m,
                     prefix,
-                    f_major=f_major,
+                    fifths=fifths,
                     vsa_width=vsa_width,
                     pin_system_left=True,
                     key_ref=key_ref,
@@ -2397,7 +2413,7 @@ def _render_score_ir_svg(
         list(doc.get("measures") or []),
         system_width=system_width,
         show_music=show_music,
-        f_major=_f_major(doc),
+        fifths=_fifths(doc),
         vsa_width=pack_vsa,
     )
     # O4/S7/L5: alle systemen (ook de laatste) rekken tot bladbreedte.
@@ -2484,13 +2500,14 @@ def _render_score_ir_svg(
     body_text = "".join(chunks)
     italic = 'class="direction-words"' in body_text
     semibold = 'font-weight="600"' in body_text
+    cyrillic = any("\u0400" <= ch <= "\u052f" for ch in body_text)
     return (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width:.1f} {height:.1f}" '
         f'width="{width:.0f}" height="{height:.0f}" '
         f'preserveAspectRatio="xMinYMin meet" role="img" data-view="{chosen}">\n'
         f"<title>{title}</title>\n"
-        f"{_font_css(italic=italic, semibold=semibold)}\n"
+        f"{_font_css(italic=italic, semibold=semibold, cyrillic=cyrillic)}\n"
         f'<rect class="page" x="0" y="0" width="{width:.1f}" height="{height:.1f}" fill="white"/>\n'
         + "\n".join(chunks)
         + "\n</svg>\n"
@@ -2526,7 +2543,7 @@ def _ehm_indices_for_measure(
 def _apply_shared_bar_sides(
     prepared: list[tuple[dict[str, Any], dict[str, list[Ev]], dict[float, float], float, float]],
     *,
-    f_major: bool,
+    fifths: int,
     vsa_width: float,
     measure_ids: list[int],
     last_measure_index: int,
@@ -2543,7 +2560,7 @@ def _apply_shared_bar_sides(
     for index, (measure, voices, x_at, origin, m_end) in enumerate(prepared):
         lyrics = list(measure.get("lyrics") or [])
         visible = _measure_visible_accidentals(
-            voices, fifths=(-1 if f_major else 0)
+            voices, fifths=fifths
         )
         ehm = _ehm_indices_for_measure(measure_ids[index], vsa_marks)
         right_style = _effective_right_bar_style(
@@ -2591,7 +2608,7 @@ def _stretch_system_to_width(
     content_start: float,
     natural_end: float,
     target_end: float,
-    f_major: bool = False,
+    fifths: int = 0,
     measure_ids: list[int] | None = None,
     last_measure_index: int = -1,
     vsa_width: float = 0.0,
@@ -2622,7 +2639,7 @@ def _stretch_system_to_width(
         tail = _bar_tail(right_style)
         right_bar = new_end - tail
         lyrics = list(measure.get("lyrics") or [])
-        visible = _measure_visible_accidentals(voices, fifths=(-1 if f_major else 0))
+        visible = _measure_visible_accidentals(voices, fifths=fifths)
         ehm = _ehm_indices_for_measure(ids[index], vsa_marks)
         # O17: eerste maat houdt natuurlijke linker spleet; overige L=R=shared.
         pin = (
@@ -2664,7 +2681,7 @@ def _stretch_system_to_width(
         )
         tail = _bar_tail(right_style)
         lyrics = list(measure.get("lyrics") or [])
-        visible = _measure_visible_accidentals(voices, fifths=(-1 if f_major else 0))
+        visible = _measure_visible_accidentals(voices, fifths=fifths)
         ehm = _ehm_indices_for_measure(ids[-1], vsa_marks)
         end = max(old_end, target_end)
         right_bar = end - tail
@@ -2733,7 +2750,7 @@ def _render_system(
     # standaard melodiestem + bas.
     if show_vsa and slur_voices is None:
         slur_voices = frozenset({voice, "B"})
-    f_major = _f_major(doc)
+    fifths = _fifths(doc)
     svg = _Svg()
     unit = max(6.0, LYRIC_PT * 0.40)
     strip = vsa_strip
@@ -2792,9 +2809,8 @@ def _render_system(
     measures = [measure for _index, measure in indexed]
     measure_ids = [index for index, _measure in indexed]
     left = 36.0 if show_music else 16.0
-    flats = 1 if (show_music and f_major) else 0
     if show_music:
-        content_start, sig_left = _system_preamble(left, flats=flats)
+        content_start, sig_left = _system_preamble(left, fifths=fifths)
     else:
         content_start, sig_left = left + 8.0, None
     x = content_start
@@ -2808,13 +2824,13 @@ def _render_system(
         voices, x_at, origin, end_x = _measure_end(
             measure,
             x,
-            f_major=f_major,
+            fifths=fifths,
             vsa_width=pack_vsa,
             pin_system_left=(local_i == 0 and show_music),
             ehm_indices=ehm,
             melodie=voice,
             key_ref=(
-                _system_key_ref(left, flats=flats)
+                _system_key_ref(left, fifths=fifths)
                 if local_i == 0 and show_music
                 else None
             ),
@@ -2834,7 +2850,7 @@ def _render_system(
             content_start=content_start,
             natural_end=end_x,
             target_end=target_width,
-            f_major=f_major,
+            fifths=fifths,
             measure_ids=measure_ids,
             last_measure_index=last_doc_i,
             vsa_width=pack_vsa,
@@ -2845,7 +2861,7 @@ def _render_system(
         # O6 zonder O4-rek: toch gedeelde L=R per streep in dit systeem.
         prepared = _apply_shared_bar_sides(
             prepared,
-            f_major=f_major,
+            fifths=fifths,
             vsa_width=pack_vsa,
             measure_ids=measure_ids,
             last_measure_index=last_doc_i,
@@ -2873,7 +2889,7 @@ def _render_system(
                     f'stroke-width="{staff_sw:.2f}"/>'
                 )
         _draw_clefs_and_signature(
-            svg, left, treble_bottom, bass_bottom, f_major, sig_left=sig_left, solo=solo
+            svg, left, treble_bottom, bass_bottom, fifths, sig_left=sig_left, solo=solo
         )
         if measures and not measures[0].get("_continuation"):
             number = measure_ids[0] + 1
@@ -2899,7 +2915,7 @@ def _render_system(
         measure_i = measure_ids[local_i]
         lyrics = list(measure.get("lyrics") or [])
         visible = _measure_visible_accidentals(
-            voices, fifths=(-1 if f_major else 0)
+            voices, fifths=fifths
         )
         note_centers: dict[tuple[str, int], tuple[float, float]] = {}
         note_pos: dict[tuple[str, int], int] = {}
@@ -3104,12 +3120,19 @@ def _paint_marks(
     painter.jumps_and_tempo(boxes, content_end)
 
 
+# Voortekening: (G-sleutel, F-sleutel) per kruis/mol, in schrijfvolgorde.
+_SHARP_PLACES = (("F5", "F3"), ("C5", "C3"), ("G5", "G3"), ("D5", "D3"),
+                 ("A4", "A2"), ("E5", "E3"), ("B4", "B2"))
+_FLAT_PLACES = (("B4", "B2"), ("E5", "E3"), ("A4", "A2"), ("D5", "D3"),
+                ("G4", "G2"), ("C5", "C3"), ("F4", "F2"))
+
+
 def _draw_clefs_and_signature(
     svg: _Svg,
     left: float,
     treble_bottom: float,
     bass_bottom: float,
-    f_major: bool,
+    fifths: int,
     *,
     sig_left: float | None,
     solo: bool = False,
@@ -3124,18 +3147,23 @@ def _draw_clefs_and_signature(
         svg.add(_paint_glyph("fClef", left + CLEF_INSET, f_y, "clef", center=False).replace(
             'class="clef"', 'class="clef" data-staff="bass"', 1
         ))
-    if not f_major or sig_left is None:
+    if not fifths or sig_left is None:
         return
-    # F-groot: één mol op de b-lijn. Toon B met alter -1 krijgt dan geen tweede mol.
-    # O5: mol gecentreerd tussen sleutel en (fictieve) eerste maatstreep.
-    for staff, bottom, dia, step, octave in (
-        ("treble", treble_bottom, _diatonic("E", 4), "B", 4),
-        ("bass", bass_bottom, _diatonic("G", 2), "B", 2),
+    # Vaste volgorde en plaats per sleutel; een toon uit de voortekening krijgt
+    # dan geen eigen voorteken meer. O5: setje tussen sleutel en eerste maatstreep.
+    glyph = "accidentalSharp" if fifths > 0 else "accidentalFlat"
+    places = _SHARP_PLACES if fifths > 0 else _FLAT_PLACES
+    advance = _glyph_width(glyph) + SIG_INNER_GAP
+    for staff, bottom, dia, row in (
+        ("treble", treble_bottom, _diatonic("E", 4), 0),
+        ("bass", bass_bottom, _diatonic("G", 2), 1),
     )[: 1 if solo else 2]:
-        y, _pos = _pitch_y(bottom, dia, step, octave)
-        svg.add(_paint_glyph("accidentalFlat", sig_left, y, "key-signature").replace(
-            'class="key-signature"', f'class="key-signature" data-staff="{staff}"', 1
-        ))
+        for i, tones in enumerate(places[: abs(fifths)]):
+            step, octave = tones[row][0], int(tones[row][1])
+            y, _pos = _pitch_y(bottom, dia, step, octave)
+            svg.add(_paint_glyph(glyph, sig_left + i * advance, y, "key-signature").replace(
+                'class="key-signature"', f'class="key-signature" data-staff="{staff}"', 1
+            ))
 
 
 def _stem_end(
