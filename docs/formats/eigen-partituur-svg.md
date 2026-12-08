@@ -1,6 +1,6 @@
 # Eigen partituur-SVG (O-reeks)
 
-**Contract-id:** O1–O34 (opmaak).  
+**Contract-id:** O1–O36 (opmaak).  
 Canonieke hub voor `mvsa svg --engine eigen` (Score-IR → eigen muziekrenderer).  
 Overzicht: [contract-index](contract-index.md). Samenvatting op
 [mvsa-svg](mvsa-svg.md) §Leesbaarheid. Achtergrond en drie beelden:
@@ -28,7 +28,7 @@ Drie beelden van dezelfde Score-IR (`--view`):
 
 ## Canoniciteit
 
-Canoniek voor dit kanaal = voldoet aan O1–O34 hieronder plus de
+Canoniek voor dit kanaal = voldoet aan O1–O36 hieronder plus de
 toepasselijke checklistregels die de muziekrenderer deelt met partituur-SVG
 (L3/K4 soft hyphen, S13 melisma/extender, S1 ties, S18/S10 systeembegin,
 K2 Leland-glyphs, …). C1–C4:
@@ -60,13 +60,13 @@ slur. In `vsa-notes` blijven melismabogen van alt en tenor standaard weg
 
 ## Stemmen en partijen
 
-SATB-partituur. EHM/ELM volgen de **melodiestem**
+SATB-partituur, of eenstemmig op één balk (O35). EHM/ELM volgen de **melodiestem**
 (`meta.melodie` / `@melodie`, default `S`) — zie
 [keywords `@melodie`](../specification-mvsa/keywords.md#melodie).
 
 ## Leesbaarheid
 
-Horizontale en verticale opmaak: checklist O1–O34 hieronder. Kort:
+Horizontale en verticale opmaak: checklist O1–O36 hieronder. Kort:
 
 - Soft hyphen midden tussen glyph-randen (O1); maatvulling O2–O4, O6, O8,
   O12, O16–O17.
@@ -87,6 +87,14 @@ Kale `.vsa`-SVG ([vsa-svg](vsa-svg.md)) blijft ongemoeid door O13–O15.
 via [products-meta](products-meta.md) key `svg`.
 
 ## Conversies
+
+Een `.vsa` gaat rechtstreeks naar eenstemmige Score-IR
+(`vsa.eigen_svg.export_vsa_to_eigen_svg`), zonder MusicXML, MuseScore of
+formule-template. Elke bronregel is een eigen systeem; een regel van meer dan
+62 tekens breekt af op een woordgrens, zonder maatstreep (maatstijl `none`).
+Tekst die niet gezongen wordt (strofenummer, `refrein`) staat als aanwijzing
+boven de balk: een stuk tussen twee hoogte-markeringen zonder `{…}`, net als
+in de playback-MusicXML.
 
 | Bron                 | CLI                                                                 |
 | -------------------- | ------------------------------------------------------------------- |
@@ -115,7 +123,7 @@ De lyrics blijven leesbaar (Source Sans 3). Pixel-pariteit met MuseScore is
 geen eis. Test: `tests/test_eigen_svg.py::test_s8_recite_spacers_are_text_only_and_breve_is_stemless`
 op het corpus in `examples/bug-cases/corib/`.
 
-## Opmaakchecklist (O1–O34)
+## Opmaakchecklist (O1–O36)
 
 Geldt voor `mvsa svg --engine eigen`. Soft hyphen blijft L3/K4 (welk
 streepje); O\* regelt plaatsing en maatvulling.
@@ -157,6 +165,8 @@ streepje); O\* regelt plaatsing en maatvulling.
 | **O32** | **Sprongtekens:** segno en coda als Leland-teken boven het begin van de maat; `Fine`, `To Coda`, `D.S. …` en `D.C. …` halfvet, rechts uitgelijnd op het maateinde.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | **O33** | **Voltahaak:** volledig over alle maten van het slot, met nummer en punt (`1.`). Begin met haak omlaag; eind met haak omlaag alleen bij een herhaalteken, anders open. Over een systeemgrens loopt de haak door zonder nieuwe beginhaak.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | **O34** | **Zangtekens na een sprong** tellen vanaf de toon die dan echt voorafging: bij de tweede en latere volta vanaf de laatste toon vóór de eerste volta; bij de coda vanaf de laatste toon van de maat met `To Coda`. Bij een herhaling staat er één teken, dat van de eerste keer.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| **O35** | **Eenstemmig:** hebben alt, tenor en bas nergens een noot of rust, dan staat er **één balk** (G-sleutel), zonder systeemhaak, bassleutel of tweede balk; maatstrepen blijven binnen die balk. |
+| **O36** | Een aanwijzing met `anchor: measure-end` staat rechts uitgelijnd boven het eind van de maat, op de hoogte van O7. |
 
 ### VSA-strepen (beelden `vsa` / `vsa-notes`)
 

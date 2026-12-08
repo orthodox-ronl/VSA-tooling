@@ -670,6 +670,15 @@ def _shows_length(elm: str) -> bool:
     return elm not in {"", "~", "-"}
 
 
+def _eenstemmig(doc: dict[str, Any]) -> bool:
+    """O35: geen noten of rusten in alt, tenor en bas → één notenbalk."""
+    return not any(
+        (measure.get("voices") or {}).get(letter)
+        for measure in doc.get("measures") or []
+        for letter in ("A", "T", "B")
+    )
+
+
 def _melodie_voice(doc: dict[str, Any]) -> str:
     """Melodiestem uit Score-IR ``meta.melodie`` (default ``S``; §4.2 / stap 4)."""
     raw = (doc.get("meta") or {}).get("melodie", "S")
@@ -2098,6 +2107,9 @@ def _measure_end(
     right_bar = natural_right + side
     if not measure.get("_continuation"):
         cue_w = max((_text_width(line, CUE_PT) for line in _cue_lines(measure)), default=0.0)
+        end_w = _end_cue_width(measure)
+        if end_w:
+            cue_w += end_w + (2.0 * SP if cue_w else 0.0)
         if cue_w:
             right_bar = max(right_bar, origin + cue_w + 14.0)
     # O2+O6: bij ruimte (cue of bredere maat) noten herverdelen; O3 houdt grepen uit de streep.
@@ -2768,7 +2780,13 @@ def _render_system(
     height = vert.height
     above_clear = vert.above_clear
     below_clear = vert.below_clear
+    solo = show_music and _eenstemmig(doc)
+    if solo:
+        # O35: maatstrepen en inktgrens eindigen bij de enige balk.
+        bass_bottom = treble_bottom
     staff_bottom = {"treble": treble_bottom, "bass": bass_bottom}
+    if solo:
+        del staff_bottom["bass"]
     bottom_dia = {"treble": _diatonic("E", 4), "bass": _diatonic("G", 2)}
 
     measures = [measure for _index, measure in indexed]
@@ -2840,8 +2858,11 @@ def _render_system(
     if show_music:
         y_top = treble_bottom - 4 * SP
         # S18/S10: Leland-systeemhaak + beginmaatstreep 0.18sp; maatnummer Edwin Italic.
-        num_anchor = _draw_bracket(svg, left, y_top, bass_bottom)
-        _draw_system_start_barline(svg, left, y_top, bass_bottom)
+        if solo:
+            num_anchor = (left, y_top - MEASURE_NUMBER_BASELINE_SP * SP)
+        else:
+            num_anchor = _draw_bracket(svg, left, y_top, bass_bottom)
+            _draw_system_start_barline(svg, left, y_top, bass_bottom)
         staff_sw = STAFF_LINE_WIDTH_SP * SP
         for staff, bottom in staff_bottom.items():
             for line in range(5):
@@ -2852,7 +2873,7 @@ def _render_system(
                     f'stroke-width="{staff_sw:.2f}"/>'
                 )
         _draw_clefs_and_signature(
-            svg, left, treble_bottom, bass_bottom, f_major, sig_left=sig_left
+            svg, left, treble_bottom, bass_bottom, f_major, sig_left=sig_left, solo=solo
         )
         if measures and not measures[0].get("_continuation"):
             number = measure_ids[0] + 1
@@ -2971,7 +2992,7 @@ def _render_system(
                 )
             )
         else:
-            _draw_cues(svg, measure, measure_x, lyric_y + 4 * SP)
+            _draw_cues(svg, measure, measure_x, lyric_y + 4 * SP, bar_x - 8.0)
         _draw_lyrics(
             svg,
             lyrics,
@@ -3019,13 +3040,17 @@ def _render_system(
         marks_bottom = painter.ink_bottom
         ink_top = min(ink_top, sky.highest())
     # O20: inktgrenzen voor systeemspleet (vóór headroom-shift).
-    ink_bottom = max(bass_bottom + 2.0 * SP, bow_bottom, marks_bottom)
+    staff_ink = treble_bottom if solo else bass_bottom + 2.0 * SP
+    ink_bottom = max(staff_ink, bow_bottom, marks_bottom)
     if show_vsa and strip is not None:
         ink_bottom = max(ink_bottom, lyric_y + strip.below_lyric_clear)
     else:
         ink_bottom = max(ink_bottom, lyric_y + LYRIC_DESCENT)
     if vert.translit_y is not None:
         ink_bottom = max(ink_bottom, vert.translit_y + LYRIC_DESCENT)
+    if solo:
+        ink_bottom += 0.6 * SP  # lijndikte van de onderste ELM onder de tekst
+        height = ink_bottom + SYSTEM_BOTTOM_PAD
     body = "\n".join(svg.parts)
     pad = max(0.0, 4.0 - ink_top)
     if pad > 0.4:
@@ -3087,6 +3112,7 @@ def _draw_clefs_and_signature(
     f_major: bool,
     *,
     sig_left: float | None,
+    solo: bool = False,
 ) -> None:
     # G-sleutel: font-oorsprong op de g-lijn. F-sleutel: oorsprong op de f-lijn.
     g_y, _gpos = _pitch_y(treble_bottom, _diatonic("E", 4), "G", 4)
@@ -3094,9 +3120,10 @@ def _draw_clefs_and_signature(
     svg.add(_paint_glyph("gClef", left + CLEF_INSET, g_y, "clef", center=False).replace(
         'class="clef"', 'class="clef" data-staff="treble"', 1
     ))
-    svg.add(_paint_glyph("fClef", left + CLEF_INSET, f_y, "clef", center=False).replace(
-        'class="clef"', 'class="clef" data-staff="bass"', 1
-    ))
+    if not solo:
+        svg.add(_paint_glyph("fClef", left + CLEF_INSET, f_y, "clef", center=False).replace(
+            'class="clef"', 'class="clef" data-staff="bass"', 1
+        ))
     if not f_major or sig_left is None:
         return
     # F-groot: één mol op de b-lijn. Toon B met alter -1 krijgt dan geen tweede mol.
@@ -3104,7 +3131,7 @@ def _draw_clefs_and_signature(
     for staff, bottom, dia, step, octave in (
         ("treble", treble_bottom, _diatonic("E", 4), "B", 4),
         ("bass", bass_bottom, _diatonic("G", 2), "B", 2),
-    ):
+    )[: 1 if solo else 2]:
         y, _pos = _pitch_y(bottom, dia, step, octave)
         svg.add(_paint_glyph("accidentalFlat", sig_left, y, "key-signature").replace(
             'class="key-signature"', f'class="key-signature" data-staff="{staff}"', 1
@@ -4005,6 +4032,8 @@ def _bar_gap() -> float:
 
 def _bar_strokes(style: str) -> list[tuple[float, float]]:
     """Afstand vanaf het anker, en lijndikte. Enkele streep is één dunne lijn."""
+    if style == "none":
+        return []
     thin, thick = BARLINE_THIN_SP * SP, BARLINE_THICK_SP * SP
     gap = _bar_gap()
     if style in {"repeat-end", "repeat-end-section", "light-heavy"}:
@@ -4053,6 +4082,8 @@ def _draw_barline(
 def _cue_lines(measure: dict[str, Any]) -> list[str]:
     lines: list[str] = []
     for cue in measure.get("cues") or []:
+        if cue.get("anchor") == "measure-end":
+            continue
         for line in str(cue.get("text") or "").splitlines():
             text = line.strip()
             if text:
@@ -4060,12 +4091,26 @@ def _cue_lines(measure: dict[str, Any]) -> list[str]:
     return lines
 
 
+def _end_cue_width(measure: dict[str, Any]) -> float:
+    """O36: breedte van de aanwijzing aan het eind van de maat."""
+    return max(
+        (
+            _text_width(str(cue.get("text") or "").strip(), CUE_PT)
+            for cue in measure.get("cues") or []
+            if cue.get("anchor") == "measure-end"
+        ),
+        default=0.0,
+    )
+
+
 def _cue_bottom_baseline(treble_bottom: float) -> float:
     """O7: baseline van de onderste @tekst-regel = denkbeeldige 6e balklijn."""
     return treble_bottom - 5 * SP
 
 
-def _draw_cues(svg: _Svg, measure: dict[str, Any], x: float, treble_bottom: float) -> None:
+def _draw_cues(
+    svg: _Svg, measure: dict[str, Any], x: float, treble_bottom: float, right: float
+) -> None:
     """O7: onderste regel op de denkbeeldige lijn één spatium boven de balk."""
     lines = _cue_lines(measure)
     step = CUE_PT * _PT + 2.0
@@ -4076,6 +4121,12 @@ def _draw_cues(svg: _Svg, measure: dict[str, Any], x: float, treble_bottom: floa
             f'<text class="cue" x="{x:.1f}" y="{y:.1f}" {face}>{html.escape(text)}</text>'
         )
         y += step
+    for cue in measure.get("cues") or []:
+        if cue.get("anchor") == "measure-end" and str(cue.get("text") or "").strip():
+            svg.add(
+                f'<text class="cue" x="{right:.1f}" y="{_cue_bottom_baseline(treble_bottom):.1f}" '
+                f'text-anchor="end" {face}>{html.escape(str(cue["text"]).strip())}</text>'
+            )
 
 
 def _draw_lyrics(
@@ -4428,6 +4479,27 @@ def eigen_svg_suffix(
 
         extra = translit_svg_doel_suffix(translit_modus).removesuffix(".svg")
     return f".eigen-{chosen}{extra}.svg"
+
+
+def export_vsa_to_eigen_svg(
+    path: Path,
+    out: Path,
+    *,
+    view: str = "notes",
+    translit: bool = False,
+    translit_modus: str | None = None,
+    system_width: float | None = DEFAULT_SYSTEM_WIDTH,
+) -> Path:
+    """``.vsa`` → eenstemmige Score-IR → eigen SVG (O35, zonder MuseScore)."""
+    from .atomic_io import write_text
+    from .vsa_melodie_ir import export_vsa_to_score_ir
+
+    doc = export_vsa_to_score_ir(path, translit=translit, translit_modus=translit_modus)
+    svg = render_score_ir_svg(doc, view=view, system_width=system_width)
+    out = Path(out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    write_text(out, svg, encoding="utf-8", newline="\n")
+    return out
 
 
 def export_mvsa_to_eigen_svg(
