@@ -607,6 +607,21 @@ def export_mvsa_to_musicxml(
         )
     elif nav is not None and nav.kind == "ds_al_fine" and nav.ds is not None:
         _apply_ds_al_fine(nav.ds, blok_measure_range, nav_marks)
+    elif (
+        nav is not None
+        and nav.kind == "volta_ds_al_fine"
+        and nav.volta is not None
+        and nav.ds is not None
+    ):
+        _apply_volta_ab_ac(
+            nav.volta,
+            blok_measure_range,
+            measure_left_styles,
+            bar_styles,
+            ending_start,
+            ending_stop,
+        )
+        _apply_ds_al_fine(nav.ds, blok_measure_range, nav_marks)
     elif nav is not None and nav.kind == "ds_al_coda" and nav.coda is not None:
         _apply_ds_al_coda(nav.coda, blok_measure_range, nav_marks)
     if layout == "partituur":

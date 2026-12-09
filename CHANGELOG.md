@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Nieuw (speelplan, fase 2d):** een speelplan dat een herhaling met 1e/2e keer combineert met een D.S./D.C. al Fine (zoals `nls-1, nls-2, ksl, nls-1, nls-2, doxologie, nls-2, ksl`) krijgt nu een compact blad: herhalingsteken, volta's, Segno, Fine en D.S. al Fine, in plaats van het hele plan uitgeschreven (`match_volta_ds_al_fine`, navigatiesoort `volta_ds_al_fine`). Bestaande losse patronen (volta, herhaling, D.S., Coda) behouden hun vorm; het afspelen (MXL playback) is onveranderd.
 - **Nieuw (eigen muziekrenderer, O35/O36):** een `.vsa` wordt rechtstreeks eenstemmig getekend (`export_vsa_to_eigen_svg`): één balk, een regel per bronregel, `refrein` en strofenummers boven de balk. Geen MusicXML-omweg, geen verzonnen stemmen, geen MuseScore.
 - **Fix (foutmeldingen):** `mvsa validate` en de andere `mvsa`-commando's tonen een diagnose als `pad:regel:kolom: CODE`, met de uitleg ingesprongen en de bronregel met ^ eronder; een waarschuwing krijgt " (waarschuwing)" achter de code (contract F1-F3).
 - **Fix (foutmeldingen):** `vsa validate` en de template-fouten tonen `pad:regel:kolom: CODE`, daaronder de uitleg, `Oplossing:` en `Meer uitleg:` (contract F1-F4); het woord `ERROR:` en de losse `Hint:`/`Zie:` zijn vervallen. Een waarschuwing zegt dat achter de code.

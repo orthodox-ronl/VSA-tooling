@@ -2,7 +2,8 @@
 
 **Status:** draft v0 — fase 1 (syntax, validatie, MXL-expansie) + fase 2a
 (volta voor patroon `(a,b)×n+(a,c)`) + fase 2b (D.S./D.C. al Fine) +
-fase 2c (D.S./D.C. al Coda) op partituur. Geneste combinatie-jumps zonder
+fase 2c (D.S./D.C. al Coda) en fase 2d (volta gevolgd door D.S. al Fine)
+op partituur. Overige geneste combinatie-jumps zonder
 één herkenbaar bladpatroon blijven expand ([Open punten](open-points.md) /
 «Bewust later»).
 
@@ -168,7 +169,8 @@ De exporter kiest automatisch (eerste match wint):
 | 3          | `prefix + X×n + suffix` (n≥2)                         | `\|: … :\|` (+ `times` als n>2)                                 |
 | 4          | `blad[0..ds] + blad[segno..fine]`                     | Segno + Fine + D.S. al Fine (of D.C. al Fine)                   |
 | 5          | `blad[0..ds] + blad[segno..tocoda] + blad[coda..]`    | Segno + To Coda + Coda + D.S. al Coda (of D.C. al Coda)         |
-| 6          | rest                                                  | **expand**: speelplan uitgeschreven op het blad                 |
+| 6          | `(A+b)×n + (A+c) + blad[segno..fine]` (A = 1 of meer blokken) | Volta (`\|: A \|1. b :\| 2. c`) **plus** Segno + Fine + D.S. al Fine |
+| 7          | rest                                                  | **expand**: speelplan uitgeschreven op het blad                 |
 
 Coria (`playback`) schrijft het speelplan altijd volledig uit (geen jumps).
 
@@ -185,7 +187,7 @@ niet onder D.C. al Coda — dezelfde klinkende volgorde, andere bladvorm.
 Eisen: To Coda staat strikt vóór het D.S./D.C.-blok; coda = rest van het blad
 na dat blok (minstens één speelblok). Disjunct van prioriteit 4 (Fine herhaalt
 alleen binnen `[0..ds]`). Geneste combinaties (volta+D.S., dubbele sprongen)
-zonder één zo’n bladpatroon → prioriteit 6 (expand).
+zonder één zo’n bladpatroon → prioriteit 7 (expand); de combinatie volta + D.S. al Fine is prioriteit 6.
 
 ## Voorbeeld
 
@@ -220,13 +222,20 @@ L:  Al-&-&-&.&.&-  … ||
 Trisagion-vorm (`nls-1, nls-2, ksl, doxologie, nls-2, ksl`): Segno bij
 `nls-2`, Fine aan het eind van `ksl`, **D.S. al Fine** na `doxologie`.
 
+Trisagion 8a-vorm met herhaling (`nls-1, nls-2, ksl, nls-1, nls-2, doxologie,
+nls-2, ksl`, blad `nls-1 nls-2 ksl doxologie`): herhalingsteken bij `nls-1`,
+1e volta = `ksl`, 2e volta = `doxologie`, Segno bij `nls-2`, Fine aan het eind
+van `ksl`, **D.S. al Fine** na `doxologie` (prioriteit 6). `A` mag uit
+meerdere blokken bestaan (hier `nls-1, nls-2`); de herhaling begint bij het
+eerste ervan.
+
 Coda-vorm (`1, 2, 3, 2, 4`): Segno bij `2`, To Coda eind `2`, **D.S. al Coda**
 na `3`, Coda-teken bij `4`.
 
 ## Bewust later
 
-- Geneste combinatie-jumps (bijv. volta + D.S.) zonder één herkenbaar
-  bladpatroon — blijven expand; aparte matcher alleen bij eenduidig corpus-nut.
+- Overige geneste combinatie-jumps (bijv. volta + D.S. al Coda, of dubbele
+  sprongen) zonder één herkenbaar bladpatroon — blijven expand; aparte matcher alleen bij eenduidig corpus-nut.
 - CLI-vlag voor compacte MXL (alleen als de consumer herhalingen begrijpt).
 - Speelplan over meerdere bestanden; geneste plannen; `until: final` zoals
   templates.

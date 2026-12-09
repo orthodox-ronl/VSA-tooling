@@ -21,6 +21,7 @@ NavKind = Literal[
     "repeat",
     "ds_al_fine",
     "ds_al_coda",
+    "volta_ds_al_fine",
     "expand",
 ]
 
@@ -258,6 +259,57 @@ def match_ds_al_coda(
     return best
 
 
+def match_volta_ds_al_fine(
+    plan: list[str] | None,
+    blok_ids: list[str],
+) -> tuple[VoltaAbAc, DsAlFineNav] | None:
+    """Herken een herhaling met 1e/2e keer, gevolgd door D.S. al Fine.
+
+    Planvorm: ``(A + b)×n + (A + c) + blad[segno..fine]``, waarbij ``A`` uit
+    één of meer aaneengesloten bladblokken bestaat, ``b`` en ``c`` de twee
+    volgende bladblokken zijn (1e en 2e keer) en ``c`` het laatste blok van de
+    eerste doorgang is. Voorbeeld: ``a, b, x, a, b, y, b, x`` bij blad
+    ``a, b, x, y`` → ``|: a b |1. x :| 2. y`` met Segno op ``b``, Fine aan het
+    eind van ``x`` en D.S. al Fine na ``y``.
+
+    Een zuivere volta (zonder D.S.) en een zuivere D.S. al Fine blijven door
+    hun eigen herkenners bepaald; dit is alleen de combinatie.
+    """
+    if not plan or len(blok_ids) < 3:
+        return None
+    best: tuple[int, int, tuple[VoltaAbAc, DsAlFineNav]] | None = None
+    for ds_after in range(2, len(blok_ids)):
+        sub = blok_ids[: ds_after + 1]
+        a_ids = sub[:-2]
+        b, c = sub[-2], sub[-1]
+        unit = a_ids + [b]
+        rem = plan
+        n = 0
+        while rem[: len(unit)] == unit:
+            rem = rem[len(unit) :]
+            n += 1
+        if n < 1 or rem[: len(a_ids) + 1] != a_ids + [c]:
+            continue
+        tail = rem[len(a_ids) + 1 :]
+        if not tail or tail[0] not in blok_ids:
+            continue
+        segno = blok_ids.index(tail[0])
+        fine = segno + len(tail) - 1
+        if fine > ds_after or blok_ids[segno : fine + 1] != tail:
+            continue
+        score = (len(tail), ds_after)
+        if best is None or score > best[:2]:
+            volta = VoltaAbAc(a=a_ids[0], b=b, c=c, n=n)
+            ds = DsAlFineNav(
+                segno_id=blok_ids[segno],
+                fine_id=blok_ids[fine],
+                ds_after_id=blok_ids[ds_after],
+                use_da_capo=(segno == 0),
+            )
+            best = (score[0], score[1], (volta, ds))
+    return best[2] if best else None
+
+
 def plan_partituur_navigation(doc: ParsedDocument) -> PartituurNav | None:
     """Kies compacte bladvorm-navigatie, of ``expand`` als vangnet.
 
@@ -281,6 +333,9 @@ def plan_partituur_navigation(doc: ParsedDocument) -> PartituurNav | None:
     coda = match_ds_al_coda(plan, ids)
     if coda is not None:
         return PartituurNav("ds_al_coda", coda=coda)
+    combo = match_volta_ds_al_fine(plan, ids)
+    if combo is not None:
+        return PartituurNav("volta_ds_al_fine", volta=combo[0], ds=combo[1])
     return PartituurNav("expand")
 
 
