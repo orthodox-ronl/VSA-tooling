@@ -97,8 +97,8 @@
             
   
   <strong>Preview</strong>
-   — branch <code>development</code>
-  , gebouwd 2026-12-10 16:27 CET.
+   — branch <code>fix/mvsa-import-tekst-ellips</code>
+  , gebouwd 2026-12-10 16:36 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -6088,7 +6088,10 @@ Niet als kant-en-klare catalogusbron. Elk bestand krijgt na
 <ul>
 <li><strong>Teksten</strong> boven de balk (MuseScore StaffText/SystemText, MusicXML
   <code>&lt;direction&gt;&lt;words&gt;</code>) worden <code>@tekst "..."</code> boven het systeem waarin ze
-  staan; een tekst met meerdere regels geeft een <code>@tekst</code> per regel.
+  staan; een tekst met meerdere regels geeft een <code>@tekst</code> per regel. Begint
+  een regel met <code>...</code>, dan hoort hij bij de regel ervoor en komen ze samen in
+  een <code>@tekst</code> (<code>"P: Laat ons eerbiedig staan ... om het heilig Offer"</code>);
+  bij het tekenen splitst de tooling zo'n tekst weer op <code>...</code>.
   Een maat met tekst begint altijd een nieuw systeem.</li>
 <li><strong>Dubbele maatstrepen</strong> (ook een slotstreep midden in het stuk) delen het
   stuk in genummerde secties: <code>@sectie s1</code>, <code>@sectie s2</code>, ... Elke sectie
