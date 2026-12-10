@@ -6,6 +6,8 @@ import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+import pytest
+
 from vsa.musicxml_package import write_musicxml_output
 from vsa.musicxml_playback_normalize import normalize_playback_musicxml
 from vsa.mvsa_import import (
@@ -296,8 +298,10 @@ def test_repeated_pitch_with_lyrics_collapses_to_recite():
     assert re.search(r"a\s+b\b", s_line)
     assert not re.search(r"a\s+-\s+-", s_line)
     # maat2: pair f + g stays separate (drempel ≥3); g + lyric-less → melisma
+    # (``f`` single + ``g`` begin are two words; untied repeat → ``=``).
     assert "(f g)" not in l_line
-    assert "-&-" in s_line.replace(" ", "") or re.search(r"-\s*&\s*-", s_line)
+    assert re.search(r"\bf\s+g~&~", l_line), l_line
+    assert re.search(r"-\s*&\s*=", s_line), s_line
     diags = validate_mvsa_text(text)
     assert not [d for d in diags if d.severity == "error"], (diags, text)
 
@@ -2463,3 +2467,34 @@ def test_cue_lines_without_ellipsis_stay_separate_tekst():
     xml = _satb_score_xml({pid: body for pid in ("P1", "P2", "P3", "P4")})
     text = score_to_mvsa(parse_musicxml_satb(xml), pitch_form="abc")
     assert '@tekst "P: Eerste regel"\n@tekst "D: Tweede regel"' in text
+
+
+def _lyric_pos(text: str, syllabic: str):
+    from vsa.mvsa_import import _Lyric, _Note, _Position
+
+    note = _Note(
+        pitch=None,
+        duration=None,
+        lyrics=[_Lyric(text=text, syllabic=syllabic)],
+    )
+    return _Position(notes=[note], source_count=1, syllabic=syllabic)
+
+
+@pytest.mark.parametrize(
+    ("left", "right"),
+    [(("der", "end"), ("U", "begin")), (("Gij", "single"), ("e", "begin"))],
+)
+def test_one_letter_word_start_is_not_glued_to_closed_word(left, right):
+    """``On-der U-we`` / ``Gij e-nig``: MusicXML closes the word before."""
+    from vsa.mvsa_import import _merge_fragment_lyric_positions
+
+    out = _merge_fragment_lyric_positions([_lyric_pos(*left), _lyric_pos(*right)])
+    assert [p.notes[0].lyrics[0].text for p in out] == [left[0], right[0]]
+
+
+def test_recite_capital_word_is_not_glued_to_previous_word():
+    """``(Al-hei-li-ge Moe)-der``: a capital starts a new word."""
+    from vsa.mvsa_import import _repair_recite_underlay
+
+    assert _repair_recite_underlay("Al-hei-li-ge Moe") == "Al-hei-li-ge Moe"
+    assert _repair_recite_underlay("hei-li-ge On") == "hei-li-ge On"

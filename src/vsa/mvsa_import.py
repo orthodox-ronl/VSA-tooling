@@ -2353,6 +2353,17 @@ def _combined_is_one_syllable(left: str, right: str) -> bool:
     return len(hyphenate_dutch_word(la + ra, allow_pyphen=True).split("-")) == 1
 
 
+def _word_closed_before(left: _Position, right: _Position) -> bool:
+    """True when MusicXML already closes the word between ``left`` and ``right``.
+
+    ``der`` (end) + ``U`` (begin) or ``Gij`` (single) + ``e`` (begin) are two
+    words: a one-letter next syllable must not be glued on (``derU``).
+    """
+    return (left.syllabic or "single") in ("end", "single") and (
+        right.syllabic or "single"
+    ) == "begin"
+
+
 def _merge_fragment_lyric_positions(positions: list[_Position]) -> list[_Position]:
     """Merge a one-syllable continuation into the previous lyric (``co``+``b``).
 
@@ -2371,6 +2382,7 @@ def _merge_fragment_lyric_positions(positions: list[_Position]) -> list[_Positio
             and out[-1].notes[0].lyrics
             and pos.notes[0].lyrics
             and (pos.syllabic or "single") in ("middle", "end", "begin")
+            and not _word_closed_before(out[-1], pos)
             and _combined_is_one_syllable(
                 out[-1].notes[0].lyrics[0].text,
                 pos.notes[0].lyrics[0].text,
@@ -2686,6 +2698,9 @@ def _extend_hyphen_stem_with_fragment(words: list[str]) -> list[str]:
                 and "-" not in r_core
                 and len(r_core) <= 3
                 and r_core.casefold() not in ("de", "te")
+                # A capital after a lower-case syllable starts a new word
+                # (``Al-hei-li-ge`` + ``Moe``), not a fragment of it.
+                and not (r_core[:1].isupper() and left_bits[-1][-1:].islower())
                 and _can_hyphenate_syllables(left_bits + [r_core])
             ):
                 hyp = hyphenate_dutch_word(
