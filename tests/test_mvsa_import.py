@@ -2296,7 +2296,7 @@ def _one_note_measure(number: int, *, lyric: str, extra: str = "", bar: str = "r
 
 
 def test_cue_words_become_tekst_and_double_bars_make_sections():
-    """StaffText → ``@tekst`` (per regel); dubbele maatstreep → ``@sectie sN``."""
+    """StaffText → ``@tekst``; dubbele maatstreep → ``@sectie sN``."""
     cue1 = (
         "<direction><direction-type><words>P: Laat ons eerbiedig staan\n"
         "    ... om het heilig Offer</words></direction-type></direction>"
@@ -2318,8 +2318,9 @@ def test_cue_words_become_tekst_and_double_bars_make_sections():
     lines = text.splitlines()
     i1 = lines.index("@sectie s1")
     i2 = lines.index("@sectie s2")
-    assert lines[i1 + 1] == '@tekst "P: Laat ons eerbiedig staan"'
-    assert lines[i1 + 2] == '@tekst "    ... om het heilig Offer"'
+    # Regel met ``...`` hoort bij de vorige: een @tekst (tooling splitst op ...).
+    assert lines[i1 + 1] == '@tekst "P: Laat ons eerbiedig staan ... om het heilig Offer"'
+    assert lines[i1 + 2].startswith("#maat")
     assert lines[i2 + 1] == '@tekst "P: Zeg \\"amen\\""'
     first_l = next(ln for ln in lines[i1:i2] if ln.startswith("L:"))
     assert first_l.rstrip().endswith("||"), first_l
@@ -2358,3 +2359,14 @@ def test_kuiser_is_idempotent_with_sectie_between_systems():
     twice = kuiser_mvsa_text(once, pitch="preserve", align=True, dict_interactive=False).text
     assert once == twice
     assert "\n\n\n" not in once
+
+
+def test_cue_lines_without_ellipsis_stay_separate_tekst():
+    cue = (
+        "<direction><direction-type><words>P: Eerste regel\n"
+        "D: Tweede regel</words></direction-type></direction>"
+    )
+    body = _one_note_measure(1, lyric="een", extra=cue, bar="light-heavy")
+    xml = _satb_score_xml({pid: body for pid in ("P1", "P2", "P3", "P4")})
+    text = score_to_mvsa(parse_musicxml_satb(xml), pitch_form="abc")
+    assert '@tekst "P: Eerste regel"\n@tekst "D: Tweede regel"' in text

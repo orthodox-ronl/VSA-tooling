@@ -547,7 +547,11 @@ def _measure_cue_lines(meas: ET.Element) -> list[str]:
 
     MuseScore writes a StaffText line break as a newline inside ``<words>``
     (sometimes split over several ``<words>``); each line becomes its own
-    ``@tekst``. Leading spaces stay (significant on the blad); trailing
+    ``@tekst``. A line that starts with ``...`` continues the previous one
+    and is glued to it with one space: tooling splits a ``@tekst`` at its
+    first ``...`` again (:func:`vsa.mvsa_cue_tekst.wrap_tekst_at_ellipsis`),
+    so two separate ``@tekst`` lines would not survive a round trip.
+    Leading spaces of a new line stay (significant on the blad); trailing
     spaces and empty lines go.
     """
     lines: list[str] = []
@@ -559,7 +563,11 @@ def _measure_cue_lines(meas: ET.Element) -> list[str]:
         )
         for line in text.replace("\r\n", "\n").split("\n"):
             line = line.rstrip()
-            if line.strip():
+            if not line.strip():
+                continue
+            if lines and line.lstrip().startswith("..."):
+                lines[-1] = f"{lines[-1]} {line.lstrip()}"
+            else:
                 lines.append(line)
     return lines
 

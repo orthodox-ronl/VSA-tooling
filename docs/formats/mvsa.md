@@ -111,7 +111,10 @@ Wat de import verder uit de partituur meeneemt:
 
 - **Teksten** boven de balk (MuseScore StaffText/SystemText, MusicXML
   `<direction><words>`) worden `@tekst "..."` boven het systeem waarin ze
-  staan; een tekst met meerdere regels geeft een `@tekst` per regel.
+  staan; een tekst met meerdere regels geeft een `@tekst` per regel. Begint
+  een regel met `...`, dan hoort hij bij de regel ervoor en komen ze samen in
+  een `@tekst` (`"P: Laat ons eerbiedig staan ... om het heilig Offer"`);
+  bij het tekenen splitst de tooling zo'n tekst weer op `...`.
   Een maat met tekst begint altijd een nieuw systeem.
 - **Dubbele maatstrepen** (ook een slotstreep midden in het stuk) delen het
   stuk in genummerde secties: `@sectie s1`, `@sectie s2`, ... Elke sectie
