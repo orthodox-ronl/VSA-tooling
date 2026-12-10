@@ -567,16 +567,20 @@ def export_mvsa_to_musicxml(
     # Lopende toon per stem over mvsa-systeemovergangen (exportvolgorde =
     # sections_for_layout: playback = speelplan-expansie, partituur = blad).
     pitch_carry: dict[str, Pitch] = {}
+    all_systems = [s for sec in sections for s in sec.systems]
     for section in sections:
         section_start = len(bar_styles)
         for system in section.systems:
             systems_flat.append(system)
+            nxt_i = len(systems_flat)
             events_by_voice, pitch_carry = _system_to_events(
                 system,
                 layout=layout,
                 translit=translit,
                 translit_modus=translit_modus,
                 pitch_carry=pitch_carry,
+                next_system_continues=nxt_i < len(all_systems)
+                and system_starts_mid_word(all_systems[nxt_i]),
             )
             for voice, measures in events_by_voice.items():
                 voice_measures.setdefault(voice, [])
@@ -942,6 +946,19 @@ def seed_voice_resolver(
     return resolver
 
 
+def first_l_continues_word(positions: list[LPosition]) -> bool:
+    """Begint deze rij L-posities midden in een woord (``-hei``)?"""
+    return bool(positions) and positions[0].continues_word
+
+
+def system_starts_mid_word(system) -> bool:
+    """Begint het systeem met een lettergreep die een woord voortzet?"""
+    lyric_markers = [m for m in system.markers if is_lyrics_stem(m)]
+    if not lyric_markers or not system.measures:
+        return False
+    return first_l_continues_word(system.measures[0].lyrics.get(lyric_markers[0], []))
+
+
 def _system_to_events(
     system,
     *,
@@ -949,7 +966,10 @@ def _system_to_events(
     translit: bool = False,
     translit_modus: str | None = None,
     pitch_carry: dict[str, Pitch] | None = None,
+    next_system_continues: bool = False,
 ) -> tuple[dict[str, list[list[NoteEvent]]], dict[str, Pitch]]:
+    """``next_system_continues``: het volgende systeem begint midden in een
+    woord (``-hei``), dus de laatste lettergreep hier krijgt een streepje."""
     ctx: StickyContext = system.context
     lyric_markers = [m for m in system.markers if is_lyrics_stem(m)]
     if not lyric_markers:
@@ -999,16 +1019,25 @@ def _system_to_events(
 
     primary_number = _lyric_number_for_marker(primary_lyric, index=0)
 
-    for bundle in system.measures:
+    for bundle_i, bundle in enumerate(system.measures):
         l_positions = bundle.lyrics.get(primary_lyric, [])
+        # Loopt het woord door over de maatstreep? Kijk naar de eerste
+        # lettergreep van de volgende maat (of het volgende systeem).
+        if bundle_i + 1 < len(system.measures):
+            after_bar = first_l_continues_word(
+                system.measures[bundle_i + 1].lyrics.get(primary_lyric, [])
+            )
+        else:
+            after_bar = next_system_continues
         measure_events: dict[str, list[NoteEvent]] = {
             _vkey(m): [] for m in voice_markers
         }
 
         for vi, lpos in enumerate(l_positions):
-            next_continues = (
-                vi + 1 < len(l_positions) and l_positions[vi + 1].continues_word
-            )
+            if vi + 1 < len(l_positions):
+                next_continues = l_positions[vi + 1].continues_word
+            else:
+                next_continues = after_bar
             extra_layers: list[tuple[int, LPosition]] = []
             for pi, pm in enumerate(parallel_lyrics, start=1):
                 pl_list = bundle.lyrics.get(pm, [])

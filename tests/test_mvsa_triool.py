@@ -135,3 +135,22 @@ _MSCX_VOICE = (
 def test_mscz_tuplet_duration_and_no_collapse() -> None:
     assert _voice_real_duration(_MSCX_VOICE) == Fraction(1)
     assert _collapse_tie_runs_in_voice(_MSCX_VOICE).count("<Chord") == 4
+
+
+OVER_MAATSTREEP = HEAD + (
+    "L: de Al | -hei-li-ge ||\n"
+    "S: g  -  | -    -  -  ||\n"
+    "B: e  -  | -    -  -  ||\n"
+)
+
+
+def test_word_over_barline_gets_begin_and_hyphen() -> None:
+    doc = export_mvsa_to_score_ir(OVER_MAATSTREEP, title="t")
+    first = [ly["syllables"][0]["syllabic"] for ly in doc["measures"][0]["lyrics"]]
+    second = [ly["syllables"][0]["syllabic"] for ly in doc["measures"][1]["lyrics"]]
+    assert first == ["single", "begin"]
+    assert second == ["middle", "middle", "end"]
+    xml = export_mvsa_to_musicxml(OVER_MAATSTREEP, layout="partituur")
+    assert "<syllabic>begin</syllabic><text>Al</text>" in xml
+    svg = render_score_ir_svg(doc, view="notes")
+    assert svg.count('class="hyphen"') == 3
