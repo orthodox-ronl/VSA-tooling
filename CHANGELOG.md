@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Fix (`.mvsa` → MusicXML/MSCZ, K3/K4):** een eenlettergrepig woord met melisma (`uw`, `en`, `recht`, `Zoon`, ...) kreeg `syllabic` `begin` en toonde daardoor een los streepje naar het volgende woord (`uw - ge`). Het blijft nu `single` met een verlengstreep.
+- **Fix (`.mvsa` → MusicXML/MSCZ, M5a/S13):** past een aangehouden melisma op dezelfde toon niet in één nootwaarde, dan volgen de stukken nu de slots uit de `.mvsa` (het ritme van L/S), in zo min mogelijk stukken. Voorheen kwam de grootste waarde altijd eerst, waardoor bijvoorbeeld achtste + halve een halve + achtste werd (Feofan 19a, tenor maat 9). In de playback-MXL (Coria) blijven bogen weggelaten, zoals afgesproken.
 - **Fix (`mscz mvsa` / `mxl mvsa`):** alt, tenor en bas worden op tijd uitgelijnd tegen de sopraan: elk `&`-slot krijgt de toon die op dat moment klinkt. Voorheen werden de slots naar verhouding van de notenlengte verdeeld, waardoor bijvoorbeeld een tenor-kwart onder vier achtsten maar een achtste duurde en de bas aan het eind van de maat een achtste "erbij" kreeg (Feofan 19a, maat 5 en 9). Wisselt een onderstem midden in een sopraan-slot, dan splitsen alle stemmen op dezelfde tijdstippen.
 - **Nieuw (`mscz mvsa` / `mxl mvsa`):** teksten boven de balk (StaffText/SystemText, MusicXML `<words>`) worden `@tekst "..."` (een per regel; een regel die met `...` begint, komt bij de vorige in dezelfde `@tekst`, zodat het weer op `...` gesplitst kan worden) boven het systeem waarin ze staan; dubbele maatstrepen delen het stuk in secties `@sectie s1`, `s2`, ...
 - **Fix (kuiser):** een `@sectie` tussen twee systemen kreeg bij elke kuiser-run een extra lege regel ervoor; kuiser is daar nu idempotent.

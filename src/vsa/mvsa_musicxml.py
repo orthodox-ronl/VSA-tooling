@@ -1321,9 +1321,9 @@ def _position_to_notes(
         lyrics: list[LyricSyllable] = []
         if si == 0 and lpos.syllables:
             if len(lpos.syllables) == 1:
+                # Eenlettergrepig woord met melisma blijft ``single`` + extend
+                # (K3/K4): ``begin`` zou een los streepje tonen («uw - ge»).
                 syl = primary_syl
-                if n > 1 and syl == "single":
-                    syl = "begin"
                 lyrics.append(
                     LyricSyllable(
                         text=lpos.syllables[0],
@@ -1334,7 +1334,7 @@ def _position_to_notes(
                 )
             else:
                 text = _join_lyric_text(lpos.syllables, lpos.links)
-                syl = primary_syl if primary_syl != "single" else "begin"
+                syl = primary_syl
                 lyrics.append(
                     LyricSyllable(
                         text=text,
