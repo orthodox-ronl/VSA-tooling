@@ -386,18 +386,18 @@ B: -&- ||
     assert "positie" in hoogte[0].message
 
 
-def test_validate_height_token_equals_on_stem():
+def test_validate_accepts_restrike_slot_equals_on_stem():
+    """``=`` is een stemslot: zelfde toon opnieuw aanslaan (geen hold)."""
     text = """\
+@do F4
 @sectie demo
-L: a_ ||
-S: = ||
-A: - ||
-T: - ||
-B: - ||
+L: a.&. b ||
+S: c5&= - ||
+A: a4&= - ||
+T: c4&- - ||
+B: f3&= - ||
 """
-    diags = validate_mvsa_text(text)
-    assert any(d.code == "MVSA-HOOGTE" and "'_'" not in d.message for d in diags)
-    assert any("=" in d.message for d in diags)
+    assert validate_mvsa_text(text) == []
 
 
 def test_validate_rejects_mixed_slash_ehm():

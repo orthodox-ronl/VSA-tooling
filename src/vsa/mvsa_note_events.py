@@ -30,6 +30,8 @@ class NoteEvent:
     breve_head: bool = False  # print als ||O||; metrisch = duration (niet type=breve)
     slur_start: bool = False  # melisma-boog start (S2) — alleen bij toonwissels
     slur_stop: bool = False  # melisma-boog eind
+    # Stemslot ``=``: zelfde toon opnieuw aanslaan; nooit samenvoegen/tie.
+    restrike: bool = False
     tie_start: bool = False  # same-pitch hold-keten (I2)
     tie_stop: bool = False
     caesura: bool = False  # L-mark [//] → <caesura/>

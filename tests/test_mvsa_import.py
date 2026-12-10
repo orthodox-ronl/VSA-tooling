@@ -2284,6 +2284,99 @@ def test_mirror_off_grid_change_splits_all_voices_on_shared_time_grid():
     ], text
 
 
+def _restrike_score_xml(*, tied: bool) -> str:
+    """Feofan 19a m. 32: S 4 achtsten + kwart (melisma) + kwart; T zingt
+    B achtste + B kwart, met of zonder boog."""
+    tie_start = '<tie type="start"/>' if tied else ""
+    tie_stop = '<tie type="stop"/>' if tied else ""
+    s_body = """\
+    <measure number="1">
+      <attributes><divisions>2</divisions></attributes>
+      <note><pitch><step>C</step><octave>5</octave></pitch><duration>1</duration><type>eighth</type>
+        <lyric number="1"><syllabic>single</syllabic><text>uw</text></lyric></note>
+      <note><pitch><step>B</step><octave>4</octave></pitch><duration>1</duration><type>eighth</type></note>
+      <note><pitch><step>A</step><octave>4</octave></pitch><duration>1</duration><type>eighth</type></note>
+      <note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><type>eighth</type></note>
+      <note><pitch><step>F</step><octave>4</octave></pitch><duration>2</duration><type>quarter</type></note>
+      <note><pitch><step>F</step><octave>4</octave></pitch><duration>2</duration><type>quarter</type>
+        <lyric number="1"><syllabic>single</syllabic><text>dig</text></lyric></note>
+    </measure>"""
+    t_body = f"""\
+    <measure number="1">
+      <attributes><divisions>2</divisions></attributes>
+      <note><pitch><step>A</step><octave>3</octave></pitch><duration>1</duration><type>eighth</type></note>
+      <note><pitch><step>B</step><octave>3</octave></pitch><duration>1</duration><type>eighth</type></note>
+      <note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration><type>eighth</type></note>
+      <note><pitch><step>B</step><octave>3</octave></pitch><duration>1</duration>{tie_start}<type>eighth</type></note>
+      <note><pitch><step>B</step><octave>3</octave></pitch><duration>2</duration>{tie_stop}<type>quarter</type></note>
+      <note><pitch><step>B</step><octave>3</octave></pitch><duration>2</duration><type>quarter</type></note>
+    </measure>"""
+    a_body = s_body.replace(
+        '<lyric number="1"><syllabic>single</syllabic><text>uw</text></lyric>', ""
+    ).replace('<lyric number="1"><syllabic>single</syllabic><text>dig</text></lyric>', "")
+    return _satb_score_xml(
+        {
+            "P1": s_body,
+            "P2": a_body.replace("<octave>5</octave>", "<octave>4</octave>"),
+            "P3": t_body,
+            "P4": t_body.replace("<octave>3</octave>", "<octave>2</octave>").replace(
+                "<octave>4</octave>", "<octave>3</octave>"
+            ),
+        }
+    )
+
+
+def _attacks(exported: str, part_index: int) -> list[tuple[str, float]]:
+    """Aanslagen per stem (geen samenvoeging van gelijke tonen)."""
+    root = ET.fromstring(exported)
+    part = root.findall("part")[part_index]
+    div = int(root.findtext(".//divisions") or 1)
+    return [
+        (
+            f"{n.findtext('pitch/step')}{n.findtext('pitch/octave')}",
+            round(int(n.findtext("duration") or 0) / div, 4),
+        )
+        for n in part.iter("note")
+        if n.find("pitch") is not None and n.find("chord") is None
+    ]
+
+
+def test_untied_same_pitch_in_melisma_becomes_restrike_slot():
+    """Geen boog in de bron: de tenor zingt de B opnieuw → ``=``, en de
+    export voegt niet samen (achtste + kwart, geen gepunteerde kwart)."""
+    text = score_to_mvsa(
+        parse_musicxml_satb(_restrike_score_xml(tied=False)), pitch_form="abc"
+    )
+    t_line = next(line for line in text.splitlines() if line.startswith("T:"))
+    assert "&=" in t_line, text
+    exported = export_mvsa_to_musicxml(text, layout="playback")
+    assert _attacks(exported, 2) == [
+        ("A3", 0.5),
+        ("B3", 0.5),
+        ("C4", 0.5),
+        ("B3", 0.5),
+        ("B3", 1.0),
+        ("B3", 1.0),
+    ], text
+
+
+def test_tied_same_pitch_in_melisma_stays_hold():
+    """Met boog in de bron: aanhouden ``-`` en één gepunteerde kwart."""
+    text = score_to_mvsa(
+        parse_musicxml_satb(_restrike_score_xml(tied=True)), pitch_form="abc"
+    )
+    t_line = next(line for line in text.splitlines() if line.startswith("T:"))
+    assert "=" not in t_line, text
+    exported = export_mvsa_to_musicxml(text, layout="playback")
+    assert _attacks(exported, 2) == [
+        ("A3", 0.5),
+        ("B3", 0.5),
+        ("C4", 0.5),
+        ("B3", 1.5),
+        ("B3", 1.0),
+    ], text
+
+
 def _one_note_measure(number: int, *, lyric: str, extra: str = "", bar: str = "regular") -> str:
     return f"""\
     <measure number="{number}">

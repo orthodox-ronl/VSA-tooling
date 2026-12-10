@@ -900,6 +900,45 @@ B: e3&- - - ||
     assert "<extend" in first_lyric
 
 
+@pytest.mark.parametrize("layout", ["playback", "partituur"])
+def test_restrike_slot_is_never_merged(layout):
+    """``=``: zelfde toon opnieuw aanslaan → eigen noot, geen boog.
+
+    ``-`` op dezelfde plek zou achtste + kwart samenvoegen (M5a/S13).
+    """
+    text = """\
+@do F4
+@mode major
+@sectie x
+L: uw.&.&.&.&~ dig ||
+S: c5&\\&\\&\\&\\ - ||
+A: a4&\\&\\&\\&#\\ - ||
+T: a3&/&/&\\&= - ||
+B: e3&-&#\\&/&\\3 - ||
+"""
+    xml = export_mvsa_to_musicxml(text, layout=layout)
+    tenor = _voice_note_types(xml, "P3" if layout == "playback" else "P2", "1")
+    assert tenor == [
+        ("A", "eighth"),
+        ("B", "eighth"),
+        ("C", "eighth"),
+        ("B", "eighth"),
+        ("B", "quarter"),
+        ("B", "quarter"),
+    ]
+    held = export_mvsa_to_musicxml(text.replace("&= -", "&- -"), layout=layout)
+    if layout == "playback":
+        # Hold: achtste + kwart → één gepunteerde kwart.
+        assert len(_voice_note_types(held, "P3", "1")) == len(tenor) - 1
+    else:
+        # Partituur: hold = tie-keten, restrike = geen boog.
+        def tenor_body(x: str) -> str:
+            return x.split('<part id="P2">')[1].split("</part>")[0].split("<backup>")[0]
+
+        assert "<tie " in tenor_body(held)
+        assert "<tie " not in tenor_body(xml)
+
+
 def test_alleluia_toon_2_partituur_no_breve_type():
     text = (EXAMPLES / "alleluia-toon-2.mvsa").read_text(encoding="utf-8")
     xml = export_mvsa_to_musicxml(text, layout="partituur")
