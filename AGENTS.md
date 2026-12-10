@@ -262,7 +262,9 @@ test(parser): regressie voor height-marker policy
 
 Een branch (feature, fix, docs, ...) die naar `development` is gemerged, wordt
 meteen opgeruimd: lokaal door de agent, op GitHub door de workflow
-`branch-opruimen.yml`. Nooit: `development`, `main`, `gh-pages`. Detail:
+`branch-opruimen.yml`. Nooit: `development`, `main`, `gh-pages`. Naar
+`development` kan alleen via een pull request met groene checks (merge-methode
+`merge`). Detail:
 `.cursor/rules/branch-opruimen.mdc`.
 
 ---
