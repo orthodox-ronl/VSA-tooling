@@ -27,7 +27,7 @@ from .mvsa_musicxml import (
     _system_to_events,
     wrap_tekst_at_ellipsis,
 )
-from .mvsa_parse import StickyContext, parse_mvsa
+from .mvsa_parse import StickyContext, parse_mvsa, tuplet_normal
 from .mvsa_validate import MvsaValidationError
 
 SCORE_IR_FORMAT = "score-ir"
@@ -104,6 +104,17 @@ def _serialize_voice_event(
             "pitch": _pitch_to_ir(ev.pitch),
             "duration": {"elm": _duration_to_elm(ev.duration)},
         }
+    if ev.tuplet:
+        # Triool ``3{…}``: geschreven ELM blijft; werkelijke duur = normal/actual.
+        tup: dict[str, Any] = {
+            "actual": ev.tuplet,
+            "normal": tuplet_normal(ev.tuplet),
+        }
+        if ev.tuplet_start:
+            tup["start"] = True
+        if ev.tuplet_stop:
+            tup["stop"] = True
+        event["duration"]["tuplet"] = tup
     if lyric_index is not None:
         event["lyricIndex"] = lyric_index
     melisma: dict[str, Any] = {}

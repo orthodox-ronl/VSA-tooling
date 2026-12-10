@@ -330,6 +330,7 @@ def validate_mvsa_text(
     doc = parse_mvsa(text)
     _MERGE_FROM_PARSE = (
         "MVSA-BAR-ANKER",
+        "MVSA-TRIOOL",
         "MVSA-BLOK-ID",
         "MVSA-BLOK-DUP",
         "MVSA-SPEELPLAN-SYNTAX",
