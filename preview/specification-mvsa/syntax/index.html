@@ -97,8 +97,8 @@
             
   
   <strong>Preview</strong>
-   — branch <code>development</code>
-  , gebouwd 2026-12-10 22:32 CET.
+   — branch <code>feat/mvsa-triool</code>
+  , gebouwd 2026-12-10 23:44 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -3479,10 +3479,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#geen-accolades" class="md-nav__link">
+  <a href="#accolades-alleen-voor-een-triool" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Geen accolades
+        Accolades: alleen voor een triool
       
     </span>
   </a>
@@ -5992,10 +5992,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#geen-accolades" class="md-nav__link">
+  <a href="#accolades-alleen-voor-een-triool" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Geen accolades
+        Accolades: alleen voor een triool
       
     </span>
   </a>
@@ -6572,9 +6572,27 @@ EOF of fence-<code>:::</code> beëindigt de open sectie.</p>
 regelidentifiers in dezelfde volgorde (zelfde stemidentifier én dezelfde
 optionele EHM per regel).</p>
 <h2 id="6-lyrics-regel-l">6. Lyrics-regel (L)<a class="headerlink" href="#6-lyrics-regel-l" title="Permanent link">&para;</a></h2>
-<h3 id="geen-accolades">Geen accolades<a class="headerlink" href="#geen-accolades" title="Permanent link">&para;</a></h3>
+<h3 id="accolades-alleen-voor-een-triool">Accolades: alleen voor een triool<a class="headerlink" href="#accolades-alleen-voor-een-triool" title="Permanent link">&para;</a></h3>
 <p>In mvsa staan geen VSA-scopes <code>{…}</code> op de lyrics-regel. Duur hoort als ELM
 achter de lettergreep of in melisma-slots.</p>
+<p>De enige accolades op L zijn een <strong>triool</strong>: <code>3{</code> vóór de eerste positie van
+de groep en <code>}</code> direct achter de laatste. De drie noten duren samen zo lang
+als twee van dezelfde soort.</p>
+<div class="highlight"><pre><span></span><code>L: Al-3{hei-li-ge} Moe-der Gods_&amp;_ red_&amp;_ ons__ ||
+S: g  -     -  -   -   /   /    &amp;\  \   &amp;\  /     ||g
+</code></pre></div>
+<p>Hier zijn <code>hei-li-ge</code> drie kwarten in de tijd van twee tellen. Regels:</p>
+<ul>
+<li>alleen <code>3{…}</code> (andere getallen geven een fout);</li>
+<li>de groep blijft binnen één maat, niet in een recite <code>( … )</code> en niet in een
+  andere triool;</li>
+<li>de duren in de groep zijn samen 3 gelijke gewone delen: <code>3{~ ~ ~}</code>,
+  <code>3{. . .}</code>, maar ook <code>3{_ ~}</code> (twee + een kwart);</li>
+<li>een woordstreepje mag vóór of na <code>3{</code>: <code>Al-3{hei</code> en <code>Al 3{-hei</code> betekenen
+  hetzelfde; kuiser schrijft <code>Al-3{hei</code>;</li>
+<li>de stemregels hebben geen accolades; hun slots horen gewoon bij de
+  posities van L.</li>
+</ul>
 <h3 id="brokgrenzen-l-stukken">Brokgrenzen (L-stukken)<a class="headerlink" href="#brokgrenzen-l-stukken" title="Permanent link">&para;</a></h3>
 <p>Buiten een recite-groep begint een nieuw L-stuk na:</p>
 <ol>

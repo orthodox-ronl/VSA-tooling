@@ -97,8 +97,8 @@
             
   
   <strong>Preview</strong>
-   — branch <code>development</code>
-  , gebouwd 2026-12-10 22:32 CET.
+   — branch <code>feat/mvsa-triool</code>
+  , gebouwd 2026-12-10 23:44 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -3417,6 +3417,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#triool-3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Triool 3{…}
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#reciteertoon" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5741,6 +5752,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#triool-3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Triool 3{…}
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#reciteertoon" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5975,6 +5997,45 @@ B: e3     | r&amp;r&amp;r&amp;r   | e3     |
 <p>Syntaxis: <a href="../syntax/#7-stemregel">Stemregel</a>. Validate, export en import
 ondersteunen <code>r</code>/<code>R</code>. Opeenvolgende rustslots mogen bij MusicXML-export tot
 één rust met de somduur samentrekken (zelfde mechanisme als same-pitch).</p>
+<h2 id="triool-3">Triool <code>3{…}</code><a class="headerlink" href="#triool-3" title="Permanent link">&para;</a></h2>
+<p>Een triool op L (<a href="../syntax/#accolades-alleen-voor-een-triool">syntax</a>) geldt
+voor <strong>alle stemmen</strong> tegelijk: elke duur in de groep wordt maal 2/3. Drie
+kwarten duren samen twee tellen.</p>
+<table>
+<thead>
+<tr>
+<th>Uitvoer</th>
+<th>Wat er gebeurt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MusicXML (partituur)</td>
+<td><code>&lt;time-modification&gt;</code> 3:2 per noot, haak met <code>3</code> (<code>&lt;tuplet&gt;</code>)</td>
+</tr>
+<tr>
+<td>MusicXML (playback)</td>
+<td><code>&lt;time-modification&gt;</code>; geen haak (notaties gaan eruit, zoals altijd)</td>
+</tr>
+<tr>
+<td>MSCZ</td>
+<td><code>&lt;Tuplet&gt;</code> 3:2 rond de noten</td>
+</tr>
+<tr>
+<td>Score-IR</td>
+<td><code>duration.tuplet</code> = <code>{actual: 3, normal: 2, start?, stop?}</code></td>
+</tr>
+<tr>
+<td>Eigen muziekrenderer</td>
+<td>juiste tijd; haak met <code>3</code> boven de sopraan en onder de bas (eenstemmig: die stem)</td>
+</tr>
+</tbody>
+</table>
+<p>Een melisma op dezelfde toon binnen de groep wordt niet tot één noot
+samengetrokken (M5a/S13 gelden niet binnen een triool). Zonder triool blijft
+de MusicXML <code>&lt;divisions&gt;4&lt;/divisions&gt;</code>; met een triool wordt het 12.</p>
+<p>Nog niet: <code>mscz mvsa</code> / <code>mxl mvsa</code> maken van een triool in de bron nog geen
+<code>3{…}</code>.</p>
 <h2 id="reciteertoon">Reciteertoon<a class="headerlink" href="#reciteertoon" title="Permanent link">&para;</a></h2>
 <p>Een L-stuk tussen <code>( … )</code> is een recite-run: meerdere lettergrepen (en
 eventueel meerdere woorden), <strong>één</strong> hoogte-stuk per stem en <strong>één</strong>
