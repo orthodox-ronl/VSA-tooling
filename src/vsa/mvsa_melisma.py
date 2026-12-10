@@ -84,6 +84,44 @@ def _pack_safe_divs(total: int, *, allow_dotted: bool = False) -> list[int]:
     return parts
 
 
+def _pack_along_slots(slot_divs: list[int]) -> list[int]:
+    """Same-pitch-run die niet in één duur past: splits op de slotgrenzen.
+
+    Regel 1 (volgorde): de stukken volgen de ``.mvsa``-slots (het ritme van
+    L/S), niet «grootste waarde eerst». Elk stuk is een aaneengesloten reeks
+    slots met als som één ongestipte standaardduur (≤ whole); gekozen wordt
+    de indeling met de **minste** stukken (bij gelijkspel: grootste eerst).
+    Een slot dat zelf geen veilige duur
+    is en nergens in past, wordt alleen binnen dat slot opgesplitst.
+    """
+    n = len(slot_divs)
+    best: list[list[int] | None] = [None] * (n + 1)
+    best[n] = []
+    for i in range(n - 1, -1, -1):
+        cand: list[int] | None = None
+        total = 0
+        for j in range(i, n):
+            total += slot_divs[j]
+            rest = best[j + 1]
+            if total in _COLLAPSE_SAFE_DIVS and rest is not None:
+                option = [total, *rest]
+                # Gelijk aantal: grotere waarden eerst (oude volgorde, zolang
+                # die op slotgrenzen valt).
+                if cand is None or (len(option), [-d for d in option]) < (
+                    len(cand),
+                    [-d for d in cand],
+                ):
+                    cand = option
+        if cand is None:
+            rest = best[i + 1]
+            assert rest is not None
+            cand = [*_pack_safe_divs(slot_divs[i], allow_dotted=False), *rest]
+        best[i] = cand
+    result = best[0]
+    assert result is not None
+    return result
+
+
 def _pack_same_pitch_run(
     run: list[NoteEvent], *, allow_dotted: bool = False
 ) -> list[NoteEvent]:
@@ -130,7 +168,10 @@ def _pack_same_pitch_run(
         # kwart. Fall through naar I2-tie-keten (ongestipt ≤ whole).
         # Coria kan bij tie-joins heraanslaan; beter dan per-kwart chops.
 
-    parts = _pack_safe_divs(total, allow_dotted=False)
+    if total in _COLLAPSE_SAFE_DIVS:
+        parts = [total]
+    else:
+        parts = _pack_along_slots([_note_divs(n) for n in run])
     if not parts:
         lyrics = [
             LyricSyllable(
@@ -338,11 +379,8 @@ def _apply_melisma_slurs_by_syllable(notes: list[NoteEvent]) -> list[NoteEvent]:
             lyrics = [
                 LyricSyllable(
                     text=ly.text,
-                    syllabic=(
-                        "begin"
-                        if ly.syllabic == "single"
-                        else ly.syllabic
-                    ),
+                    # ``single`` blijft ``single`` (K3/K4): extend alleen.
+                    syllabic=ly.syllabic,
                     number=ly.number,
                     extend=True,
                 )

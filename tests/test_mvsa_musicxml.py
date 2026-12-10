@@ -836,6 +836,70 @@ B: g&g&g&g&g&g&g&g ||
     assert '<tied type="start"/>' in partituur
 
 
+def _voice_note_types(xml: str, part_id: str, voice: str) -> list[tuple[str, str]]:
+    root = ET.fromstring(xml)
+    part = next(p for p in root.iter("part") if p.get("id") == part_id)
+    return [
+        (n.findtext("pitch/step") or "r", n.findtext("type") or "")
+        for n in part.iter("note")
+        if n.findtext("voice") == voice
+    ]
+
+
+@pytest.mark.parametrize("layout", ["playback", "partituur"])
+def test_same_pitch_split_follows_mvsa_slots_not_largest_first(layout):
+    """Regel 1: past een same-pitch-run niet in één duur, dan volgen de
+    stukken de slots uit de ``.mvsa`` (achtste dán halve, Feofan 19a m. 9),
+    niet «grootste waarde eerst» (halve dán achtste)."""
+    text = """\
+@do F4
+@mode major
+@sectie x
+L: uw.&.&.&.&_ ||
+S: c5&/&/&-&- ||
+A: a4&\&\&\&\ ||
+T: a3&/&/&\&- ||
+B: e3&-&\&/&\ ||
+"""
+    xml = export_mvsa_to_musicxml(text, layout=layout)
+    # Playback: T = P3; partituur: T = voice 1 op de onderste balk (P2).
+    tenor = _voice_note_types(xml, "P3" if layout == "playback" else "P2", "1")
+    assert tenor[-2:] == [("B", "eighth"), ("B", "half")]
+
+
+def test_same_pitch_split_uses_fewest_pieces_on_slot_bounds():
+    """Lange hold: niet op elke kwart hakken, wel alleen op slotgrenzen."""
+    from vsa.mvsa_melisma import _pack_along_slots
+
+    assert _pack_along_slots([2, 8]) == [2, 8]
+    assert _pack_along_slots([12, 4, 4, 4, 4, 4, 8]) == [16, 16, 8]
+    # Gestipte slots (partituur ongestipt): alleen binnen het slot splitsen.
+    assert _pack_along_slots([12, 12]) == [8, 4, 8, 4]
+
+
+@pytest.mark.parametrize("layout", ["playback", "partituur"])
+def test_one_syllable_word_with_melisma_stays_single(layout):
+    """K3/K4: eenlettergrepig woord + melisma = ``single`` + extend, geen
+    ``begin`` (dat gaf een los streepje: «uw - ge»)."""
+    text = """\
+@do F4
+@mode major
+@sectie x
+L: uw~&~ ge-heim_ ||
+S: c5&/ - - ||
+A: a4&- - - ||
+T: a3&/ - - ||
+B: e3&- - - ||
+"""
+    xml = export_mvsa_to_musicxml(text, layout=layout)
+    lyrics = _part_lyrics(xml, "P1")
+    assert lyrics[0] == ("single", "uw")
+    assert ("begin", "ge") in lyrics
+    body = xml.split('<part id="P1">')[1].split("</part>")[0]
+    first_lyric = re.search(r"<lyric[^>]*>.*?</lyric>", body, re.S).group(0)
+    assert "<extend" in first_lyric
+
+
 def test_alleluia_toon_2_partituur_no_breve_type():
     text = (EXAMPLES / "alleluia-toon-2.mvsa").read_text(encoding="utf-8")
     xml = export_mvsa_to_musicxml(text, layout="partituur")
