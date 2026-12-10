@@ -2928,6 +2928,9 @@ def _render_system(
         if show_music
         else 12.0
     )
+    # Woord loopt door over een maatstreep (``Al | -hei``): streepje
+    # tussen de twee lettergrepen, ook als de maatstreep ertussen staat.
+    hyphen_carry: dict[str, float] = {}
     for local_i, (measure, voices, x_at, measure_x, bar_x) in enumerate(prepared):
         measure_i = measure_ids[local_i]
         lyrics = list(measure.get("lyrics") or [])
@@ -3048,7 +3051,17 @@ def _render_system(
             vsa_strip=strip,
             vsa_centers=vsa_centers if show_music else note_centers,
             translit_y=vert.translit_y,
+            hyphen_carry=hyphen_carry,
+            bar_x=bar_x,
         )
+    if "left" in hyphen_carry:
+        # Woord loopt door naar het volgende systeem: streepje na de greep,
+        # niet op of voorbij de eindstreep.
+        hx = hyphen_carry["left"] + HYPHEN_LINE_END_GAP
+        bar = hyphen_carry.get("bar")
+        if bar is not None:
+            hx = min(hx, bar - HYPHEN_BAR_CLEAR)
+        _add_hyphen(svg, hx, lyric_y)
 
     marks_bottom = 0.0
     if show_music:
@@ -4294,6 +4307,8 @@ def _draw_lyrics(
     vsa_strip: _VsaStripLayout | None = None,
     vsa_centers: dict[tuple[str, int], tuple[float, float]] | None = None,
     translit_y: float | None = None,
+    hyphen_carry: dict[str, float] | None = None,
+    bar_x: float | None = None,
 ) -> None:
     face = _font_attrs(LYRIC_PT)
     melody = voices.get(melodie) or []
@@ -4335,8 +4350,18 @@ def _draw_lyrics(
             hx = (left_edge + right_left) / 2.0
         else:
             hx = left_right + 8.0
-        svg.add(
-            f'<text class="hyphen" x="{hx:.1f}" y="{lyric_y:.1f}" text-anchor="middle" {face}>-</text>'
+        _add_hyphen(svg, hx, lyric_y)
+    if hyphen_carry is not None:
+        _carry_hyphen_over_bar(
+            svg,
+            lyrics,
+            centers,
+            melody,
+            note_centers,
+            lyric_y,
+            melodie,
+            hyphen_carry,
+            bar_x=bar_x,
         )
     if show_extend:
         _draw_extenders(svg, melody, lyrics, note_centers, lyric_y, melodie=melodie)
@@ -4356,6 +4381,72 @@ def _draw_lyrics(
             vsa_em_mul=vsa_em_mul,
             vsa_strip=vsa_strip,
         )
+
+
+HYPHEN_LINE_END_GAP = 8.0
+# Halve breedte van een streepje plus wat lucht tot de maatstreep.
+HYPHEN_BAR_CLEAR = 7.0
+
+
+def _add_hyphen(svg: _Svg, x: float, lyric_y: float) -> None:
+    face = _font_attrs(LYRIC_PT)
+    svg.add(
+        f'<text class="hyphen" x="{x:.1f}" y="{lyric_y:.1f}" text-anchor="middle" {face}>-</text>'
+    )
+
+
+def _carry_hyphen_over_bar(
+    svg: _Svg,
+    lyrics: list[dict[str, Any]],
+    centers: dict[int, float],
+    melody: list[Ev],
+    note_centers: dict[tuple[str, int], tuple[float, float]],
+    lyric_y: float,
+    melodie: str,
+    carry: dict[str, float],
+    *,
+    bar_x: float | None = None,
+) -> None:
+    """Streepje tussen de laatste greep van de vorige maat en de eerste van deze.
+
+    ``carry["left"]`` = rechterrand (of einde verlengstreep) van een greep die
+    aan het eind van een maat midden in een woord staat. Een maat zonder
+    tekst (melisma loopt door) laat het streepje doorschuiven.
+    """
+    if not lyrics:
+        return
+    if "left" in carry and 0 in centers:
+        if _lyric_syllabic(lyrics[0]) in {"middle", "end"}:
+            right_left = centers[0] - _text_width(_lyric_text(lyrics[0])) / 2.0
+            _add_hyphen(
+                svg,
+                _hyphen_x_beside_bar(carry["left"], right_left, carry.get("bar")),
+                lyric_y,
+            )
+        carry.pop("left")
+        carry.pop("bar", None)
+    last = len(lyrics) - 1
+    if last in centers and _lyric_syllabic(lyrics[last]) in {"begin", "middle"}:
+        ext_end = _extend_end_x(melody, lyrics, note_centers, last, melodie=melodie)
+        text_right = centers[last] + _text_width(_lyric_text(lyrics[last])) / 2.0
+        carry["left"] = ext_end if ext_end is not None else text_right
+        if bar_x is not None:
+            carry["bar"] = bar_x
+
+
+def _hyphen_x_beside_bar(left: float, right: float, bar: float | None) -> float:
+    """Midden tussen de grepen; valt dat op de maatstreep, dan midden in de
+    ruimste kant ervan (als het streepje daar past)."""
+    mid = (left + right) / 2.0
+    if bar is None or abs(mid - bar) >= HYPHEN_BAR_CLEAR:
+        return mid
+    gap_left = bar - left
+    gap_right = right - bar
+    if max(gap_left, gap_right) < 2 * HYPHEN_BAR_CLEAR:
+        return mid
+    if gap_left >= gap_right:
+        return (left + bar) / 2.0
+    return (bar + right) / 2.0
 
 
 def _melisma_groups(sop: list[Ev]) -> list[list[Ev]]:

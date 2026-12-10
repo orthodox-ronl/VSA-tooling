@@ -25,6 +25,7 @@ from .mvsa_musicxml import (
     _collect_l_jump_nav_marks,
     _mvsa_bar_to_style,
     _system_to_events,
+    system_starts_mid_word,
     wrap_tekst_at_ellipsis,
 )
 from .mvsa_parse import StickyContext, parse_mvsa, tuplet_normal
@@ -318,15 +319,20 @@ def export_mvsa_to_score_ir(
     blok_measure_range: dict[str, tuple[int, int]] = {}
     pitch_carry: dict[str, Pitch] = {}
     score_started = False
+    all_systems = [s for sec in sections for s in sec.systems]
+    system_n = 0
     for section in sections:
         section_start = len(bar_styles)
         for system in section.systems:
+            system_n += 1
             events_by_voice, pitch_carry = _system_to_events(
                 system,
                 layout="partituur",
                 translit=translit,
                 translit_modus=translit_modus,
                 pitch_carry=pitch_carry,
+                next_system_continues=system_n < len(all_systems)
+                and system_starts_mid_word(all_systems[system_n]),
             )
             for voice, measures in events_by_voice.items():
                 voice_measures.setdefault(voice, [])
