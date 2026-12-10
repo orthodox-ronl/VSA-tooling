@@ -97,8 +97,8 @@
             
   
   <strong>Preview</strong>
-   — branch <code>development</code>
-  , gebouwd 2026-12-10 15:32 CET.
+   — branch <code>fix/mvsa-import-tijd-tekst-secties</code>
+  , gebouwd 2026-12-10 16:25 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -6083,13 +6083,29 @@ Niet als kant-en-klare catalogusbron. Elk bestand krijgt na
 </tbody>
 </table>
 <p>Default: canonieke schrijfvorm, <code>--pitch ag-vsa</code>, <code>--octave-style @oct</code>
-(relatieve a–g zoals <code>Bb</code> / <code>c+</code>, geen <code>Bb4</code>), <code>--section schets</code>.
+(relatieve a–g zoals <code>Bb</code> / <code>c+</code>, geen <code>Bb4</code>), <code>--section schets</code>.</p>
+<p>Wat de import verder uit de partituur meeneemt:</p>
+<ul>
+<li><strong>Teksten</strong> boven de balk (MuseScore StaffText/SystemText, MusicXML
+  <code>&lt;direction&gt;&lt;words&gt;</code>) worden <code>@tekst "..."</code> boven het systeem waarin ze
+  staan; een tekst met meerdere regels geeft een <code>@tekst</code> per regel.
+  Een maat met tekst begint altijd een nieuw systeem.</li>
+<li><strong>Dubbele maatstrepen</strong> (ook een slotstreep midden in het stuk) delen het
+  stuk in genummerde secties: <code>@sectie s1</code>, <code>@sectie s2</code>, ... Elke sectie
+  eindigt met <code>||</code>. Zonder dubbele maatstreep blijft het een sectie met de
+  naam uit <code>--section</code> (default <code>schets</code>).</li>
+<li><strong>Notenlengtes</strong> van A/T/B worden op tijd uitgelijnd tegen de sopraan:
+  elk <code>&amp;</code>-slot krijgt de toon die op dat moment klinkt. Wisselt een
+  onderstem midden in een sopraan-slot, dan worden alle stemmen op dezelfde
+  tijdstippen gesplitst (alleen als die lengtes in mvsa schrijfbaar zijn;
+  anders de oude, gewogen verdeling).
 Met <code>--octave-style none</code> krijg je wetenschappelijke absolute hoogtes
 (<code>Bb4</code>); dat mag niet samen met <code>--pitch doremi</code>. Zie
 <a href="../../plans/mvsa-conversions/">mvsa-conversions</a>.
 Man-pagina’s: <a href="../../reference/cli/mxl/"><code>mxl mvsa</code></a> ·
 <a href="../../reference/cli/mscz/"><code>mscz mvsa</code></a>. Controle:
-<a href="../../reference/cli/mscz/#mscz-compare"><code>mscz compare</code></a>.</p>
+<a href="../../reference/cli/mscz/#mscz-compare"><code>mscz compare</code></a>.</li>
+</ul>
 <h2 id="canonieke-maatnummers-type-specifiek">Canonieke maatnummers (type-specifiek)<a class="headerlink" href="#canonieke-maatnummers-type-specifiek" title="Permanent link">&para;</a></h2>
 <p>Elke <strong>koormaat</strong> heeft in alle vormen waar een maatnummer zichtbaar is
 (MuseScore/<code>.mscz</code>, MusicXML <code>@number</code>, import-commentaar <code>#maat N</code>,
@@ -6183,7 +6199,7 @@ scripts\mvsa.cmd normalize examples\mvsa\alleluia-toon-8.mvsa --pitch a-g -o gen
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-12-04
+        Bijgewerkt: 2026-12-10
         
       </p>
       

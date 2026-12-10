@@ -97,8 +97,8 @@
             
   
   <strong>Preview</strong>
-   — branch <code>development</code>
-  , gebouwd 2026-12-10 15:32 CET.
+   — branch <code>fix/mvsa-import-tijd-tekst-secties</code>
+  , gebouwd 2026-12-10 16:25 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -5780,7 +5780,9 @@ mxl kuiser [-h] path…
 eindankers bij <code>ag-vsa</code>/<code>vsa</code>, kuiser-normaalvorm inclusief <code>&amp;</code>-kolommen met
 padding-spaties rond <code>&amp;</code>): zie
 <a href="../../../formats/mvsa/#score-naar-mvsa">score naar mvsa</a>. Bij complexe lyrics
-soms <code>--no-align</code>; sync-telling blijft leidend. Default <code>--section schets</code>.</p>
+soms <code>--no-align</code>; sync-telling blijft leidend. Default <code>--section schets</code>; bij dubbele
+maatstrepen in de score worden het genummerde secties <code>s1</code>, <code>s2</code>, ...
+Teksten boven de balk worden <code>@tekst</code>.</p>
 <h2 id="voorbeelden">Voorbeelden<a class="headerlink" href="#voorbeelden" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>mxl mvsa generated\alleluia-schets2.mxl
 mxl mvsa generated\alleluia-schets2.mxl -o generated\from-mxl.mvsa
@@ -5839,7 +5841,7 @@ mxl normalize raw.mxl -o out.mxl --apply-timing
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-11-15
+        Bijgewerkt: 2026-12-10
         
       </p>
       
