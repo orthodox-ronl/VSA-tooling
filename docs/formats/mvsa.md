@@ -106,6 +106,22 @@ n.v.t. voor het brontype. Afgeleiden: `{naam}.mvsa.products-meta.json` —
 
 Default: canonieke schrijfvorm, `--pitch ag-vsa`, `--octave-style @oct`
 (relatieve a–g zoals `Bb` / `c+`, geen `Bb4`), `--section schets`.
+
+Wat de import verder uit de partituur meeneemt:
+
+- **Teksten** boven de balk (MuseScore StaffText/SystemText, MusicXML
+  `<direction><words>`) worden `@tekst "..."` boven het systeem waarin ze
+  staan; een tekst met meerdere regels geeft een `@tekst` per regel.
+  Een maat met tekst begint altijd een nieuw systeem.
+- **Dubbele maatstrepen** (ook een slotstreep midden in het stuk) delen het
+  stuk in genummerde secties: `@sectie s1`, `@sectie s2`, ... Elke sectie
+  eindigt met `||`. Zonder dubbele maatstreep blijft het een sectie met de
+  naam uit `--section` (default `schets`).
+- **Notenlengtes** van A/T/B worden op tijd uitgelijnd tegen de sopraan:
+  elk `&`-slot krijgt de toon die op dat moment klinkt. Wisselt een
+  onderstem midden in een sopraan-slot, dan worden alle stemmen op dezelfde
+  tijdstippen gesplitst (alleen als die lengtes in mvsa schrijfbaar zijn;
+  anders de oude, gewogen verdeling).
 Met `--octave-style none` krijg je wetenschappelijke absolute hoogtes
 (`Bb4`); dat mag niet samen met `--pitch doremi`. Zie
 [mvsa-conversions](../plans/mvsa-conversions.md).

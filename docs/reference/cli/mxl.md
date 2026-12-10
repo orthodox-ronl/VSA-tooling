@@ -42,7 +42,9 @@ mxl kuiser [-h] path…
 eindankers bij `ag-vsa`/`vsa`, kuiser-normaalvorm inclusief `&`-kolommen met
 padding-spaties rond `&`): zie
 [score naar mvsa](../../formats/mvsa.md#score-naar-mvsa). Bij complexe lyrics
-soms `--no-align`; sync-telling blijft leidend. Default `--section schets`.
+soms `--no-align`; sync-telling blijft leidend. Default `--section schets`; bij dubbele
+maatstrepen in de score worden het genummerde secties `s1`, `s2`, ...
+Teksten boven de balk worden `@tekst`.
 
 ## Voorbeelden
 
