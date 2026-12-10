@@ -1,0 +1,24 @@
+---
+description: Gemergde branches opruimen na merge naar development (workflow doet het op GitHub)
+alwaysApply: true
+---
+
+# Branches opruimen na merge naar development
+
+1. Merget een agent (chat) een feature-, fix-, docs- of andere branch naar
+   `development` (met een merge-commit, `git merge --no-ff`), dan wordt die
+   branch meteen daarna opgeruimd:
+   - lokaal ruimt de agent hem zelf op (`git branch -D <branch>`);
+   - op GitHub doet de workflow `.github/workflows/branch-opruimen.yml` het
+     na de push naar `development`. Een chat in de cloud mag zelf geen
+     branches op GitHub verwijderen (`git push --delete` geeft 403); dat is
+     geen fout. Lokaal in Cursor mag `git push origin --delete <branch>` wel.
+2. Alleen mergen en opruimen als de CI van die branch groen was. Open PR of
+   niet-gemerged werk: branch laten staan en dat melden. Controleer na de push
+   dat de branch weg is; zo niet, meld het.
+3. **Nooit verwijderen:** `development`, `main`, `gh-pages` (en in
+   `bibliotheek`: `werkplaats`).
+4. Een agent ruimt alleen branches op die hij zelf heeft gemerged. Oude branches
+   van anderen (ook van Cursor) alleen op uitdrukkelijk verzoek.
+
+Zie ook `branch-afstemming.mdc` (welke branch gebruiken).
