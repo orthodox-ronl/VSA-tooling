@@ -421,6 +421,7 @@ L: (Al-le-lu-ia, Al-le-lu-ia, Al)_-le-lu_&-&-&_ i_ a__ ||
 | `(… aan_)`                | **Fout** (`MVSA-RECITE-INTERIOR-ELM`): ELM hoort niet in de haakjes       |
 | `(… voor) Uw aan_…`       | Canoniek: `aan_` als aparte positie buiten de recite                      |
 | `-` op de **stemregel**   | EHM “zelfde toon” — los van lyrics-haakjes                                |
+| `=` op de **stemregel**   | Zelfde toon, **opnieuw aanslaan** (geen boog); ≠ hard streepje op L       |
 | `so-` op de **stemregel** | Octaafsuffix — geen lettergreepstreepje                                   |
 
 #### Randgevallen
@@ -492,6 +493,11 @@ door spaties:
 - octaaf: suffix `-` / `+` / `-1` / `+2` / … of wetenschappelijk cijfer op
   toonnamen (`g3`, `bb4`);
 - melisma: `a4&b4&c5` of `d4&-&-` (aanhouden / zelfde toon in volgende slots);
+- **opnieuw aanslaan:** `=` — zelfde toon als het vorige slot, maar opnieuw
+  gezongen (geen boog). Binnen een melisma: `b3&=` is twee noten B, `b3&-`
+  is één aangehouden B. Bij een nieuwe lettergreep wordt de toon toch al
+  opnieuw gezongen; daar is `-` canoniek. Semantiek:
+  [Aanhouden of opnieuw aanslaan](semantics.md#aanhouden-of-opnieuw-aanslaan);
 - **rust:** `r` of `R` — één slot zonder klinkende toon (duur via de L-ELM van
   dat slot). Mag alleen staan, of in een melisma: `f#4&r&r&r`. Niet hetzelfde
   als `-` (aanhouden). Semantiek:

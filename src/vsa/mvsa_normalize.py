@@ -201,6 +201,9 @@ def normalize_mvsa_text(
                                 prev_degree[letter] = deg
                             elif raw in ("-", "~"):
                                 slot_out.append("-")
+                            elif raw == "=":
+                                # Opnieuw aanslaan blijft ``=`` (geen hold).
+                                slot_out.append("=")
                             else:
                                 slot_out.append(
                                     _format_pitch(

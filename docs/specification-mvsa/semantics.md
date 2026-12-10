@@ -31,10 +31,25 @@ S: … a4&b4&c5 …
 T: … d4&-&- …
 ```
 
-`d4&-&-` betekent semantisch hetzelfde als `d4&d4&d4`. Bij export naar **MSCZ**
-(partituur) trekt tooling opeenvolgende melisma-noten op dezelfde hoogte samen
-tot **één noot** waarvan de duur de som is van de slot-duren. Playback-``.mxl``
-houdt de slots apart (Coria).
+`d4&-&-` betekent semantisch hetzelfde als `d4&d4&d4`. Bij export trekt
+tooling opeenvolgende melisma-noten op dezelfde hoogte samen tot **één noot**
+waarvan de duur de som is van de slot-duren (checklists M5a/S13).
+
+### Aanhouden of opnieuw aanslaan
+
+Binnen één lettergreep is `-` (of dezelfde toon nog eens voluit) **aanhouden**:
+de noten worden samengevoegd. Moet de stem dezelfde toon **opnieuw zingen**,
+schrijf dan `=`:
+
+```text
+L: … uw.&.&.&.&~ dig …
+T: … a3&/&/&\&=  -   …
+```
+
+De tenor zingt hier A B C B (achtsten) en dan nog eens B (kwart): twee aparte
+noten, zonder boog. Met `-` op die plek zou het één gepunteerde kwart worden.
+`mscz mvsa` / `mxl mvsa` schrijven `=` waar de bron op dezelfde toon geen boog
+heeft, en `-` waar wel een boog staat.
 
 ### Rusten op de stemregel
 

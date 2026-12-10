@@ -161,6 +161,7 @@ def _pack_same_pitch_run(
                 breve_head=first.breve_head,
                 duration_divisions=None,
                 stemless=first.stemless,
+                restrike=first.restrike,
             )
             return _carry_marks(run, [single])
         # Langer dan één standaardduur (bijv. 8 kwarten = 32): nooit
@@ -191,6 +192,7 @@ def _pack_same_pitch_run(
             breve_head=first.breve_head,
             duration_divisions=first.duration_divisions,
             stemless=first.stemless,
+            restrike=first.restrike,
         )
         return _carry_marks(run, [single])
     out: list[NoteEvent] = []
@@ -219,6 +221,7 @@ def _pack_same_pitch_run(
                 breve_head=first.breve_head if i == 0 else False,
                 duration_divisions=div_override,
                 stemless=first.stemless,
+                restrike=first.restrike,
                 tie_start=(i < len(parts) - 1),
                 tie_stop=(i > 0),
             )
@@ -320,10 +323,12 @@ def _collapse_same_pitch_melisma(
     for note in notes:
         # Vervolgslot zonder eigen tekst mag same-pitch bij de vorige;
         # nieuwe lettergreep (lyric) breekt de run — ook bij gelijke toon.
+        # ``=`` (restrike): zelfde toon opnieuw aanslaan → eigen run.
         if (
             runs
             and _pitch_equal(runs[-1][-1].pitch, note.pitch)
             and not _note_has_lyric_text(note)
+            and not note.restrike
         ):
             runs[-1].append(note)
         else:
@@ -363,10 +368,12 @@ def _apply_melisma_slurs_by_syllable(notes: list[NoteEvent]) -> list[NoteEvent]:
         sounding = [i for i in group if notes[i].pitch is not None]
         if len(sounding) < 2:
             continue
+        # Slur + extender bij toonwissels, of bij ``=`` (zelfde toon opnieuw
+        # aangeslagen binnen de lettergreep: ook een melisma).
         if not any(
             not _pitch_equal(notes[sounding[j]].pitch, notes[sounding[j + 1]].pitch)
             for j in range(len(sounding) - 1)
-        ):
+        ) and not any(notes[i].restrike for i in sounding[1:]):
             continue
         slur_start[sounding[0]] = True
         slur_stop[sounding[-1]] = True

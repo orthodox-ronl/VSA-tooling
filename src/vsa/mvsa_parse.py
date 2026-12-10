@@ -807,6 +807,16 @@ def _validate_voice_height_tokens(
                 )
 
 
+# Stemslot ``=``: zelfde toon als de vorige, maar **opnieuw aanslaan** (geen
+# boog, nooit samenvoegen). ``-``/``~`` binnen een melisma = aanhouden.
+RESTRIKE_SLOT = "="
+
+
+def is_restrike_slot(token: str) -> bool:
+    """True if ``token`` is the re-strike slot ``=``."""
+    return token.strip() == RESTRIKE_SLOT
+
+
 def is_rest_slot(token: str) -> bool:
     """True if ``token`` is a stem rest (``r`` / ``R``)."""
     return token.strip().lower() == "r"
@@ -819,7 +829,7 @@ def is_valid_height_slot(token: str) -> bool:
         return False
     if is_rest_slot(tok):
         return True
-    if tok in ("-", "~"):
+    if tok in ("-", "~", RESTRIKE_SLOT):
         return True
     if tok in _STEM_DURATION_ELMS:
         return False

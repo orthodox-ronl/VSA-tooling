@@ -244,6 +244,18 @@ class _Note:
     duration: Duration
     lyrics: list[_Lyric] = field(default_factory=list)
     is_breve: bool = False
+    # Zelfde toon als de vorige bronnoot, opnieuw aangeslagen (geen boog).
+    # Binnen een melisma wordt dat het stemslot ``=``.
+    restrike: bool = False
+
+
+def _has_tie_stop(note_el: ET.Element) -> bool:
+    """True als de noot via een boog doorloopt uit de vorige (tie/tied stop)."""
+    for el in note_el.iter():
+        tag = el.tag.rsplit("}", 1)[-1]
+        if tag in ("tie", "tied") and el.get("type") in ("stop", "continue"):
+            return True
+    return False
 
 
 @dataclass
@@ -446,6 +458,7 @@ def parse_musicxml_satb(xml: str) -> _Score:
             # Try part-abbreviation via part-list
             continue
         measures: list[list[_Note]] = []
+        prev_note: _Note | None = None
         part_numbers: list[str] = []
         part_cues: list[list[str]] = []
         part_bar_styles: list[str] = []
@@ -479,6 +492,7 @@ def parse_musicxml_satb(xml: str) -> _Score:
                     lyrics.append(_Lyric(text=text, syllabic=syllabic))
                 if _find(note_el, "rest") is not None:
                     # Stemrust → ``r`` (niet skippen; niet als hold ``-``).
+                    prev_note = None
                     notes.append(
                         _Note(
                             pitch=None,
@@ -496,14 +510,19 @@ def parse_musicxml_satb(xml: str) -> _Score:
                 alter_s = _find_text(pitch_el, "alter")
                 alter = float(alter_s) if alter_s else 0.0
                 pitch = Pitch(step=step, octave=int(oct_s), alter=alter)
-                notes.append(
-                    _Note(
-                        pitch=pitch,
-                        duration=dur,
-                        lyrics=lyrics,
-                        is_breve=(type_s == "breve"),
-                    )
+                note = _Note(
+                    pitch=pitch,
+                    duration=dur,
+                    lyrics=lyrics,
+                    is_breve=(type_s == "breve"),
+                    restrike=(
+                        prev_note is not None
+                        and prev_note.pitch == pitch
+                        and not _has_tie_stop(note_el)
+                    ),
                 )
+                notes.append(note)
+                prev_note = note
             measures.append(notes)
         parts[voice] = measures
         if voice == "S":
@@ -986,6 +1005,7 @@ def _pitch_runs_with_units(chunk: list[_Note]) -> list[tuple[_Note, int]]:
             note.pitch is not None
             and cur.pitch is not None
             and note.pitch == cur.pitch
+            and not note.restrike
         ):
             units += max(1, _note_duration_units(note))
             continue
@@ -1041,20 +1061,30 @@ def _lead_slot_onsets(pos: _Position) -> list[int] | None:
 
 
 def _timeline_runs(
-    pieces: list[tuple[Pitch | None, int]],
+    pieces: list[tuple[Pitch | None, int, bool]],
 ) -> list[tuple[int, Pitch | None]]:
-    """``(pitch, units)`` pieces → ``(onset, pitch)`` per tone change.
+    """``(pitch, units, restrike)`` pieces → ``(onset, pitch)`` per attack.
 
-    Consecutive pieces with the same pitch merge (aanhouden ``-``); rests
-    merge with rests.
+    Consecutive pieces with the same pitch merge (aanhouden ``-``), unless
+    the later one is re-struck (no tie in the source): that starts a new run
+    with the same pitch (``=``). Rests merge with rests.
     """
     runs: list[tuple[int, Pitch | None]] = []
     t = 0
-    for pitch, units in pieces:
-        if not runs or runs[-1][1] != pitch:
+    for pitch, units, restrike in pieces:
+        if not runs or runs[-1][1] != pitch or (restrike and pitch is not None):
             runs.append((t, pitch))
         t += units
     return runs
+
+
+def _restrike_at(timeline: list[tuple[int, Pitch | None]], t: int) -> bool:
+    """True if a same-pitch re-attack (``=``) starts exactly at ``t``."""
+    for k in range(1, len(timeline)):
+        onset, pitch = timeline[k]
+        if onset == t:
+            return pitch is not None and pitch == timeline[k - 1][1]
+    return False
 
 
 def _pitch_at(timeline: list[tuple[int, Pitch | None]], t: int) -> Pitch | None:
@@ -1157,7 +1187,7 @@ def _mirror_positions_by_duration(
         n_src = _position_source_count(pos)
         need = _position_duration_units(pos)
         chunk: list[_Note] = []
-        pieces: list[tuple[Pitch | None, int]] = []
+        pieces: list[tuple[Pitch | None, int, bool]] = []
         got = 0
 
         while got < need:
@@ -1166,7 +1196,7 @@ def _mirror_positions_by_duration(
                 chunk.append(
                     _Note(pitch=rem_pitch, duration=rem_dur, lyrics=[])
                 )
-                pieces.append((rem_pitch, take))
+                pieces.append((rem_pitch, take, False))
                 if rem_pitch is not None:
                     hold_pitch = rem_pitch
                     hold_dur = rem_dur
@@ -1185,14 +1215,19 @@ def _mirror_positions_by_duration(
                 hold_dur = note.duration
             if got + units <= need:
                 chunk.append(note)
-                pieces.append((note.pitch, units))
+                pieces.append((note.pitch, units, note.restrike))
                 got += units
             else:
                 take = need - got
                 chunk.append(
-                    _Note(pitch=note.pitch, duration=note.duration, lyrics=[])
+                    _Note(
+                        pitch=note.pitch,
+                        duration=note.duration,
+                        lyrics=[],
+                        restrike=note.restrike,
+                    )
                 )
-                pieces.append((note.pitch, take))
+                pieces.append((note.pitch, take, note.restrike))
                 rem_pitch = note.pitch
                 rem_units = units - take
                 rem_dur = note.duration
@@ -1213,6 +1248,7 @@ def _mirror_positions_by_duration(
                     pitch=_pitch_at(timeline, onset),
                     duration=lead_note.duration,
                     lyrics=[],
+                    restrike=_restrike_at(timeline, onset),
                 )
                 for onset, lead_note in zip(lead_onsets, pos.notes)
             ]
@@ -1394,7 +1430,7 @@ def _reconcile_on_time_grid(
         return False
     total = _position_duration_units(lead[i])
     lead_timeline = _timeline_runs(
-        [(n.pitch, _note_duration_units(n)) for n in lead[i].notes]
+        [(n.pitch, _note_duration_units(n), n.restrike) for n in lead[i].notes]
     )
     timelines: dict[str, list[tuple[int, Pitch | None]]] = {"S": lead_timeline}
     grid = set(lead_onsets)
@@ -1414,7 +1450,12 @@ def _reconcile_on_time_grid(
 
     def rebuild(pos: _Position, timeline: list[tuple[int, Pitch | None]]) -> _Position:
         new_notes = [
-            _Note(pitch=_pitch_at(timeline, onset), duration=dur, lyrics=[])
+            _Note(
+                pitch=_pitch_at(timeline, onset),
+                duration=dur,
+                lyrics=[],
+                restrike=_restrike_at(timeline, onset),
+            )
             for onset, dur in zip(onsets, durs)
         ]
         if pos.notes and pos.notes[0].lyrics:
@@ -2733,7 +2774,7 @@ def _format_voice_measure(
 
     for pos in positions:
         slots: list[str] = []
-        for note in pos.notes:
+        for si, note in enumerate(pos.notes):
             if note.pitch is None:
                 slots.append("r")
                 continue
@@ -2743,7 +2784,9 @@ def _format_voice_measure(
                 local_prev = deg
                 absolute_first = False
             elif last_pitch is not None and note.pitch == last_pitch:
-                slots.append("-")
+                # Binnen een melisma: ``=`` = opnieuw aanslaan (geen boog in de
+                # bron); ``-`` = aanhouden. Nieuwe lettergreep: altijd ``-``.
+                slots.append("=" if note.restrike and si > 0 else "-")
             elif pitch_form == "abc":
                 slots.append(_abc(note.pitch))
                 deg, _ = pitch_to_degree_and_chrom(do, note.pitch, intervals)

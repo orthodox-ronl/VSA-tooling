@@ -116,6 +116,9 @@ Wat de import verder uit de partituur meeneemt:
   een `@tekst` (`"P: Laat ons eerbiedig staan ... om het heilig Offer"`);
   bij het tekenen splitst de tooling zo'n tekst weer op `...`.
   Een maat met tekst begint altijd een nieuw systeem.
+- **Zelfde toon zonder boog** binnen een melisma wordt `=` (opnieuw
+  aanslaan); met boog `-` (aanhouden). Zie
+  [semantiek](../specification-mvsa/semantics.md#aanhouden-of-opnieuw-aanslaan).
 - **Dubbele maatstrepen** (ook een slotstreep midden in het stuk) delen het
   stuk in genummerde secties: `@sectie s1`, `@sectie s2`, ... Elke sectie
   eindigt met `||`. Zonder dubbele maatstreep blijft het een sectie met de

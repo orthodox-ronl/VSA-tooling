@@ -365,6 +365,7 @@ def _clone_notes_for_lyric_number(
                     slur_stop=ev.slur_stop,
                     tie_start=ev.tie_start,
                     tie_stop=ev.tie_stop,
+                    restrike=ev.restrike,
                 )
             )
         cloned.append(cm)
@@ -1351,6 +1352,7 @@ def _position_to_notes(
                 # Geen slur over rusten (melisma met ``r``).
                 slur_start=(n > 1 and si == 0 and not has_rest),
                 slur_stop=(n > 1 and si == n - 1 and not has_rest),
+                restrike=slot.strip() == "=",
             )
         )
     for num, plpos in extra_lyric_layers:
@@ -1465,7 +1467,7 @@ def _resolve_slot(
     tok = token.strip()
     if tok.lower() == "r":
         return None
-    if tok in ("-", "~"):
+    if tok in ("-", "~", "="):
         if last_pitch is not None:
             return last_pitch
         return resolver.current_pitch

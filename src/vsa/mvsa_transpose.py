@@ -280,6 +280,9 @@ def transpose_mvsa_text(
                                 slot_out.append(raw.strip())
                             elif raw in ("-", "~"):
                                 slot_out.append("-")
+                            elif raw == "=":
+                                # Opnieuw aanslaan blijft ``=`` (geen hold).
+                                slot_out.append("=")
                             else:
                                 slot_out.append(
                                     _format_pitch(
