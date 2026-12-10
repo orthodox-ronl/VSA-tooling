@@ -2168,3 +2168,193 @@ def test_import_musicxml_rest_becomes_r(tmp_path: Path):
     assert re.search(r"f#4\s*&?\s*r|F#4\s*&?\s*r", joined, re.I) or "&r" in joined.replace(
         " ", ""
     ), joined
+
+
+def _voice_pitch_durations(exported: str, part_index: int) -> list[tuple[str, float]]:
+    root = ET.fromstring(exported)
+    for el in root.iter():
+        if "}" in el.tag:
+            el.tag = el.tag.split("}", 1)[1]
+    part = root.findall("part")[part_index]
+    out: list[tuple[str, float]] = []
+    div = 4
+    for meas in part.findall("measure"):
+        div = int(meas.findtext("attributes/divisions") or div)
+        for n in meas.findall("note"):
+            if n.find("chord") is not None:
+                continue
+            pitch = n.find("pitch")
+            dur = round(int(n.findtext("duration") or 0) / div, 4)
+            name = (
+                "r"
+                if pitch is None
+                else f"{pitch.findtext('step')}{pitch.findtext('alter') or ''}"
+                f"{pitch.findtext('octave')}"
+            )
+            if out and out[-1][0] == name:
+                out[-1] = (name, out[-1][1] + dur)
+            else:
+                out.append((name, dur))
+    return out
+
+
+def test_mirror_long_first_note_keeps_its_time_not_a_weighted_share():
+    """Feofan 19a m.5: T kwart + gepunteerde halve onder S 4 achtsten + 2 kwarten.
+
+    Vroeger kreeg de tenor-kwart 1 slot (gewogen verdeling) en klonk dus
+    maar een achtste; ook de bas schoof (extra achtste aan het eind).
+    """
+    s_body = """\
+    <measure number="1">
+      <attributes><divisions>2</divisions><key><fifths>1</fifths></key></attributes>
+      <note><pitch><step>B</step><octave>4</octave></pitch><duration>1</duration><type>eighth</type>
+        <lyric number="1"><syllabic>begin</syllabic><text>of</text></lyric></note>
+      <note><pitch><step>A</step><octave>4</octave></pitch><duration>1</duration><type>eighth</type></note>
+      <note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><type>eighth</type></note>
+      <note><pitch><step>F</step><alter>1</alter><octave>4</octave></pitch><duration>1</duration><type>eighth</type></note>
+      <note><pitch><step>G</step><octave>4</octave></pitch><duration>2</duration><type>quarter</type></note>
+      <note><pitch><step>B</step><octave>4</octave></pitch><duration>2</duration><type>quarter</type></note>
+    </measure>"""
+    xml = _satb_score_xml(
+        {
+            "P1": s_body,
+            "P2": s_body.replace("<octave>4</octave>", "<octave>3</octave>")
+            .replace(' number="1"><syllabic>begin</syllabic><text>of</text></lyric>', ">x</lyric>")
+            .replace("<lyric>x</lyric>", ""),
+            "P3": """\
+    <measure number="1">
+      <attributes><divisions>2</divisions></attributes>
+      <note><pitch><step>D</step><octave>4</octave></pitch><duration>2</duration><type>quarter</type></note>
+      <note><pitch><step>B</step><octave>3</octave></pitch><duration>6</duration><type>half</type><dot/></note>
+    </measure>""",
+            "P4": """\
+    <measure number="1">
+      <attributes><divisions>2</divisions></attributes>
+      <note><pitch><step>D</step><octave>3</octave></pitch><duration>2</duration><type>quarter</type></note>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>eighth</type></note>
+      <note><pitch><step>B</step><octave>2</octave></pitch><duration>1</duration><type>eighth</type></note>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>4</duration><type>half</type></note>
+    </measure>""",
+        }
+    )
+    text = score_to_mvsa(parse_musicxml_satb(xml), pitch_form="abc")
+    exported = export_mvsa_to_musicxml(text, layout="playback")
+    assert _voice_pitch_durations(exported, 2) == [("D4", 1.0), ("B3", 3.0)], text
+    assert _voice_pitch_durations(exported, 3) == [
+        ("D3", 1.0),
+        ("E3", 0.5),
+        ("B2", 0.5),
+        ("E3", 2.0),
+    ], text
+
+
+def test_mirror_off_grid_change_splits_all_voices_on_shared_time_grid():
+    """Bas wisselt midden in een S-kwart: alle stemmen splitsen op dezelfde tijden."""
+    s_body = """\
+    <measure number="1">
+      <attributes><divisions>2</divisions></attributes>
+      <note><pitch><step>C</step><octave>5</octave></pitch><duration>2</duration><type>quarter</type>
+        <lyric number="1"><syllabic>single</syllabic><text>uw</text></lyric></note>
+      <note><pitch><step>B</step><octave>4</octave></pitch><duration>2</duration><type>quarter</type></note>
+    </measure>"""
+    a_body = s_body.replace(
+        '<lyric number="1"><syllabic>single</syllabic><text>uw</text></lyric>', ""
+    ).replace("<octave>5</octave>", "<octave>4</octave>")
+    xml = _satb_score_xml(
+        {
+            "P1": s_body,
+            "P2": a_body,
+            "P3": a_body.replace("<octave>4</octave>", "<octave>3</octave>"),
+            "P4": """\
+    <measure number="1">
+      <attributes><divisions>2</divisions></attributes>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>eighth</type></note>
+      <note><pitch><step>D</step><octave>3</octave></pitch><duration>2</duration><type>quarter</type></note>
+      <note><pitch><step>E</step><octave>3</octave></pitch><duration>1</duration><type>eighth</type></note>
+    </measure>""",
+        }
+    )
+    text = score_to_mvsa(parse_musicxml_satb(xml), pitch_form="abc")
+    exported = export_mvsa_to_musicxml(text, layout="playback")
+    assert _voice_pitch_durations(exported, 0) == [("C5", 1.0), ("B4", 1.0)], text
+    assert _voice_pitch_durations(exported, 3) == [
+        ("E3", 0.5),
+        ("D3", 1.0),
+        ("E3", 0.5),
+    ], text
+
+
+def _one_note_measure(number: int, *, lyric: str, extra: str = "", bar: str = "regular") -> str:
+    return f"""\
+    <measure number="{number}">
+      {'<attributes><divisions>2</divisions></attributes>' if number == 1 else ''}
+      {extra}
+      <note><pitch><step>F</step><octave>4</octave></pitch><duration>2</duration><type>quarter</type>
+        <lyric number="1"><syllabic>single</syllabic><text>{lyric}</text></lyric></note>
+      <barline location="right"><bar-style>{bar}</bar-style></barline>
+    </measure>"""
+
+
+def test_cue_words_become_tekst_and_double_bars_make_sections():
+    """StaffText → ``@tekst`` (per regel); dubbele maatstreep → ``@sectie sN``."""
+    cue1 = (
+        "<direction><direction-type><words>P: Laat ons eerbiedig staan\n"
+        "    ... om het heilig Offer</words></direction-type></direction>"
+    )
+    cue2 = (
+        '<direction><direction-type><words>P: Zeg "amen"</words>'
+        "</direction-type></direction>"
+    )
+    body = "\n".join(
+        [
+            _one_note_measure(1, lyric="een", extra=cue1),
+            _one_note_measure(2, lyric="twee", bar="light-light"),
+            _one_note_measure(3, lyric="drie", extra=cue2),
+            _one_note_measure(4, lyric="vier", bar="light-heavy"),
+        ]
+    )
+    xml = _satb_score_xml({pid: body for pid in ("P1", "P2", "P3", "P4")})
+    text = score_to_mvsa(parse_musicxml_satb(xml), pitch_form="abc")
+    lines = text.splitlines()
+    i1 = lines.index("@sectie s1")
+    i2 = lines.index("@sectie s2")
+    assert lines[i1 + 1] == '@tekst "P: Laat ons eerbiedig staan"'
+    assert lines[i1 + 2] == '@tekst "    ... om het heilig Offer"'
+    assert lines[i2 + 1] == '@tekst "P: Zeg \\"amen\\""'
+    first_l = next(ln for ln in lines[i1:i2] if ln.startswith("L:"))
+    assert first_l.rstrip().endswith("||"), first_l
+    assert "drie" not in "\n".join(lines[i1:i2])
+    errors = [d for d in validate_mvsa_text(text) if d.severity == "error"]
+    assert not errors, errors
+
+
+def test_import_without_double_bars_keeps_single_named_section():
+    body = "\n".join(
+        [
+            _one_note_measure(1, lyric="een"),
+            _one_note_measure(2, lyric="twee", bar="light-heavy"),
+        ]
+    )
+    xml = _satb_score_xml({pid: body for pid in ("P1", "P2", "P3", "P4")})
+    text = score_to_mvsa(parse_musicxml_satb(xml), pitch_form="abc")
+    assert text.count("@sectie ") == 1
+    assert "@sectie schets" in text
+
+
+def test_kuiser_is_idempotent_with_sectie_between_systems():
+    """Kuiser voegde vóór elke ``@sectie`` tussen systemen per run een lege regel toe."""
+    from vsa.mvsa_kuiser import kuiser_mvsa_text
+
+    body = "\n".join(
+        [
+            _one_note_measure(1, lyric="een", bar="light-light"),
+            _one_note_measure(2, lyric="twee", bar="light-light"),
+            _one_note_measure(3, lyric="drie", bar="light-heavy"),
+        ]
+    )
+    xml = _satb_score_xml({pid: body for pid in ("P1", "P2", "P3", "P4")})
+    text = score_to_mvsa(parse_musicxml_satb(xml), pitch_form="abc")
+    once = kuiser_mvsa_text(text, pitch="preserve", align=True, dict_interactive=False).text
+    twice = kuiser_mvsa_text(once, pitch="preserve", align=True, dict_interactive=False).text
+    assert once == twice
+    assert "\n\n\n" not in once

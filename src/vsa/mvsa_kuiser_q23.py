@@ -291,6 +291,11 @@ def _rewrite_systems_with_maat(systems: list[list[str]]) -> list[str]:
         # Ensure @sectie (if any) stays above #maat; blanks cleaned lightly.
         while lead and not lead[-1].strip():
             lead.pop()
+        # The previous system already ends with one blank line: drop leading
+        # blanks of this lead, else every run adds one more (idempotence).
+        if out and not out[-1].strip():
+            while lead and not lead[0].strip():
+                lead.pop(0)
         out.extend(lead)
         if lead and not lead[-1].endswith("\n"):
             pass

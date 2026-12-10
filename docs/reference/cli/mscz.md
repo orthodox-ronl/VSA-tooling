@@ -62,7 +62,8 @@ padding-spaties rond `&`): zie
 [score naar mvsa](../../formats/mvsa.md#score-naar-mvsa). `@do` komt uit de
 MuseScore-voortekening (`KeySig` / `concertKey`) tenzij je `--do` meegeeft.
 De MSCZ-stap gebruikt dezelfde SATB-explode als `mscz mxl`. Default
-`--section schets`.
+`--section schets`; bij dubbele maatstrepen in de score worden het
+genummerde secties `s1`, `s2`, ... Teksten boven de balk worden `@tekst`.
 
 ### `mscz compare`
 

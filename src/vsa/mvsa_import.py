@@ -256,6 +256,10 @@ class _Score:
     # MusicXML ``measure@number`` per index (Soprano/P1); may be ``Np`` for
     # Coria pause bars. Import normally skips those (no apply_timing).
     measure_numbers: list[str] = field(default_factory=list)
+    # Per measure (Soprano/P1): cue lines from ``<direction><words>``
+    # (MuseScore StaffText/SystemText) and the right ``<bar-style>``.
+    cues: list[list[str]] = field(default_factory=list)
+    bar_styles: list[str] = field(default_factory=list)
 
 
 def import_score_to_mvsa(
@@ -431,6 +435,8 @@ def parse_musicxml_satb(xml: str) -> _Score:
 
     parts: dict[str, list[list[_Note]]] = {}
     measure_numbers: list[str] = []
+    cues: list[list[str]] = []
+    bar_styles: list[str] = []
     do_str = "F4"
     mode = "major"
     for part_el in _findall(root, "part"):
@@ -441,9 +447,13 @@ def parse_musicxml_satb(xml: str) -> _Score:
             continue
         measures: list[list[_Note]] = []
         part_numbers: list[str] = []
+        part_cues: list[list[str]] = []
+        part_bar_styles: list[str] = []
         for mi, meas in enumerate(_findall(part_el, "measure"), start=1):
             raw_num = (meas.get("number") or "").strip() or str(mi)
             part_numbers.append(raw_num)
+            part_cues.append(_measure_cue_lines(meas))
+            part_bar_styles.append(_measure_right_bar_style(meas))
             attrs = _find(meas, "attributes")
             if attrs is not None:
                 fifths_el = _find(attrs, "key", "fifths")
@@ -498,6 +508,8 @@ def parse_musicxml_satb(xml: str) -> _Score:
         parts[voice] = measures
         if voice == "S":
             measure_numbers = part_numbers
+            cues = part_cues
+            bar_styles = part_bar_styles
 
     if "S" not in parts:
         raise MvsaImportError("geen sopraan-part (P1) in MusicXML")
@@ -516,6 +528,8 @@ def parse_musicxml_satb(xml: str) -> _Score:
         measure_numbers.append(str(len(measure_numbers) + 1))
     if len(measure_numbers) > n:
         measure_numbers = measure_numbers[:n]
+    cues = (cues + [[] for _ in range(n)])[:n]
+    bar_styles = (bar_styles + ["regular"] * n)[:n]
 
     return _Score(
         title=title,
@@ -523,7 +537,50 @@ def parse_musicxml_satb(xml: str) -> _Score:
         mode=mode,
         parts=parts,
         measure_numbers=measure_numbers,
+        cues=cues,
+        bar_styles=bar_styles,
     )
+
+
+def _measure_cue_lines(meas: ET.Element) -> list[str]:
+    """Visible cue text of a measure (``<direction><words>``), one entry per line.
+
+    MuseScore writes a StaffText line break as a newline inside ``<words>``
+    (sometimes split over several ``<words>``); each line becomes its own
+    ``@tekst``. Leading spaces stay (significant on the blad); trailing
+    spaces and empty lines go.
+    """
+    lines: list[str] = []
+    for direction in _findall(meas, "direction"):
+        text = "".join(
+            words.text or ""
+            for words in direction.iter()
+            if _local(words.tag) == "words"
+        )
+        for line in text.replace("\r\n", "\n").split("\n"):
+            line = line.rstrip()
+            if line.strip():
+                lines.append(line)
+    return lines
+
+
+# Right-hand bar styles that end a section (double / final barline).
+_SECTION_END_BAR_STYLES = frozenset({"light-light", "light-heavy", "heavy-light", "heavy-heavy"})
+
+
+def _measure_right_bar_style(meas: ET.Element) -> str:
+    for barline in _findall(meas, "barline"):
+        if (barline.get("location") or "right") != "right":
+            continue
+        style = (_find_text(barline, "bar-style") or "").strip()
+        if style:
+            return style
+    return "regular"
+
+
+def _tekst_directive(line: str) -> str:
+    escaped = line.replace("\\", "\\\\").replace('"', '\\"')
+    return f'@tekst "{escaped}"'
 
 
 def score_to_mvsa(
@@ -549,9 +606,26 @@ def score_to_mvsa(
         assign = " ".join(f"{k}={writing_oct[k]}" for k in ("S", "A", "T", "B"))
         lines.append(f"@oct {assign}")
     lines.append("")
-    lines.append(f"@sectie {section_id}")
 
     n_meas = len(score.parts["S"])
+    # Double/final barlines inside the piece split it into numbered sections
+    # (``@sectie s1``, ``s2``, …); a cue (``@tekst``) or section start always
+    # opens a new LSATB-system.
+    section_ends = {
+        mi
+        for mi in range(n_meas - 1)
+        if mi < len(score.bar_styles)
+        and score.bar_styles[mi] in _SECTION_END_BAR_STYLES
+    }
+    multi_section = bool(section_ends)
+    cue_at = [
+        score.cues[mi] if mi < len(score.cues) else [] for mi in range(n_meas)
+    ]
+    breaks = sorted(
+        {mi + 1 for mi in section_ends}
+        | {mi for mi in range(1, n_meas) if cue_at[mi]}
+    )
+    section_starts = {0} | {mi + 1 for mi in section_ends}
     l_segs: list[str] = []
     voice_segs: dict[str, list[str]] = {v: [] for v in "SATB"}
     voice_positions: dict[str, list[list[_Position]]] = {v: [] for v in "SATB"}
@@ -591,16 +665,21 @@ def score_to_mvsa(
             )
             voice_segs[letter].append(seg)
 
-    ranges = _pack_system_ranges(
-        l_segs,
-        voice_segs,
-        soft_width=system_soft_width,
-        pitch_form=pitch_form,
-        score=score,
-        do=do_p,
-        writing_oct=writing_oct,
-        octave_style=octave_style,
-    )
+    ranges: list[tuple[int, int]] = []
+    for seg_start, seg_end in zip([0, *breaks], [*breaks, n_meas]):
+        if seg_end <= seg_start:
+            continue
+        sub = _pack_system_ranges(
+            l_segs[seg_start:seg_end],
+            {letter: voice_segs[letter][seg_start:seg_end] for letter in "SATB"},
+            soft_width=system_soft_width,
+            pitch_form=pitch_form,
+            score=_score_slice(score, seg_start, seg_end),
+            do=do_p,
+            writing_oct=writing_oct,
+            octave_style=octave_style,
+        )
+        ranges.extend((seg_start + a, seg_start + b) for a, b in sub)
 
     if pitch_form == "ag-vsa":
         voice_segs = {letter: [""] * n_meas for letter in "SATB"}
@@ -623,6 +702,7 @@ def score_to_mvsa(
                     )
                     voice_segs[letter][mi] = seg
 
+    section_no = 0
     for si, (start, end) in enumerate(ranges):
         is_last = si == len(ranges) - 1
         chunk_l = l_segs[start:end]
@@ -630,10 +710,18 @@ def score_to_mvsa(
         n = end - start
         if n <= 0:
             continue
-        if is_last:
+        if is_last or (end - 1) in section_ends:
             bars = ["|"] * (n - 1) + ["||"]
         else:
             bars = ["|"] * n
+        if start in section_starts:
+            section_no += 1
+            if si > 0 and lines and lines[-1] != "":
+                lines.append("")
+            sid = f"s{section_no}" if multi_section else section_id
+            lines.append(f"@sectie {sid}")
+        for cue_line in cue_at[start]:
+            lines.append(_tekst_directive(cue_line))
         lines.append(f"#maat {_maat_label_for_system(score, start, end)}")
         lines.append(f"L: {_join_measure_segs(chunk_l, bars)}")
         for letter in "SATB":
@@ -652,6 +740,19 @@ def score_to_mvsa(
             lines.append("")
     lines.append("")
     return "\n".join(lines)
+
+
+def _score_slice(score: _Score, start: int, end: int) -> _Score:
+    """Measures ``[start, end)`` of ``score`` (for packing one section)."""
+    return _Score(
+        title=score.title,
+        do=score.do,
+        mode=score.mode,
+        parts={k: v[start:end] for k, v in score.parts.items()},
+        measure_numbers=score.measure_numbers[start:end],
+        cues=score.cues[start:end],
+        bar_styles=score.bar_styles[start:end],
+    )
 
 
 def _maat_label_for_system(score: _Score, start: int, end: int) -> int:
@@ -841,6 +942,10 @@ class _Position:
     leading_word_hyphen: bool = False
     # MusicXML syllabic of the primary lyric (single/begin/middle/end).
     syllabic: str = "single"
+    # A/T/B mirror only: actual tone changes inside this position as
+    # ``(onset_units, pitch)`` relative to the position start (pitch None =
+    # rest). Lets reconcile split all voices on one shared time grid.
+    timeline: list[tuple[int, Pitch | None]] | None = None
 
 
 def _position_source_count(pos: _Position) -> int:
@@ -906,6 +1011,63 @@ def _allocate_slots_by_weight(weights: list[int], n_slots: int) -> list[int]:
         i = max(range(k), key=lambda j: (quotas[j] - alloc[j], weights[j]))
         alloc[i] += 1
     return alloc
+
+
+def _lead_slot_onsets(pos: _Position) -> list[int] | None:
+    """Onsets (units from position start) of the lead's slots, or None.
+
+    Only when every slot is a real note whose durations add up to the
+    position span (not a collapsed recite or trimmed underlay).
+    """
+    if pos.recite or not pos.notes:
+        return None
+    units = [_note_duration_units(n) for n in pos.notes]
+    if any(u <= 0 for u in units) or sum(units) != _position_duration_units(pos):
+        return None
+    onsets: list[int] = []
+    t = 0
+    for u in units:
+        onsets.append(t)
+        t += u
+    return onsets
+
+
+def _timeline_runs(
+    pieces: list[tuple[Pitch | None, int]],
+) -> list[tuple[int, Pitch | None]]:
+    """``(pitch, units)`` pieces → ``(onset, pitch)`` per tone change.
+
+    Consecutive pieces with the same pitch merge (aanhouden ``-``); rests
+    merge with rests.
+    """
+    runs: list[tuple[int, Pitch | None]] = []
+    t = 0
+    for pitch, units in pieces:
+        if not runs or runs[-1][1] != pitch:
+            runs.append((t, pitch))
+        t += units
+    return runs
+
+
+def _pitch_at(timeline: list[tuple[int, Pitch | None]], t: int) -> Pitch | None:
+    cur: Pitch | None = timeline[0][1] if timeline else None
+    for onset, pitch in timeline:
+        if onset > t:
+            break
+        cur = pitch
+    return cur
+
+
+def _grid_durations(onsets: list[int], total: int) -> list[Duration] | None:
+    """Slot durations for a time grid, or None when one is not writable."""
+    durs: list[Duration] = []
+    for k, onset in enumerate(onsets):
+        end = onsets[k + 1] if k + 1 < len(onsets) else total
+        dur = _UNITS_TO_DURATION.get(end - onset)
+        if dur is None or (dur.note_type, dur.dots) not in _DURATION_TO_ELM:
+            return None
+        durs.append(dur)
+    return durs
 
 
 def _fit_mirror_chunk(
@@ -987,6 +1149,7 @@ def _mirror_positions_by_duration(
         n_src = _position_source_count(pos)
         need = _position_duration_units(pos)
         chunk: list[_Note] = []
+        pieces: list[tuple[Pitch | None, int]] = []
         got = 0
 
         while got < need:
@@ -995,6 +1158,7 @@ def _mirror_positions_by_duration(
                 chunk.append(
                     _Note(pitch=rem_pitch, duration=rem_dur, lyrics=[])
                 )
+                pieces.append((rem_pitch, take))
                 if rem_pitch is not None:
                     hold_pitch = rem_pitch
                     hold_dur = rem_dur
@@ -1013,25 +1177,49 @@ def _mirror_positions_by_duration(
                 hold_dur = note.duration
             if got + units <= need:
                 chunk.append(note)
+                pieces.append((note.pitch, units))
                 got += units
             else:
                 take = need - got
                 chunk.append(
                     _Note(pitch=note.pitch, duration=note.duration, lyrics=[])
                 )
+                pieces.append((note.pitch, take))
                 rem_pitch = note.pitch
                 rem_units = units - take
                 rem_dur = note.duration
                 got = need
 
-        chunk, hold_pitch, hold_dur = _fit_mirror_chunk(
-            chunk,
-            n_slots,
-            hold_pitch,
-            hold_dur,
-            # Recite is always one L-slot; cannot expand S under a recite body.
-            allow_extra_slots=not pos.recite,
-        )
+        timeline: list[tuple[int, Pitch | None]] | None = None
+        lead_onsets = _lead_slot_onsets(pos)
+        if got == need and pieces and lead_onsets is not None:
+            timeline = _timeline_runs(pieces)
+        if timeline is not None and all(
+            onset in lead_onsets for onset, _p in timeline
+        ):
+            # Every tone change of this voice starts together with a lead
+            # slot: give each slot the tone that sounds at its onset (a long
+            # note covers exactly the slots it lasts, not a weighted share).
+            chunk = [
+                _Note(
+                    pitch=_pitch_at(timeline, onset),
+                    duration=lead_note.duration,
+                    lyrics=[],
+                )
+                for onset, lead_note in zip(lead_onsets, pos.notes)
+            ]
+            last = timeline[-1][1]
+            if last is not None:
+                hold_pitch = last
+        else:
+            chunk, hold_pitch, hold_dur = _fit_mirror_chunk(
+                chunk,
+                n_slots,
+                hold_pitch,
+                hold_dur,
+                # Recite is always one L-slot; cannot expand S under a recite body.
+                allow_extra_slots=not pos.recite,
+            )
         out.append(
             _Position(
                 notes=chunk,
@@ -1041,6 +1229,7 @@ def _mirror_positions_by_duration(
                 word_continues_after=pos.word_continues_after,
                 leading_word_hyphen=pos.leading_word_hyphen,
                 syllabic=pos.syllabic,
+                timeline=timeline,
             )
         )
     return out
@@ -1161,6 +1350,10 @@ def _reconcile_mirror_slot_counts(
         target = max((len(p.notes) for p in at_i), default=0)
         if target <= 0:
             continue
+        if any(len(p.notes) != len(lead[i].notes) for p in at_i) and (
+            _reconcile_on_time_grid(lead, mirrors, i)
+        ):
+            continue
         donor_pos = next((p for p in at_i if len(p.notes) == target), None)
         donor_notes = donor_pos.notes if donor_pos is not None else None
         if len(lead[i].notes) < target:
@@ -1175,6 +1368,72 @@ def _reconcile_mirror_slot_counts(
                 positions[i] = _expand_position_to_slot_count(
                     positions[i], target, duration_donor=donor_notes
                 )
+
+
+def _reconcile_on_time_grid(
+    lead: list[_Position],
+    mirrors: dict[str, list[_Position]],
+    i: int,
+) -> bool:
+    """Split all voices at position ``i`` on the union of their tone changes.
+
+    Each voice then gets, per grid slot, the tone sounding at that moment.
+    Returns False (caller falls back to weighted padding) when a voice has
+    no time information or a grid slot would need an unwritable duration.
+    """
+    lead_onsets = _lead_slot_onsets(lead[i])
+    if lead_onsets is None:
+        return False
+    total = _position_duration_units(lead[i])
+    lead_timeline = _timeline_runs(
+        [(n.pitch, _note_duration_units(n)) for n in lead[i].notes]
+    )
+    timelines: dict[str, list[tuple[int, Pitch | None]]] = {"S": lead_timeline}
+    grid = set(lead_onsets)
+    for letter in "ATB":
+        positions = mirrors.get(letter)
+        if positions is None or i >= len(positions):
+            continue
+        pos = positions[i]
+        if pos.timeline is None or _position_duration_units(pos) != total:
+            return False
+        timelines[letter] = pos.timeline
+        grid.update(onset for onset, _p in pos.timeline)
+    onsets = sorted(t for t in grid if 0 <= t < total)
+    durs = _grid_durations(onsets, total)
+    if durs is None:
+        return False
+
+    def rebuild(pos: _Position, timeline: list[tuple[int, Pitch | None]]) -> _Position:
+        new_notes = [
+            _Note(pitch=_pitch_at(timeline, onset), duration=dur, lyrics=[])
+            for onset, dur in zip(onsets, durs)
+        ]
+        if pos.notes and pos.notes[0].lyrics:
+            new_notes[0] = _Note(
+                pitch=new_notes[0].pitch,
+                duration=new_notes[0].duration,
+                lyrics=list(pos.notes[0].lyrics),
+                is_breve=pos.notes[0].is_breve,
+            )
+        return _Position(
+            notes=new_notes,
+            recite=pos.recite,
+            source_count=pos.source_count,
+            duration_units=pos.duration_units,
+            word_continues_after=pos.word_continues_after,
+            leading_word_hyphen=pos.leading_word_hyphen,
+            syllabic=pos.syllabic,
+            timeline=pos.timeline,
+        )
+
+    lead[i] = rebuild(lead[i], lead_timeline)
+    for letter in "ATB":
+        positions = mirrors.get(letter)
+        if positions is None or i >= len(positions):
+            continue
+        positions[i] = rebuild(positions[i], timelines[letter])
+    return True
 
 
 def _group_positions(
