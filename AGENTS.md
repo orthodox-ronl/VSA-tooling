@@ -258,6 +258,15 @@ test(parser): regressie voor height-marker policy
 
 ---
 
+## Branches opruimen
+
+Een branch (feature, fix, docs, ...) die naar `development` is gemerged, wordt
+meteen opgeruimd: lokaal door de agent, op GitHub door de workflow
+`branch-opruimen.yml`. Nooit: `development`, `main`, `gh-pages`. Detail:
+`.cursor/rules/branch-opruimen.mdc`.
+
+---
+
 ## Pull requests
 
 Gebruik **`gh` CLI**. Stel titel, body en `gh pr create`-commando **voor aan de gebruiker** vóór uitvoering.

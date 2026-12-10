@@ -1,0 +1,52 @@
+# Ruimt een branch op zodra die in development is gemerged (merge-commit).
+# Reden: een chat in de cloud mag geen branches op GitHub verwijderen; deze
+# workflow doet dat na de push naar development. Alleen de branch waarvan de
+# punt de tweede ouder van een nieuwe merge-commit is, wordt verwijderd.
+# Nooit: development, main, werkplaats, gh-pages.
+
+name: Branch opruimen na merge
+
+on:
+  push:
+    branches: [development]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: branch-opruimen
+  cancel-in-progress: false
+
+jobs:
+  opruimen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Verwijder gemergde branches
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          PROTECTED=" development main werkplaats gh-pages "
+          if ! git cat-file -e "${BEFORE}^{commit}" 2>/dev/null \
+             || ! git merge-base --is-ancestor "$BEFORE" "$AFTER"; then
+            echo "Geen bruikbare vorige stand (nieuwe of herschreven branch): niets opruimen."
+            exit 0
+          fi
+          for merge in $(git rev-list --merges "$BEFORE..$AFTER"); do
+            tip=$(git rev-parse "$merge^2" 2>/dev/null || true)
+            [ -n "$tip" ] || continue
+            git for-each-ref --format='%(objectname) %(refname:strip=3)' refs/remotes/origin |
+            while read -r sha name; do
+              [ "$sha" = "$tip" ] || continue
+              [ "$name" = "HEAD" ] && continue
+              case "$PROTECTED" in *" $name "*) continue ;; esac
+              echo "Verwijder branch $name (gemerged in ${merge:0:7})"
+              git push origin --delete "$name" \
+                || echo "::warning::Kon branch $name niet verwijderen."
+            done
+          done
