@@ -287,10 +287,31 @@ optionele EHM per regel).
 
 ## 6. Lyrics-regel (L)
 
-### Geen accolades
+### Accolades: alleen voor een triool
 
 In mvsa staan geen VSA-scopes `{…}` op de lyrics-regel. Duur hoort als ELM
 achter de lettergreep of in melisma-slots.
+
+De enige accolades op L zijn een **triool**: `3{` vóór de eerste positie van
+de groep en `}` direct achter de laatste. De drie noten duren samen zo lang
+als twee van dezelfde soort.
+
+```text
+L: Al-3{hei-li-ge} Moe-der Gods_&_ red_&_ ons__ ||
+S: g  -     -  -   -   /   /    &\  \   &\  /     ||g
+```
+
+Hier zijn `hei-li-ge` drie kwarten in de tijd van twee tellen. Regels:
+
+- alleen `3{…}` (andere getallen geven een fout);
+- de groep blijft binnen één maat, niet in een recite `( … )` en niet in een
+  andere triool;
+- de duren in de groep zijn samen 3 gelijke gewone delen: `3{~ ~ ~}`,
+  `3{. . .}`, maar ook `3{_ ~}` (twee + een kwart);
+- een woordstreepje mag vóór of na `3{`: `Al-3{hei` en `Al 3{-hei` betekenen
+  hetzelfde; kuiser schrijft `Al-3{hei`;
+- de stemregels hebben geen accolades; hun slots horen gewoon bij de
+  posities van L.
 
 ### Brokgrenzen (L-stukken)
 

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Nieuw (`.mvsa`, triool):** op de L-regel maakt `3{…}` van de posities ertussen een triool: drie noten in de tijd van twee (`Al-3{hei-li-ge} Moe-der`). Doorgevoerd in validate (`MVSA-TRIOOL`), MusicXML (partituur en playback, `time-modification`; `<divisions>` blijft 4 zonder triool), MSCZ (`<Tuplet>`), Score-IR (`duration.tuplet`), de eigen muziekrenderer (juiste tijd, haak met `3`) en kuiser (laat `3{…}` staan; schrijft `Al-3{hei`). De import uit MSCZ/MXL maakt nog geen `3{…}`.
 - **Fix (`mscz mvsa` / `mxl mvsa`, tekst):** de import plakte een woord aan het vorige vast terwijl de bron daar een woordgrens had: een los beginletter-stukje na een afgesloten woord (`der` + `U` werd `derU`, `Gij` + `e` werd `Gije`) en een woord met hoofdletter in een recite (`(Al-hei-li-ge-Moe)`, `(hei-li-ge-On)`). Nu: `On-der U-we`, `Gij e-nig`, `(Al-hei-li-ge Moe)-der`, ook `U o-ver` en `taj-no o-bra-zoe-joe-tsje` in de catalogusbronnen.
 - **Nieuw (`.mvsa`):** stemslot `=` betekent "zelfde toon, opnieuw aanslaan". Binnen een melisma wordt zo'n noot nooit samengevoegd met de vorige en krijgt geen boog; `-` blijft aanhouden. `mscz mvsa` / `mxl mvsa` schrijven `=` waar de bron op dezelfde toon geen boog heeft (Feofan 19a, tenor maat 9 en 32). `=` op de L-regel blijft het harde streepje.
 - **Fix (`.mvsa` → MusicXML/MSCZ, K3/K4):** een eenlettergrepig woord met melisma (`uw`, `en`, `recht`, `Zoon`, ...) kreeg `syllabic` `begin` en toonde daardoor een los streepje naar het volgende woord (`uw - ge`). Het blijft nu `single` met een verlengstreep.

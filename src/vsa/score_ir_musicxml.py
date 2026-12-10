@@ -138,10 +138,17 @@ def _event_to_note(
     marks = ev.get("marks") or {}
     if not isinstance(marks, dict):
         marks = {}
+    tup = (ev.get("duration") or {}).get("tuplet") or {}
+    if not isinstance(tup, dict):
+        tup = {}
+    tuplet = int(tup["actual"]) if tup.get("actual") else None
     return NoteEvent(
         pitch=pitch,
         duration=duration,
         lyrics=lyrics,
+        tuplet=tuplet,
+        tuplet_start=bool(tup.get("start")),
+        tuplet_stop=bool(tup.get("stop")),
         recite=bool(ev.get("recite")),
         spacer=bool(print_opts.get("spacer")),
         stemless=bool(print_opts.get("stemless")),

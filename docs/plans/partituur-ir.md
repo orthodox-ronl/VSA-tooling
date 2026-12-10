@@ -143,6 +143,7 @@ LyricPos
 VoiceEvent
   pitch: { step, alter?, octave } | "rest" | "hold"
   duration: { elm }                       # canonieke ELM-token (incl. ``__.`` / ``__..`` voor S13 gestipte whole)
+  # duration.tuplet (optioneel): { actual: 3, normal: 2, start?, stop? } bij een triool 3{…} op L
   lyricIndex?: number                     # index in measure.lyrics (eerste noot van melisma)
   melisma?: {
     extend?: bool

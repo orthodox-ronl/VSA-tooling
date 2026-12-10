@@ -82,6 +82,7 @@ from .mvsa_parse import (
     StickyContext,
     VoicePosition,
     parse_mvsa,
+    tuplet_normal,
 )
 from .mvsa_validate import is_lyrics_stem
 from .mvsa_validate import MvsaValidationError
@@ -132,6 +133,41 @@ CUE_GAP_DURATION_DIVS = 1
 CUE_GAP_NOTE_TYPE = "16th"
 PAUSE_LYRIC = "[PAUZE]"
 PAUSE_DURATION_DIVS = 16  # whole @ divisions=4
+# Intern schrijft de export 12 divisions per kwart, zodat triolen (2/3 van een
+# kwart, achtste, ...) een heel getal zijn. Zonder triool gaat het document aan
+# het eind terug naar 4 per kwart (``_finish_divisions``): dezelfde uitvoer als
+# voorheen.
+_DIV_SCALE = 3
+
+
+def _divs_scaled(ev: NoteEvent) -> int:
+    """MusicXML ``<duration>`` van *ev* bij 12 divisions per kwart."""
+    base = (
+        ev.duration_divisions
+        if ev.duration_divisions is not None
+        else ev.duration.divisions_value
+    ) * _DIV_SCALE
+    if ev.tuplet:
+        base = base * tuplet_normal(ev.tuplet) // ev.tuplet
+    return base
+
+
+_DURATION_TAG_RE = re.compile(r"<duration>(\d+)</duration>")
+
+
+def _finish_divisions(xml: str) -> str:
+    """Terug naar 4 divisions per kwart als er geen triool in staat."""
+    if "<time-modification>" in xml:
+        return xml
+    values = [int(v) for v in _DURATION_TAG_RE.findall(xml)]
+    if any(v % _DIV_SCALE for v in values):
+        return xml
+    xml = xml.replace(
+        f"<divisions>{4 * _DIV_SCALE}</divisions>", "<divisions>4</divisions>"
+    )
+    return _DURATION_TAG_RE.sub(
+        lambda m: f"<duration>{int(m.group(1)) // _DIV_SCALE}</duration>", xml
+    )
 
 # Extra Coria-parts voor translit (volume 0; geen dubbel geluid by default).
 _TRANSLIT_VOLUME = "0"
@@ -754,7 +790,7 @@ def export_mvsa_to_musicxml(
     from .musicxml_coria_timing import finalize_coria_musicxml
 
     # Timing al in emit ([PAUZE]); hier alleen sanitize + accidentals + geen DOCTYPE.
-    return finalize_coria_musicxml(xml, apply_timing=False)
+    return _finish_divisions(finalize_coria_musicxml(xml, apply_timing=False))
 
 
 def export_mvsa_path(
@@ -1363,6 +1399,8 @@ def _position_to_notes(
             number=num,
             layout=layout,
         )
+    if lpos.tuplet:
+        _mark_tuplet_notes(notes, lpos)
     # Same-pitch melisma (S13/R7 / M5a). Partituur: I1 ongestipte pack + ties.
     # Playback/Coria: gestipte ELM's behouden; same-pitch → één noot zolang
     # representeerbaar (≤ 28). Langer → I2-tie-keten (MuseScore speelt
@@ -1370,6 +1408,27 @@ def _position_to_notes(
     return _collapse_same_pitch_melisma(
         notes, allow_dotted=(layout == "playback")
     )
+
+
+def _mark_tuplet_notes(notes: list[NoteEvent], lpos: LPosition) -> None:
+    """Triool ``3{…}``: elke noot krijgt het aantal; groepsbegin/-eind.
+
+    Aanhouden binnen een triool-lettergreep (``-``) wordt een boog: de noten
+    worden niet samengevoegd.
+    """
+    if not notes:
+        return
+    for i, note in enumerate(notes):
+        note.tuplet = lpos.tuplet
+        if i and not note.restrike and note.pitch is not None and (
+            _pitch_equal(notes[i - 1].pitch, note.pitch)
+        ):
+            notes[i - 1].tie_start = True
+            note.tie_stop = True
+    if lpos.tuplet_start:
+        notes[0].tuplet_start = True
+    if lpos.tuplet_end:
+        notes[-1].tuplet_stop = True
 
 
 def _apply_volta_ab_ac(
@@ -1721,7 +1780,8 @@ def _emit_cue_gap_rest(out: list[str], *, voice: int | None = None) -> None:
     """Onzichtbare minimale rust voor een cue-spacermaat."""
     voice_xml = f"<voice>{voice}</voice>" if voice is not None else ""
     out.append(
-        f'<note print-object="no"><rest/><duration>{CUE_GAP_DURATION_DIVS}</duration>'
+        f'<note print-object="no"><rest/>'
+        f"<duration>{CUE_GAP_DURATION_DIVS * _DIV_SCALE}</duration>"
         f"{voice_xml}<type>{CUE_GAP_NOTE_TYPE}</type></note>"
     )
 
@@ -1735,7 +1795,7 @@ def _emit_pauze_rest(out: list[str], *, with_lyric: bool) -> None:
             f"<text>{PAUSE_LYRIC}</text></lyric>"
         )
     out.append(
-        f"<note><rest/><duration>{PAUSE_DURATION_DIVS}</duration>"
+        f"<note><rest/><duration>{PAUSE_DURATION_DIVS * _DIV_SCALE}</duration>"
         f"<type>whole</type>{lyric_xml}</note>"
     )
 
@@ -1896,7 +1956,7 @@ def _emit_score_playback(
             if mi == 0:
                 clef_sign, clef_line = part["clef"]
                 out.append("<attributes>")
-                out.append("<divisions>4</divisions>")
+                out.append(f"<divisions>{4 * _DIV_SCALE}</divisions>")
                 out.append(f"<key><fifths>{fifths}</fifths></key>")
                 out.append("<time><senza-misura/></time>")
                 out.append(
@@ -1920,7 +1980,8 @@ def _emit_score_playback(
                 _emit_cue_gap_rest(out)
             elif not events:
                 out.append(
-                    '<note><rest/><duration>16</duration><type>whole</type></note>'
+                    f"<note><rest/><duration>{16 * _DIV_SCALE}</duration>"
+                    "<type>whole</type></note>"
                 )
             else:
                 measure_alters: dict[str, int] = {}
@@ -2047,7 +2108,7 @@ def _emit_score_partituur(
             if mi == 0:
                 clef_sign, clef_line = part["clef"]
                 out.append("<attributes>")
-                out.append("<divisions>4</divisions>")
+                out.append(f"<divisions>{4 * _DIV_SCALE}</divisions>")
                 out.append(f"<key><fifths>{fifths}</fifths></key>")
                 out.append("<time><senza-misura/></time>")
                 out.append(
@@ -2084,7 +2145,7 @@ def _emit_score_partituur(
                 _emit_cue_gap_rest(out, voice=1)
             elif not upper and not lower:
                 out.append(
-                    '<note><rest/><duration>16</duration>'
+                    f"<note><rest/><duration>{16 * _DIV_SCALE}</duration>"
                     "<type>whole</type><voice>1</voice></note>"
                 )
             else:
@@ -2113,7 +2174,7 @@ def _emit_score_partituur(
             out.append("</measure>")
         out.append("</part>")
     out.append("</score-partwise>")
-    return "\n".join(out)
+    return _finish_divisions("\n".join(out))
 
 
 def _emit_staff_voices(
@@ -2138,7 +2199,7 @@ def _emit_staff_voices(
             stem="up",
             measure_alters=alters,
         )
-    total_u = sum(_note_divs(ev) for ev in upper)
+    total_u = sum(_divs_scaled(ev) for ev in upper)
     if upper and lower:
         out.append(f"<backup><duration>{total_u}</duration></backup>")
     elif not upper and lower:
@@ -2263,18 +2324,19 @@ def _emit_single_note(
         out.append(
             f"<pitch><step>{p.step}</step>{alt}<octave>{p.octave}</octave></pitch>"
         )
-    divs = (
-        ev.duration_divisions
-        if ev.duration_divisions is not None
-        else d.divisions_value
-    )
-    out.append(f"<duration>{divs}</duration>")
+    out.append(f"<duration>{_divs_scaled(ev)}</duration>")
     if ev.tie_start:
         out.append('<tie type="start"/>')
     if ev.tie_stop:
         out.append('<tie type="stop"/>')
     out.append(f"<voice>{voice}</voice>")
     out.append(f"<type>{d.note_type}</type>{dots}{accidental}")
+    if ev.tuplet:
+        out.append(
+            f"<time-modification><actual-notes>{ev.tuplet}</actual-notes>"
+            f"<normal-notes>{tuplet_normal(ev.tuplet)}</normal-notes>"
+            "</time-modification>"
+        )
     if is_rest:
         pass  # rust: geen stem/notehead
     elif ev.spacer:
@@ -2303,9 +2365,15 @@ def _emit_single_note(
         or ev.caesura
         or ev.breath
         or ev.fermata
+        or ev.tuplet_start
+        or ev.tuplet_stop
     )
     if needs_notations:
         out.append("<notations>")
+        if ev.tuplet_start:
+            out.append('<tuplet type="start" bracket="yes" show-number="actual"/>')
+        if ev.tuplet_stop:
+            out.append('<tuplet type="stop"/>')
         if ev.slur_start:
             placement = "above" if stem == "up" else "below"
             out.append(

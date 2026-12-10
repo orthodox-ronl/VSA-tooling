@@ -329,6 +329,9 @@ def _collapse_same_pitch_melisma(
             and _pitch_equal(runs[-1][-1].pitch, note.pitch)
             and not _note_has_lyric_text(note)
             and not note.restrike
+            # Triool-noten nooit samenvoegen (duur is 2/3 van de geschreven waarde).
+            and not note.tuplet
+            and not runs[-1][-1].tuplet
         ):
             runs[-1].append(note)
         else:

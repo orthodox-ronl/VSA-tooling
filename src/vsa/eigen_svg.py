@@ -812,6 +812,10 @@ class Ev:
     extend: bool
     rest: bool
     marks: dict[str, Any] = field(default_factory=dict)
+    # Triool ``3{…}``: aantal (3) en begin/eind van de groep.
+    tuplet: int | None = None
+    tuplet_start: bool = False
+    tuplet_stop: bool = False
 
 
 def _q(value: float) -> float:
@@ -895,6 +899,12 @@ def _events_for_voice(raw: list[dict[str, Any]], voice: str) -> list[Ev]:
             index = ev["sourceIndex"]
         elm = str((ev.get("duration") or {}).get("elm") or "~")
         dur = _elm_quarters(elm)
+        tup = (ev.get("duration") or {}).get("tuplet") or {}
+        if not isinstance(tup, dict):
+            tup = {}
+        tuplet = int(tup["actual"]) if tup.get("actual") else None
+        if tuplet:
+            dur = dur * int(tup.get("normal") or 2) / tuplet
         pitch = ev.get("pitch")
         step: str | None = None
         octave: int | None = None
@@ -928,6 +938,9 @@ def _events_for_voice(raw: list[dict[str, Any]], voice: str) -> list[Ev]:
                 extend=bool(melisma.get("extend")),
                 rest=rest,
                 marks=dict(ev.get("marks") or {}),
+                tuplet=tuplet,
+                tuplet_start=bool(tup.get("start")),
+                tuplet_stop=bool(tup.get("stop")),
             )
         )
         cursor += dur
@@ -2984,8 +2997,11 @@ def _render_system(
             tie_top, tie_low = _draw_ties(
                 svg, voices, note_centers, tips, boxes=sky.boxes
             )
-            bow_bottom = max(bow_bottom, slur_low, tie_low)
-            ink_top = min(ink_top, stem_top, slur_top, tie_top)
+            tup_top, tup_low = _draw_tuplets(
+                svg, voices, note_centers, tips, boxes=sky.boxes
+            )
+            bow_bottom = max(bow_bottom, slur_low, tie_low, tup_low)
+            ink_top = min(ink_top, stem_top, slur_top, tie_top, tup_top)
             _note_boxes(sky, voices, note_centers, tips, visible)
             right_style = _effective_right_bar_style(
                 measure,
@@ -3788,6 +3804,103 @@ def _draw_ties(
                 pending = None
             if ev.tie_start:
                 pending = ev
+    return ink_top, ink_bottom
+
+
+# Triool-haak: afstand tot stokuiteinde/kop, haakje aan de uiteinden, cijfer.
+TUPLET_GAP_SP = 0.9
+TUPLET_HOOK_SP = 0.6
+TUPLET_LINE_SP = 0.12
+TUPLET_NUMBER_SP = 2.2
+
+
+def _tuplet_bracket_voices(voices: dict[str, list[Ev]]) -> list[str]:
+    """Haak alleen boven de sopraan en onder de bas (buitenkant van het
+    systeem): een triool op de L-regel geldt voor alle stemmen tegelijk, en
+    haken tussen de balken zouden de tekst raken. Eenstemmig: die ene stem.
+    """
+    with_tuplets = [
+        letter for letter, evs in voices.items() if any(ev.tuplet for ev in evs)
+    ]
+    outer = [letter for letter in ("S", "B") if letter in with_tuplets]
+    return outer or with_tuplets[:1]
+
+
+def _draw_tuplets(
+    svg: _Svg,
+    voices: dict[str, list[Ev]],
+    centers: dict[tuple[str, int], tuple[float, float]],
+    tips: dict[tuple[str, int], tuple[float, float]],
+    boxes: list[tuple[float, float, float]] | None = None,
+) -> tuple[float, float]:
+    """Triool ``3{…}``: haak met cijfer aan de stokkant van de groep."""
+    ink_top = 10_000.0
+    ink_bottom = -10_000.0
+    for letter in _tuplet_bracket_voices(voices):
+        up = letter in _STEM_UP
+        group: list[Ev] = []
+        for ev in voices.get(letter) or []:
+            if ev.tuplet_start:
+                group = []
+            if ev.tuplet:
+                group.append(ev)
+            if not (ev.tuplet_stop and group):
+                continue
+            keys = [(letter, g.index) for g in group if (letter, g.index) in centers]
+            group = []
+            if not keys:
+                continue
+            xs: list[float] = []
+            ys: list[float] = []
+            for key in keys:
+                cx, cy = centers[key]
+                ev_g = _ev_by_key(voices, key)
+                half = _glyph_width(_head_name(ev_g)) / 2 if ev_g else SP * 0.6
+                xs.extend([cx - half, cx + half])
+                tip = tips.get(key)
+                ys.append(cy)
+                if tip is not None:
+                    ys.append(tip[1])
+            left, right = min(xs), max(xs)
+            gap = TUPLET_GAP_SP * SP
+            hook = TUPLET_HOOK_SP * SP
+            if up:
+                y = min(ys) - gap
+                y_hook = y + hook
+            else:
+                y = max(ys) + gap
+                y_hook = y - hook
+            size = TUPLET_NUMBER_SP * SP
+            mid = (left + right) / 2
+            half_gap = size * 0.45
+            width = TUPLET_LINE_SP * SP
+            paint = (
+                f'fill="none" stroke="#000" stroke-width="{width:.2f}" '
+                'stroke-linecap="butt"'
+            )
+            svg.add(
+                f'<path class="tuplet-bracket" data-voice="{letter}" '
+                f'd="M{left:.2f},{y_hook:.2f} L{left:.2f},{y:.2f} '
+                f'L{mid - half_gap:.2f},{y:.2f} M{mid + half_gap:.2f},{y:.2f} '
+                f'L{right:.2f},{y:.2f} L{right:.2f},{y_hook:.2f}" {paint}/>'
+            )
+            number = str(keys and _ev_by_key(voices, keys[0]).tuplet or 3)
+            base = y + size * 0.35
+            svg.add(
+                f'<text class="tuplet-number" data-voice="{letter}" '
+                f'x="{mid:.2f}" y="{base:.2f}" text-anchor="middle" '
+                f"font-family=\"'{MEASURE_NUMBER_FONT}', serif\" "
+                f'font-style="italic" font-size="{size:.2f}" fill="#000">'
+                f"{number}</text>"
+            )
+            top = min(y, y_hook, base - size * 0.75)
+            bottom = max(y, y_hook, base)
+            if up:
+                ink_top = min(ink_top, top)
+                if boxes is not None:
+                    boxes.append((left, right, top))
+            else:
+                ink_bottom = max(ink_bottom, bottom)
     return ink_top, ink_bottom
 
 

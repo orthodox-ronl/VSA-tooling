@@ -32,6 +32,10 @@ class NoteEvent:
     slur_stop: bool = False  # melisma-boog eind
     # Stemslot ``=``: zelfde toon opnieuw aanslaan; nooit samenvoegen/tie.
     restrike: bool = False
+    # Triool ``3{…}``: aantal in de groep (3) en begin/eind van de groep.
+    tuplet: int | None = None
+    tuplet_start: bool = False
+    tuplet_stop: bool = False
     tie_start: bool = False  # same-pitch hold-keten (I2)
     tie_stop: bool = False
     caesura: bool = False  # L-mark [//] → <caesura/>

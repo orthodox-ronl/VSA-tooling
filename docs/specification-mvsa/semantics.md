@@ -91,6 +91,27 @@ Syntaxis: [Stemregel](syntax.md#7-stemregel). Validate, export en import
 ondersteunen `r`/`R`. Opeenvolgende rustslots mogen bij MusicXML-export tot
 één rust met de somduur samentrekken (zelfde mechanisme als same-pitch).
 
+## Triool `3{…}`
+
+Een triool op L ([syntax](syntax.md#accolades-alleen-voor-een-triool)) geldt
+voor **alle stemmen** tegelijk: elke duur in de groep wordt maal 2/3. Drie
+kwarten duren samen twee tellen.
+
+| Uitvoer                  | Wat er gebeurt                                                                    |
+| ------------------------ | --------------------------------------------------------------------------------- |
+| MusicXML (partituur)     | `<time-modification>` 3:2 per noot, haak met `3` (`<tuplet>`)                     |
+| MusicXML (playback)      | `<time-modification>`; geen haak (notaties gaan eruit, zoals altijd)              |
+| MSCZ                     | `<Tuplet>` 3:2 rond de noten                                                      |
+| Score-IR                 | `duration.tuplet` = `{actual: 3, normal: 2, start?, stop?}`                       |
+| Eigen muziekrenderer     | juiste tijd; haak met `3` boven de sopraan en onder de bas (eenstemmig: die stem) |
+
+Een melisma op dezelfde toon binnen de groep wordt niet tot één noot
+samengetrokken (M5a/S13 gelden niet binnen een triool). Zonder triool blijft
+de MusicXML `<divisions>4</divisions>`; met een triool wordt het 12.
+
+Nog niet: `mscz mvsa` / `mxl mvsa` maken van een triool in de bron nog geen
+`3{…}`.
+
 ## Reciteertoon
 
 Een L-stuk tussen `( … )` is een recite-run: meerdere lettergrepen (en
