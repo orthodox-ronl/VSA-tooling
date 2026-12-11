@@ -127,12 +127,12 @@ def _build_parser():
     svg.add_argument(
         "--bogen",
         metavar="KANT",
-        choices=["boven", "auto"],
+        choices=["onder", "auto", "boven"],
         default=None,
         help=(
-            "Alleen bij --engine eigen. boven (default): melismabogen altijd "
-            "boven de noten. auto: onder de noten als daar ruimte is (boven "
-            "de tekst), anders boven."
+            "Alleen bij --engine eigen. onder (default): melismabogen onder "
+            "de noten; de tekst schuift zo nodig iets omlaag. auto: onder als "
+            "daar ruimte is, anders boven. boven: altijd boven."
         ),
     )
 

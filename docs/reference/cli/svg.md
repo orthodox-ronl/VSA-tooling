@@ -13,7 +13,7 @@
 vsa svg [-h] [--config CONFIG] [--max-line-width MAX_LINE_WIDTH]
         [--translit] [--translit-modus {latn,cyrl}] [--translit-alleen]
         [--engine {vsa,eigen}] [--view {notes,vsa-notes}]
-        [--system-width PX] [--bogen {boven,auto}] [-o OUTPUT] input
+        [--system-width PX] [--bogen {onder,auto,boven}] [-o OUTPUT] input
 ```
 
 **Invoer:** `input` mag één `.vsa` **of** een map zijn (recursief). Default
@@ -72,10 +72,21 @@ Met `--translit` / `--translit-modus` krijgt de naam er
 `--translit-alleen` en `--max-line-width` niet; de regelbreedte zet je met
 `--system-width` (default 1270).
 
-Met `--bogen auto` mag een melismaboog onder de noten staan als daar ruimte
-is: hij blijft dan boven de tekst (en bij `vsa-notes` boven de VSA-strepen).
-Past dat niet, dan staat hij boven. Default `--bogen boven`: altijd boven
-(O37). Deze plaatjes zijn geen standaardproduct:
+Melismabogen (O37), met `--bogen`:
+
+| Waarde            | Wat er gebeurt                                                                                          |
+| ----------------- | ------------------------------------------------------------------------------------------------------- |
+| `onder` (default) | Elke boog onder de noten. Past hij niet boven de tekst, dan schuift de tekst (en de VSA-strook) omlaag. |
+| `auto`            | Onder de noten als hij boven de tekst/VSA-strook past, anders boven.                                    |
+| `boven`           | Altijd boven de noten.                                                                                  |
+
+**Dichter of ruimer.** Hoeveel maten op een regel komen, hangt af van de
+regelbreedte en de tekst: de ruimte tussen de noten volgt vooral de breedte
+van de lettergrepen. Met een grotere `--system-width` komen er meer maten op
+een regel (indikken), met een kleinere minder (verruimen). Het plaatje wordt
+op het scherm of blad even breed getoond, dus bij een grotere regelbreedte
+wordt alles (noten en tekst) evenredig kleiner. Voorbeeld: Moeder-Godslied
+ontslapen-moeder-gods hemelum heeft bij 1270 twaalf regels en bij 1500 acht. Deze plaatjes zijn geen standaardproduct:
 er komt geen key in `products-meta.json`.
 
 `vsa svg` valideert de invoer niet expliciet vooraf; een parsefout leidt tot
@@ -99,7 +110,7 @@ Bij sibling-output (default) merget `vsa svg` product-key `svg` in
 | `--engine {vsa,eigen}`            | Nee       | `vsa`: VSA-notatie. `eigen`: eenstemmige partituur (muziekrenderer).        | `vsa`                                                                                                   | —                                    |
 | `--view {notes,vsa-notes}`        | Nee       | Beeld bij `--engine eigen`: noten, of noten met VSA-strepen.                | `notes`                                                                                                 | Alleen bij `--engine eigen`.         |
 | `--system-width PX`               | Nee       | Regelbreedte in tekening-eenheden bij `--engine eigen`.                     | `1270`                                                                                                  | Alleen bij `--engine eigen`.         |
-| `--bogen {boven,auto}`            | Nee       | Melismabogen bij `--engine eigen`: altijd boven, of onder als er ruimte is. | `boven`                                                                                                 | Alleen bij `--engine eigen`.         |
+| `--bogen {onder,auto,boven}`      | Nee       | Melismabogen bij `--engine eigen`: onder, onder als er ruimte is, of boven. | `onder`                                                                                                 | Alleen bij `--engine eigen`.         |
 | `-h`, `--help`                    | Nee       | Toon hulp voor dit subcommando.                                             | —                                                                                                       | —                                    |
 
 ## Output
