@@ -354,6 +354,14 @@ def _cmd_svg(args, config):
         return 1
 
     tkw = _cli_translit_kwargs(args)
+    if getattr(args, "engine", "vsa") == "eigen":
+        return _cmd_svg_eigen(args, files, tkw, config)
+    if getattr(args, "view", None) or getattr(args, "system_width", None):
+        print(
+            "FOUT: --view en --system-width horen bij --engine eigen.",
+            file=sys.stderr,
+        )
+        return 1
     alleen = bool(getattr(args, "translit_alleen", False))
     if alleen and args.translit_modus is None:
         print(
@@ -421,6 +429,74 @@ def _cmd_svg(args, config):
         meta = merge_street_product_meta(input_path, {"svg": out})
         if meta is not None:
             print(f"Meta: {meta.name}", flush=True)
+    return exit_code
+
+
+def _cmd_svg_eigen(args, files, tkw, config):
+    """``.vsa`` → eenstemmige partituur met de eigen muziekrenderer (O35)."""
+    from .canonicity_gate import cli_gate_source
+    from .eigen_svg import eigen_svg_suffix, export_vsa_to_eigen_svg
+
+    if getattr(args, "translit_alleen", False) or args.max_line_width is not None:
+        print(
+            "FOUT: --translit-alleen en --max-line-width gelden niet bij "
+            "--engine eigen.",
+            file=sys.stderr,
+        )
+        return 1
+    view = getattr(args, "view", None) or "notes"
+    width: dict = {}
+    raw = getattr(args, "system_width", None)
+    if raw is not None and str(raw).strip() != "":
+        try:
+            width = {"system_width": float(raw)}
+        except ValueError:
+            print(
+                f"FOUT: --system-width {raw!r} is geen getal.",
+                file=sys.stderr,
+            )
+            return 1
+    translit = bool(tkw.get("translit"))
+    modus = tkw.get("translit_modus")
+    exit_code = 0
+    for input_path in files:
+        if cli_gate_source(input_path, args, config=config):
+            exit_code = 1
+            continue
+        suffix = eigen_svg_suffix(
+            view, translit=translit, translit_modus=str(modus or "both")
+        )
+        out = (
+            Path(args.output)
+            if args.output
+            else input_path.with_name(f"{input_path.name}{suffix}")
+        )
+        try:
+            export_vsa_to_eigen_svg(
+                input_path,
+                out,
+                view=view,
+                translit=translit,
+                translit_modus=modus,
+                **width,
+            )
+        except IncludeVsaError as exc:
+            emit_cli_exception(
+                exc,
+                path=input_path,
+                hint="Controleer @include-vsa in dit .vsa-bestand.",
+            )
+            exit_code = 1
+            continue
+        except Exception as exc:
+            emit_cli_exception(
+                exc,
+                path=input_path,
+                hint="Controleer de VSA-notatie met: vsa validate <pad>",
+            )
+            exit_code = 1
+            continue
+        print(f"SVG geschreven naar: {path_label(out)}")
     return exit_code
 
 

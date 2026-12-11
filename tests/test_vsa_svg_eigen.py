@@ -1,0 +1,52 @@
+"""``vsa svg --engine eigen``: eenstemmige partituur met de eigen muziekrenderer."""
+
+from __future__ import annotations
+
+from vsa.cli import main
+
+BRON = "---\ntitel: Lied\ntaal: nl\ndo: F4\n---\n{/Heer} {\\ont}{/fer}{\\me_} U.\n"
+
+
+def _bron(tmp_path):
+    source = tmp_path / "lied.vsa"
+    source.write_text(BRON, encoding="utf-8")
+    return source
+
+
+def test_eigen_schrijft_sibling_notes(tmp_path) -> None:
+    source = _bron(tmp_path)
+    assert main(["svg", str(source), "--engine", "eigen", "--allow-noncanonical"]) == 0
+    out = tmp_path / "lied.vsa.eigen-notes.svg"
+    assert out.read_text(encoding="utf-8").lstrip().startswith("<")
+    assert not (tmp_path / "lied.vsa.svg").exists()
+    # Geen products-meta: de eigen partituur is geen standaardproduct.
+    assert not (tmp_path / "lied.vsa.products-meta.json").exists()
+
+
+def test_eigen_vsa_notes_en_translit(tmp_path) -> None:
+    source = _bron(tmp_path)
+    args = ["svg", str(source), "--engine", "eigen", "--view", "vsa-notes"]
+    args += ["--translit-modus", "cyrl", "--allow-noncanonical"]
+    assert main(args) == 0
+    assert (tmp_path / "lied.vsa.eigen-vsa-notes.translit-cyrl.svg").exists()
+
+
+def test_view_zonder_eigen_is_fout(tmp_path, capsys) -> None:
+    source = _bron(tmp_path)
+    assert main(["svg", str(source), "--view", "notes", "--allow-noncanonical"]) == 1
+    assert "--engine eigen" in capsys.readouterr().err
+
+
+def test_translit_alleen_met_eigen_is_fout(tmp_path, capsys) -> None:
+    source = _bron(tmp_path)
+    args = ["svg", str(source), "--engine", "eigen", "--translit-modus", "latn"]
+    args += ["--translit-alleen", "--allow-noncanonical"]
+    assert main(args) == 1
+    assert "--translit-alleen" in capsys.readouterr().err
+
+
+def test_standaard_blijft_vsa_notatie(tmp_path) -> None:
+    source = _bron(tmp_path)
+    assert main(["svg", str(source), "--allow-noncanonical"]) == 0
+    assert (tmp_path / "lied.vsa.svg").exists()
+    assert not (tmp_path / "lied.vsa.eigen-notes.svg").exists()
