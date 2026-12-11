@@ -97,8 +97,8 @@
             
   
   <strong>Preview</strong>
-   — branch <code>development</code>
-  , gebouwd 2026-12-11 00:08 CET.
+   — branch <code>feat/vsa-svg-eigen</code>
+  , gebouwd 2026-12-11 12:02 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -4160,6 +4160,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#partituur-met-de-eigen-muziekrenderer-engine-eigen" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Partituur met de eigen muziekrenderer (--engine eigen)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#argumenten-en-opties" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5629,6 +5640,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#partituur-met-de-eigen-muziekrenderer-engine-eigen" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Partituur met de eigen muziekrenderer (--engine eigen)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#argumenten-en-opties" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5731,7 +5753,8 @@
 <h2 id="synopsis">Synopsis<a class="headerlink" href="#synopsis" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>vsa svg [-h] [--config CONFIG] [--max-line-width MAX_LINE_WIDTH]
         [--translit] [--translit-modus {latn,cyrl}] [--translit-alleen]
-        [-o OUTPUT] input
+        [--engine {vsa,eigen}] [--view {notes,vsa-notes}]
+        [--system-width PX] [-o OUTPUT] input
 </code></pre></div>
 <p><strong>Invoer:</strong> <code>input</code> mag één <code>.vsa</code> <strong>of</strong> een map zijn (recursief). Default
 per bron: sibling <code>&lt;bronnaam&gt;.vsa.svg</code> (zie <a href="../../../formats/vsa-svg/">derived pad</a>).
@@ -5760,6 +5783,43 @@ lengtestrepen staan dan weer direct bij de gelezen tekst. Verder tekent het
 als de standaard-<code>.vsa.svg</code> (zachte lettergreepstreepjes verdwijnen). Tekst
 die al in het gevraagde schrift staat, blijft gelijk. De bestandsnaam is
 dezelfde als zonder deze vlag.</p>
+<h2 id="partituur-met-de-eigen-muziekrenderer-engine-eigen">Partituur met de eigen muziekrenderer (<code>--engine eigen</code>)<a class="headerlink" href="#partituur-met-de-eigen-muziekrenderer-engine-eigen" title="Permanent link">&para;</a></h2>
+<p>Met <code>--engine eigen</code> tekent <code>vsa svg</code> geen VSA-notatie, maar een
+<strong>eenstemmige partituur</strong>: een notenbalk met G-sleutel en de tekst eronder,
+met de eigen muziekrenderer (dezelfde als
+<a href="../mvsa/#mvsa-svg"><code>mvsa svg --engine eigen</code></a>). Er komt geen MuseScore,
+MusicXML of <code>.mvsa</code> aan te pas en er worden geen stemmen bij verzonnen. Elke
+bronregel wordt een eigen regel op het blad; een te lange regel breekt af op
+een woordgrens. Tekst die niet gezongen wordt (strofenummer, <code>refrein</code>) staat
+boven de balk. Zie <a href="../../../formats/eigen-partituur-svg/">eigen partituur-SVG</a>
+(O35/O36, §Conversies).</p>
+<table>
+<thead>
+<tr>
+<th><code>--view</code></th>
+<th>Beeld</th>
+<th>Sibling-naam</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>notes</code> (default)</td>
+<td>alleen de noten</td>
+<td><code>&lt;bronnaam&gt;.vsa.eigen-notes.svg</code></td>
+</tr>
+<tr>
+<td><code>vsa-notes</code></td>
+<td>noten met de VSA-strepen eronder</td>
+<td><code>&lt;bronnaam&gt;.vsa.eigen-vsa-notes.svg</code></td>
+</tr>
+</tbody>
+</table>
+<p>Met <code>--translit</code> / <code>--translit-modus</code> krijgt de naam er
+<code>.translit-latn</code>, <code>.translit-cyrl</code> of <code>.translit</code> bij (bijvoorbeeld
+<code>….vsa.eigen-notes.translit-cyrl.svg</code>). Bij <code>--engine eigen</code> gelden
+<code>--translit-alleen</code> en <code>--max-line-width</code> niet; de regelbreedte zet je met
+<code>--system-width</code> (default 1270). Deze plaatjes zijn geen standaardproduct:
+er komt geen key in <code>products-meta.json</code>.</p>
 <p><code>vsa svg</code> valideert de invoer niet expliciet vooraf; een parsefout leidt tot
 een foutmelding en exitcode <code>1</code>. Draai bij twijfel eerst
 <a href="../validate/"><code>vsa validate</code></a>.</p>
@@ -5827,6 +5887,27 @@ een foutmelding en exitcode <code>1</code>. Draai bij twijfel eerst
 <td>Vereist <code>--translit-modus</code>.</td>
 </tr>
 <tr>
+<td><code>--engine {vsa,eigen}</code></td>
+<td>Nee</td>
+<td><code>vsa</code>: VSA-notatie. <code>eigen</code>: eenstemmige partituur (muziekrenderer).</td>
+<td><code>vsa</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>--view {notes,vsa-notes}</code></td>
+<td>Nee</td>
+<td>Beeld bij <code>--engine eigen</code>: noten, of noten met VSA-strepen.</td>
+<td><code>notes</code></td>
+<td>Alleen bij <code>--engine eigen</code>.</td>
+</tr>
+<tr>
+<td><code>--system-width PX</code></td>
+<td>Nee</td>
+<td>Regelbreedte in tekening-eenheden bij <code>--engine eigen</code>.</td>
+<td><code>1270</code></td>
+<td>Alleen bij <code>--engine eigen</code>.</td>
+</tr>
+<tr>
 <td><code>-h</code>, <code>--help</code></td>
 <td>Nee</td>
 <td>Toon hulp voor dit subcommando.</td>
@@ -5873,6 +5954,12 @@ een foutmelding en exitcode <code>1</code>. Draai bij twijfel eerst
 <p>Met een aangepaste regelbreedte:</p>
 <div class="highlight"><pre><span></span><code>vsa svg examples\minimal\100_multiline_demo.vsa -o tmp\demo-smal.svg --max-line-width 400
 </code></pre></div>
+<p>Eenstemmige partituur met de eigen muziekrenderer:</p>
+<div class="highlight"><pre><span></span><code>vsa svg examples\minimal\050_svg_demo.vsa --engine eigen
+vsa svg examples\minimal\050_svg_demo.vsa --engine eigen --view vsa-notes
+</code></pre></div>
+<p>Verwachte richting: <code>050_svg_demo.vsa.eigen-notes.svg</code> en
+<code>050_svg_demo.vsa.eigen-vsa-notes.svg</code> naast het <code>.vsa</code>.</p>
 <p>Map → sibling-SVG per <code>.vsa</code> in die boom:</p>
 <div class="highlight"><pre><span></span><code>vsa svg examples\minimal
 </code></pre></div>
@@ -5941,7 +6028,7 @@ regel/kolom; herstel de <a class="og-termref" href="/bron/terms/vsa-notatie" tit
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-12-03
+        Bijgewerkt: 2026-12-11
         
       </p>
       
