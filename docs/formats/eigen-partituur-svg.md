@@ -99,6 +99,7 @@ in de playback-MusicXML.
 | Bron                 | CLI                                                                 |
 | -------------------- | ------------------------------------------------------------------- |
 | `.mvsa` → Score-IR → | [`mvsa svg --engine eigen`](../reference/cli/mvsa.md#mvsa-svg)      |
+| `.vsa` (eenstemmig)  | [`vsa svg --engine eigen`](../reference/cli/svg.md)                 |
 
 Bron moet Score-IR kunnen leveren (C3 via de gewone keten). Doel is geen
 standaardproduct.

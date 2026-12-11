@@ -59,7 +59,9 @@ def _build_parser():
             "Voorbeelden:\n"
             "  vsa svg examples\\minimal\\050_svg_demo.vsa\n"
             "  vsa svg lied.vsa -o generated\\lied.vsa.svg\n"
-            "  vsa svg examples\\minimal --max-line-width 400"
+            "  vsa svg examples\\minimal --max-line-width 400\n"
+            "  vsa svg lied.vsa --engine eigen\n"
+            "  vsa svg lied.vsa --engine eigen --view vsa-notes"
         ),
     )
     svg.add_argument(
@@ -89,6 +91,37 @@ def _build_parser():
         help=(
             "Zet de transliteratie op de plaats van de brontekst (geen tweede "
             "regel). Vereist --translit-modus. Default: uit."
+        ),
+    )
+    svg.add_argument(
+        "--engine",
+        metavar="NAME",
+        choices=["vsa", "eigen"],
+        default="vsa",
+        help=(
+            "vsa (default): VSA-notatie (sibling .vsa.svg). eigen: eenstemmige "
+            "partituur met de eigen muziekrenderer, zonder MuseScore "
+            "(sibling .vsa.eigen-notes.svg of .vsa.eigen-vsa-notes.svg)."
+        ),
+    )
+    svg.add_argument(
+        "--view",
+        metavar="NAME",
+        choices=["notes", "vsa-notes"],
+        default=None,
+        help=(
+            "Alleen bij --engine eigen. notes (default): noten zonder "
+            "VSA-strepen. vsa-notes: noten met VSA-strepen."
+        ),
+    )
+    svg.add_argument(
+        "--system-width",
+        metavar="PX",
+        default=None,
+        dest="system_width",
+        help=(
+            "Alleen bij --engine eigen. Regelbreedte in tekening-eenheden "
+            "(default 1270)."
         ),
     )
 
