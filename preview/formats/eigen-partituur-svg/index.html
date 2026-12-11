@@ -97,8 +97,8 @@
             
   
   <strong>Preview</strong>
-   — branch <code>development</code>
-  , gebouwd 2026-12-11 12:26 CET.
+   — branch <code>feat/eenstemmig-standaardnotatie-systemen</code>
+  , gebouwd 2026-12-11 12:37 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -1144,15 +1144,15 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#opmaakchecklist-o1o37" class="md-nav__link">
+  <a href="#opmaakchecklist-o1o39" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Opmaakchecklist (O1–O37)
+        Opmaakchecklist (O1–O39)
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Opmaakchecklist (O1–O37)">
+    <nav class="md-nav" aria-label="Opmaakchecklist (O1–O39)">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -5822,15 +5822,15 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#opmaakchecklist-o1o37" class="md-nav__link">
+  <a href="#opmaakchecklist-o1o39" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Opmaakchecklist (O1–O37)
+        Opmaakchecklist (O1–O39)
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Opmaakchecklist (O1–O37)">
+    <nav class="md-nav" aria-label="Opmaakchecklist (O1–O39)">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -5886,7 +5886,7 @@
 
 
 <h1 id="eigen-partituur-svg-o-reeks">Eigen partituur-SVG (O-reeks)<a class="headerlink" href="#eigen-partituur-svg-o-reeks" title="Permanent link">&para;</a></h1>
-<p><strong>Contract-id:</strong> O1–O37 (opmaak).<br />
+<p><strong>Contract-id:</strong> O1–O39 (opmaak).<br />
 Canonieke hub voor <code>mvsa svg --engine eigen</code> (Score-IR → eigen muziekrenderer).<br />
 Overzicht: <a href="../contract-index/">contract-index</a>. Samenvatting op
 <a href="../mvsa-svg/">mvsa-svg</a> §Leesbaarheid. Achtergrond en drie beelden:
@@ -5944,7 +5944,7 @@ Overzicht: <a href="../contract-index/">contract-index</a>. Samenvatting op
 </tbody>
 </table>
 <h2 id="canoniciteit">Canoniciteit<a class="headerlink" href="#canoniciteit" title="Permanent link">&para;</a></h2>
-<p>Canoniek voor dit kanaal = voldoet aan O1–O37 hieronder plus de
+<p>Canoniek voor dit kanaal = voldoet aan O1–O39 hieronder plus de
 toepasselijke checklistregels die de muziekrenderer deelt met partituur-SVG
 (L3/K4 soft hyphen, S13 melisma/extender, S1 ties, S18/S10 systeembegin,
 K2 Leland-glyphs, …). C1–C4:
@@ -5970,7 +5970,7 @@ slur. In <code>vsa-notes</code> blijven melismabogen van alt en tenor standaard 
 (<code>meta.melodie</code> / <code>@melodie</code>, default <code>S</code>) — zie
 <a href="../../specification-mvsa/keywords/#melodie">keywords <code>@melodie</code></a>.</p>
 <h2 id="leesbaarheid">Leesbaarheid<a class="headerlink" href="#leesbaarheid" title="Permanent link">&para;</a></h2>
-<p>Horizontale en verticale opmaak: checklist O1–O37 hieronder. Kort:</p>
+<p>Horizontale en verticale opmaak: checklist O1–O39 hieronder. Kort:</p>
 <ul>
 <li>Soft hyphen midden tussen glyph-randen (O1); maatvulling O2–O4, O6, O8,
   O12, O16–O17.</li>
@@ -6033,7 +6033,7 @@ regel-id). Visueel steekproef op Hemelum-/Alleluia-fixtures.</p>
 <p>De lyrics blijven leesbaar (Source Sans 3). Pixel-pariteit met MuseScore is
 geen eis. Test: <code>tests/test_eigen_svg.py::test_s8_recite_spacers_are_text_only_and_breve_is_stemless</code>
 op het corpus in <code>examples/bug-cases/corib/</code>.</p>
-<h2 id="opmaakchecklist-o1o37">Opmaakchecklist (O1–O37)<a class="headerlink" href="#opmaakchecklist-o1o37" title="Permanent link">&para;</a></h2>
+<h2 id="opmaakchecklist-o1o39">Opmaakchecklist (O1–O39)<a class="headerlink" href="#opmaakchecklist-o1o39" title="Permanent link">&para;</a></h2>
 <p>Geldt voor <code>mvsa svg --engine eigen</code>. Soft hyphen blijft L3/K4 (welk
 streepje); O* regelt plaatsing en maatvulling.</p>
 <table>
@@ -6194,11 +6194,15 @@ streepje); O* regelt plaatsing en maatvulling.</p>
 </tr>
 <tr>
 <td><strong>O37</strong></td>
-<td><strong>Bogen bij eenstemmig:</strong> <code>bogen</code> is <code>onder</code> (default bij <code>vsa svg --engine eigen</code>), <code>auto</code> of <code>boven</code>. <code>onder</code>: elke melismaboog onder de koppen; steekt een boog in de tekst-/VSA-strook, dan krijgt het hele stuk zoveel extra ruimte boven de strook (O20, stukbreed). <code>auto</code>: onder als hij boven de strook past, anders boven (O18). <code>boven</code>: altijd boven. Meerstemmig: altijd boven.</td>
+<td>Elk systeem is een <code>&lt;g class="system"&gt;</code> met <code>data-top</code> en <code>data-bottom</code>: de bovenste en onderste inkt in bladcoördinaten. Wie het blad over pagina's verdeelt, snijdt alleen tussen twee systemen.</td>
 </tr>
 <tr>
-<td><strong>O37</strong></td>
-<td>Elk systeem is een <code>&lt;g class="system"&gt;</code> met <code>data-top</code> en <code>data-bottom</code>: de bovenste en onderste inkt in bladcoördinaten. Wie het blad over pagina's verdeelt, snijdt alleen tussen twee systemen.</td>
+<td><strong>O38</strong></td>
+<td><strong>Eenstemmige notatie (stokken en bogen):</strong> <code>stokken</code> is <code>standaard</code> (default bij <code>vsa svg --engine eigen</code>) of <code>omhoog</code> (default bij <code>mvsa svg</code>). <code>standaard</code>: zoals gebruikelijk bij eenstemmige muziek; een noot onder de middelste lijn krijgt een stok omhoog, op of boven die lijn omlaag; een balkgroep krijgt een richting, die van de noot die het verst van de middelste lijn ligt (gelijk: omlaag). Een tie komt aan de kant tegenover de stok. <code>bogen</code> is <code>standaard</code> (default bij <code>vsa svg --engine eigen</code>), <code>onder</code>, <code>auto</code> of <code>boven</code>. <code>standaard</code>: de melismaboog aan de kant van de koppen; staan alle stokken onder de boog omhoog, dan onder, anders (omlaag of gemengd) boven. <code>onder</code>: elke boog onder de koppen. <code>auto</code>: onder als hij boven de tekst-/VSA-strook past, anders boven (O18). <code>boven</code>: altijd boven. Steekt een boog of tie onder de koppen in de tekst-/VSA-strook, dan krijgt het hele stuk zoveel extra ruimte boven de strook (O20, stukbreed). Meerstemmig: stokken per stem, bogen altijd boven.</td>
+</tr>
+<tr>
+<td><strong>O39</strong></td>
+<td><strong>Aantal systemen:</strong> met <code>systemen</code> N (CLI <code>--systemen N</code>, bij <code>vsa svg</code> en <code>mvsa svg --engine eigen</code>) zoekt de renderer de kleinste regelbreedte die hoogstens N systemen geeft; kleinste breedte = grootste weergave. Lukt precies N niet (een <code>@nieuw-systeem</code> dwingt meer af, of een maat is breder dan de grootste zoekbreedte), dan komt het dichtstbijzijnde haalbare aantal. Gaat vóór <code>system_width</code>.</td>
 </tr>
 </tbody>
 </table>

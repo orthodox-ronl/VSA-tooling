@@ -97,8 +97,8 @@
             
   
   <strong>Preview</strong>
-   — branch <code>development</code>
-  , gebouwd 2026-12-11 12:26 CET.
+   — branch <code>feat/eenstemmig-standaardnotatie-systemen</code>
+  , gebouwd 2026-12-11 12:37 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -9592,7 +9592,7 @@ Werkplan: <a href="../../../plans/eigen-partituur-svg/">eigen partituur-SVG</a>
              [--translit] [--translit-modus {latn,cyrl}] [--no-trim]
              [--transparent] [--engine {musescore,eigen}]
              [--view {notes,vsa-notes,vsa}] [--system-width PX]
-             [--bibliotheek-id ID] [--compact]
+             [--systemen N] [--bibliotheek-id ID] [--compact]
              [--min-system-distance SP] [--max-system-distance SP]
              [--staff-distance SP]
              [--page-margin-top MM] [--page-margin-bottom MM]
@@ -9667,6 +9667,10 @@ default bij <code>musescore</code>; andere Style-vlaggen winnen. Heb je al een
 <tr>
 <td><code>--system-width PX</code></td>
 <td>Alleen <code>eigen</code>. Regelbreedte (default 1270); breekt tussen complete maten (O8). <code>none</code>: alleen <code>@nieuw-systeem</code>.</td>
+</tr>
+<tr>
+<td><code>--systemen N</code></td>
+<td>Alleen <code>eigen</code>. Zoek de regelbreedte waarbij het stuk N systemen krijgt (O39); gaat vóór <code>--system-width</code>.</td>
 </tr>
 <tr>
 <td><code>--musescore</code></td>
@@ -10662,7 +10666,7 @@ mvsa products examples\mvsa --dry-run --skip-svg
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-12-06
+        Bijgewerkt: 2026-12-11
         
       </p>
       

@@ -97,8 +97,8 @@
             
   
   <strong>Preview</strong>
-   — branch <code>development</code>
-  , gebouwd 2026-12-11 12:26 CET.
+   — branch <code>feat/eenstemmig-standaardnotatie-systemen</code>
+  , gebouwd 2026-12-11 12:37 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -5754,7 +5754,9 @@
 <div class="highlight"><pre><span></span><code>vsa svg [-h] [--config CONFIG] [--max-line-width MAX_LINE_WIDTH]
         [--translit] [--translit-modus {latn,cyrl}] [--translit-alleen]
         [--engine {vsa,eigen}] [--view {notes,vsa-notes}]
-        [--system-width PX] [--bogen {onder,auto,boven}] [-o OUTPUT] input
+        [--system-width PX] [--systemen N]
+        [--bogen {standaard,onder,auto,boven}] [--stokken {standaard,omhoog}]
+        [-o OUTPUT] input
 </code></pre></div>
 <p><strong>Invoer:</strong> <code>input</code> mag één <code>.vsa</code> <strong>of</strong> een map zijn (recursief). Default
 per bron: sibling <code>&lt;bronnaam&gt;.vsa.svg</code> (zie <a href="../../../formats/vsa-svg/">derived pad</a>).
@@ -5819,7 +5821,14 @@ boven de balk. Zie <a href="../../../formats/eigen-partituur-svg/">eigen partitu
 <code>….vsa.eigen-notes.translit-cyrl.svg</code>). Bij <code>--engine eigen</code> gelden
 <code>--translit-alleen</code> en <code>--max-line-width</code> niet; de regelbreedte zet je met
 <code>--system-width</code> (default 1270).</p>
-<p>Melismabogen (O37), met <code>--bogen</code>:</p>
+<p><strong>Eenstemmige notatie (O38).</strong> De partituur volgt standaard de gewone
+regels voor eenstemmige muziek. Een noot onder de middelste lijn van de
+notenbalk krijgt een stok omhoog, een noot op of boven die lijn een stok
+omlaag. Noten onder één balk krijgen samen één richting: de noot die het
+verst van de middelste lijn ligt beslist (bij gelijke afstand omlaag). Met
+<code>--stokken omhoog</code> krijgen alle noten een stok omhoog (zoals de sopraan in
+een vierstemmige partituur).</p>
+<p>Melismabogen, met <code>--bogen</code>:</p>
 <table>
 <thead>
 <tr>
@@ -5829,7 +5838,11 @@ boven de balk. Zie <a href="../../../formats/eigen-partituur-svg/">eigen partitu
 </thead>
 <tbody>
 <tr>
-<td><code>onder</code> (default)</td>
+<td><code>standaard</code> (default)</td>
+<td>Aan de kant van de noten, tegenover de stokken: alle stokken omhoog, dan onder; anders boven.</td>
+</tr>
+<tr>
+<td><code>onder</code></td>
 <td>Elke boog onder de noten. Past hij niet boven de tekst, dan schuift de tekst (en de VSA-strook) omlaag.</td>
 </tr>
 <tr>
@@ -5848,7 +5861,10 @@ van de lettergrepen. Met een grotere <code>--system-width</code> komen er meer m
 een regel (indikken), met een kleinere minder (verruimen). Het plaatje wordt
 op het scherm of blad even breed getoond, dus bij een grotere regelbreedte
 wordt alles (noten en tekst) evenredig kleiner. Voorbeeld: Moeder-Godslied
-ontslapen-moeder-gods hemelum heeft bij 1270 twaalf regels en bij 1500 acht. Deze plaatjes zijn geen standaardproduct:
+ontslapen-moeder-gods hemelum heeft bij 1270 twaalf regels en bij 1500 acht.
+Makkelijker is <code>--systemen N</code> (O39): dan zoekt het programma zelf de
+regelbreedte waarbij het stuk N regels krijgt (minder regels = dichter, meer
+= ruimer). Lukt precies N niet, dan komt het dichtstbijzijnde aantal. Deze plaatjes zijn geen standaardproduct:
 er komt geen key in <code>products-meta.json</code>.</p>
 <p><code>vsa svg</code> valideert de invoer niet expliciet vooraf; een parsefout leidt tot
 een foutmelding en exitcode <code>1</code>. Draai bij twijfel eerst
@@ -5938,10 +5954,24 @@ een foutmelding en exitcode <code>1</code>. Draai bij twijfel eerst
 <td>Alleen bij <code>--engine eigen</code>.</td>
 </tr>
 <tr>
-<td><code>--bogen {onder,auto,boven}</code></td>
+<td><code>--systemen N</code></td>
 <td>Nee</td>
-<td>Melismabogen bij <code>--engine eigen</code>: onder, onder als er ruimte is, of boven.</td>
-<td><code>onder</code></td>
+<td>Zoek de regelbreedte waarbij het stuk N systemen krijgt (O39).</td>
+<td>—</td>
+<td>Alleen bij <code>--engine eigen</code>; N ≥ 1.</td>
+</tr>
+<tr>
+<td><code>--bogen {standaard,onder,auto,boven}</code></td>
+<td>Nee</td>
+<td>Melismabogen bij <code>--engine eigen</code> (O38).</td>
+<td><code>standaard</code></td>
+<td>Alleen bij <code>--engine eigen</code>.</td>
+</tr>
+<tr>
+<td><code>--stokken {standaard,omhoog}</code></td>
+<td>Nee</td>
+<td>Stokrichting bij <code>--engine eigen</code> (O38).</td>
+<td><code>standaard</code></td>
 <td>Alleen bij <code>--engine eigen</code>.</td>
 </tr>
 <tr>
