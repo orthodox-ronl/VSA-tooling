@@ -820,6 +820,8 @@ class Ev:
     # O38: stokrichting per noot (eenstemmig, standaardnotatie); ``None`` =
     # per stem (S/T omhoog, A/B omlaag).
     stem_up: bool | None = None
+    # O40: balk alleen binnen een lettergreep (traditioneel vocaal).
+    beam_syllable: bool = False
 
 
 def _is_up(ev: Ev) -> bool:
@@ -1548,6 +1550,9 @@ def _voice_map(measure: dict[str, Any]) -> dict[str, list[Ev]]:
         letter: _events_for_voice(list((measure.get("voices") or {}).get(letter) or []), letter)
         for letter in ("S", "A", "T", "B")
     }
+    if measure.get("_balken") == "lettergreep":
+        for ev in voices["S"]:
+            ev.beam_syllable = True
     if measure.get("_stokken") == "standaard":
         _assign_standard_stems(voices["S"])
     return voices
@@ -2363,6 +2368,7 @@ def render_score_ir_svg(
     vsa_length_mul: float = 1.75,
     bogen: str = "boven",
     stokken: str = "omhoog",
+    balken: str = "tel",
 ) -> str:
     """Teken Score-IR. ``view`` is ``notes``, ``vsa-notes`` of ``vsa``.
 
@@ -2373,6 +2379,9 @@ def render_score_ir_svg(
 
     ``stokken`` (O38, alleen eenstemmig): ``omhoog`` (default hier) of
     ``standaard`` (per noot: onder de middelste lijn omhoog, anders omlaag).
+
+    ``balken`` (O40, alleen eenstemmig): ``tel`` (default hier) of
+    ``lettergreep`` (balk alleen binnen een melisma, anders vlag).
 
     ``system_width`` is de regelbreedte (afbreken tussen complete maten).
     ``None`` breekt alleen op ``@nieuw-systeem``.
@@ -2401,6 +2410,7 @@ def render_score_ir_svg(
             vsa_length_mul=vsa_length_mul,
             bogen=bogen,
             stokken=stokken,
+            balken=balken,
         )
     finally:
         LYRIC_PT, CUE_PT, LYRIC_FONT, LYRIC_GAP = saved
@@ -2476,6 +2486,7 @@ def _render_score_ir_svg(
     vsa_length_mul: float = 1.75,
     bogen: str = "boven",
     stokken: str = "omhoog",
+    balken: str = "tel",
 ) -> str:
     if bogen not in BOGEN_KEUZES:
         raise EigenSvgError(f"bogen {bogen!r} onbekend; kies uit {', '.join(BOGEN_KEUZES)}")
@@ -2485,14 +2496,19 @@ def _render_score_ir_svg(
         )
     eenstemmig = chosen != "vsa" and _eenstemmig(doc)
     modus = bogen if eenstemmig else "boven"
+    if balken not in BALKEN_KEUZES:
+        raise EigenSvgError(f"balken {balken!r} onbekend; kies uit {', '.join(BALKEN_KEUZES)}")
+    extra: dict[str, str] = {}
     if eenstemmig and stokken == "standaard":
-        # O38: _voice_map leest deze markering, zodat breedte, O20-ruimte en
-        # tekenen dezelfde stokrichting zien.
+        extra["_stokken"] = "standaard"
+    if eenstemmig and balken == "lettergreep":
+        extra["_balken"] = "lettergreep"
+    if extra:
+        # O38/O40: _voice_map leest deze markeringen, zodat breedte,
+        # O20-ruimte en tekenen dezelfde stokken en balken zien.
         doc = {
             **doc,
-            "measures": [
-                {**m, "_stokken": "standaard"} for m in doc.get("measures") or []
-            ],
+            "measures": [{**m, **extra} for m in doc.get("measures") or []],
         }
     kw = dict(
         system_width=system_width,
@@ -3501,7 +3517,12 @@ def _short_level(ev: Ev) -> int:
 
 
 def _beam_groups(evs: list[Ev]) -> list[list[Ev]]:
-    """Achtsten en korter, aaneengesloten, binnen dezelfde kwarttel."""
+    """Achtsten en korter, aaneengesloten, binnen dezelfde kwarttel.
+
+    O40 (``beam_syllable``): een noot met een eigen lettergreep begint een
+    nieuwe groep; een balk verbindt dan alleen noten van één lettergreep
+    (melisma). Een losse noot krijgt een vlag.
+    """
     groups: list[list[Ev]] = []
     current: list[Ev] = []
     beat: int | None = None
@@ -3516,7 +3537,9 @@ def _beam_groups(evs: list[Ev]) -> list[list[Ev]]:
             if level == 0:
                 continue
         ev_beat = math.floor(ev.start + 1e-4)
-        if current and ev_beat != beat:
+        if current and (
+            ev_beat != beat or (ev.beam_syllable and ev.lyric_index is not None)
+        ):
             if len(current) >= 2:
                 groups.append(current)
             current = []
@@ -3706,6 +3729,10 @@ BOGEN_DEFAULT = "standaard"
 # lijn), ``omhoog`` = alle stokken omhoog (zoals de sopraan in SATB).
 STOKKEN_KEUZES: tuple[str, ...] = ("standaard", "omhoog")
 STOKKEN_DEFAULT = "standaard"
+# O40: balken bij eenstemmig. ``lettergreep`` = alleen binnen een melisma
+# (traditioneel vocaal), ``tel`` = per tel (modern, zoals SATB).
+BALKEN_KEUZES: tuple[str, ...] = ("lettergreep", "tel")
+BALKEN_DEFAULT = "lettergreep"
 # Extra marge onder een boog die de tekst omlaag duwt (``bogen="onder"``).
 SLUR_UNDER_LYRIC_PAD_SP = 0.30
 # Aan een balk hangende noot: de boog eindigt buiten de balk, niet erdoorheen of erop.
@@ -5005,6 +5032,7 @@ def export_vsa_to_eigen_svg(
     system_width: float | None = DEFAULT_SYSTEM_WIDTH,
     bogen: str = BOGEN_DEFAULT,
     stokken: str = STOKKEN_DEFAULT,
+    balken: str = BALKEN_DEFAULT,
     lyric_pt: float | None = None,
     systemen: int | None = None,
 ) -> Path:
@@ -5017,7 +5045,9 @@ def export_vsa_to_eigen_svg(
     from .vsa_melodie_ir import export_vsa_to_score_ir
 
     doc = export_vsa_to_score_ir(path, translit=translit, translit_modus=translit_modus)
-    kw: dict[str, Any] = dict(view=view, bogen=bogen, stokken=stokken, lyric_pt=lyric_pt)
+    kw: dict[str, Any] = dict(
+        view=view, bogen=bogen, stokken=stokken, balken=balken, lyric_pt=lyric_pt
+    )
     if systemen is not None:
         svg = render_score_ir_svg_systemen(doc, systemen, **kw)
     else:

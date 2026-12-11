@@ -73,3 +73,15 @@ def test_mvsa_meerstemmig_geen_extra_ruimte_door_o38() -> None:
         doc, "notes", system_width=DEFAULT_SYSTEM_WIDTH, bogen_modus="boven"
     )
     assert render_score_ir_svg(doc, view="notes") == een_pass
+
+
+def test_balken_per_lettergreep() -> None:
+    """O40: twee achtsten op twee lettergrepen: vlaggen; binnen een melisma: balk."""
+    tekst = "@do F4\n@mode major\n@sectie x\nL: a. b. c.&. d ||\nS: do re mi&fa sol ||\n"
+    doc = export_mvsa_to_score_ir(tekst, title="balken")
+    tel = render_score_ir_svg(doc, view="notes", system_width=None, balken="tel")
+    lg = render_score_ir_svg(doc, view="notes", system_width=None, balken="lettergreep")
+    assert tel.count('class="beam"') == 2
+    assert 'class="flag"' not in tel
+    assert lg.count('class="beam"') == 1
+    assert lg.count('class="flag"') == 2

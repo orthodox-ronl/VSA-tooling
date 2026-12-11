@@ -1,6 +1,6 @@
 # Eigen partituur-SVG (O-reeks)
 
-**Contract-id:** O1–O39 (opmaak).  
+**Contract-id:** O1–O40 (opmaak).  
 Canonieke hub voor `mvsa svg --engine eigen` (Score-IR → eigen muziekrenderer).  
 Overzicht: [contract-index](contract-index.md). Samenvatting op
 [mvsa-svg](mvsa-svg.md) §Leesbaarheid. Achtergrond en drie beelden:
@@ -28,7 +28,7 @@ Drie beelden van dezelfde Score-IR (`--view`):
 
 ## Canoniciteit
 
-Canoniek voor dit kanaal = voldoet aan O1–O39 hieronder plus de
+Canoniek voor dit kanaal = voldoet aan O1–O40 hieronder plus de
 toepasselijke checklistregels die de muziekrenderer deelt met partituur-SVG
 (L3/K4 soft hyphen, S13 melisma/extender, S1 ties, S18/S10 systeembegin,
 K2 Leland-glyphs, …). C1–C4:
@@ -66,7 +66,7 @@ SATB-partituur, of eenstemmig op één balk (O35). EHM/ELM volgen de **melodiest
 
 ## Leesbaarheid
 
-Horizontale en verticale opmaak: checklist O1–O39 hieronder. Kort:
+Horizontale en verticale opmaak: checklist O1–O40 hieronder. Kort:
 
 - Soft hyphen midden tussen glyph-randen (O1); maatvulling O2–O4, O6, O8,
   O12, O16–O17.
@@ -126,7 +126,7 @@ De lyrics blijven leesbaar (Source Sans 3). Pixel-pariteit met MuseScore is
 geen eis. Test: `tests/test_eigen_svg.py::test_s8_recite_spacers_are_text_only_and_breve_is_stemless`
 op het corpus in `examples/bug-cases/corib/`.
 
-## Opmaakchecklist (O1–O39)
+## Opmaakchecklist (O1–O40)
 
 Geldt voor `mvsa svg --engine eigen`. Soft hyphen blijft L3/K4 (welk
 streepje); O\* regelt plaatsing en maatvulling.
@@ -173,6 +173,7 @@ streepje); O\* regelt plaatsing en maatvulling.
 | **O37** | Elk systeem is een `<g class="system">` met `data-top` en `data-bottom`: de bovenste en onderste inkt in bladcoördinaten. Wie het blad over pagina's verdeelt, snijdt alleen tussen twee systemen.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | **O38** | **Eenstemmige notatie (stokken en bogen):** `stokken` is `standaard` (default bij `vsa svg --engine eigen`) of `omhoog` (default bij `mvsa svg`). `standaard`: zoals gebruikelijk bij eenstemmige muziek; een noot onder de middelste lijn krijgt een stok omhoog, op of boven die lijn omlaag; een balkgroep krijgt een richting, die van de noot die het verst van de middelste lijn ligt (gelijk: omlaag). Een tie komt aan de kant tegenover de stok. `bogen` is `standaard` (default bij `vsa svg --engine eigen`), `onder`, `auto` of `boven`. `standaard`: de melismaboog aan de kant van de koppen; staan alle stokken onder de boog omhoog, dan onder, anders (omlaag of gemengd) boven. `onder`: elke boog onder de koppen. `auto`: onder als hij boven de tekst-/VSA-strook past, anders boven (O18). `boven`: altijd boven. Steekt een boog of tie onder de koppen in de tekst-/VSA-strook, dan krijgt het hele stuk zoveel extra ruimte boven de strook (O20, stukbreed). Meerstemmig: stokken per stem, bogen altijd boven. |
 | **O39** | **Aantal systemen:** met `systemen` N (CLI `--systemen N`, bij `vsa svg` en `mvsa svg --engine eigen`) zoekt de renderer de kleinste regelbreedte die hoogstens N systemen geeft; kleinste breedte = grootste weergave. Lukt precies N niet (een `@nieuw-systeem` dwingt meer af, of een maat is breder dan de grootste zoekbreedte), dan komt het dichtstbijzijnde haalbare aantal. Gaat vóór `system_width`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| **O40** | **Balken bij eenstemmig:** `balken` is `lettergreep` (default bij `vsa svg --engine eigen`) of `tel` (default bij `mvsa svg`). `lettergreep`: zoals in traditionele zangmuziek; een balk verbindt alleen noten die op één lettergreep gezongen worden (melisma), binnen dezelfde tel. Een achtste of kortere noot met een eigen lettergreep krijgt een vlag. `tel`: balken per tel (modern). Meerstemmig: altijd `tel`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 
 ### VSA-strepen (beelden `vsa` / `vsa-notes`)
 

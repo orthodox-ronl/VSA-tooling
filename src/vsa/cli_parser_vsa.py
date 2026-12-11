@@ -150,6 +150,18 @@ def _build_parser():
         ),
     )
     svg.add_argument(
+        "--balken",
+        metavar="SOORT",
+        choices=["lettergreep", "tel"],
+        default=None,
+        help=(
+            "Alleen bij --engine eigen. lettergreep (default): zoals in "
+            "traditionele zangmuziek; een balk verbindt alleen noten op één "
+            "lettergreep (melisma), andere achtsten krijgen een vlaggetje. "
+            "tel: balken per tel (modern)."
+        ),
+    )
+    svg.add_argument(
         "--systemen",
         metavar="N",
         type=int,
