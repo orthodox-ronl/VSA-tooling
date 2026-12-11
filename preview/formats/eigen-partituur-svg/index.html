@@ -97,8 +97,8 @@
             
   
   <strong>Preview</strong>
-   — branch <code>development</code>
-  , gebouwd 2026-12-11 13:01 CET.
+   — branch <code>feat/vsa-balken-per-lettergreep</code>
+  , gebouwd 2026-12-11 13:33 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -1144,15 +1144,15 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#opmaakchecklist-o1o39" class="md-nav__link">
+  <a href="#opmaakchecklist-o1o40" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Opmaakchecklist (O1–O39)
+        Opmaakchecklist (O1–O40)
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Opmaakchecklist (O1–O39)">
+    <nav class="md-nav" aria-label="Opmaakchecklist (O1–O40)">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -5822,15 +5822,15 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#opmaakchecklist-o1o39" class="md-nav__link">
+  <a href="#opmaakchecklist-o1o40" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Opmaakchecklist (O1–O39)
+        Opmaakchecklist (O1–O40)
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Opmaakchecklist (O1–O39)">
+    <nav class="md-nav" aria-label="Opmaakchecklist (O1–O40)">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -5886,7 +5886,7 @@
 
 
 <h1 id="eigen-partituur-svg-o-reeks">Eigen partituur-SVG (O-reeks)<a class="headerlink" href="#eigen-partituur-svg-o-reeks" title="Permanent link">&para;</a></h1>
-<p><strong>Contract-id:</strong> O1–O39 (opmaak).<br />
+<p><strong>Contract-id:</strong> O1–O40 (opmaak).<br />
 Canonieke hub voor <code>mvsa svg --engine eigen</code> (Score-IR → eigen muziekrenderer).<br />
 Overzicht: <a href="../contract-index/">contract-index</a>. Samenvatting op
 <a href="../mvsa-svg/">mvsa-svg</a> §Leesbaarheid. Achtergrond en drie beelden:
@@ -5944,7 +5944,7 @@ Overzicht: <a href="../contract-index/">contract-index</a>. Samenvatting op
 </tbody>
 </table>
 <h2 id="canoniciteit">Canoniciteit<a class="headerlink" href="#canoniciteit" title="Permanent link">&para;</a></h2>
-<p>Canoniek voor dit kanaal = voldoet aan O1–O39 hieronder plus de
+<p>Canoniek voor dit kanaal = voldoet aan O1–O40 hieronder plus de
 toepasselijke checklistregels die de muziekrenderer deelt met partituur-SVG
 (L3/K4 soft hyphen, S13 melisma/extender, S1 ties, S18/S10 systeembegin,
 K2 Leland-glyphs, …). C1–C4:
@@ -5970,7 +5970,7 @@ slur. In <code>vsa-notes</code> blijven melismabogen van alt en tenor standaard 
 (<code>meta.melodie</code> / <code>@melodie</code>, default <code>S</code>) — zie
 <a href="../../specification-mvsa/keywords/#melodie">keywords <code>@melodie</code></a>.</p>
 <h2 id="leesbaarheid">Leesbaarheid<a class="headerlink" href="#leesbaarheid" title="Permanent link">&para;</a></h2>
-<p>Horizontale en verticale opmaak: checklist O1–O39 hieronder. Kort:</p>
+<p>Horizontale en verticale opmaak: checklist O1–O40 hieronder. Kort:</p>
 <ul>
 <li>Soft hyphen midden tussen glyph-randen (O1); maatvulling O2–O4, O6, O8,
   O12, O16–O17.</li>
@@ -6033,7 +6033,7 @@ regel-id). Visueel steekproef op Hemelum-/Alleluia-fixtures.</p>
 <p>De lyrics blijven leesbaar (Source Sans 3). Pixel-pariteit met MuseScore is
 geen eis. Test: <code>tests/test_eigen_svg.py::test_s8_recite_spacers_are_text_only_and_breve_is_stemless</code>
 op het corpus in <code>examples/bug-cases/corib/</code>.</p>
-<h2 id="opmaakchecklist-o1o39">Opmaakchecklist (O1–O39)<a class="headerlink" href="#opmaakchecklist-o1o39" title="Permanent link">&para;</a></h2>
+<h2 id="opmaakchecklist-o1o40">Opmaakchecklist (O1–O40)<a class="headerlink" href="#opmaakchecklist-o1o40" title="Permanent link">&para;</a></h2>
 <p>Geldt voor <code>mvsa svg --engine eigen</code>. Soft hyphen blijft L3/K4 (welk
 streepje); O* regelt plaatsing en maatvulling.</p>
 <table>
@@ -6203,6 +6203,10 @@ streepje); O* regelt plaatsing en maatvulling.</p>
 <tr>
 <td><strong>O39</strong></td>
 <td><strong>Aantal systemen:</strong> met <code>systemen</code> N (CLI <code>--systemen N</code>, bij <code>vsa svg</code> en <code>mvsa svg --engine eigen</code>) zoekt de renderer de kleinste regelbreedte die hoogstens N systemen geeft; kleinste breedte = grootste weergave. Lukt precies N niet (een <code>@nieuw-systeem</code> dwingt meer af, of een maat is breder dan de grootste zoekbreedte), dan komt het dichtstbijzijnde haalbare aantal. Gaat vóór <code>system_width</code>.</td>
+</tr>
+<tr>
+<td><strong>O40</strong></td>
+<td><strong>Balken bij eenstemmig:</strong> <code>balken</code> is <code>lettergreep</code> (default bij <code>vsa svg --engine eigen</code>) of <code>tel</code> (default bij <code>mvsa svg</code>). <code>lettergreep</code>: zoals in traditionele zangmuziek; een balk verbindt alleen noten die op één lettergreep gezongen worden (melisma), binnen dezelfde tel. Een achtste of kortere noot met een eigen lettergreep krijgt een vlag. <code>tel</code>: balken per tel (modern). Meerstemmig: altijd <code>tel</code>.</td>
 </tr>
 </tbody>
 </table>

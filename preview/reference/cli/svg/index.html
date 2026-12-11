@@ -97,8 +97,8 @@
             
   
   <strong>Preview</strong>
-   — branch <code>development</code>
-  , gebouwd 2026-12-11 13:01 CET.
+   — branch <code>feat/vsa-balken-per-lettergreep</code>
+  , gebouwd 2026-12-11 13:33 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -5756,7 +5756,7 @@
         [--engine {vsa,eigen}] [--view {notes,vsa-notes}]
         [--system-width PX] [--systemen N]
         [--bogen {standaard,onder,auto,boven}] [--stokken {standaard,omhoog}]
-        [-o OUTPUT] input
+        [--balken {lettergreep,tel}] [-o OUTPUT] input
 </code></pre></div>
 <p><strong>Invoer:</strong> <code>input</code> mag één <code>.vsa</code> <strong>of</strong> een map zijn (recursief). Default
 per bron: sibling <code>&lt;bronnaam&gt;.vsa.svg</code> (zie <a href="../../../formats/vsa-svg/">derived pad</a>).
@@ -5828,6 +5828,11 @@ omlaag. Noten onder één balk krijgen samen één richting: de noot die het
 verst van de middelste lijn ligt beslist (bij gelijke afstand omlaag). Met
 <code>--stokken omhoog</code> krijgen alle noten een stok omhoog (zoals de sopraan in
 een vierstemmige partituur).</p>
+<p><strong>Balken (O40).</strong> Standaard (<code>--balken lettergreep</code>) volgt de partituur de
+traditionele manier van zangmuziek: een balk verbindt alleen noten die op één
+lettergreep gezongen worden (een melisma). Een achtste met een eigen
+lettergreep krijgt een vlaggetje. Met <code>--balken tel</code> komen er balken per tel,
+zoals in moderne uitgaven.</p>
 <p>Melismabogen, met <code>--bogen</code>:</p>
 <table>
 <thead>
@@ -5972,6 +5977,13 @@ een foutmelding en exitcode <code>1</code>. Draai bij twijfel eerst
 <td>Nee</td>
 <td>Stokrichting bij <code>--engine eigen</code> (O38).</td>
 <td><code>standaard</code></td>
+<td>Alleen bij <code>--engine eigen</code>.</td>
+</tr>
+<tr>
+<td><code>--balken {lettergreep,tel}</code></td>
+<td>Nee</td>
+<td>Balken bij <code>--engine eigen</code> (O40): per lettergreep of per tel.</td>
+<td><code>lettergreep</code></td>
 <td>Alleen bij <code>--engine eigen</code>.</td>
 </tr>
 <tr>
