@@ -97,8 +97,8 @@
             
   
   <strong>Preview</strong>
-   — branch <code>development</code>
-  , gebouwd 2026-12-11 12:04 CET.
+   — branch <code>fix/vsa-partituur-achtsten-bogen</code>
+  , gebouwd 2026-12-11 12:14 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -1144,15 +1144,15 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#opmaakchecklist-o1o36" class="md-nav__link">
+  <a href="#opmaakchecklist-o1o37" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Opmaakchecklist (O1–O36)
+        Opmaakchecklist (O1–O37)
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Opmaakchecklist (O1–O36)">
+    <nav class="md-nav" aria-label="Opmaakchecklist (O1–O37)">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -5822,15 +5822,15 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#opmaakchecklist-o1o36" class="md-nav__link">
+  <a href="#opmaakchecklist-o1o37" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Opmaakchecklist (O1–O36)
+        Opmaakchecklist (O1–O37)
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Opmaakchecklist (O1–O36)">
+    <nav class="md-nav" aria-label="Opmaakchecklist (O1–O37)">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -5886,7 +5886,7 @@
 
 
 <h1 id="eigen-partituur-svg-o-reeks">Eigen partituur-SVG (O-reeks)<a class="headerlink" href="#eigen-partituur-svg-o-reeks" title="Permanent link">&para;</a></h1>
-<p><strong>Contract-id:</strong> O1–O36 (opmaak).<br />
+<p><strong>Contract-id:</strong> O1–O37 (opmaak).<br />
 Canonieke hub voor <code>mvsa svg --engine eigen</code> (Score-IR → eigen muziekrenderer).<br />
 Overzicht: <a href="../contract-index/">contract-index</a>. Samenvatting op
 <a href="../mvsa-svg/">mvsa-svg</a> §Leesbaarheid. Achtergrond en drie beelden:
@@ -5944,7 +5944,7 @@ Overzicht: <a href="../contract-index/">contract-index</a>. Samenvatting op
 </tbody>
 </table>
 <h2 id="canoniciteit">Canoniciteit<a class="headerlink" href="#canoniciteit" title="Permanent link">&para;</a></h2>
-<p>Canoniek voor dit kanaal = voldoet aan O1–O36 hieronder plus de
+<p>Canoniek voor dit kanaal = voldoet aan O1–O37 hieronder plus de
 toepasselijke checklistregels die de muziekrenderer deelt met partituur-SVG
 (L3/K4 soft hyphen, S13 melisma/extender, S1 ties, S18/S10 systeembegin,
 K2 Leland-glyphs, …). C1–C4:
@@ -5970,7 +5970,7 @@ slur. In <code>vsa-notes</code> blijven melismabogen van alt en tenor standaard 
 (<code>meta.melodie</code> / <code>@melodie</code>, default <code>S</code>) — zie
 <a href="../../specification-mvsa/keywords/#melodie">keywords <code>@melodie</code></a>.</p>
 <h2 id="leesbaarheid">Leesbaarheid<a class="headerlink" href="#leesbaarheid" title="Permanent link">&para;</a></h2>
-<p>Horizontale en verticale opmaak: checklist O1–O36 hieronder. Kort:</p>
+<p>Horizontale en verticale opmaak: checklist O1–O37 hieronder. Kort:</p>
 <ul>
 <li>Soft hyphen midden tussen glyph-randen (O1); maatvulling O2–O4, O6, O8,
   O12, O16–O17.</li>
@@ -5990,8 +5990,10 @@ via <a href="../products-meta/">products-meta</a> key <code>svg</code>.</p>
 <h2 id="conversies">Conversies<a class="headerlink" href="#conversies" title="Permanent link">&para;</a></h2>
 <p>Een <code>.vsa</code> gaat rechtstreeks naar eenstemmige Score-IR
 (<code>vsa.eigen_svg.export_vsa_to_eigen_svg</code>), zonder MusicXML, MuseScore of
-formule-template. Elke bronregel is een eigen systeem; een regel van meer dan
-62 tekens breekt af op een woordgrens, zonder maatstreep (maatstijl <code>none</code>).
+formule-template. Elke bronregel is een eigen maat; korte maten komen samen op
+één regel (systeem) zolang ze passen. Een bronregel van meer dan 62 tekens
+breekt af op een woordgrens, zonder maatstreep (maatstijl <code>none</code>). De duur
+komt uit de VSA-ELM (<code>.</code> = achtste, <code>_</code> = halve, enzovoort).
 Tekst die niet gezongen wordt (strofenummer, <code>refrein</code>) staat als aanwijzing
 boven de balk: een stuk tussen twee hoogte-markeringen zonder <code>{…}</code>, net als
 in de playback-MusicXML.</p>
@@ -6031,7 +6033,7 @@ regel-id). Visueel steekproef op Hemelum-/Alleluia-fixtures.</p>
 <p>De lyrics blijven leesbaar (Source Sans 3). Pixel-pariteit met MuseScore is
 geen eis. Test: <code>tests/test_eigen_svg.py::test_s8_recite_spacers_are_text_only_and_breve_is_stemless</code>
 op het corpus in <code>examples/bug-cases/corib/</code>.</p>
-<h2 id="opmaakchecklist-o1o36">Opmaakchecklist (O1–O36)<a class="headerlink" href="#opmaakchecklist-o1o36" title="Permanent link">&para;</a></h2>
+<h2 id="opmaakchecklist-o1o37">Opmaakchecklist (O1–O37)<a class="headerlink" href="#opmaakchecklist-o1o37" title="Permanent link">&para;</a></h2>
 <p>Geldt voor <code>mvsa svg --engine eigen</code>. Soft hyphen blijft L3/K4 (welk
 streepje); O* regelt plaatsing en maatvulling.</p>
 <table>
@@ -6189,6 +6191,10 @@ streepje); O* regelt plaatsing en maatvulling.</p>
 <tr>
 <td><strong>O36</strong></td>
 <td>Een aanwijzing met <code>anchor: measure-end</code> staat rechts uitgelijnd boven het eind van de maat, op de hoogte van O7.</td>
+</tr>
+<tr>
+<td><strong>O37</strong></td>
+<td><strong>Bogen onder (optioneel, eenstemmig):</strong> met <code>bogen="auto"</code> (<code>vsa svg --engine eigen --bogen auto</code>) mag een melismaboog van een eenstemmig stuk onder de koppen, als hij dan boven de tekst-/VSA-strook blijft; anders staat hij boven (O18). Default <code>boven</code>: altijd boven.</td>
 </tr>
 <tr>
 <td><strong>O37</strong></td>
