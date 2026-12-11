@@ -439,7 +439,7 @@ def _cmd_svg(args, config):
 def _cmd_svg_eigen(args, files, tkw, config):
     """``.vsa`` → eenstemmige partituur met de eigen muziekrenderer (O35)."""
     from .canonicity_gate import cli_gate_source
-    from .eigen_svg import eigen_svg_suffix, export_vsa_to_eigen_svg
+    from .eigen_svg import BOGEN_DEFAULT, eigen_svg_suffix, export_vsa_to_eigen_svg
 
     if getattr(args, "translit_alleen", False) or args.max_line_width is not None:
         print(
@@ -482,7 +482,7 @@ def _cmd_svg_eigen(args, files, tkw, config):
                 view=view,
                 translit=translit,
                 translit_modus=modus,
-                bogen=getattr(args, "bogen", None) or "boven",
+                bogen=getattr(args, "bogen", None) or BOGEN_DEFAULT,
                 **width,
             )
         except IncludeVsaError as exc:

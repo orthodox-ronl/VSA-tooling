@@ -2320,8 +2320,9 @@ def render_score_ir_svg(
 ) -> str:
     """Teken Score-IR. ``view`` is ``notes``, ``vsa-notes`` of ``vsa``.
 
-    ``bogen`` (O37): ``boven`` (default) of ``auto``: bij een eenstemmig stuk
-    mag een melismaboog onder de koppen als daar ruimte is.
+    ``bogen`` (O37, alleen eenstemmig): ``boven`` (default hier; meerstemmig
+    altijd), ``auto`` (onder als daar ruimte is) of ``onder`` (altijd onder;
+    de tekst schuift zo nodig omlaag).
 
     ``system_width`` is de regelbreedte (afbreken tussen complete maten).
     ``None`` breekt alleen op ``@nieuw-systeem``.
@@ -2385,6 +2386,41 @@ def _render_score_ir_svg(
 ) -> str:
     if bogen not in BOGEN_KEUZES:
         raise EigenSvgError(f"bogen {bogen!r} onbekend; kies uit {', '.join(BOGEN_KEUZES)}")
+    modus = bogen if chosen != "vsa" and _eenstemmig(doc) else "boven"
+    kw = dict(
+        system_width=system_width,
+        slur_voices=slur_voices,
+        vsa_width=vsa_width,
+        vsa_em_mul=vsa_em_mul,
+        vsa_stroke_mul=vsa_stroke_mul,
+        vsa_length_mul=vsa_length_mul,
+    )
+    if modus != "onder":
+        return _render_score_ir_pass(doc, chosen, bogen_modus=modus, **kw)
+    # O37 ``onder``: eerst tekenen en meten hoe ver de laagste boog in de
+    # tekst-/VSA-strook steekt; dan die ruimte (stukbreed, O20) erbij.
+    overloop: list[float] = []
+    svg = _render_score_ir_pass(doc, chosen, bogen_modus=modus, overloop=overloop, **kw)
+    if not overloop:
+        return svg
+    extra = max(overloop) + SLUR_UNDER_LYRIC_PAD_SP * SP
+    return _render_score_ir_pass(doc, chosen, bogen_modus=modus, extra_drop=extra, **kw)
+
+
+def _render_score_ir_pass(
+    doc: dict[str, Any],
+    chosen: str,
+    *,
+    system_width: float | None,
+    slur_voices: frozenset[str] | None = None,
+    vsa_width: float = DEFAULT_VSA_WIDTH,
+    vsa_em_mul: float = 1.0,
+    vsa_stroke_mul: float = 1.9,
+    vsa_length_mul: float = 1.75,
+    bogen_modus: str = "boven",
+    overloop: list[float] | None = None,
+    extra_drop: float = 0.0,
+) -> str:
     if chosen == "vsa":
         doc = _without_note_marks(doc)  # O26: ook geen ruimte reserveren
     marks, underlines = soprano_vsa_plan(doc)
@@ -2408,6 +2444,7 @@ def _render_score_ir_svg(
     )
     # O20: stuk-brede protrusions → vaste balkafstand in elk systeem.
     drop, rise = _piece_staff_protrusions(doc) if show_music else (0.0, 0.0)
+    drop += extra_drop
     vert = _vert_pack_o20(
         show_music=show_music,
         show_vsa=show_vsa,
@@ -2448,7 +2485,8 @@ def _render_score_ir_svg(
         vsa_stroke_mul=vsa_stroke_mul,
         vsa_length_mul=vsa_length_mul,
         vsa_strip=strip,
-        bogen_onder=bogen == "auto" and _eenstemmig(doc),
+        bogen_modus=bogen_modus,
+        overloop=overloop,
     )
 
     def _kw(group: list[tuple[int, dict[str, Any]]]) -> dict[str, Any]:
@@ -2760,7 +2798,8 @@ def _render_system(
     vsa_length_mul: float = 1.75,
     vsa_strip: _VsaStripLayout | None = None,
     vert: _VertPack | None = None,
-    bogen_onder: bool = False,
+    bogen_modus: str = "boven",
+    overloop: list[float] | None = None,
 ) -> tuple[float, float, str, float, float]:
     """Eén systeem. Kale VSA slaat de notenbalk over.
 
@@ -3006,7 +3045,9 @@ def _render_system(
             slur_top, slur_low = _draw_slurs(
                 svg, voices, note_centers, tips, slur_voices=slur_voices,
                 boxes=sky.boxes, beamed=balk_noten,
-                onder_grens=(lyric_y - above_clear) if bogen_onder else None,
+                onder_grens=(lyric_y - above_clear) if bogen_modus != "boven" else None,
+                onder_altijd=bogen_modus == "onder",
+                overloop=overloop,
             )
             tie_top, tie_low = _draw_ties(
                 svg, voices, note_centers, tips, boxes=sky.boxes
@@ -3545,7 +3586,10 @@ SLUR_HEAD_OFF_SP = 1.39  # zonder stok: vanaf nootcentrum, buiten de tie (O25)
 SLUR_OBSTACLE_CLEAR_SP = 0.20
 # O37: boog onder de koppen (eenstemmig, ``bogen="auto"``): afstand tot het kopcentrum.
 SLUR_UNDER_HEAD_OFF_SP = 0.90
-BOGEN_KEUZES: tuple[str, ...] = ("boven", "auto")
+BOGEN_KEUZES: tuple[str, ...] = ("onder", "auto", "boven")
+BOGEN_DEFAULT = "onder"
+# Extra marge onder een boog die de tekst omlaag duwt (``bogen="onder"``).
+SLUR_UNDER_LYRIC_PAD_SP = 0.30
 # Aan een balk hangende noot: de boog eindigt buiten de balk, niet erdoorheen of erop.
 SLUR_BEAM_CLEAR_SP = 0.30
 # Ties: aan de kop; stok aan dezelfde kant → ernaast.
@@ -3728,8 +3772,16 @@ def _slur_under(
     present: list[int],
     centers: dict[tuple[str, int], tuple[float, float]],
     grens: float,
+    *,
+    altijd: bool = False,
+    overloop: list[float] | None = None,
 ) -> tuple[str, float, float] | None:
-    """O37: boog onder de koppen; ``None`` als hij onder ``grens`` zou komen."""
+    """O37: boog onder de koppen.
+
+    ``None`` als hij onder ``grens`` zou komen, behalve bij ``altijd``: dan
+    komt hij er toch en gaat het tekort naar ``overloop`` (de tekst schuift
+    daarna omlaag).
+    """
     first = centers.get((letter, present[0]))
     last = centers.get((letter, present[-1]))
     if first is None or last is None:
@@ -3744,7 +3796,10 @@ def _slur_under(
         first[0], first[1] + off, last[0], last[1] + off, up=False, obstacles=heads
     )
     if bottom > grens:
-        return None
+        if not altijd:
+            return None
+        if overloop is not None:
+            overloop.append(bottom - grens)
     return path, top, bottom
 
 
@@ -3758,6 +3813,8 @@ def _draw_slurs(
     boxes: list[tuple[float, float, float]] | None = None,
     beamed: frozenset[tuple[str, int]] = frozenset(),
     onder_grens: float | None = None,
+    onder_altijd: bool = False,
+    overloop: list[float] | None = None,
 ) -> tuple[float, float]:
     """Melismaboog (S13/L4/S2 + O18): gevulde boog, ankers op stokzijde.
 
@@ -3790,7 +3847,14 @@ def _draw_slurs(
                 continue
             onder = None
             if onder_grens is not None and letter == "S":
-                onder = _slur_under(letter, present, centers, onder_grens)
+                onder = _slur_under(
+                    letter,
+                    present,
+                    centers,
+                    onder_grens,
+                    altijd=onder_altijd,
+                    overloop=overloop,
+                )
             if onder is not None:
                 path, top, bottom = onder
                 svg.add(
@@ -4781,14 +4845,17 @@ def export_vsa_to_eigen_svg(
     translit: bool = False,
     translit_modus: str | None = None,
     system_width: float | None = DEFAULT_SYSTEM_WIDTH,
-    bogen: str = "boven",
+    bogen: str = BOGEN_DEFAULT,
+    lyric_pt: float | None = None,
 ) -> Path:
     """``.vsa`` → eenstemmige Score-IR → eigen SVG (O35, zonder MuseScore)."""
     from .atomic_io import write_text
     from .vsa_melodie_ir import export_vsa_to_score_ir
 
     doc = export_vsa_to_score_ir(path, translit=translit, translit_modus=translit_modus)
-    svg = render_score_ir_svg(doc, view=view, system_width=system_width, bogen=bogen)
+    svg = render_score_ir_svg(
+        doc, view=view, system_width=system_width, bogen=bogen, lyric_pt=lyric_pt
+    )
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
     write_text(out, svg, encoding="utf-8", newline="\n")

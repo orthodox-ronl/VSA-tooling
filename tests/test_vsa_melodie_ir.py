@@ -78,10 +78,31 @@ def test_achtste_blijft_achtste(tmp_path: Path) -> None:
 def test_bogen_auto_kan_onder(tmp_path: Path) -> None:
     bron = "---\ndo: F4\n---\n\n[/:] {/&/aan.&.}{/&\\schou}{\\wend_} [:]\n"
     path = _bron(tmp_path, bron)
-    boven = export_vsa_to_eigen_svg(path, tmp_path / "b.svg").read_text(encoding="utf-8")
+    boven = export_vsa_to_eigen_svg(path, tmp_path / "b.svg", bogen="boven").read_text(
+        encoding="utf-8"
+    )
     auto = export_vsa_to_eigen_svg(path, tmp_path / "a.svg", bogen="auto").read_text(
         encoding="utf-8"
     )
     assert 'class="melisma-slur"' in boven
     assert 'data-kant="onder"' not in boven
     assert 'data-kant="onder"' in auto
+
+
+def test_bogen_onder_is_default_en_schuift_tekst(tmp_path: Path) -> None:
+    import re
+
+    # Lage melisma (F-G): onder past alleen als de tekst omlaag gaat.
+    bron = "---\ndo: F4\n---\n\n[/:] {\\&/In}{/U} [:]\n"
+    path = _bron(tmp_path, bron)
+    onder = export_vsa_to_eigen_svg(path, tmp_path / "o.svg").read_text(encoding="utf-8")
+    auto = export_vsa_to_eigen_svg(path, tmp_path / "a.svg", bogen="auto").read_text(
+        encoding="utf-8"
+    )
+    assert 'data-kant="onder"' in onder
+    assert 'data-kant="onder"' not in auto
+
+    def hoogte(svg: str) -> float:
+        return float(re.search(r'viewBox="0 0 [\d.]+ ([\d.]+)"', svg).group(1))
+
+    assert hoogte(onder) > hoogte(auto)
