@@ -127,3 +127,45 @@ def test_bogoroditse_latin_lines() -> None:
 def test_unknown_scheme_raises() -> None:
     with pytest.raises(ValueError, match="schema"):
         render_syllable("а", scheme="iso")  # type: ignore[arg-type]
+
+
+def test_den_alleen_als_los_woord() -> None:
+    assert render_syllable("den") == "дэн"
+    assert render_syllable("den", heel_woord=False) == "ден"
+    # Deze gelden ook binnen een woord.
+    assert render_syllable("heer", heel_woord=False) == "хиир"
+    assert render_syllable("ky", heel_woord=False) == "ки"
+    assert render_syllable("En", heel_woord=False) == "Эн"
+
+
+@pytest.mark.parametrize(
+    ("vorige", "tekst", "volgende", "verwacht"),
+    [
+        ("be", "den", None, False),  # {/be_}den
+        ("de ", "en", " van", True),  # de {/en} van
+        (None, "den", ", ", True),  # {/den}, (leesteken is woordgrens)
+        ("ver-", "eer", "d", False),
+        (None, "", None, True),
+    ],
+)
+def test_heel_woord(vorige, tekst, volgende, verwacht) -> None:
+    from vsa.ast import ScopeNode, TextNode
+    from vsa.transliterate import heel_woord
+
+    def node(t):
+        return None if t is None else TextNode(text=t)
+
+    assert heel_woord(node(vorige), tekst, node(volgende)) is verwacht
+    # Ook met een accentbereik als buur.
+    if vorige is not None:
+        buur = ScopeNode(height_modifier=[], text=vorige, length_modifier=[])
+        assert heel_woord(buur, tekst, node(volgende)) is verwacht
+
+
+def test_translit_document_gebeden() -> None:
+    from vsa.parser import Parser
+    from vsa.transliterate import transliterate_document
+
+    doc = Parser("de {/ge}{/be_}den van den {/en} en").parse()
+    out = "".join(n.text for n in transliterate_document(doc, "cyrl").nodes)
+    assert out == "де хебеден ван дэн эн эн"

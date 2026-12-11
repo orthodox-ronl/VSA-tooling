@@ -11,7 +11,8 @@
 - Ksl→Latijn: default `е`→`je`, uitzonderingen `це`/`пре`/`ге`/`ец` en na
   `ж ш щ ч ц г`; `ь`→`'`; `-ий`/`-ый`→`iej`; overrides o.a. `Nynje`,
   `Djevo`, `Marieje`, `Trisvjatoje`, `Voskresje`, `Gospod'`, `Iesusje`.
-- Nl→Cyrillisch: `Heer`→`Хиир`; `en`/`den`→`эн`/`дэн`; `Eer`→`Ир`;
+- Nl→Cyrillisch: `Heer`→`Хиир`; `en`/`den`→`эн`/`дэн` (`den` alleen als los
+  woord: `ge-be-den`→`хе-бе-ден`); `Eer`→`Ир`;
   `ee`→`ей` (uitz. `eeuwen`→`эувен`); `ij`→`ей`; `ui` begin→`ау`, midden→`ёй`;
   `g`→`х`; overrides `Amen`→`Аминь`, `Christus`→`Христус`, enz.
 - `Kyrie` (eleison) geldt als Nederlands: `Ky`→`Ки` (`Ки-ри-е`).

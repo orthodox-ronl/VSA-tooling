@@ -11,6 +11,7 @@ from .svg_line_layout import (
     build_lines,
 )
 from .syllabify import display_lyric_text
+from .transliterate import heel_woord
 # Optical gap is decided in line layout (collision-based); renderer applies item.pre_gap.
 
 
@@ -53,7 +54,9 @@ class SVGRenderer:
         # Vorm A: tweede tekstregel onder de bron (§5a).
         self._translit_row_dy = self.font_size * 1.05 if self.translit else 0.0
 
-    def _translit_line(self, shown: str, taal: str | None = None) -> str | None:
+    def _translit_line(
+        self, shown: str, taal: str | None = None, *, heel_woord: bool = True
+    ) -> str | None:
         """Tweede regel of ``None`` als modus/schrift geen omzetting geeft."""
         if not self.translit or not shown:
             return None
@@ -69,7 +72,7 @@ class SVGRenderer:
         det = detect_direction(shown)
         if not modus_allows_direction(self.translit_modus, det):
             return None
-        out = render_syllable(shown, direction=det)
+        out = render_syllable(shown, direction=det, heel_woord=heel_woord)
         if not out or out == shown:
             return None
         return out
@@ -114,13 +117,24 @@ class SVGRenderer:
             for item_index, item in enumerate(line.items, start=1):
                 node = item.node
                 x += item.pre_gap
+                heel = heel_woord(
+                    line.items[item_index - 2].node if item_index > 1 else None,
+                    getattr(node, "text", ""),
+                    line.items[item_index].node if item_index < len(line.items) else None,
+                )
 
                 if isinstance(node, WhitespaceNode):
                     x = self._render_whitespace(node, x)
 
                 elif isinstance(node, TextNode):
                     x = self._render_text(
-                        parts, node.text, x, baseline_y, item_index, taal=node.taal
+                        parts,
+                        node.text,
+                        x,
+                        baseline_y,
+                        item_index,
+                        taal=node.taal,
+                        heel_woord=heel,
                     )
 
                 elif isinstance(node, ScopeNode):
@@ -132,6 +146,7 @@ class SVGRenderer:
                         item_index,
                         leading_safety=item.leading_safety,
                         trailing_safety=item.trailing_safety,
+                        heel_woord=heel,
                     )
 
                 elif isinstance(node, PitchMarkerNode):
@@ -202,14 +217,16 @@ class SVGRenderer:
     def _render_whitespace(self, node, x):
         return x + whitespace_width(node.text, self.font_size, self.font_family)
 
-    def _render_text(self, parts, text, x, baseline_y, item_index, *, taal=None):
+    def _render_text(
+        self, parts, text, x, baseline_y, item_index, *, taal=None, heel_woord=True
+    ):
         if text == "":
             return x
 
         # Standaard .vsa.svg: soft - strippen (contract vsa-svg / syllabificatie).
         # Translit-product: zichtbare zing-deling behouden (translit-svg).
         shown = display_lyric_text(text, strip_soft=not self.translit)
-        second = self._translit_line(shown, taal)
+        second = self._translit_line(shown, taal, heel_woord=heel_woord)
         parts.append(f'<g class="vsa-unit vsa-unit-text" data-vsa-unit="{item_index}">')
         parts.append(
             f'<text class="vsa-text vsa-free-text" x="{x:.2f}" y="{baseline_y:.2f}" '
@@ -255,6 +272,7 @@ class SVGRenderer:
         *,
         leading_safety: bool = True,
         trailing_safety: bool = True,
+        heel_woord: bool = True,
     ):
         layout = build_scope_layout(
             node,
@@ -264,7 +282,7 @@ class SVGRenderer:
             trailing_safety=trailing_safety,
         )
         shown = display_lyric_text(layout.text, strip_soft=not self.translit)
-        second = self._translit_line(shown, node.taal)
+        second = self._translit_line(shown, node.taal, heel_woord=heel_woord)
         translit_dy = self._translit_row_dy if second is not None else 0.0
         upper_y = baseline_y + self.svg_config.upper.offset_y
         lower_y = baseline_y + self.svg_config.lower.offset_y + translit_dy

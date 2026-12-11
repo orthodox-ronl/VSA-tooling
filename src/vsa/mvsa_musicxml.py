@@ -475,7 +475,9 @@ def _apply_translit_to_notes(
             dir_ = direction if direction is not None else detect_direction(ly.text)
             if not modus_allows_direction(translit_modus, dir_):
                 continue
-            rendered = render_syllable(ly.text, direction=dir_)
+            rendered = render_syllable(
+                ly.text, direction=dir_, heel_woord=ly.syllabic == "single"
+            )
             if rendered == ly.text:
                 continue
             extras.append(
