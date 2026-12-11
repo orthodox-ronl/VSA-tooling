@@ -59,3 +59,17 @@ def test_systemen_zoekt_regelbreedte() -> None:
     for n in (2, 4):
         svg = render_score_ir_svg_systemen(doc, n, view="notes")
         assert svg.count('<g class="system"') == n
+
+
+def test_mvsa_meerstemmig_geen_extra_ruimte_door_o38() -> None:
+    """O38 geldt alleen eenstemmig: een tie onder de alt mag mvsa niet verschuiven."""
+    from pathlib import Path
+
+    from vsa.eigen_svg import DEFAULT_SYSTEM_WIDTH, _render_score_ir_pass
+
+    bron = Path(__file__).resolve().parents[1] / "examples/bug-cases/corib/alleluia-toon-2.mvsa"
+    doc = export_mvsa_to_score_ir(bron.read_text(encoding="utf-8"), title="t", source_path=bron)
+    een_pass = _render_score_ir_pass(
+        doc, "notes", system_width=DEFAULT_SYSTEM_WIDTH, bogen_modus="boven"
+    )
+    assert render_score_ir_svg(doc, view="notes") == een_pass

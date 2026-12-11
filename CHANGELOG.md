@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Fix (`mvsa svg --engine eigen`, O38):** na de eenstemmige standaardnotatie kreeg een meerstemmig stuk met een tie onder de alt of bas soms extra ruimte boven de tekst. Nu geldt O38 echt alleen eenstemmig; alle mvsa-beelden zijn weer gelijk aan ervoor.
 - **Nieuw (`vsa svg --engine eigen`, O38):** eenstemmige standaardnotatie. Stokken volgen de middelste lijn (eronder omhoog, erop of erboven omlaag; een balkgroep volgt de noot die het verst van de middelste lijn ligt), en melismabogen en ties staan aan de kant van de noten, tegenover de stokken (`--bogen standaard`, nu default; `--stokken standaard|omhoog`). `onder`, `auto` en `boven` blijven. Ook het Noten-beeld van `.vsa`-stukken op de site gebruikt dit. De bogenregel heet nu O38 (was per ongeluk een tweede O37).
 - **Nieuw (`vsa svg` en `mvsa svg --engine eigen --systemen N`, O39):** zoekt zelf de regelbreedte waarbij het stuk N systemen (notenbalkregels) krijgt.
 - **Fix (`.vsa` → `.mvsa`, `.vsa` → eigen partituur):** een achtste uit de VSA (`{/het.}`, `{/&\rei.&.}`) werd in de `.mvsa` als `~` geschreven, en dat is een kwart. Nu `.` (achtste) en `..` (zestiende). Gevolg in de catalogus: 3 `.vsa.mvsa` krijgen achtsten in een melisma (kondak dinsdag toon 3 hemelum, kondak en tropaar zondag toon 3 groningen); `vsa svg --engine eigen` en het Noten-beeld op de site tonen achtsten.
