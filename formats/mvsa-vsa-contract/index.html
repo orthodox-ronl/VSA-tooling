@@ -858,7 +858,7 @@
   <span class="md-ellipsis">
     
   
-    from-ir (OSMD MusicXML)
+    from-ir (MusicXML, Inzet-bron)
   
 
     
@@ -915,6 +915,34 @@
     
   
     mvsa-SVG (koormap)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../eigen-partituur-svg/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Eigen partituur-SVG (O1–O25)
   
 
     
@@ -5173,14 +5201,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../plans/osmd-s8-recite/" class="md-nav__link">
+      <a href="../../plans/eigen-partituur-svg/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    OSMD S8-recite (plan)
+    Eigen partituur-SVG (plan)
   
 
     
@@ -5362,6 +5390,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../plans/ruff-rapport/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ruff-rapport
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -5493,7 +5549,7 @@ afleiden: tekst + relatieve hoogtemarkers van één stem. Dat is een
 </tr>
 <tr>
 <td><strong>E3</strong></td>
-<td>Zonder <code>--voice</code>: stem <strong>S</strong>. Met <code>--voice {id}</code>: die stem (case-insensitive match op stem-id in het bestand; ontbreekt <code>S</code> en is geen <code>--voice</code> gegeven, dan een foutmelding met de aanwezige stemmen); uitvoer blijft <code>.mvsa.vsa</code> (E2). <code>--voice all</code>: alle niet-lyrics-stemmen, elk in <code>.mvsa.{stem}.vsa</code>. Ontbrekende stem → fout.</td>
+<td>Zonder <code>--voice</code>: de stem uit <a href="../../specification-mvsa/keywords/#melodie"><code>@melodie</code></a>, anders stem <strong>S</strong>. Met <code>--voice {id}</code>: die stem (case-insensitive match op stem-id in het bestand; ontbreekt <code>S</code> en is er geen <code>--voice</code> of <code>@melodie</code>, dan een foutmelding met de aanwezige stemmen); uitvoer blijft <code>.mvsa.vsa</code> (E2). <code>--voice all</code>: alle niet-lyrics-stemmen, elk in <code>.mvsa.{stem}.vsa</code>. Ontbrekende stem → fout.</td>
 </tr>
 <tr>
 <td><strong>E4</strong></td>
@@ -5505,7 +5561,7 @@ afleiden: tekst + relatieve hoogtemarkers van één stem. Dat is een
 </tr>
 <tr>
 <td><strong>E6</strong></td>
-<td><code>mvsa products</code> schrijft key <code>vsa</code> → sibling <code>{bron}.mvsa.vsa</code> (default-stem S). Losse CLI: <code>mvsa vsa</code>. Geen stille overwrite van een handmatige canonieke <code>.vsa</code> in dezelfde leaf — dit bestand is altijd de <strong>afgeleide</strong> <code>.mvsa.vsa</code>.</td>
+<td><code>mvsa products</code> schrijft key <code>vsa</code> → sibling <code>{bron}.mvsa.vsa</code> (stem uit <code>@melodie</code>, anders S). Losse CLI: <code>mvsa vsa</code>. Geen stille overwrite van een handmatige canonieke <code>.vsa</code> in dezelfde leaf — dit bestand is altijd de <strong>afgeleide</strong> <code>.mvsa.vsa</code>.</td>
 </tr>
 <tr>
 <td><strong>E7</strong></td>
@@ -5559,7 +5615,7 @@ afleiden: tekst + relatieve hoogtemarkers van één stem. Dat is een
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-12-01
+        Bijgewerkt: 2026-12-04
         
       </p>
       

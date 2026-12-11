@@ -864,7 +864,7 @@
   <span class="md-ellipsis">
     
   
-    from-ir (OSMD MusicXML)
+    from-ir (MusicXML, Inzet-bron)
   
 
     
@@ -921,6 +921,34 @@
     
   
     mvsa-SVG (koormap)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../formats/eigen-partituur-svg/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Eigen partituur-SVG (O1–O25)
   
 
     
@@ -5273,14 +5301,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../plans/osmd-s8-recite/" class="md-nav__link">
+      <a href="../../plans/eigen-partituur-svg/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    OSMD S8-recite (plan)
+    Eigen partituur-SVG (plan)
   
 
     
@@ -5462,6 +5490,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../plans/ruff-rapport/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ruff-rapport
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -5598,6 +5654,10 @@ man-pagina's onder <a href="../../reference/cli/">CLI-referentie</a>.</p>
 <td><a href="../../reference/cli/svg/"><code>vsa svg &lt;input.vsa&gt; [-o …]</code></a></td>
 </tr>
 <tr>
+<td>vsa → eenstemmige partituur-SVG (eigen muziekrenderer)</td>
+<td><a href="../../reference/cli/svg/"><code>vsa svg &lt;input.vsa&gt; --engine eigen</code></a> (<code>--view vsa-notes</code> = met VSA-strepen)</td>
+</tr>
+<tr>
 <td>Markdownbestanden verwerken naar SVG</td>
 <td><a href="../../reference/cli/process/"><code>vsa process &lt;input&gt; &lt;output&gt;</code></a></td>
 </tr>
@@ -5666,12 +5726,12 @@ man-pagina's onder <a href="../../reference/cli/">CLI-referentie</a>.</p>
 <td><a href="../../reference/cli/mvsa/#mvsa-score-ir"><code>mvsa score-ir &lt;pad&gt; [-o …]</code></a></td>
 </tr>
 <tr>
-<td>Score-IR + MusicXML-siblings (OSMD-brug)</td>
+<td>Score-IR + MusicXML-siblings (from-ir, Inzet-bron)</td>
 <td><a href="../../reference/cli/mvsa/#mvsa-score-ir"><code>mvsa score-ir &lt;pad&gt; --musicxml</code></a> (siblings <code>.score-ir.json</code> + <code>.from-ir.musicxml</code>)</td>
 </tr>
 <tr>
-<td>mvsa → partituur-SVG (koormap; MuseScore of OSMD)</td>
-<td><a href="../../reference/cli/mvsa/#mvsa-svg"><code>mvsa svg &lt;pad.mvsa&gt; [-o …]</code></a> (<code>--engine osmd</code> optioneel)</td>
+<td>mvsa → partituur-SVG (koormap; MuseScore of eigen)</td>
+<td><a href="../../reference/cli/mvsa/#mvsa-svg"><code>mvsa svg &lt;pad.mvsa&gt; [-o …]</code></a> (<code>--engine eigen</code> = scherm van de site; MuseScore = print)</td>
 </tr>
 <tr>
 <td>mscz → kale muziek-SVG</td>
@@ -5820,7 +5880,7 @@ mvsa validate examples\bug-cases\alleluia-9b-toon-3-vokn.transposed.mvsa
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-11-20
+        Bijgewerkt: 2026-12-11
         
       </p>
       

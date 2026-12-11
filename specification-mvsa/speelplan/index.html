@@ -864,7 +864,7 @@
   <span class="md-ellipsis">
     
   
-    from-ir (OSMD MusicXML)
+    from-ir (MusicXML, Inzet-bron)
   
 
     
@@ -921,6 +921,34 @@
     
   
     mvsa-SVG (koormap)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../formats/eigen-partituur-svg/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Eigen partituur-SVG (O1–O25)
   
 
     
@@ -5384,14 +5412,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../plans/osmd-s8-recite/" class="md-nav__link">
+      <a href="../../plans/eigen-partituur-svg/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    OSMD S8-recite (plan)
+    Eigen partituur-SVG (plan)
   
 
     
@@ -5560,6 +5588,34 @@
     
   
     Voorstel Cursor-regels
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../plans/ruff-rapport/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ruff-rapport
   
 
     
@@ -5789,7 +5845,8 @@
 <h1 id="speelplan-en-speelblokken-draft">Speelplan en speelblokken (draft)<a class="headerlink" href="#speelplan-en-speelblokken-draft" title="Permanent link">&para;</a></h1>
 <p><strong>Status:</strong> draft v0 — fase 1 (syntax, validatie, MXL-expansie) + fase 2a
 (volta voor patroon <code>(a,b)×n+(a,c)</code>) + fase 2b (D.S./D.C. al Fine) +
-fase 2c (D.S./D.C. al Coda) op partituur. Geneste combinatie-jumps zonder
+fase 2c (D.S./D.C. al Coda) en fase 2d (volta gevolgd door D.S. al Fine)
+op partituur. Overige geneste combinatie-jumps zonder
 één herkenbaar bladpatroon blijven expand (<a href="../open-points/">Open punten</a> /
 «Bewust later»).</p>
 <p><strong>Voor wie:</strong> wie een vast SATB-antwoord (alleluia, litanie-antwoord) één keer
@@ -6075,6 +6132,11 @@ Geen blok-id-labels boven de maten — navigatietekens zijn genoeg.</p>
 </tr>
 <tr>
 <td>6</td>
+<td><code>(A+b)×n + (A+c) + blad[segno..fine]</code> (A = 1 of meer blokken)</td>
+<td>Volta (<code>\|: A \|1. b :\| 2. c</code>) <strong>plus</strong> Segno + Fine + D.S. al Fine</td>
+</tr>
+<tr>
+<td>7</td>
 <td>rest</td>
 <td><strong>expand</strong>: speelplan uitgeschreven op het blad</td>
 </tr>
@@ -6108,7 +6170,7 @@ niet onder D.C. al Coda — dezelfde klinkende volgorde, andere bladvorm.</p>
 <p>Eisen: To Coda staat strikt vóór het D.S./D.C.-blok; coda = rest van het blad
 na dat blok (minstens één speelblok). Disjunct van prioriteit 4 (Fine herhaalt
 alleen binnen <code>[0..ds]</code>). Geneste combinaties (volta+D.S., dubbele sprongen)
-zonder één zo’n bladpatroon → prioriteit 6 (expand).</p>
+zonder één zo’n bladpatroon → prioriteit 7 (expand); de combinatie volta + D.S. al Fine is prioriteit 6.</p>
 <h2 id="voorbeeld">Voorbeeld<a class="headerlink" href="#voorbeeld" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>@title "Alleluia - Toon 1"
 @do F4
@@ -6139,12 +6201,18 @@ L:  Al-&amp;-&amp;-&amp;.&amp;.&amp;-  … ||
 </ul>
 <p>Trisagion-vorm (<code>nls-1, nls-2, ksl, doxologie, nls-2, ksl</code>): Segno bij
 <code>nls-2</code>, Fine aan het eind van <code>ksl</code>, <strong>D.S. al Fine</strong> na <code>doxologie</code>.</p>
+<p>Trisagion 8a-vorm met herhaling (<code>nls-1, nls-2, ksl, nls-1, nls-2, doxologie,
+nls-2, ksl</code>, blad <code>nls-1 nls-2 ksl doxologie</code>): herhalingsteken bij <code>nls-1</code>,
+1e volta = <code>ksl</code>, 2e volta = <code>doxologie</code>, Segno bij <code>nls-2</code>, Fine aan het eind
+van <code>ksl</code>, <strong>D.S. al Fine</strong> na <code>doxologie</code> (prioriteit 6). <code>A</code> mag uit
+meerdere blokken bestaan (hier <code>nls-1, nls-2</code>); de herhaling begint bij het
+eerste ervan.</p>
 <p>Coda-vorm (<code>1, 2, 3, 2, 4</code>): Segno bij <code>2</code>, To Coda eind <code>2</code>, <strong>D.S. al Coda</strong>
 na <code>3</code>, Coda-teken bij <code>4</code>.</p>
 <h2 id="bewust-later">Bewust later<a class="headerlink" href="#bewust-later" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Geneste combinatie-jumps (bijv. volta + D.S.) zonder één herkenbaar
-  bladpatroon — blijven expand; aparte matcher alleen bij eenduidig corpus-nut.</li>
+<li>Overige geneste combinatie-jumps (bijv. volta + D.S. al Coda, of dubbele
+  sprongen) zonder één herkenbaar bladpatroon — blijven expand; aparte matcher alleen bij eenduidig corpus-nut.</li>
 <li>CLI-vlag voor compacte MXL (alleen als de consumer herhalingen begrijpt).</li>
 <li>Speelplan over meerdere bestanden; geneste plannen; <code>until: final</code> zoals
   templates.</li>
@@ -6185,7 +6253,7 @@ na <code>3</code>, Coda-teken bij <code>4</code>.</p>
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-11-06
+        Bijgewerkt: 2026-12-10
         
       </p>
       

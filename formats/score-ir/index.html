@@ -1027,6 +1027,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#uitvoeringsaanwijzingen-en-tempo-type-specifiek" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Uitvoeringsaanwijzingen en tempo (type-specifiek)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#zie-ook" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1060,7 +1071,7 @@
   <span class="md-ellipsis">
     
   
-    from-ir (OSMD MusicXML)
+    from-ir (MusicXML, Inzet-bron)
   
 
     
@@ -1117,6 +1128,34 @@
     
   
     mvsa-SVG (koormap)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../eigen-partituur-svg/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Eigen partituur-SVG (O1–O25)
   
 
     
@@ -5378,14 +5417,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../plans/osmd-s8-recite/" class="md-nav__link">
+      <a href="../../plans/eigen-partituur-svg/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    OSMD S8-recite (plan)
+    Eigen partituur-SVG (plan)
   
 
     
@@ -5567,6 +5606,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../plans/ruff-rapport/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ruff-rapport
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -5733,6 +5800,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#uitvoeringsaanwijzingen-en-tempo-type-specifiek" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Uitvoeringsaanwijzingen en tempo (type-specifiek)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#zie-ook" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5795,7 +5873,7 @@ CoriB). Geen MuseScore-bestand; geen A4/colofon. Start:
 </tr>
 <tr>
 <td>Wanneer</td>
-<td>Schermpad vóór OSMD; product uit elke notatiebron</td>
+<td>Bron van de eigen muziekrenderer; product uit elke notatiebron</td>
 </tr>
 </tbody>
 </table>
@@ -5851,12 +5929,20 @@ JSON. Bron (C3) moet canonieke zing-deling hebben.</p>
 </tbody>
 </table>
 <h2 id="transliteratie">Transliteratie<a class="headerlink" href="#transliteratie" title="Permanent link">&para;</a></h2>
-<p>n.v.t. tenzij IR die laag modelleert (standaard: bronlyrics).</p>
+<p>Optioneel via <code>export_mvsa_to_score_ir(..., translit=…, translit_modus=…)</code>:
+lyric-laag 2 in de IR (schrift <code>latn</code> / <code>cyrl</code>). Gebruikt door
+<code>mvsa svg --engine eigen --translit</code>.</p>
 <h2 id="stemmen-en-partijen">Stemmen en partijen<a class="headerlink" href="#stemmen-en-partijen" title="Permanent link">&para;</a></h2>
 <p>Structuur van de notatiebron (SATB e.d.).</p>
+<p>Staat in de bron <a href="../../specification-mvsa/keywords/#melodie"><code>@melodie</code></a>, dan
+noemt <code>meta.melodie</code> die stem (<code>S</code>, <code>A</code>, <code>T</code> of <code>B</code>; een cijfer achter de
+letter vervalt). Ontbreekt de sleutel, dan is de melodiestem <strong>S</strong>.</p>
 <h2 id="leesbaarheid">Leesbaarheid<a class="headerlink" href="#leesbaarheid" title="Permanent link">&para;</a></h2>
-<p>Bedoelde printvorm = checklists; scherm-emit:
-<a href="../../plans/osmd-s8-recite/">osmd-s8-recite</a>. Geen MuseScore-paginamodel.</p>
+<p>Bedoelde printvorm = checklists; scherm: de
+<a href="../eigen-partituur-svg/">eigen muziekrenderer</a> (S8: §Recite). Geen
+MuseScore-paginamodel.
+Maatveld <code>newSystem</code> (uit <code>@nieuw-systeem</code>) stuurt regeleinden in de
+eigen muziekrenderer.</p>
 <h2 id="herkomst">Herkomst<a class="headerlink" href="#herkomst" title="Permanent link">&para;</a></h2>
 <p>Merge key <code>score-ir</code> (+ vaak <code>from-ir</code>) in <a href="../products-meta/">products-meta</a>.</p>
 <h2 id="conversies">Conversies<a class="headerlink" href="#conversies" title="Permanent link">&para;</a></h2>
@@ -5877,8 +5963,8 @@ JSON. Bron (C3) moet canonieke zing-deling hebben.</p>
 <td>zelfde CLI met <code>--musicxml</code></td>
 </tr>
 <tr>
-<td>→ OSMD-SVG</td>
-<td><code>mvsa svg --engine osmd</code></td>
+<td>→ eigen SVG</td>
+<td><code>mvsa svg --engine eigen</code> (optioneel)</td>
 </tr>
 </tbody>
 </table>
@@ -5902,7 +5988,7 @@ Nog geen aparte S8/S13-checklistgate op het JSON-bestand.</p>
 <tbody>
 <tr>
 <td>S8</td>
-<td>Spacers/breve in IR; from-ir emit markers voor OSMD</td>
+<td>Spacers/breve in IR; from-ir emit markers</td>
 </tr>
 <tr>
 <td>M10</td>
@@ -5910,13 +5996,54 @@ Nog geen aparte S8/S13-checklistgate op het JSON-bestand.</p>
 </tr>
 </tbody>
 </table>
-<p><strong>S8 / OSMD (contract A1):</strong> <code>print.spacer</code> → from-ir
-<code>&lt;stem&gt;none&lt;/stem&gt;</code> + <code>&lt;notehead&gt;none&lt;/notehead&gt;</code>. Adapter:
-<a href="https://github.com/orthodox-ronl/VSA-tooling/tree/main/scripts/osmd-svg"><code>scripts/osmd-svg</code></a>.</p>
+<p><strong>S8:</strong> <code>print.spacer</code> → from-ir <code>&lt;stem&gt;none&lt;/stem&gt;</code> +
+<code>&lt;notehead&gt;none&lt;/notehead&gt;</code>; de eigen muziekrenderer tekent op die plek alleen
+tekst (<a href="../eigen-partituur-svg/">eigen-partituur-svg</a> §Recite).</p>
 <div class="highlight"><pre><span></span><code>cd /d C:\Git\orthodox-ronl\VSA-tooling
 mvsa score-ir examples\mvsa\1a-vredeslitanie.mvsa --musicxml
 mvsa score-ir examples\mvsa --musicxml
 </code></pre></div>
+<h2 id="uitvoeringsaanwijzingen-en-tempo-type-specifiek">Uitvoeringsaanwijzingen en tempo (type-specifiek)<a class="headerlink" href="#uitvoeringsaanwijzingen-en-tempo-type-specifiek" title="Permanent link">&para;</a></h2>
+<p>De Score-IR bewaart alle
+<a href="../../specification-mvsa/uitvoeraanwijzingen/">uitvoeraanwijzingen</a> uit de
+<code>.mvsa</code>-bron, ook als noten worden samengevoegd (S13, S8). Aanwijzingen
+vóór de lettergreep staan op de eerste noot van de samengevoegde noten,
+aanwijzingen na de lettergreep op de laatste noot.</p>
+<table>
+<thead>
+<tr>
+<th>Waar in de JSON</th>
+<th>Velden</th>
+<th>Stemmen</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>noot, <code>marks</code></td>
+<td><code>caesura</code>, <code>caesuraElm</code>, <code>breath</code>, <code>fermata</code></td>
+<td>alle stemmen</td>
+</tr>
+<tr>
+<td>noot, <code>marks</code></td>
+<td><code>dynamics</code>, <code>wedgeStart</code> (<code>crescendo</code>/<code>diminuendo</code>), <code>wedgeStop</code>, <code>words</code></td>
+<td>alleen sopraan</td>
+</tr>
+<tr>
+<td>maat, <code>navigation</code></td>
+<td><code>segno</code>, <code>coda</code>, <code>fine</code>, <code>to_coda</code>, <code>ds_al_fine</code>, <code>ds_al_coda</code> e.d.</td>
+<td>geldt voor maat</td>
+</tr>
+<tr>
+<td>maat, <code>tempo</code></td>
+<td><code>bpm</code> en eventueel <code>label</code>, uit <code>@tempo</code> vóór het systeem</td>
+<td>eerste maat</td>
+</tr>
+</tbody>
+</table>
+<p>Voorbeeldbestanden:
+<code>examples/mvsa/schilder-aanwijzingen.mvsa</code>, <code>schilder-coda.mvsa</code> en
+<code>schilder-volta.mvsa</code>. De from-ir MusicXML neemt <code>marks</code> en <code>navigation</code>
+over; het maatveld <code>tempo</code> gebruikt from-ir niet.</p>
 <h2 id="zie-ook">Zie ook<a class="headerlink" href="#zie-ook" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../from-ir/">from-ir</a> · <a href="../mvsa-svg/">mvsa-svg</a></li>
@@ -5959,7 +6086,7 @@ mvsa score-ir examples\mvsa --musicxml
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-11-14
+        Bijgewerkt: 2026-12-06
         
       </p>
       

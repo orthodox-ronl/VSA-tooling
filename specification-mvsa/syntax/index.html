@@ -864,7 +864,7 @@
   <span class="md-ellipsis">
     
   
-    from-ir (OSMD MusicXML)
+    from-ir (MusicXML, Inzet-bron)
   
 
     
@@ -921,6 +921,34 @@
     
   
     mvsa-SVG (koormap)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../formats/eigen-partituur-svg/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Eigen partituur-SVG (O1–O25)
   
 
     
@@ -3446,10 +3474,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#geen-accolades" class="md-nav__link">
+  <a href="#accolades-alleen-voor-een-triool" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Geen accolades
+        Accolades: alleen voor een triool
       
     </span>
   </a>
@@ -5568,14 +5596,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../plans/osmd-s8-recite/" class="md-nav__link">
+      <a href="../../plans/eigen-partituur-svg/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    OSMD S8-recite (plan)
+    Eigen partituur-SVG (plan)
   
 
     
@@ -5744,6 +5772,34 @@
     
   
     Voorstel Cursor-regels
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../plans/ruff-rapport/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ruff-rapport
   
 
     
@@ -5931,10 +5987,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#geen-accolades" class="md-nav__link">
+  <a href="#accolades-alleen-voor-een-triool" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Geen accolades
+        Accolades: alleen voor een triool
       
     </span>
   </a>
@@ -6511,9 +6567,27 @@ EOF of fence-<code>:::</code> beëindigt de open sectie.</p>
 regelidentifiers in dezelfde volgorde (zelfde stemidentifier én dezelfde
 optionele EHM per regel).</p>
 <h2 id="6-lyrics-regel-l">6. Lyrics-regel (L)<a class="headerlink" href="#6-lyrics-regel-l" title="Permanent link">&para;</a></h2>
-<h3 id="geen-accolades">Geen accolades<a class="headerlink" href="#geen-accolades" title="Permanent link">&para;</a></h3>
+<h3 id="accolades-alleen-voor-een-triool">Accolades: alleen voor een triool<a class="headerlink" href="#accolades-alleen-voor-een-triool" title="Permanent link">&para;</a></h3>
 <p>In mvsa staan geen VSA-scopes <code>{…}</code> op de lyrics-regel. Duur hoort als ELM
 achter de lettergreep of in melisma-slots.</p>
+<p>De enige accolades op L zijn een <strong>triool</strong>: <code>3{</code> vóór de eerste positie van
+de groep en <code>}</code> direct achter de laatste. De drie noten duren samen zo lang
+als twee van dezelfde soort.</p>
+<div class="highlight"><pre><span></span><code>L: Al-3{hei-li-ge} Moe-der Gods_&amp;_ red_&amp;_ ons__ ||
+S: g  -     -  -   -   /   /    &amp;\  \   &amp;\  /     ||g
+</code></pre></div>
+<p>Hier zijn <code>hei-li-ge</code> drie kwarten in de tijd van twee tellen. Regels:</p>
+<ul>
+<li>alleen <code>3{…}</code> (andere getallen geven een fout);</li>
+<li>de groep blijft binnen één maat, niet in een recite <code>( … )</code> en niet in een
+  andere triool;</li>
+<li>de duren in de groep zijn samen 3 gelijke gewone delen: <code>3{~ ~ ~}</code>,
+  <code>3{. . .}</code>, maar ook <code>3{_ ~}</code> (twee + een kwart);</li>
+<li>een woordstreepje mag vóór of na <code>3{</code>: <code>Al-3{hei</code> en <code>Al 3{-hei</code> betekenen
+  hetzelfde; kuiser schrijft <code>Al-3{hei</code>;</li>
+<li>de stemregels hebben geen accolades; hun slots horen gewoon bij de
+  posities van L.</li>
+</ul>
 <h3 id="brokgrenzen-l-stukken">Brokgrenzen (L-stukken)<a class="headerlink" href="#brokgrenzen-l-stukken" title="Permanent link">&para;</a></h3>
 <p>Buiten een recite-groep begint een nieuw L-stuk na:</p>
 <ol>
@@ -6705,6 +6779,10 @@ L: (Al-le-lu-ia, Al-le-lu-ia, Al)_-le-lu_&amp;-&amp;-&amp;_ i_ a__ ||
 <td>EHM “zelfde toon” — los van lyrics-haakjes</td>
 </tr>
 <tr>
+<td><code>=</code> op de <strong>stemregel</strong></td>
+<td>Zelfde toon, <strong>opnieuw aanslaan</strong> (geen boog); ≠ hard streepje op L</td>
+</tr>
+<tr>
 <td><code>so-</code> op de <strong>stemregel</strong></td>
 <td>Octaafsuffix — geen lettergreepstreepje</td>
 </tr>
@@ -6767,6 +6845,11 @@ door spaties:</p>
 <li>octaaf: suffix <code>-</code> / <code>+</code> / <code>-1</code> / <code>+2</code> / … of wetenschappelijk cijfer op
   toonnamen (<code>g3</code>, <code>bb4</code>);</li>
 <li>melisma: <code>a4&amp;b4&amp;c5</code> of <code>d4&amp;-&amp;-</code> (aanhouden / zelfde toon in volgende slots);</li>
+<li><strong>opnieuw aanslaan:</strong> <code>=</code> — zelfde toon als het vorige slot, maar opnieuw
+  gezongen (geen boog). Binnen een melisma: <code>b3&amp;=</code> is twee noten B, <code>b3&amp;-</code>
+  is één aangehouden B. Bij een nieuwe lettergreep wordt de toon toch al
+  opnieuw gezongen; daar is <code>-</code> canoniek. Semantiek:
+  <a href="../semantics/#aanhouden-of-opnieuw-aanslaan">Aanhouden of opnieuw aanslaan</a>;</li>
 <li><strong>rust:</strong> <code>r</code> of <code>R</code> — één slot zonder klinkende toon (duur via de L-ELM van
   dat slot). Mag alleen staan, of in een melisma: <code>f#4&amp;r&amp;r&amp;r</code>. Niet hetzelfde
   als <code>-</code> (aanhouden). Semantiek:
@@ -6974,7 +7057,7 @@ dezelfde kolom; zie
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-12-01
+        Bijgewerkt: 2026-12-10
         
       </p>
       

@@ -13,7 +13,7 @@
         <link rel="canonical" href="https://orthodox-ronl.github.io/VSA-tooling/formats/translit-svg/">
       
       
-        <link rel="prev" href="../mvsa-svg/">
+        <link rel="prev" href="../eigen-partituur-svg/">
       
       
         <link rel="next" href="../mxl/">
@@ -870,7 +870,7 @@
   <span class="md-ellipsis">
     
   
-    from-ir (OSMD MusicXML)
+    from-ir (MusicXML, Inzet-bron)
   
 
     
@@ -927,6 +927,34 @@
     
   
     mvsa-SVG (koormap)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../eigen-partituur-svg/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Eigen partituur-SVG (O1–O25)
   
 
     
@@ -1011,6 +1039,17 @@
     <span class="md-ellipsis">
       
         Identiteit
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#twee-vormen" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Twee vormen
       
     </span>
   </a>
@@ -5367,14 +5406,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../plans/osmd-s8-recite/" class="md-nav__link">
+      <a href="../../plans/eigen-partituur-svg/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    OSMD S8-recite (plan)
+    Eigen partituur-SVG (plan)
   
 
     
@@ -5556,6 +5595,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../plans/ruff-rapport/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ruff-rapport
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -5594,6 +5661,17 @@
     <span class="md-ellipsis">
       
         Identiteit
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#twee-vormen" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Twee vormen
       
     </span>
   </a>
@@ -5747,8 +5825,9 @@
 
 
 <h1 id="translit-svg-transliteratie-svg"><code>*.translit-*.svg</code> — transliteratie-SVG<a class="headerlink" href="#translit-svg-transliteratie-svg" title="Permanent link">&para;</a></h1>
-<p>Afgeleide SVG waarin een <strong>tweede schriftlaag</strong> (transliteratie) zichtbaar
-is voor scherm/download. Start: <a href="../contract-index/">contract-index</a>.
+<p>Afgeleide SVG waarin de transliteratie zichtbaar is voor scherm/download:
+als <strong>tweede schriftlaag</strong> onder de brontekst, of (alleen <code>.vsa</code>, met
+<code>--translit-alleen</code>) <strong>op de plaats van</strong> de brontekst. Start: <a href="../contract-index/">contract-index</a>.
 Plan/diepte: <a href="../../plans/kerkslavisch-transliteratie/">kerkslavisch-transliteratie</a>.
 Begrippen en namen: <a href="../taal-en-schrift/">taal en schrift</a>.</p>
 <h2 id="identiteit">Identiteit<a class="headerlink" href="#identiteit" title="Permanent link">&para;</a></h2>
@@ -5778,6 +5857,33 @@ Begrippen en namen: <a href="../taal-en-schrift/">taal en schrift</a>.</p>
 </tr>
 </tbody>
 </table>
+<h2 id="twee-vormen">Twee vormen<a class="headerlink" href="#twee-vormen" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Vorm</th>
+<th>Vlaggen</th>
+<th>Wat je ziet</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Twee regels</td>
+<td><code>--translit-modus latn</code> of <code>cyrl</code></td>
+<td>Brontekst met transliteratie eronder</td>
+</tr>
+<tr>
+<td>Vervangend</td>
+<td>idem plus <code>--translit-alleen</code> (<code>vsa svg</code>)</td>
+<td>Alles in het gevraagde schrift, geen tweede regel</td>
+</tr>
+</tbody>
+</table>
+<p>Bij <code>.vsa</code> zetten twee regels de hoogtetekens en lengtestrepen ver uit elkaar;
+daarom gebruikt de bibliotheek daar de vervangende vorm. De vervangende vorm
+tekent als de gewone <a href="../vsa-svg/">vsa-SVG</a>: zachte <code>-</code> verdwijnt, en tekst die
+al in het gevraagde schrift staat blijft gelijk. De bestandsnaam is voor beide
+vormen gelijk.</p>
 <h2 id="canoniciteit">Canoniciteit<a class="headerlink" href="#canoniciteit" title="Permanent link">&para;</a></h2>
 <p>Canoniek = zelfde muziek/layout-intentie als het SVG-pad van de bron, plus
 zichtbare translit-laag volgens <code>--translit</code> / <code>--translit-modus</code>
@@ -5794,7 +5900,7 @@ geen transliteratie.</p>
 <code>vsa.transliterate.translit_schriften_for_source</code>: alleen de gezongen tekst
 telt, niet de stemregels, frontmatter of commentaar.</p>
 <h2 id="syllabificatie">Syllabificatie<a class="headerlink" href="#syllabificatie" title="Permanent link">&para;</a></h2>
-<p><strong>Zichtbare deling behouden</strong> in de translit-weergave (niet strippen zoals
+<p><strong>Zichtbare deling behouden</strong> in de twee-regelige weergave (niet strippen zoals
 <code>.lyrics.txt</code>). Hub: <a href="../syllabificatie/">syllabificatie</a>.</p>
 <h2 id="melisma-en-binding">Melisma en binding<a class="headerlink" href="#melisma-en-binding" title="Permanent link">&para;</a></h2>
 <p>Volgt het onderliggende partituur-/SVG-pad (S13 e.d.).</p>
@@ -5857,7 +5963,7 @@ Zie man-pagina <code>mvsa</code> en bibliotheek <code>scripts\products.cmd</code
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-11-30
+        Bijgewerkt: 2026-12-03
         
       </p>
       

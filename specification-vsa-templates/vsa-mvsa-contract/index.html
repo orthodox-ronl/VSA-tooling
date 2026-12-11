@@ -864,7 +864,7 @@
   <span class="md-ellipsis">
     
   
-    from-ir (OSMD MusicXML)
+    from-ir (MusicXML, Inzet-bron)
   
 
     
@@ -921,6 +921,34 @@
     
   
     mvsa-SVG (koormap)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../formats/eigen-partituur-svg/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Eigen partituur-SVG (O1–O25)
   
 
     
@@ -5339,14 +5367,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../plans/osmd-s8-recite/" class="md-nav__link">
+      <a href="../../plans/eigen-partituur-svg/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    OSMD S8-recite (plan)
+    Eigen partituur-SVG (plan)
   
 
     
@@ -5515,6 +5543,34 @@
     
   
     Voorstel Cursor-regels
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../plans/ruff-rapport/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ruff-rapport
   
 
     
@@ -5850,6 +5906,9 @@ tekortschiet — eerst YAML proberen (T7).</p>
 <code>.vsa</code>). De CLI mag daarna <strong>alleen in het geheugen</strong> herstellen raden en
 dat in de Hint zetten:</p>
 <ol>
+<li><strong>Inspringen:</strong> past de formule wél als geen enkele muziekregel
+   inspringt? Dan noemt de Hint alleen die regelnummers (de andere
+   adviezen vervallen).</li>
 <li><strong>Frasescheiding:</strong> ontbreekt er een <code>*</code> / <code>**</code> tussen twee
    niet-ingesprongen muziekregels? Probeer die scheidingen; past de
    mapping dan → Hint met de <strong>werkende</strong> regel(s) (concrete <code>*</code>/<code>**</code>).</li>
@@ -5859,7 +5918,11 @@ dat in de Hint zetten:</p>
    <code>vsa mvsa … --template …</code>.</li>
 </ol>
 <p>Geen interactieve vraag. Geen automatische switch of auto-edit van de bron.</p>
-<p>Implementatie: <code>vsa.vsa_mvsa.find_fitting_phrase_separator_fix</code> /
+<p><code>vsa validate</code> voert voor elke <code>.vsa</code> dezelfde formulekeuze en mapping uit,
+zonder iets te schrijven: wat <code>vsa mvsa</code> weigert, meldt <code>validate</code> ook. Geen
+formule voor deze soort/toon (en geen <code>formule:</code>) is geen fout.</p>
+<p>Implementatie: <code>vsa.vsa_mvsa.find_fitting_dedent_fix</code> /
+<code>find_fitting_phrase_separator_fix</code> /
 <code>format_phrase_separator_hint</code> /
 <code>find_fitting_alternate_templates</code> /
 <code>format_alternate_template_hint</code>.</p>
@@ -5891,6 +5954,9 @@ vsa mvsa --list-templates
 </code></pre></div>
 <p>Implementatie: <code>vsa.vsa_mvsa</code> + <code>vsa.template_library</code>. Praktijklessen:
 <a href="../conversion-lessons/">conversion-lessons.md</a>.</p>
+<p>Is de melodiestem niet <code>S</code>, dan schrijft de emit
+<a href="../../specification-mvsa/keywords/#melodie"><code>@melodie</code></a> in de <code>@</code>-kop, zodat
+latere conversies dezelfde stem kiezen.</p>
 <h2 id="t5-recite-detail">T5 — recite (detail)<a class="headerlink" href="#t5-recite-detail" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -6028,7 +6094,7 @@ template-bump is bewust (diff / checklist).</p>
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-11-24
+        Bijgewerkt: 2026-12-08
         
       </p>
       

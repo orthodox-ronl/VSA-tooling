@@ -27,7 +27,7 @@
     
     
       
-        <title>from-ir (OSMD MusicXML) - VSA-tooling — documentatie</title>
+        <title>from-ir (MusicXML, Inzet-bron) - VSA-tooling — documentatie</title>
       
     
     
@@ -84,7 +84,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#from-irmusicxml-musicxml-uit-score-ir-osmd" class="md-skip">
+        <a href="#from-irmusicxml-musicxml-uit-score-ir" class="md-skip">
           Ga naar inhoud
         </a>
       
@@ -129,7 +129,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              from-ir (OSMD MusicXML)
+              from-ir (MusicXML, Inzet-bron)
             
           </span>
         </div>
@@ -879,7 +879,7 @@
   <span class="md-ellipsis">
     
   
-    from-ir (OSMD MusicXML)
+    from-ir (MusicXML, Inzet-bron)
   
 
     
@@ -897,7 +897,7 @@
   <span class="md-ellipsis">
     
   
-    from-ir (OSMD MusicXML)
+    from-ir (MusicXML, Inzet-bron)
   
 
     
@@ -1128,6 +1128,34 @@
     
   
     mvsa-SVG (koormap)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../eigen-partituur-svg/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Eigen partituur-SVG (O1–O25)
   
 
     
@@ -5389,14 +5417,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../plans/osmd-s8-recite/" class="md-nav__link">
+      <a href="../../plans/eigen-partituur-svg/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    OSMD S8-recite (plan)
+    Eigen partituur-SVG (plan)
   
 
     
@@ -5565,6 +5593,34 @@
     
   
     Voorstel Cursor-regels
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../plans/ruff-rapport/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ruff-rapport
   
 
     
@@ -5790,9 +5846,11 @@
   
 
 
-<h1 id="from-irmusicxml-musicxml-uit-score-ir-osmd"><code>*.from-ir.musicxml</code> — MusicXML uit Score-IR (OSMD)<a class="headerlink" href="#from-irmusicxml-musicxml-uit-score-ir-osmd" title="Permanent link">&para;</a></h1>
-<p>MusicXML geëmit uit <a href="../score-ir/">Score-IR</a> voor het <strong>schermpad</strong> (OSMD),
-niet voor Coria-playback. Start: <a href="../contract-index/">contract-index</a>.</p>
+<h1 id="from-irmusicxml-musicxml-uit-score-ir"><code>*.from-ir.musicxml</code> — MusicXML uit Score-IR<a class="headerlink" href="#from-irmusicxml-musicxml-uit-score-ir" title="Permanent link">&para;</a></h1>
+<p>MusicXML geëmit uit <a href="../score-ir/">Score-IR</a>. De site gebruikt het voor de
+knop <strong>Inzet</strong> (beginnoten, zie §Beginnoten); het scherm tekent de
+<a href="../eigen-partituur-svg/">eigen muziekrenderer</a> uit Score-IR, niet uit dit bestand.
+Niet voor Coria-playback. Start: <a href="../contract-index/">contract-index</a>.</p>
 <h2 id="identiteit">Identiteit<a class="headerlink" href="#identiteit" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -5816,7 +5874,7 @@ niet voor Coria-playback. Start: <a href="../contract-index/">contract-index</a>
 </tr>
 <tr>
 <td>Wanneer</td>
-<td>Scherm-OSMD / <code>--musicxml</code> bij <code>{straat} score-ir</code></td>
+<td>Inzet-knop / <code>--musicxml</code> bij <code>{straat} score-ir</code></td>
 </tr>
 </tbody>
 </table>
@@ -5824,7 +5882,7 @@ niet voor Coria-playback. Start: <a href="../contract-index/">contract-index</a>
 <p>Canoniek = bedoelde printvorm uit Score-IR (S8/S13 e.d.), niet M* Coria.
 C1–C4: <a href="../contract-index/#canoniciteit-en-conversiegates-c">contract-index §C*</a>.
 Hubs: <a href="../../plans/partituur-ir/">partituur-ir</a> ·
-<a href="../../plans/osmd-s8-recite/">osmd-s8-recite</a>.</p>
+<a href="../eigen-partituur-svg/">eigen-partituur-svg</a> (S8-beeld).</p>
 <h2 id="inhoud-en-metadata">Inhoud en metadata<a class="headerlink" href="#inhoud-en-metadata" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -5873,7 +5931,8 @@ dit XML-bestand.</p>
 <p>Zoals in Score-IR (SATB-structuur van de bron).</p>
 <h2 id="leesbaarheid">Leesbaarheid<a class="headerlink" href="#leesbaarheid" title="Permanent link">&para;</a></h2>
 <p>Scherm ≠ A4-blad. Emit-markers (spacer <code>stem/notehead none</code>, breve): zie
-<a href="../score-ir/">score-ir</a> · <a href="../../plans/osmd-s8-recite/">osmd-s8-recite</a>.</p>
+<a href="../score-ir/">score-ir</a>. Het scherm tekent S8 zelf, uit Score-IR
+(<a href="../eigen-partituur-svg/">eigen-partituur-svg</a> §Recite).</p>
 <h2 id="herkomst">Herkomst<a class="headerlink" href="#herkomst" title="Permanent link">&para;</a></h2>
 <p>Merge key <code>from-ir</code> in <a href="../products-meta/">products-meta</a>.</p>
 <h2 id="conversies">Conversies<a class="headerlink" href="#conversies" title="Permanent link">&para;</a></h2>
@@ -5888,10 +5947,6 @@ dit XML-bestand.</p>
 <tr>
 <td>Notatiebron → from-ir</td>
 <td><code>{straat} score-ir … --musicxml</code></td>
-</tr>
-<tr>
-<td>from-ir → OSMD-SVG</td>
-<td><code>mvsa svg --engine osmd</code> / bibliotheek embed</td>
 </tr>
 </tbody>
 </table>
@@ -5975,7 +6030,7 @@ over mineur). Bij <code>.vsa</code> de <code>do</code> met <code>mode</code> <co
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-11-30
+        Bijgewerkt: 2026-12-06
         
       </p>
       

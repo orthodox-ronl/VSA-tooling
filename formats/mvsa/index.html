@@ -1093,7 +1093,7 @@
   <span class="md-ellipsis">
     
   
-    from-ir (OSMD MusicXML)
+    from-ir (MusicXML, Inzet-bron)
   
 
     
@@ -1150,6 +1150,34 @@
     
   
     mvsa-SVG (koormap)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../eigen-partituur-svg/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Eigen partituur-SVG (O1–O25)
   
 
     
@@ -5411,14 +5439,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../plans/osmd-s8-recite/" class="md-nav__link">
+      <a href="../../plans/eigen-partituur-svg/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    OSMD S8-recite (plan)
+    Eigen partituur-SVG (plan)
   
 
     
@@ -5587,6 +5615,34 @@
     
   
     Voorstel Cursor-regels
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../plans/ruff-rapport/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ruff-rapport
   
 
     
@@ -5938,8 +5994,10 @@ HTML) blijven staan — zelfde “niet-lyrics sparen”-idee als
 <p>n.v.t. in <code>.mvsa</code> als tweede L-laag. Translit = apart product
 (<a href="../translit-svg/">translit-svg</a>).</p>
 <h2 id="stemmen-en-partijen">Stemmen en partijen<a class="headerlink" href="#stemmen-en-partijen" title="Permanent link">&para;</a></h2>
-<p>Typisch L + S/A/T/B. Melodiestem-default bij VSA→MVSA: <strong>S</strong> (T2). Extractie
-naar <code>.vsa</code>: <a href="../mvsa-vsa-contract/">mvsa-vsa-contract</a> (E*; default S).</p>
+<p>Typisch L + S/A/T/B. De melodiestem staat in
+<a href="../../specification-mvsa/keywords/#melodie"><code>@melodie</code></a>; zonder dat keyword is
+het <strong>S</strong>. Bij VSA→MVSA kiest <code>--melody</code> de stem (T2). Extractie naar <code>.vsa</code>:
+<a href="../mvsa-vsa-contract/">mvsa-vsa-contract</a> (E*).</p>
 <h2 id="leesbaarheid">Leesbaarheid<a class="headerlink" href="#leesbaarheid" title="Permanent link">&para;</a></h2>
 <p>n.v.t. op de tekstbron. Producten: <a href="../mscz/"><code>.mscz</code></a>, <a href="../mvsa-svg/">mvsa-svg</a>,
 <a href="../score-ir/">score-ir</a>.</p>
@@ -6020,13 +6078,35 @@ Niet als kant-en-klare catalogusbron. Elk bestand krijgt na
 </tbody>
 </table>
 <p>Default: canonieke schrijfvorm, <code>--pitch ag-vsa</code>, <code>--octave-style @oct</code>
-(relatieve a–g zoals <code>Bb</code> / <code>c+</code>, geen <code>Bb4</code>), <code>--section schets</code>.
+(relatieve a–g zoals <code>Bb</code> / <code>c+</code>, geen <code>Bb4</code>), <code>--section schets</code>.</p>
+<p>Wat de import verder uit de partituur meeneemt:</p>
+<ul>
+<li><strong>Teksten</strong> boven de balk (MuseScore StaffText/SystemText, MusicXML
+  <code>&lt;direction&gt;&lt;words&gt;</code>) worden <code>@tekst "..."</code> boven het systeem waarin ze
+  staan; een tekst met meerdere regels geeft een <code>@tekst</code> per regel. Begint
+  een regel met <code>...</code>, dan hoort hij bij de regel ervoor en komen ze samen in
+  een <code>@tekst</code> (<code>"P: Laat ons eerbiedig staan ... om het heilig Offer"</code>);
+  bij het tekenen splitst de tooling zo'n tekst weer op <code>...</code>.
+  Een maat met tekst begint altijd een nieuw systeem.</li>
+<li><strong>Zelfde toon zonder boog</strong> binnen een melisma wordt <code>=</code> (opnieuw
+  aanslaan); met boog <code>-</code> (aanhouden). Zie
+  <a href="../../specification-mvsa/semantics/#aanhouden-of-opnieuw-aanslaan">semantiek</a>.</li>
+<li><strong>Dubbele maatstrepen</strong> (ook een slotstreep midden in het stuk) delen het
+  stuk in genummerde secties: <code>@sectie s1</code>, <code>@sectie s2</code>, ... Elke sectie
+  eindigt met <code>||</code>. Zonder dubbele maatstreep blijft het een sectie met de
+  naam uit <code>--section</code> (default <code>schets</code>).</li>
+<li><strong>Notenlengtes</strong> van A/T/B worden op tijd uitgelijnd tegen de sopraan:
+  elk <code>&amp;</code>-slot krijgt de toon die op dat moment klinkt. Wisselt een
+  onderstem midden in een sopraan-slot, dan worden alle stemmen op dezelfde
+  tijdstippen gesplitst (alleen als die lengtes in mvsa schrijfbaar zijn;
+  anders de oude, gewogen verdeling).
 Met <code>--octave-style none</code> krijg je wetenschappelijke absolute hoogtes
 (<code>Bb4</code>); dat mag niet samen met <code>--pitch doremi</code>. Zie
 <a href="../../plans/mvsa-conversions/">mvsa-conversions</a>.
 Man-pagina’s: <a href="../../reference/cli/mxl/"><code>mxl mvsa</code></a> ·
 <a href="../../reference/cli/mscz/"><code>mscz mvsa</code></a>. Controle:
-<a href="../../reference/cli/mscz/#mscz-compare"><code>mscz compare</code></a>.</p>
+<a href="../../reference/cli/mscz/#mscz-compare"><code>mscz compare</code></a>.</li>
+</ul>
 <h2 id="canonieke-maatnummers-type-specifiek">Canonieke maatnummers (type-specifiek)<a class="headerlink" href="#canonieke-maatnummers-type-specifiek" title="Permanent link">&para;</a></h2>
 <p>Elke <strong>koormaat</strong> heeft in alle vormen waar een maatnummer zichtbaar is
 (MuseScore/<code>.mscz</code>, MusicXML <code>@number</code>, import-commentaar <code>#maat N</code>,
@@ -6120,7 +6200,7 @@ scripts\mvsa.cmd normalize examples\mvsa\alleluia-toon-8.mvsa --pitch a-g -o gen
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-11-16
+        Bijgewerkt: 2026-12-10
         
       </p>
       

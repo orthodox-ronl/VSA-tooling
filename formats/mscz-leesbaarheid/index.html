@@ -870,7 +870,7 @@
   <span class="md-ellipsis">
     
   
-    from-ir (OSMD MusicXML)
+    from-ir (MusicXML, Inzet-bron)
   
 
     
@@ -927,6 +927,34 @@
     
   
     mvsa-SVG (koormap)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../eigen-partituur-svg/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Eigen partituur-SVG (O1–O25)
   
 
     
@@ -5340,14 +5368,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../plans/osmd-s8-recite/" class="md-nav__link">
+      <a href="../../plans/eigen-partituur-svg/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    OSMD S8-recite (plan)
+    Eigen partituur-SVG (plan)
   
 
     
@@ -5516,6 +5544,34 @@
     
   
     Voorstel Cursor-regels
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../plans/ruff-rapport/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ruff-rapport
   
 
     
@@ -5826,7 +5882,7 @@ lettergreep een klinkende noot. Same-pitch <strong>melisma</strong> wél samentr
 </tr>
 <tr>
 <td>L2</td>
-<td>Standaard gecentreerd op de nootkop; Source Sans 3, 13 pt (Style). Override: <code>--lyrics-font</code> / <code>--lyrics-font-size</code> op <code>mvsa mscz</code>/<code>pdf</code>/<code>svg</code>. Cues (<code>@tekst</code>): <code>--cue-font</code> / <code>--cue-font-size</code> (default 12 pt).</td>
+<td>Standaard gecentreerd op de nootkop; Source Sans 3, 13 pt (Style) bij MuseScore-standaardspatium. Die <strong>optische</strong> verhouding (letterhoogte ≈ 2,6 × spatium) is leidend; bij <code>mvsa svg --engine eigen</code> volgt de pt-waarde de balkstap (<code>SP</code>) zodat nootkop en letter dezelfde verhouding houden. Override: <code>--lyrics-font</code> / <code>--lyrics-font-size</code> op <code>mvsa mscz</code>/<code>pdf</code>/<code>svg</code>. Cues (<code>@tekst</code>): <code>--cue-font</code> / <code>--cue-font-size</code> (default 12 pt in MuseScore-Style; eigen muziekrenderer evenredig).</td>
 </tr>
 <tr>
 <td>L3</td>
@@ -6051,7 +6107,7 @@ lettergreep een klinkende noot. Same-pitch <strong>melisma</strong> wél samentr
 </tr>
 <tr>
 <td>Recite partituur = 1–(n−2)–1; ||O|| + mute spacers</td>
-<td><code>mvsa_musicxml</code> + <code>mscz_partituur._apply_recite_print_conventions</code></td>
+<td><code>mvsa_recite</code> + <code>mscz_partituur._apply_recite_print_conventions</code></td>
 </tr>
 <tr>
 <td>a–g zonder cijfer = do-octaaf</td>
@@ -6075,7 +6131,7 @@ lettergreep een klinkende noot. Same-pitch <strong>melisma</strong> wél samentr
 </tr>
 <tr>
 <td>Melisma collapse/tie-keten (I1+I2 in MusicXML)</td>
-<td><code>mvsa_musicxml._collapse_same_pitch_melisma</code> / <code>_pack_safe_divs</code></td>
+<td><code>mvsa_melisma._collapse_same_pitch_melisma</code> / <code>_pack_along_slots</code></td>
 </tr>
 <tr>
 <td>Melisma same-pitch → gestipte compacte noot (MSCZ)</td>
@@ -6135,7 +6191,7 @@ lettergreep een klinkende noot. Same-pitch <strong>melisma</strong> wél samentr
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-11-27
+        Bijgewerkt: 2026-12-10
         
       </p>
       

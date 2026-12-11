@@ -870,7 +870,7 @@
   <span class="md-ellipsis">
     
   
-    from-ir (OSMD MusicXML)
+    from-ir (MusicXML, Inzet-bron)
   
 
     
@@ -927,6 +927,34 @@
     
   
     mvsa-SVG (koormap)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../eigen-partituur-svg/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Eigen partituur-SVG (O1–O25)
   
 
     
@@ -5345,14 +5373,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../plans/osmd-s8-recite/" class="md-nav__link">
+      <a href="../../plans/eigen-partituur-svg/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    OSMD S8-recite (plan)
+    Eigen partituur-SVG (plan)
   
 
     
@@ -5521,6 +5549,34 @@
     
   
     Voorstel Cursor-regels
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../plans/ruff-rapport/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ruff-rapport
   
 
     
@@ -5703,7 +5759,7 @@
 
 
 <h1 id="contract-index-canonieke-afspraken">Contract-index (canonieke afspraken)<a class="headerlink" href="#contract-index-canonieke-afspraken" title="Permanent link">&para;</a></h1>
-<p><strong>Start hier</strong> als je export, normalize, layout, Score-IR/from-ir, OSMD,
+<p><strong>Start hier</strong> als je export, normalize, layout, Score-IR/from-ir, de eigen muziekrenderer,
 <strong>of VSA+template→MVSA</strong> (<code>vsa mvsa</code> / mapper / emit) aanraakt. Normatieve
 regels staan <strong>alleen</strong> in de hubs hieronder. Elders (man-pages, plans,
 bibliotheek-specs) <strong>linken</strong> — niet herformuleren.</p>
@@ -5712,7 +5768,7 @@ bibliotheek-specs) <strong>linken</strong> — niet herformuleren.</p>
 <li>Wijzig een afspraak alleen in de canonieke hub; elders alleen een link.</li>
 <li>Elke CLI, test of consumer-doc die gedrag raakt noemt het <strong>contract-id</strong>
    (checklistregel of layoutprofiel), niet alleen een vrije samenvatting.</li>
-<li>Kanalen (Coria-<code>.mxl</code>, MuseScore-<code>.mscz</code>, Score-IR, from-ir, OSMD) delen
+<li>Kanalen (Coria-<code>.mxl</code>, MuseScore-<code>.mscz</code>, Score-IR, from-ir, eigen muziekrenderer) delen
    dezelfde <strong>bedoelde</strong> print-/recite-/melisma-vorm; alleen de <em>emit</em> mag
    per kanaal verschillen als de hub dat zo scheidt (bijv. M10 vs R5).</li>
 <li><code>normalize</code> / <code>products</code> / <code>import</code> <strong>implementeren</strong> deze hubs; ze
@@ -5800,8 +5856,8 @@ formatpagina’s. Type-specifieke H2’s komen <strong>na</strong> §11.</p>
 </tr>
 </tbody>
 </table>
-<p><strong>Type-specifiek</strong> (na §11): checklists M<em>/S</em>/R<em>/T</em>/E<em>/P</em>, recite/print-collapse,
-Score-IR-velden, kuiser, OSMD-emit, audio-parameters, enz.</p>
+<p><strong>Type-specifiek</strong> (na §11): checklists M<em>/S</em>/R<em>/T</em>/E<em>/O</em>/P*, recite/print-collapse,
+Score-IR-velden, kuiser, from-ir-emit, audio-parameters, enz.</p>
 <p>Afspraken die <strong>geen</strong> vaste H2 zijn (recite-collapse, normalisatie-details,
 bibliotheek-publicatiekeuze, CLI-invoerpad) moeten wél op <strong>alle toepasselijke</strong>
 formatpagina’s staan (samenvatting + contract-id + link naar diepte-hub). Zie
@@ -5956,7 +6012,7 @@ id + link). Gat = migratieschuld. Diepte-hubs blijven normtekst.</p>
 <td><a href="../vsa/">vsa</a> §Conversies · <a href="../mvsa/">mvsa</a> §Stemmen</td>
 </tr>
 <tr>
-<td>MVSA→VSA E1–E6</td>
+<td>MVSA→VSA E1–E7</td>
 <td><a href="../mvsa-vsa-contract/">mvsa-vsa-contract</a></td>
 <td><a href="../mvsa/">mvsa</a> · product <code>vsa</code></td>
 </tr>
@@ -5981,8 +6037,8 @@ id + link). Gat = migratieschuld. Diepte-hubs blijven normtekst.</p>
 <td><a href="../audio/">audio</a></td>
 </tr>
 <tr>
-<td>Score-IR / from-ir / OSMD</td>
-<td><a href="../score-ir/">score-ir</a> · <a href="../from-ir/">from-ir</a> · osmd-s8-recite</td>
+<td>Score-IR / from-ir / eigen muziekrenderer</td>
+<td><a href="../score-ir/">score-ir</a> · <a href="../from-ir/">from-ir</a> · <a href="../eigen-partituur-svg/">eigen-partituur-svg</a></td>
 <td>die pagina’s + <a href="../mvsa-svg/">mvsa-svg</a></td>
 </tr>
 </tbody>
@@ -6058,9 +6114,9 @@ id + link). Gat = migratieschuld. Diepte-hubs blijven normtekst.</p>
 <td><code>{straat} score-ir</code> (uit <code>.vsa</code>/<code>.mvsa</code>/<code>.mscz</code>)</td>
 </tr>
 <tr>
-<td>OSMD-scherm (S8 e.d.; emit, zelfde bedoeling)</td>
-<td><a href="../../plans/osmd-s8-recite/">osmd-s8-recite</a> → checklists S8/R3</td>
-<td>from-ir → OSMD</td>
+<td>Eigen partituur-SVG (optioneel; O1–O40 layout en uitvoeringsaanwijzingen; EHM/ELM via <code>meta.melodie</code>)</td>
+<td><a href="../eigen-partituur-svg/">eigen-partituur-svg.md</a> · samenvatting <a href="../mvsa-svg/">mvsa-svg</a> §Leesbaarheid · plan <a href="../../plans/eigen-partituur-svg/">eigen-partituur-svg</a> · <code>@melodie</code> in <a href="../../specification-mvsa/keywords/">keywords</a></td>
+<td><code>mvsa svg --engine eigen</code></td>
 </tr>
 <tr>
 <td>Kale muziek-SVG / scherm vs blad</td>
@@ -6078,7 +6134,7 @@ id + link). Gat = migratieschuld. Diepte-hubs blijven normtekst.</p>
 <td><code>vsa mvsa</code> / <code>vsa.vsa_mvsa</code> / template-instance</td>
 </tr>
 <tr>
-<td><strong>MVSA → VSA</strong> (E1–E6: stem-extractie, maat=strofe, herkomst-FM)</td>
+<td><strong>MVSA → VSA</strong> (E1–E7: stem-extractie, maat=strofe, herkomst-FM)</td>
 <td><a href="../mvsa-vsa-contract/">mvsa-vsa-contract.md</a></td>
 <td><code>mvsa vsa</code> / <code>mvsa products</code> key <code>vsa</code></td>
 </tr>
@@ -6108,7 +6164,7 @@ id + link). Gat = migratieschuld. Diepte-hubs blijven normtekst.</p>
 <td><code>--translit</code> / consumer siblings</td>
 </tr>
 <tr>
-<td>from-ir MusicXML (OSMD)</td>
+<td>from-ir MusicXML (Inzet-bron)</td>
 <td><a href="../from-ir/">from-ir.md</a> · <a href="../score-ir/">score-ir.md</a></td>
 <td><code>{straat} score-ir --musicxml</code></td>
 </tr>
@@ -6169,14 +6225,14 @@ Straat-CLI’s: <a href="../../plans/straat-clis/">straat-CLIs (plan)</a>.</p>
 <td>platte tekst — <a href="../zoektekst/">zoektekst</a> / text</td>
 </tr>
 <tr>
-<td><code>score-ir</code></td>
+<td>(<code>score-ir</code>)</td>
 <td><code>lied.mvsa.score-ir.json</code></td>
-<td><a href="../score-ir/">score-ir.md</a> / partituur-ir</td>
+<td>Geen standaardproduct: tussenbestand van <code>from-ir</code>; alleen met <code>{straat} score-ir</code>. <a href="../score-ir/">score-ir.md</a></td>
 </tr>
 <tr>
 <td><code>from-ir</code></td>
 <td><code>lied.mvsa.from-ir.musicxml</code></td>
-<td>MusicXML uit IR → OSMD</td>
+<td>MusicXML uit IR (Inzet-bron)</td>
 </tr>
 <tr>
 <td><code>mscz</code></td>
@@ -6266,7 +6322,7 @@ street-<code>products</code> of individuele product-subs (merge).</p>
 <tbody>
 <tr>
 <td><code>vsa</code>/<code>mvsa</code>/<code>mscz products</code></td>
-<td><code>mxl</code>, <code>score-ir</code>, <code>from-ir</code>, <code>mscz</code>, <code>mp3</code>, <code>lyrics</code> + <code>svg</code> (tenzij <code>--skip-svg</code>). Geen <code>pdf</code>.</td>
+<td><code>mxl</code>, <code>from-ir</code>, <code>mscz</code>, <code>mp3</code>, <code>lyrics</code> + <code>svg</code> (tenzij <code>--skip-svg</code>). Geen <code>pdf</code>.</td>
 </tr>
 <tr>
 <td>Individuele <code>{straat} {product}</code></td>
@@ -6371,7 +6427,7 @@ stille syllabify (+ Coria-finalize); zing-deling in de bron — zie
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-11-28
+        Bijgewerkt: 2026-12-11
         
       </p>
       

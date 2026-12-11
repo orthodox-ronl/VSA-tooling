@@ -864,7 +864,7 @@
   <span class="md-ellipsis">
     
   
-    from-ir (OSMD MusicXML)
+    from-ir (MusicXML, Inzet-bron)
   
 
     
@@ -921,6 +921,34 @@
     
   
     mvsa-SVG (koormap)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../formats/eigen-partituur-svg/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Eigen partituur-SVG (O1–O25)
   
 
     
@@ -5340,14 +5368,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../plans/osmd-s8-recite/" class="md-nav__link">
+      <a href="../../../plans/eigen-partituur-svg/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    OSMD S8-recite (plan)
+    Eigen partituur-SVG (plan)
   
 
     
@@ -5516,6 +5544,34 @@
     
   
     Voorstel Cursor-regels
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../plans/ruff-rapport/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ruff-rapport
   
 
     
@@ -5706,7 +5762,7 @@ verdere verwerking (SVG, Hugo-Markdown, MusicXML).</p>
              [--lyrics-lang {auto,nl,ksl}] [--summary] path
 </code></pre></div>
 <h2 id="beschrijving">Beschrijving<a class="headerlink" href="#beschrijving" title="Permanent link">&para;</a></h2>
-<p><code>vsa validate</code> voert drie controlefasen achtereenvolgens uit op elk gevonden
+<p><code>vsa validate</code> voert vier controlefasen achtereenvolgens uit op elk gevonden
 <a class="og-termref" href="/VSA-tooling/terminologie/vsa-blokken" title="VSA-blok: een tekstfragment in een Markdownbestand dat begint met <code>::: vsa-notatie</code> en eindigt met <code>:::</code>, beide aan het begin van een regel, met daartussen VSA-notatie; typisch ontdekt en verwerkt door de Vsa-toolset (o.a. <code>vsa blocks</code>, <code>vsa validate</code>, <code>vsa process</code>).">VSA-blok</a> of <a class="og-termref" href="/bron/terms/vsa-bestand" title="vsa-bestand: Een bestand met de extensie <code>.vsa</code> waarvan de inhoud uitsluitend syntactisch geldige Vsa-notatie bevat — d.w.z. door de Vsa-tooling foutloos wordt geparseerd en gevalideerd.">vsa-bestand</a>:</p>
 <table>
 <thead>
@@ -5728,8 +5784,14 @@ verdere verwerking (SVG, Hugo-Markdown, MusicXML).</p>
 <td>semantiek</td>
 <td>of hoogte- en <a class="og-termref" href="/VSA-tooling/terminologie/lengte-modifier" title="Lengte-modifier: een Modifier die na het zangelement in een VSA-scope staat en bestaat uit een geldige ELM of uit meerdere geldige ELMs gescheiden door <code>&amp;</code>.">lengte-modifiers</a> logisch (in aantal) bij elkaar passen</td>
 </tr>
+<tr>
+<td>formule</td>
+<td>alleen <code>.vsa</code> zonder eerdere fouten: of de melodie op de formule van haar <code>soort</code> en <code>toon</code> past, net als bij <code>vsa mvsa</code>. Zonder passende formule vervalt deze fase.</td>
+</tr>
 </tbody>
 </table>
+<p>Een regel die met spaties begint hoort bij dezelfde frase als de regel erboven.
+Is dat de oorzaak van een formulefout, dan noemt de melding die regelnummers.</p>
 <p><code>path</code> volgt het <a href="../input-pad/">gedeelde CLI-contract</a> (G2): bestand, map,
 korte lookup of catalogus-id (incl. soort-map zoals <code>alleluia</code>). C3/C4
 n.v.t. — validate mag juist niet-canonieke bron tonen.</p>
@@ -5883,8 +5945,8 @@ scherm.</p>
 <div class="highlight"><pre><span></span><code>{tekst
 </code></pre></div>
 <p>Verwachte output:</p>
-<div class="highlight"><pre><span></span><code>unclosed-scope.vsa:1:1
-ERROR: VSA-SYNTAX-UNCLOSED-SCOPE: Scope zonder afsluitende accolade.
+<div class="highlight"><pre><span></span><code>unclosed-scope.vsa:1:1: VSA-SYNTAX-UNCLOSED-SCOPE
+  Scope zonder afsluitende accolade.
 {tekst
 ^
 </code></pre></div>
@@ -5895,8 +5957,8 @@ ERROR: VSA-SYNTAX-UNCLOSED-SCOPE: Scope zonder afsluitende accolade.
 <div class="highlight"><pre><span></span><code>vsa validate examples\minimal\050_svg_demo.vsa
 </code></pre></div>
 <p>Verwachte output:</p>
-<div class="highlight"><pre><span></span><code>050_svg_demo.vsa:1:32
-ERROR: VSA-SEMANTIC-HEIGHT-MARKER-MISMATCH: computed = marker + 2
+<div class="highlight"><pre><span></span><code>050_svg_demo.vsa:1:32: VSA-SEMANTIC-HEIGHT-MARKER-MISMATCH
+  computed = marker + 2
 [:] {/Hei_}{/lig_} is de Heer. [:]
                                ^
 </code></pre></div>
@@ -6024,7 +6086,7 @@ soort fouten tegelijk wilt zien.</p>
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-11-30
+        Bijgewerkt: 2026-12-08
         
       </p>
       

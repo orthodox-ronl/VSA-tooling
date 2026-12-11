@@ -864,7 +864,7 @@
   <span class="md-ellipsis">
     
   
-    from-ir (OSMD MusicXML)
+    from-ir (MusicXML, Inzet-bron)
   
 
     
@@ -921,6 +921,34 @@
     
   
     mvsa-SVG (koormap)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../formats/eigen-partituur-svg/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Eigen partituur-SVG (O1–O25)
   
 
     
@@ -3395,6 +3423,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#melodie" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        @melodie
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#start" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5411,14 +5450,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../plans/osmd-s8-recite/" class="md-nav__link">
+      <a href="../../plans/eigen-partituur-svg/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    OSMD S8-recite (plan)
+    Eigen partituur-SVG (plan)
   
 
     
@@ -5600,6 +5639,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../plans/ruff-rapport/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ruff-rapport
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -5660,6 +5727,17 @@
     <span class="md-ellipsis">
       
         @oct
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#melodie" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        @melodie
       
     </span>
   </a>
@@ -5944,6 +6022,46 @@ octaafsuffix op die noot (<code>so-</code>, <code>fa+</code>, <code>c+</code>), 
 @oct sop=0, zeep=-1
 </code></pre></div>
 <p>Zie <a href="../semantics/#schrijfoctaaf">Semantiek — schrijfoctaaf</a>.</p>
+<hr />
+<h2 id="melodie"><code>@melodie</code><a class="headerlink" href="#melodie" title="Permanent link">&para;</a></h2>
+<p><strong>Wat het is.</strong> Noemt de <strong>melodiestem</strong> van het stuk: de stem die de melodie
+draagt. Meestal is dat de sopraan.</p>
+<p><strong>Vorm.</strong> <code>@melodie</code> + spatie + een stem-id zoals op de stemregels, bv. <code>A</code>.
+Hoofdletters maken niet uit.</p>
+<p><strong>Plaats.</strong> Eenmaal per bestand, vóór het eerste LSATB-systeem (bij <code>@do</code> en
+<code>@mode</code>). De keuze geldt voor het hele bestand.</p>
+<p><strong>Wel gebruiken</strong> als de melodie niet in de sopraan ligt.</p>
+<p><strong>Niet nodig</strong> als de sopraan de melodie zingt: zonder <code>@melodie</code> is het <code>S</code>.</p>
+<p><strong>Wie leest dit.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Wie</th>
+<th>Gevolg</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mvsa vsa</code> en <code>mvsa products</code></td>
+<td>Die stem komt in de <code>.mvsa.vsa</code> (<a href="../../formats/mvsa-vsa-contract/">E3</a>); <code>--voice</code> gaat voor</td>
+</tr>
+<tr>
+<td>Score-IR</td>
+<td><code>meta.melodie</code> (<a href="../../formats/score-ir/">score-ir</a>)</td>
+</tr>
+<tr>
+<td><code>vsa mvsa --melody</code> (uit VSA en formule)</td>
+<td>Schrijft <code>@melodie</code> als de melodiestem niet <code>S</code> is (T2)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Errors</strong> (<code>MVSA-MELODIE</code>): geen of meer dan één stem-id, een stem die niet in
+het bestand voorkomt (ook een lyrics-id), tweemaal <code>@melodie</code>, of <code>@melodie</code>
+ná het eerste systeem.</p>
+<div class="highlight"><pre><span></span><code>@do F4
+@mode major
+@melodie A
+</code></pre></div>
 <hr />
 <h2 id="start"><code>@start</code><a class="headerlink" href="#start" title="Permanent link">&para;</a></h2>
 <p><strong>Wat het is.</strong> Zet beginankers (EHM) per stem voor relatieve hoogtestijl,
@@ -6448,7 +6566,7 @@ komt het op deze pagina met vaste argumenten en gedrag.</p>
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-11-30
+        Bijgewerkt: 2026-12-04
         
       </p>
       

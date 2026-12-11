@@ -864,7 +864,7 @@
   <span class="md-ellipsis">
     
   
-    from-ir (OSMD MusicXML)
+    from-ir (MusicXML, Inzet-bron)
   
 
     
@@ -921,6 +921,34 @@
     
   
     mvsa-SVG (koormap)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../formats/eigen-partituur-svg/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Eigen partituur-SVG (O1–O25)
   
 
     
@@ -4127,6 +4155,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#partituur-met-de-eigen-muziekrenderer-engine-eigen" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Partituur met de eigen muziekrenderer (--engine eigen)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#argumenten-en-opties" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5323,14 +5362,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../plans/osmd-s8-recite/" class="md-nav__link">
+      <a href="../../../plans/eigen-partituur-svg/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    OSMD S8-recite (plan)
+    Eigen partituur-SVG (plan)
   
 
     
@@ -5512,6 +5551,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../plans/ruff-rapport/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ruff-rapport
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -5561,6 +5628,17 @@
     <span class="md-ellipsis">
       
         Beschrijving
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#partituur-met-de-eigen-muziekrenderer-engine-eigen" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Partituur met de eigen muziekrenderer (--engine eigen)
       
     </span>
   </a>
@@ -5669,7 +5747,11 @@
 </div>
 <h2 id="synopsis">Synopsis<a class="headerlink" href="#synopsis" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>vsa svg [-h] [--config CONFIG] [--max-line-width MAX_LINE_WIDTH]
-        [--translit] [--translit-modus {latn,cyrl}] [-o OUTPUT] input
+        [--translit] [--translit-modus {latn,cyrl}] [--translit-alleen]
+        [--engine {vsa,eigen}] [--view {notes,vsa-notes}]
+        [--system-width PX] [--systemen N]
+        [--bogen {standaard,onder,auto,boven}] [--stokken {standaard,omhoog}]
+        [--balken {lettergreep,tel}] [-o OUTPUT] input
 </code></pre></div>
 <p><strong>Invoer:</strong> <code>input</code> mag één <code>.vsa</code> <strong>of</strong> een map zijn (recursief). Default
 per bron: sibling <code>&lt;bronnaam&gt;.vsa.svg</code> (zie <a href="../../../formats/vsa-svg/">derived pad</a>).
@@ -5692,6 +5774,98 @@ translit → ELM. Bij translit blijft de zing-deling (soft <code>-</code>) zicht
 Regelbreedte en <code>viewBox</code> meten <code>max(bron, translit)</code> per lettergreep,
 zodat bredere Cyrillische regels niet rechts afkappen. Zie
 <a href="../../../plans/kerkslavisch-transliteratie/#5a-besluiten-productmodel-nu">productmodel §5a</a>.</p>
+<p>Met <code>--translit-alleen</code> (samen met <code>--translit-modus</code>): geen tweede regel,
+maar de transliteratie op de plaats van de brontekst. Hoogtetekens en
+lengtestrepen staan dan weer direct bij de gelezen tekst. Verder tekent het
+als de standaard-<code>.vsa.svg</code> (zachte lettergreepstreepjes verdwijnen). Tekst
+die al in het gevraagde schrift staat, blijft gelijk. De bestandsnaam is
+dezelfde als zonder deze vlag.</p>
+<h2 id="partituur-met-de-eigen-muziekrenderer-engine-eigen">Partituur met de eigen muziekrenderer (<code>--engine eigen</code>)<a class="headerlink" href="#partituur-met-de-eigen-muziekrenderer-engine-eigen" title="Permanent link">&para;</a></h2>
+<p>Met <code>--engine eigen</code> tekent <code>vsa svg</code> geen VSA-notatie, maar een
+<strong>eenstemmige partituur</strong>: een notenbalk met G-sleutel en de tekst eronder,
+met de eigen muziekrenderer (dezelfde als
+<a href="../mvsa/#mvsa-svg"><code>mvsa svg --engine eigen</code></a>). Er komt geen MuseScore,
+MusicXML of <code>.mvsa</code> aan te pas en er worden geen stemmen bij verzonnen. Elke
+bronregel wordt een eigen maat; korte maten komen samen op één regel als ze
+passen, een te lange bronregel breekt af op een woordgrens. Tekst die niet gezongen wordt (strofenummer, <code>refrein</code>) staat
+boven de balk. Zie <a href="../../../formats/eigen-partituur-svg/">eigen partituur-SVG</a>
+(O35/O36, §Conversies).</p>
+<table>
+<thead>
+<tr>
+<th><code>--view</code></th>
+<th>Beeld</th>
+<th>Sibling-naam</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>notes</code> (default)</td>
+<td>alleen de noten</td>
+<td><code>&lt;bronnaam&gt;.vsa.eigen-notes.svg</code></td>
+</tr>
+<tr>
+<td><code>vsa-notes</code></td>
+<td>noten met de VSA-strepen eronder</td>
+<td><code>&lt;bronnaam&gt;.vsa.eigen-vsa-notes.svg</code></td>
+</tr>
+</tbody>
+</table>
+<p>Met <code>--translit</code> / <code>--translit-modus</code> krijgt de naam er
+<code>.translit-latn</code>, <code>.translit-cyrl</code> of <code>.translit</code> bij (bijvoorbeeld
+<code>….vsa.eigen-notes.translit-cyrl.svg</code>). Bij <code>--engine eigen</code> gelden
+<code>--translit-alleen</code> en <code>--max-line-width</code> niet; de regelbreedte zet je met
+<code>--system-width</code> (default 1270).</p>
+<p><strong>Eenstemmige notatie (O38).</strong> De partituur volgt standaard de gewone
+regels voor eenstemmige muziek. Een noot onder de middelste lijn van de
+notenbalk krijgt een stok omhoog, een noot op of boven die lijn een stok
+omlaag. Noten onder één balk krijgen samen één richting: de noot die het
+verst van de middelste lijn ligt beslist (bij gelijke afstand omlaag). Met
+<code>--stokken omhoog</code> krijgen alle noten een stok omhoog (zoals de sopraan in
+een vierstemmige partituur).</p>
+<p><strong>Balken (O40).</strong> Standaard (<code>--balken lettergreep</code>) volgt de partituur de
+traditionele manier van zangmuziek: een balk verbindt alleen noten die op één
+lettergreep gezongen worden (een melisma). Een achtste met een eigen
+lettergreep krijgt een vlaggetje. Met <code>--balken tel</code> komen er balken per tel,
+zoals in moderne uitgaven.</p>
+<p>Melismabogen, met <code>--bogen</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Waarde</th>
+<th>Wat er gebeurt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>standaard</code> (default)</td>
+<td>Aan de kant van de noten, tegenover de stokken: alle stokken omhoog, dan onder; anders boven.</td>
+</tr>
+<tr>
+<td><code>onder</code></td>
+<td>Elke boog onder de noten. Past hij niet boven de tekst, dan schuift de tekst (en de VSA-strook) omlaag.</td>
+</tr>
+<tr>
+<td><code>auto</code></td>
+<td>Onder de noten als hij boven de tekst/VSA-strook past, anders boven.</td>
+</tr>
+<tr>
+<td><code>boven</code></td>
+<td>Altijd boven de noten.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Dichter of ruimer.</strong> Hoeveel maten op een regel komen, hangt af van de
+regelbreedte en de tekst: de ruimte tussen de noten volgt vooral de breedte
+van de lettergrepen. Met een grotere <code>--system-width</code> komen er meer maten op
+een regel (indikken), met een kleinere minder (verruimen). Het plaatje wordt
+op het scherm of blad even breed getoond, dus bij een grotere regelbreedte
+wordt alles (noten en tekst) evenredig kleiner. Voorbeeld: Moeder-Godslied
+ontslapen-moeder-gods hemelum heeft bij 1270 twaalf regels en bij 1500 acht.
+Makkelijker is <code>--systemen N</code> (O39): dan zoekt het programma zelf de
+regelbreedte waarbij het stuk N regels krijgt (minder regels = dichter, meer
+= ruimer). Lukt precies N niet, dan komt het dichtstbijzijnde aantal. Deze plaatjes zijn geen standaardproduct:
+er komt geen key in <code>products-meta.json</code>.</p>
 <p><code>vsa svg</code> valideert de invoer niet expliciet vooraf; een parsefout leidt tot
 een foutmelding en exitcode <code>1</code>. Draai bij twijfel eerst
 <a href="../validate/"><code>vsa validate</code></a>.</p>
@@ -5752,6 +5926,62 @@ een foutmelding en exitcode <code>1</code>. Draai bij twijfel eerst
 <td>Impliceert <code>--translit</code>.</td>
 </tr>
 <tr>
+<td><code>--translit-alleen</code></td>
+<td>Nee</td>
+<td>Transliteratie vervangt de brontekst (geen tweede regel).</td>
+<td>uit</td>
+<td>Vereist <code>--translit-modus</code>.</td>
+</tr>
+<tr>
+<td><code>--engine {vsa,eigen}</code></td>
+<td>Nee</td>
+<td><code>vsa</code>: VSA-notatie. <code>eigen</code>: eenstemmige partituur (muziekrenderer).</td>
+<td><code>vsa</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>--view {notes,vsa-notes}</code></td>
+<td>Nee</td>
+<td>Beeld bij <code>--engine eigen</code>: noten, of noten met VSA-strepen.</td>
+<td><code>notes</code></td>
+<td>Alleen bij <code>--engine eigen</code>.</td>
+</tr>
+<tr>
+<td><code>--system-width PX</code></td>
+<td>Nee</td>
+<td>Regelbreedte in tekening-eenheden bij <code>--engine eigen</code>.</td>
+<td><code>1270</code></td>
+<td>Alleen bij <code>--engine eigen</code>.</td>
+</tr>
+<tr>
+<td><code>--systemen N</code></td>
+<td>Nee</td>
+<td>Zoek de regelbreedte waarbij het stuk N systemen krijgt (O39).</td>
+<td>—</td>
+<td>Alleen bij <code>--engine eigen</code>; N ≥ 1.</td>
+</tr>
+<tr>
+<td><code>--bogen {standaard,onder,auto,boven}</code></td>
+<td>Nee</td>
+<td>Melismabogen bij <code>--engine eigen</code> (O38).</td>
+<td><code>standaard</code></td>
+<td>Alleen bij <code>--engine eigen</code>.</td>
+</tr>
+<tr>
+<td><code>--stokken {standaard,omhoog}</code></td>
+<td>Nee</td>
+<td>Stokrichting bij <code>--engine eigen</code> (O38).</td>
+<td><code>standaard</code></td>
+<td>Alleen bij <code>--engine eigen</code>.</td>
+</tr>
+<tr>
+<td><code>--balken {lettergreep,tel}</code></td>
+<td>Nee</td>
+<td>Balken bij <code>--engine eigen</code> (O40): per lettergreep of per tel.</td>
+<td><code>lettergreep</code></td>
+<td>Alleen bij <code>--engine eigen</code>.</td>
+</tr>
+<tr>
 <td><code>-h</code>, <code>--help</code></td>
 <td>Nee</td>
 <td>Toon hulp voor dit subcommando.</td>
@@ -5798,6 +6028,12 @@ een foutmelding en exitcode <code>1</code>. Draai bij twijfel eerst
 <p>Met een aangepaste regelbreedte:</p>
 <div class="highlight"><pre><span></span><code>vsa svg examples\minimal\100_multiline_demo.vsa -o tmp\demo-smal.svg --max-line-width 400
 </code></pre></div>
+<p>Eenstemmige partituur met de eigen muziekrenderer:</p>
+<div class="highlight"><pre><span></span><code>vsa svg examples\minimal\050_svg_demo.vsa --engine eigen
+vsa svg examples\minimal\050_svg_demo.vsa --engine eigen --view vsa-notes
+</code></pre></div>
+<p>Verwachte richting: <code>050_svg_demo.vsa.eigen-notes.svg</code> en
+<code>050_svg_demo.vsa.eigen-vsa-notes.svg</code> naast het <code>.vsa</code>.</p>
 <p>Map → sibling-SVG per <code>.vsa</code> in die boom:</p>
 <div class="highlight"><pre><span></span><code>vsa svg examples\minimal
 </code></pre></div>
@@ -5866,7 +6102,7 @@ regel/kolom; herstel de <a class="og-termref" href="/bron/terms/vsa-notatie" tit
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-11-29
+        Bijgewerkt: 2026-12-11
         
       </p>
       

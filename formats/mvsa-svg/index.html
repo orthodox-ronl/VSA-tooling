@@ -16,7 +16,7 @@
         <link rel="prev" href="../vsa-svg/">
       
       
-        <link rel="next" href="../translit-svg/">
+        <link rel="next" href="../eigen-partituur-svg/">
       
       
         
@@ -870,7 +870,7 @@
   <span class="md-ellipsis">
     
   
-    from-ir (OSMD MusicXML)
+    from-ir (MusicXML, Inzet-bron)
   
 
     
@@ -1100,10 +1100,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#recite-osmd-type-specifiek" class="md-nav__link">
+  <a href="#recite-eigen-type-specifiek" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Recite / OSMD (type-specifiek)
+        Recite / eigen (type-specifiek)
       
     </span>
   </a>
@@ -1125,6 +1125,34 @@
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../eigen-partituur-svg/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Eigen partituur-SVG (O1–O25)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -5378,14 +5406,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../plans/osmd-s8-recite/" class="md-nav__link">
+      <a href="../../plans/eigen-partituur-svg/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    OSMD S8-recite (plan)
+    Eigen partituur-SVG (plan)
   
 
     
@@ -5567,6 +5595,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../plans/ruff-rapport/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ruff-rapport
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -5722,10 +5778,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#recite-osmd-type-specifiek" class="md-nav__link">
+  <a href="#recite-eigen-type-specifiek" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Recite / OSMD (type-specifiek)
+        Recite / eigen (type-specifiek)
       
     </span>
   </a>
@@ -5806,23 +5862,82 @@ Layout: <a href="../mscz/#layoutprofielen---layout"><code>.mscz</code> layoutpro
 <h2 id="inhoud-en-metadata">Inhoud en metadata<a class="headerlink" href="#inhoud-en-metadata" title="Permanent link">&para;</a></h2>
 <p>Geen frontmatter. Default witte achtergrond; <code>--transparent</code> leeg.</p>
 <h2 id="syllabificatie">Syllabificatie<a class="headerlink" href="#syllabificatie" title="Permanent link">&para;</a></h2>
-<p>Underlay volgens MuseScore/OSMD-pad. <strong>Contract:</strong> een partituur-SVG (<code>.mvsa.svg</code>,
-<code>.mscz.svg</code>) toont <strong>alle</strong> lettergreep-streepjes — ook binnen recite
-(<code>wor-de ge-hei-ligd</code>) en bij melisma’s (<code>ko_-me_</code>), net als <code>.mvsa.mxl</code>. De
-afgeleide <code>.vsa.svg</code> toont ze juist <strong>niet</strong> (<a href="../vsa-svg/">vsa-svg</a>).
+<p>Underlay volgens MuseScore/eigen-pad. <strong>Contract (L3/K4):</strong> een
+partituur-SVG (<code>.mvsa.svg</code>, <code>.mscz.svg</code>, en <code>--engine eigen</code>) toont
+<strong>alle</strong> lettergreep-streepjes — ook binnen recite (<code>wor-de ge-hei-ligd</code>)
+en bij melisma’s (<code>ko_-me_</code>), net als <code>.mvsa.mxl</code>. De afgeleide <code>.vsa.svg</code>
+toont ze juist <strong>niet</strong> (<a href="../vsa-svg/">vsa-svg</a>).
 Schermstrip waar van toepassing — <a href="../syllabificatie/">syllabificatie</a>.
 Lyric-bboxes niet aan elkaar plakken (trailing space / postprocess).</p>
 <h2 id="melisma-en-binding">Melisma en binding<a class="headerlink" href="#melisma-en-binding" title="Permanent link">&para;</a></h2>
-<p>S13 / R7 via partituurketen; OSMD-pad: zelfde bedoeling.</p>
+<p>S13 / R7 via partituurketen; eigen pad: zelfde bedoeling.</p>
 <h2 id="transliteratie">Transliteratie<a class="headerlink" href="#transliteratie" title="Permanent link">&para;</a></h2>
-<p>n.v.t. op standaard SVG; zie <a href="../translit-svg/">translit-svg</a>.</p>
+<p>Standaardproduct-SVG: zie <a href="../translit-svg/">translit-svg</a>.
+<code>--engine eigen --translit</code>: tweede lyric-laag in hetzelfde SVG
+(schrift <code>latn</code> / <code>cyrl</code>).</p>
 <h2 id="stemmen-en-partijen">Stemmen en partijen<a class="headerlink" href="#stemmen-en-partijen" title="Permanent link">&para;</a></h2>
 <p>SA/TB zoals partituur-bron.</p>
 <h2 id="leesbaarheid">Leesbaarheid<a class="headerlink" href="#leesbaarheid" title="Permanent link">&para;</a></h2>
 <p>Trim <code>viewBox</code> op getekende inhoud; lyric-spacing ~0,45 spatium na export.
-OSMD: S8 A1-adapter — <a href="../../plans/osmd-s8-recite/">osmd-s8-recite</a>.</p>
+S8-recite op het scherm: <a href="../eigen-partituur-svg/">eigen-partituur-svg</a> §Recite.
+Eigen muziekrenderer: Source Sans 3; letterhoogte ≈ 2,6 × balkstap (L2/K1;
+default ≈ 23 pt zangtekst / 22 pt cues bij <code>SP=12</code>). Horizontaal (O1–O10):
+soft hyphen midden tussen glyph-randen (na extender: tussen streep-einde en
+volgende greep); noten/lyrics verdelen beschikbare maatbreedte; witruimte
+bij maatstrepen; systemen even breed <strong>inclusief de laatste</strong> (O4/S7/L5);
+balklijnen zwart 0,11 sp; voortekening gecentreerd tussen sleutel en eerste
+maatstreep; zijpad links=rechts ≈ ½ nootafstand (gemeten vanaf inkt);
+<code>@tekst</code>-baseline op denkbeeldige 6e balklijn (hoger als iets daarboven uitkomt); uitvoeringsaanwijzingen, sprongtekens en volta gestapeld boven de bovenbalk (O26–O33); systeemafbreuk alleen tussen
+complete maten; mol/kruis met witruimte t.o.v. de vorige noot;
+lettergreep-glyphs houden <code>LYRIC_GAP</code> tussen randen ook ná die verdeling
+(O10; mscz-leesbaarheid reviewpunt 2 / P3a); O12: kolomminima uit duur/punt/
+voorteken (+ lyrics en EHM/ELM-breedte in VSA-beelden), zichtbaar wit tussen
+naburige inkt, surplus gelijk over alle noten (ook melisma); O6-zijpad tot de
+inkt ≈ ½ nootafstand (O3-vloer); ook na uitrekken (O4); regelafbreuk op
+<code>--system-width</code> (default 1270) of <code>@nieuw-systeem</code> (O8);
+binnen elk segment tot <code>@nieuw-systeem</code> dichtheidsbalans (<strong>O16</strong>: min.
+één-maat-systemen, daarna gelijke vulgraad); <strong>O17</strong>: eerste nootkop
+2,5 SP na de voortekening (rekt niet mee bij surplus); <strong>O23</strong>: lijndiktes,
+hulplijnen en boogdikte als in het MuseScore-product; <strong>O24</strong>: balkhoogte als
+daar; <strong>O25</strong>: boogvorm en ties; <strong>O18</strong>: slurs net binnen het stokuiteinde
+of buiten de kop; <strong>O19</strong>: binnen een
+woord bij melisma alleen koppelteken(s), verlengstreep alleen ná de
+laatste lettergreep van het woord; <strong>O14</strong>: vrije EHM/ELM-strook
+(stuk-brede hoogte, gelijk per systeem; gestapelde EHM wit ≥ 2× dikte);
+<strong>O6</strong>: L=R per maatstreep (inkt zonder bogen/ties/extenders), ≈½
+nootafstand; <strong>O13</strong>: ELM-x-breedte variabel (<code>_</code>/<code>__</code> volle streep zelfde
+breedte 1,25×–2,4×; half alleen uit <code>.</code> in <code>_.</code>/<code>-.</code>/<code>~.</code>), EHM blijft 1,5×
+(O15) —</p>
+<p><a href="../eigen-partituur-svg/">eigen-partituur-svg (O1–O40)</a>.
+EHM/ELM volgen de melodiestem (<code>meta.melodie</code>, default <code>S</code>; §4.2);
+EHM-breedte = <strong>1,5×</strong> zwarte nootkop (<strong>O15</strong>); ELM-breedte variabel
+(<strong>O13</strong>: <code>_</code>/<code>__</code> volle streep zelfde breedte 1,25×–2,4×; half alleen uit <code>.</code>);
+<strong>O14</strong> reserveert boven/onder de zangtekst een vrije strook (hoogste
+stapel in het stuk, gelijk in elk systeem; stokken/koppen/bogen raken
+<code>/5</code>/<code>\\5</code> niet); <strong>O20</strong> balanseert verticale witruimte op werkelijke
+inkt (balk↔strook ≈ 0,75 SP, systeemspleet ≥ 1,5 SP); <strong>O21</strong> houdt
+alt/tenor-stokken minimaal 2,5 SP (S/B ongewijzigd); <strong>O22</strong> gebruikt
+echte Source Sans 3 advance-widths voor tekstbreedtes. (Kale <code>.vsa</code>-SVG
+ongewijzigd.)
+Systeembegin (S18/S10): rechte <strong>haak</strong> (Leland <code>bracketTop</code>/<code>bracketBottom</code>,
+geen accolade-brace), beginmaatstreep 0,18 sp over beide balken, maatnummer
+in Edwin Italic links op die streep (baseline <code>yTop - 1,90 sp</code>).
+Muziektekens: alle Leland-contouren (K2: koppen, sleutels, vlaggen,
+punten, herhaalpunten, voortekens, haak).
+Slotstreep dun+dik aan het eind (S9). Overbindingen volgen Score-IR
+<code>tieStart</code>/<code>tieStop</code> inclusief ketens (S1). Unisono (O11/M6): gedeelde kop alleen bij gelijke kopvorm+stippen;
+anders koppen (vrijwel) volledig naast elkaar, stip vrij, kolom breed
+genoeg. Seconde (O11): S/T op de kolomas, A/B naar rechts zonder
+kopoverlap (verschuiving alleen uit kopbreedtes); punten in één kolom
+rechts van de meest rechtse kop; lyrics/EHM/ELM op de as; O6/O12/bogen
+rekenen met verschuiving én puntkolom. Melisma-slur en tie: gevulde boog, spits, midden
+~0,29 sp (S13/L4/S2, <strong>O23</strong>, <strong>O25</strong>); slur net binnen het stokuiteinde of buiten
+de kop (<strong>O18</strong>), tilt tot tussenstokken vrij blijven; tie dichter bij de kop
+dan de slur. Verlengstreep alleen ná woord-eindlettergreep (<strong>O19</strong>);
+binnen een woord bij melisma alleen soft hyphen (L3/O1).</p>
 <h2 id="herkomst">Herkomst<a class="headerlink" href="#herkomst" title="Permanent link">&para;</a></h2>
-<p>Merge key <code>svg</code> in <a href="../products-meta/">products-meta</a>.</p>
+<p>Merge key <code>svg</code> in <a href="../products-meta/">products-meta</a> voor
+<code>musescore</code>. <code>--engine eigen</code> schrijft <strong>geen</strong> products-meta.</p>
 <h2 id="conversies">Conversies<a class="headerlink" href="#conversies" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -5841,27 +5956,30 @@ OSMD: S8 A1-adapter — <a href="../../plans/osmd-s8-recite/">osmd-s8-recite</a>
 <td><a href="../../reference/cli/mscz/"><code>mscz svg</code></a></td>
 </tr>
 <tr>
-<td>OSMD</td>
-<td><code>mvsa svg --engine osmd</code> (Score-IR → from-ir → headless OSMD)</td>
+<td>Eigen</td>
+<td><code>mvsa svg --engine eigen</code> (Score-IR → eigen muziekrenderer; geen standaardproduct)</td>
 </tr>
 </tbody>
 </table>
 <h2 id="validatie">Validatie<a class="headerlink" href="#validatie" title="Permanent link">&para;</a></h2>
-<p>Visueel + versheid; S8 bij <code>--engine osmd</code>.</p>
+<p>Visueel + versheid; eigen (incl. S8): <code>tests/test_eigen_svg.py</code>.</p>
 <hr />
-<h2 id="recite-osmd-type-specifiek">Recite / OSMD (type-specifiek)<a class="headerlink" href="#recite-osmd-type-specifiek" title="Permanent link">&para;</a></h2>
-<p><code>--engine osmd</code>: Score-IR → <a href="../from-ir/">from-ir</a> →
-<a href="https://github.com/orthodox-ronl/VSA-tooling/tree/main/scripts/osmd-svg"><code>scripts/osmd-svg</code></a>
-(S8 spacer-hide + breve-pad). Scherm-hoofdpad site: OSMD-embed
-(<a href="../../plans/kale-muziek-svg-en-uitgaven/">kale-muziek-svg</a>).</p>
+<h2 id="recite-eigen-type-specifiek">Recite / eigen (type-specifiek)<a class="headerlink" href="#recite-eigen-type-specifiek" title="Permanent link">&para;</a></h2>
+<p>Scherm-hoofdpad site: de eigen muziekrenderer
+(<a href="../../plans/kale-muziek-svg-en-uitgaven/">kale-muziek-svg</a> §4).</p>
+<p><code>--engine eigen</code>: Score-IR → <code>vsa.eigen_svg</code> met <code>--view notes</code> /
+<code>vsa-notes</code> / <code>vsa</code>. Sibling <code>lied.mvsa.eigen-….svg</code>. Geen vervanging van
+<code>lied.mvsa.svg</code>. Soft hyphen: L3/K4 (welk streepje) + <strong>O1</strong> (midden tussen
+glyph-randen).</p>
 <div class="highlight"><pre><span></span><code>cd /d C:\Git\orthodox-ronl\VSA-tooling
 scripts\mvsa.cmd svg examples\mvsa\1a-vredeslitanie.mvsa -o generated\spike-svg\1a-muziek.svg
 scripts\mscz.cmd svg generated\spike-mscz\1a.mscz -o generated\spike-svg\1a-from-mscz.svg
-mvsa svg examples\mvsa\1a-vredeslitanie.mvsa -o generated\spike-svg\1a-osmd.svg --engine osmd
+mvsa svg examples\mvsa\1a-vredeslitanie.mvsa --engine eigen --view vsa-notes
 </code></pre></div>
 <h2 id="zie-ook">Zie ook<a class="headerlink" href="#zie-ook" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../score-ir/">score-ir</a> · <a href="../mscz/"><code>.mscz</code></a> · <a href="../vsa-svg/">vsa-svg</a></li>
+<li><a href="../eigen-partituur-svg/">eigen-partituur-svg</a> · <a href="../../plans/eigen-partituur-svg/">plan</a></li>
 <li><a href="../">Formaten &amp; CLI — overzicht</a></li>
 </ul>
 
@@ -5900,7 +6018,7 @@ mvsa svg examples\mvsa\1a-vredeslitanie.mvsa -o generated\spike-svg\1a-osmd.svg 
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-11-27
+        Bijgewerkt: 2026-12-11
         
       </p>
       
