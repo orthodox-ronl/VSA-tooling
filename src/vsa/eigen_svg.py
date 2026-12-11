@@ -4086,6 +4086,7 @@ def _draw_ties(
                     ink_bottom = max(ink_bottom, bottom)
                     if (
                         not up
+                        and pending.stem_up is not None
                         and onder_grens is not None
                         and overloop is not None
                         and bottom > onder_grens
