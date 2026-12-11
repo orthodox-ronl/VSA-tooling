@@ -19,7 +19,14 @@ from .input_paths import InputPathError, collect_cli_sources
 _MSCZ_SUFFIXES = (".mscz",)
 
 
-def main(argv: list[str] | None = None) -> int:
+def main(argv=None):
+    """Startpunt met vangnet (docs/specification/error-handling.md, F6-F9)."""
+    from . import vangnet
+
+    return vangnet.run(lambda: _main_binnen(argv), command="mscz", argv=argv)
+
+
+def _main_binnen(argv: list[str] | None = None) -> int:
     args = list(sys.argv[1:] if argv is None else argv)
     parser = _build_parser()
     ns = parser.parse_args(args)
@@ -859,11 +866,16 @@ def _cmd_mscz_score_ir(ns: argparse.Namespace) -> int:
             exit_code = 1
             continue
         print(f"Geschreven: {path_label(out)}")
-        meta_products: dict[str, Path] = {"score-ir": out}
+        # Score-IR is geen standaardproduct (tussenbestand): niet in de meta.
+        meta_products: dict[str, Path] = {}
         if mxl_path is not None:
             print(f"MusicXML: {path_label(mxl_path)}")
             meta_products["from-ir"] = mxl_path
-        meta = merge_street_product_meta(path, meta_products)
+        meta = (
+            merge_street_product_meta(path, meta_products)
+            if meta_products
+            else None
+        )
         if meta is not None:
             print(f"Meta: {meta.name}", flush=True)
     return exit_code

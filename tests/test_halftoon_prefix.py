@@ -9,7 +9,6 @@ Design decisions verified here:
   zangelement text when not immediately followed by a base-EHM.
 """
 
-import pytest
 
 from vsa.parser import (
     BASE_EHM_VALUES,

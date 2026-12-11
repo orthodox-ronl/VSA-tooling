@@ -8,6 +8,46 @@ Bij tegenstrijdigheid gelden de [contract-index](../formats/contract-index.md),
 Verwant: [straat-clis.md](straat-clis.md) (producten per straat) en
 [partituur-ir.md](partituur-ir.md) (Score-IR).
 
+## Stand (2026-12-06)
+
+| Stap | Stand                                                                                          |
+| ---- | ---------------------------------------------------------------------------------------------- |
+| 1-8  | Klaar (stap 8 opgegaan in "een straat, een fix" in bibliotheek).                               |
+| 9    | Drie slices klaar; `mvsa_musicxml.py` van 3168 naar ca. 2330 regels.                           |
+| 10   | `cli.py` van 4934 naar ca. 1150 regels; ruff schoon en in CI (beide repo's); `index_md_pdf.py` vier delen eruit. |
+
+Nog open (geen haast):
+
+- `musicxml_recite_expand.py` (XML-niveau) naast `mvsa_recite.py`: onderzocht (2026-12-06),
+  **niet samenvoegen**. Het zijn twee kanten van één keten, geen dubbel werk: `mvsa_recite.py`
+  maakt de partituurvorm 1-(n-2)-1 (stokloze breve-kop, `RECITE_PRINT_COLLAPSE_MIN = 6`);
+  `musicxml_recite_expand.py` herkent die vorm in MusicXML na MuseScore (breve-kop, type
+  long/breve/maxima, `stem none`) en maakt er voor het afspelen één kwart per lettergreep van.
+  Gedeelde regels: alleen de herkenning van "feathered" (de eigenschappen `stemless` en
+  `breve_head`), en die staan nergens dubbel in code, alleen als afspraak.
+  Gedaan: de XML-hulpjes `local`, `child`, `children`, `text` staan in `musicxml_xml.py`.
+  Onderzocht: `_syllables_from_lyric_text` in `musicxml_recite_expand.py` tegenover
+  `syllabify.hyphenate_token_parts` (2583 unieke lyrictekst-aanroepen uit 360 `.mxl` en 224
+  `.mvsa`-bronnen). Uitkomst: **syllabify kan dezelfde splitsing leveren**, met één aanpassing: eerst per
+  woord de streepjes aan de rand weghalen (MuseScore-voortzetting `ge-`, `-ken`, `- lig`); zonder dat
+  geeft `hyphenate_token_parts` `['-ken']`/`['-','lig,']` en telt een voortzetting ten onrechte als
+  meerlettergrepig. Met die aanpassing: 0 verschillen. Daarnaast een **echt verschil in gedrag**: de
+  oude functie roept `hyphenate_dutch_word(word)` aan zonder `allow_pyphen=False`; in een interactieve
+  terminal (TTY) raadt Pyphen dan lettergrepen voor onbekende woorden (30 van de 2583 teksten, vooral
+  Kerkslavische transliteratie: `svja` wordt `sv-ja`), in CI niet. De afspeelketen draait niet
+  onder `force_noninteractive()`, dus lokaal en in CI kunnen de expansies uiteenlopen. De
+  syllabify-variant (`allow_pyphen=False`, schrijver beslist) is overal deterministisch. Gedaan (#161):
+  `_syllables_from_lyric_text` steunt op `hyphenate_token_parts` (met de rand-streepjes-stap);
+  exports en 360 `.mxl`-bestanden byte-gelijk, alleen het TTY-gedrag is veranderd, bewust.
+- `index_md_pdf.py` (bibliotheek, ca. 2680 regels): colofon en onderdelen staan in
+  `pdf_onderdelen.py`, de bronzoekers in `pdf_bronnen.py` (catalogusmap als parameter; wrappers in
+  `index_md_pdf.py` houden de testpatches op `CATALOGUS` werkend). Verder splitsen (compose-,
+  build- en tekstbladfuncties) is optioneel en geen haast.
+- Gedaan: `scripts/catalogus.py` is `scripts/catalogus_root.py` (bibliotheek #177).
+- Gedaan in tooling: ruff-meldingen opgeruimd en `ruff check` in `scripts/check.cmd` (#155).
+  Bibliotheek `scripts` is ook schoon, met `ruff check scripts` in `pages.yml` en `ruff.toml`
+  (bibliotheek #178); zie [ruff-rapport.md](ruff-rapport.md).
+
 ## Aanleiding
 
 Terugkerende bugs ("weer stale", fix in de ene exporter breekt de andere,
@@ -297,10 +337,68 @@ Eén vingerafdruk per product, berekend door `vsa.products_meta`:
   bijgewerkt.
 - Klaar als: geen exporter meer een eigen kopie van melisma/recite-logica
   heeft en `mvsa_musicxml.py` aanmerkelijk kleiner is.
+- **Voortgang:** slice 1 (2026-12-02) = cue-tekst-helpers (`cue_text_for_score`,
+  `wrap_tekst_at_ellipsis`, `estimate_cue_width_tenths`, `osmd_width_factor_for_cues` (inmiddels vervallen),
+  `_prepare_partituur_tekst_frames`) naar `src/vsa/mvsa_cue_tekst.py`; `mvsa_musicxml.py`
+  importeert de namen opnieuw. Gedrag en regels ongewijzigd (geen checklist-wijziging).
+  Slice 2 (2026-12-02) = navigatiemarkeringen (`_emit_nav_marks` e.a.) naar
+  `src/vsa/mvsa_nav_marks.py` en maatstreep-codes/-uitvoer (`_mvsa_bar_to_style`,
+  `_emit_measure_barlines` e.a.) naar `src/vsa/mvsa_barlines.py`; zelfde werkwijze.
+  Slice 3 (2026-12-05) = melisma naar `src/vsa/mvsa_melisma.py`, recite-printmodel naar
+  `src/vsa/mvsa_recite.py`, en `NoteEvent`/`LyricSyllable`/`_carry_marks` naar
+  `src/vsa/mvsa_note_events.py`; zuivere verplaatsing, namen blijven importeerbaar.
+  Open: `musicxml_recite_expand.py` (XML-niveau) samenvoegen of niet is een ontwerpvraag.
 - **Eerst afstemmen:** de werkplannen `eigen-partituur-svg.md` en
   `partituur-ir.md` (open PR's #76 en #77) raken dezelfde export- en
   Score-IR-keten. Begin pas aan een slice als duidelijk is welke bestanden
   daar nog worden gewijzigd; meld de slice eerst in `WERKVERDELING.md`.
+
+#### Voorbereiding slice 3 (melisma en recite, 2026-12-03)
+
+- Melisma-blok in `mvsa_musicxml.py`: `_pitch_equal` t/m `_apply_melisma_slurs_by_syllable`
+  (ca. 380 regels: `_note_divs`, `_duration_from_divs`, `_pack_safe_divs`,
+  `_pack_same_pitch_run`, `_finalize_same_pitch_run`, `_collapse_same_pitch_melisma`,
+  `_apply_melisma_slurs_by_syllable`). Doel: `src/vsa/mvsa_melisma.py`.
+- Recite-blok: `_collapse_recite_for_partituur` t/m `_apply_recite_print_collapse_to_measure`
+  (ca. 170 regels). Doel: `src/vsa/mvsa_recite.py`.
+- `score_ir.py` importeert `_collapse_same_pitch_melisma` uit `mvsa_musicxml`; die naam
+  blijft daar importeerbaar. `musicxml_recite_expand.py` (XML-niveau, port uit VSA-demo,
+  voor `mscz mxl`) is een andere laag; samenvoegen met de recite-logica hoort bij het
+  "klaar als"-criterium en is een ontwerpvraag voor na de verplaatsing, niet erbij.
+- Volgorde: Cursor wijzigt in `feat/eigen-partituur-svg` (PR #136) alleen
+  `_finalize_same_pitch_run` (L3/K4: `begin` niet naar `single`). Dus eerst #136 naar
+  development, dan pas verplaatsen (anders conflict op een functie die ik verplaats).
+  Tests: `test_contract_vangnet`, `test_musicxml_regression`, `test_mvsa_musicxml`,
+  `test_musicxml_reciting`; en byte-vergelijking van de export van alle voorbeeld-`.mvsa`.
+
+#### Voorbereiding stap 10: `cli.py` opdelen (2026-12-03)
+
+`cli.py` heeft 4774 regels, 66 functies. Groot: `_build_mvsa_parser` (879), `_build_parser` (518),
+`main` (ca. 950 met `_run`), `_cmd_mvsa_syllabify` (166), `_cmd_syllabify` (138),
+`_cmd_mvsa_svg`/`_cmd_mvsa_pdf` (Cursor). Plan in kleine PR's, patroon `kuiser_cli.py`
+(module met `run`/argumentfuncties; `cli.py` importeert de namen opnieuw, tests blijven werken):
+
+1. C0: gedeelde helpers (`_cli_collect_sources`, `_cli_resolve_existing`, `_collect_paths_unique`,
+   `_reject_*`, `_cli_reject_multi_single_opts`; ca. 130 regels) naar `cli_gedeeld.py`
+   (voorkomt kringverwijzingen).
+2. C1: syllabify (`_cmd_syllabify`, `_cmd_mvsa_syllabify`, beide dictionary-gates, status/summary;
+   ca. 485 regels) naar `cli_syllabify.py`.
+3. C2: audio (`_cmd_audio`, `_cmd_mvsa_audio`, `_add_*_audio_format_parsers`; ca. 300 regels).
+4. C3: `_cmd_vsa_format`, `_cmd_vsa_kuiser`, `template`/`template-validate`, `taal`, `zoektekst`.
+5. C4: mvsa-omzettingen (`normalize`, `transpose`, `kuiser`, `score-ir`, `musicxml`, `mscz`, `vsa`, `text`).
+6. Laatst, na Cursors PR #136: `_cmd_mvsa_svg`, `_cmd_mvsa_pdf` (`--engine eigen`,
+   `_cmd_mvsa_svg_eigen`) en de parserbouw (`_build_mvsa_parser`/`_build_parser` per
+   subcommando als `add_<naam>_parser`). Tot dan raak ik die regels niet.
+
+**Voortgang (2026-12-06):** C0-C4 gedaan: `cli_gedeeld.py`, `cli_syllabify.py`, `cli_audio.py`,
+`cli_bron.py`, `cli_mvsa_omzet.py` en (extra) `cli_opties.py` voor de translit- en
+partituurstijl-opties. `cli.py` ging van 4934 naar ca. 2880 regels.
+Punt 6 (deels): `cli_mvsa_druk.py` (mvsa pdf/svg), `cli_parser_mvsa.py` en
+`cli_parser_vsa.py`; `cli.py` ca. 1150 regels. Open (niet nodig): de twee
+parserfuncties verder splitsen in `add_<naam>_parser` per subcommando.
+
+Elke PR: `tests/test_cli_input_contract_scan.py` (G2: geen ad-hoc `rglob`), alle tests,
+en een vergelijking van `vsa -h` en `vsa <commando> -h` voor en na.
 
 ### 10. Opruimen
 

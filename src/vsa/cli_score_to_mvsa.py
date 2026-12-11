@@ -9,7 +9,6 @@ from __future__ import annotations
 from .cli_messages import emit_cli_error, emit_cli_exception, path_label
 
 import argparse
-import sys
 from pathlib import Path
 
 from .derived_path import derived_output_path
@@ -59,7 +58,10 @@ def add_score_to_mvsa_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--section",
         default="schets",
-        help="Id voor @sectie in de output (default: schets).",
+        help=(
+            "Id voor @sectie in de output (default: schets). Heeft de score "
+            "dubbele maatstrepen, dan worden het secties s1, s2, ..."
+        ),
     )
     parser.add_argument(
         "--no-align",

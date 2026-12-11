@@ -25,7 +25,14 @@ _VSA_FENCE_RE = re.compile(
 )
 
 
-def main(argv: list[str] | None = None) -> int:
+def main(argv=None):
+    """Startpunt met vangnet (docs/specification/error-handling.md, F6-F9)."""
+    from . import vangnet
+
+    return vangnet.run(lambda: _main_binnen(argv), command="markdown", argv=argv)
+
+
+def _main_binnen(argv: list[str] | None = None) -> int:
     args = list(sys.argv[1:] if argv is None else argv)
     parser = _build_parser()
     ns = parser.parse_args(args)

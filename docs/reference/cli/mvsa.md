@@ -51,7 +51,8 @@ mvsa pdf [-h] [-o OUTPUT] [--section SECTION] [--musescore PATH]
 mvsa svg [-h] [-o OUTPUT] [--section SECTION] [--musescore PATH]
          [--keep-mscz PATH] [--keep-mxl PATH]
          [--translit] [--translit-modus {latn,cyrl}] [--no-trim]
-         [--transparent] [--engine {musescore,osmd}] [--compact]
+         [--transparent] [--engine {musescore,eigen}]
+         [--view {notes,vsa-notes,vsa}] [--system-width PX] [--compact]
          [--min-system-distance SP] [--max-system-distance SP]
          [--staff-distance SP]
          [--page-margin-top MM] [--page-margin-bottom MM]
@@ -77,12 +78,12 @@ mvsa vsa [-h] [-o OUTPUT] [--allow-noncanonical] [--voice ID|all] path
 | Subcommando                            | Doel                                                                                                              |
 | -------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
 | [`validate`](#mvsa-validate)           | Structuur + sync-telling van `.mvsa` controleren; L-lyrics vs syllable-dictionary.                                |
-| [`vsa`](#mvsa-vsa)                     | Extraheer eenstemmige `.mvsa.vsa` (E1–E6; default stem S). Ook via `mvsa products` (key `vsa`).                   |
+| [`vsa`](#mvsa-vsa)                     | Extraheer eenstemmige `.mvsa.vsa` (E1–E6; stem `@melodie`, anders S). Ook via `mvsa products` (key `vsa`).        |
 | [`mxl`](#mvsa-mxl)                     | Exporteer `.mvsa` naar playback-``.mxl`` (straat-puur). Merget key `mxl` in products-meta.                        |
 | [`score-ir`](#mvsa-score-ir)           | Exporteer `.mvsa` naar Score-IR JSON (partituur; scherm/CoriB). Merget `score-ir` (+ `from-ir` bij `--musicxml`). |
 | [`mscz`](#mvsa-mscz)                   | Exporteer `.mvsa` naar MuseScore (`.mscz`).                                                                       |
 | [`pdf`](#mvsa-pdf)                     | Losse print-PDF (P*). Niet via `products`. Bron `.mscz`: [`mscz pdf`](mscz.md).                                   |
-| [`svg`](#mvsa-svg)                     | Exporteer `.mvsa` naar muziek-only partituur-SVG (koormap). Merget `svg` / `svg-N`.                               |
+| [`svg`](#mvsa-svg)                     | Exporteer `.mvsa` naar muziek-only partituur-SVG (koormap). `musescore` merget `svg`; `eigen` niet.               |
 | [`mp3`](#mvsa-mp3) / `ogg` / `wav`     | Exporteer naar preview-audio (``.mp3`` / ``.ogg`` / ``.wav``).                                                    |
 | [`normalize`](#mvsa-normalize)         | Canoniseer `.mvsa` (default: behoud noteernamen).                                                                 |
 | [`transpose`](#mvsa-transpose)         | Transponeer naar een andere tonica (`@do`); `@mode` blijft.                                                       |
@@ -144,14 +145,14 @@ TTY kun je overige dictionary-findings meteen corrigeren.
 
 ### Argumenten en opties
 
-| Naam                          | Verplicht | Betekenis                                                                        | Default | Beperkingen   |
-| ----------------------------- | --------- | -------------------------------------------------------------------------------- | ------- | ------------- |
-| `path`                        | Ja        | `.mvsa`-bestand of map met `.mvsa`-bestanden.                                    | —       | Moet bestaan. |
-| `--require-zoektekst`         | Nee       | Eis YAML-`zoektekst` gelijk aan body (catalogus); zie [zoektekst](zoektekst.md). | Uit     | —             |
-| `--config`                    | Nee       | Pad naar `vsa.toml` (o.a. `[syllabificatie] dictionary`).                        | auto    | —             |
-| `--syllable-dictionary`       | Nee       | Pad naar `syllable_dictionary.nl.txt` of `.ksl.txt` (overschrijft auto/toml).    | auto    | —             |
-| `--lyrics-lang {auto,nl,ksl}` | Nee       | `auto` = per woord Latijns schrift→`nl` / Cyrillisch schrift→`ksl`; of forceer één taal.          | `auto`  | —             |
-| `-h`, `--help`                | Nee       | Toon hulp voor dit subcommando.                                                  | —       | —             |
+| Naam                          | Verplicht | Betekenis                                                                                | Default | Beperkingen   |
+| ----------------------------- | --------- | ---------------------------------------------------------------------------------------- | ------- | ------------- |
+| `path`                        | Ja        | `.mvsa`-bestand of map met `.mvsa`-bestanden.                                            | —       | Moet bestaan. |
+| `--require-zoektekst`         | Nee       | Eis YAML-`zoektekst` gelijk aan body (catalogus); zie [zoektekst](zoektekst.md).         | Uit     | —             |
+| `--config`                    | Nee       | Pad naar `vsa.toml` (o.a. `[syllabificatie] dictionary`).                                | auto    | —             |
+| `--syllable-dictionary`       | Nee       | Pad naar `syllable_dictionary.nl.txt` of `.ksl.txt` (overschrijft auto/toml).            | auto    | —             |
+| `--lyrics-lang {auto,nl,ksl}` | Nee       | `auto` = per woord Latijns schrift→`nl` / Cyrillisch schrift→`ksl`; of forceer één taal. | `auto`  | —             |
+| `-h`, `--help`                | Nee       | Toon hulp voor dit subcommando.                                                          | —       | —             |
 
 ### Output
 
@@ -310,16 +311,14 @@ schermweergave (koormap-SVG / CoriB). Contract:
 [partituur-ir](../../plans/partituur-ir.md). Alias: `ir`.
 
 Optioneel ``--musicxml``: schrijf partituur-MusicXML **uit** die Score-IR
-(OSMD-brug; module `vsa.score_ir_musicxml`). Zonder pad: sibling
+(from-ir; bron van de Inzet-knop; module `vsa.score_ir_musicxml`). Zonder pad: sibling
 ``lied.mvsa.from-ir.musicxml`` (ook bij een map). Met pad: alleen bij één
 bron. Brugcontract:
 [partituur-ir §7](../../plans/partituur-ir.md).
 
 S8-recite in from-ir: spacers krijgen ``<notehead>none</notehead>`` als
-**marker** voor de scherm-OSMD-adapter (contract A1). OSMD verbergt die kop
-niet uit XML alleen; `mvsa svg --engine osmd` past A1 toe (spacer-hide +
-``||O||``-breve); bibliotheek-embed idem via `score-osmd.js` — zie
-[osmd-s8-recite](../../plans/osmd-s8-recite.md) en
+**marker**. Het scherm tekent S8 uit Score-IR met de eigen muziekrenderer
+([eigen-partituur-svg](../../formats/eigen-partituur-svg.md) §Recite) en
 [score-ir](../../formats/score-ir.md).
 
 Het eerste ``@tempo`` in het ``.mvsa``-bestand komt in Score-IR als
@@ -556,9 +555,13 @@ mscz pdf lied.mscz -o lied.pdf
 
 Exporteer **`.mvsa`** naar partituur-SVG voor koormap-pagina’s. Voor bron
 `.mscz`: [`mscz svg`](mscz.md). Default: MuseScore tall-SVG (print/fallback).
-Optioneel `--engine osmd`: Score-IR → from-ir MusicXML → headless OSMD +
-S8 A1-adapter ([`scripts/osmd-svg`](https://github.com/orthodox-ronl/VSA-tooling/tree/main/scripts/osmd-svg)). Formaatpagina:
-[mvsa-svg](../../formats/mvsa-svg.md).
+Met `--engine eigen`: dezelfde Score-IR, getekend door de eigen
+muziekrenderer. Drie beelden (`--view notes`, `vsa-notes`, `vsa`). Dat is het
+scherm van de site. Geen products-meta, geen vervanging van
+`lied.mvsa.svg`. Formaatpagina: [eigen-partituur-svg](../../formats/eigen-partituur-svg.md),
+samenvatting [mvsa-svg](../../formats/mvsa-svg.md).
+Werkplan: [eigen partituur-SVG](../../plans/eigen-partituur-svg.md)
+([kale-muziek-svg-en-uitgaven](../../plans/kale-muziek-svg-en-uitgaven.md) §4).
 
 ### Synopsis
 
@@ -566,8 +569,9 @@ S8 A1-adapter ([`scripts/osmd-svg`](https://github.com/orthodox-ronl/VSA-tooling
 mvsa svg [-h] [-o OUTPUT] [--section SECTION] [--musescore PATH]
              [--keep-mscz PATH] [--keep-mxl PATH]
              [--translit] [--translit-modus {latn,cyrl}] [--no-trim]
-             [--transparent] [--engine {musescore,osmd}]
-             [--bibliotheek-id ID] [--compact]
+             [--transparent] [--engine {musescore,eigen}]
+             [--view {notes,vsa-notes,vsa}] [--system-width PX]
+             [--systemen N] [--bibliotheek-id ID] [--compact]
              [--min-system-distance SP] [--max-system-distance SP]
              [--staff-distance SP]
              [--page-margin-top MM] [--page-margin-bottom MM]
@@ -577,51 +581,59 @@ mvsa svg [-h] [-o OUTPUT] [--section SECTION] [--musescore PATH]
 
 ### Keten
 
-| Engine       | Pad                                                                                         |
-| ------------ | ------------------------------------------------------------------------------------------- |
-| `musescore`  | partituur-MXL → MSCZ (layout ``muziek``) → MuseScore SVG → trim (**default**)               |
-| `osmd`       | Score-IR → from-ir MusicXML → headless OSMD (Node; geen MuseScore/Style-CLI)                |
+| Engine       | Pad                                                                                                 |
+| ------------ | --------------------------------------------------------------------------------------------------- |
+| `musescore`  | partituur-MXL → MSCZ (layout ``muziek``) → MuseScore SVG → trim (**default**)                       |
+| `eigen`      | Score-IR → eigen muziekrenderer. `--view notes` (default), `vsa-notes` of `vsa`. Geen products-meta |
 
 Bij `musescore`: **één tall-SVG** (compact Style) — scherm-fallback én
 bouwsteen voor `index.md.pdf`. Zie
 [kale-muziek-svg-en-uitgaven](../../plans/kale-muziek-svg-en-uitgaven.md).
-Bij `osmd`: optioneel bestand voor inspectie/scherm; site-embed blijft
-Score-IR/OSMD in de browser.
+Bij `eigen`: drie losse SVG’s van dezelfde Score-IR. `notes` is de
+partituur zonder VSA-strepen. `vsa-notes` zet de sopraan-VSA erbij.
+`vsa` is kale VSA, zonder notenbalk. Sibling zonder `-o`:
+`lied.mvsa.eigen-notes.svg`, `lied.mvsa.eigen-vsa-notes.svg`,
+`lied.mvsa.eigen-vsa.svg`. `--view` / `--system-width` bij `musescore`
+is een fout.
 Na trim (`musescore`): **witte achtergrond** (default); ``--transparent``
 voor geen achtergrondvlak. Met ``--translit`` / ``--translit-modus``:
 tweede tekstregel (lyric 2), gefilterd op schrift (`latn` / `cyrl`) — zie
 [productbesluiten](../../plans/kerkslavisch-transliteratie.md#5a-besluiten-productmodel-nu).
-Sibling-namen: ``.translit-latn.svg`` / ``.translit-cyrl.svg``. Style:
-compact is default; andere Style-vlaggen winnen. Heb je al een `.mscz`:
-gebruik [`mscz svg`](mscz.md).
+Geldt voor `musescore` en `eigen`. Sibling-namen:
+``.translit-latn.svg`` / ``.translit-cyrl.svg``. Style: compact is
+default bij `musescore`; andere Style-vlaggen winnen. Heb je al een
+`.mscz`: gebruik [`mscz svg`](mscz.md).
 
 ### Argumenten
 
-| Naam                         | Betekenis                                                                                        |
-| ---------------------------- | ------------------------------------------------------------------------------------------------ |
-| `path`                       | Bron-``.mvsa``, of map met ``.mvsa``-bestanden.                                                  |
-| `-o` / `--output`            | Uitvoer-``.svg``. Default: sibling ``lied.mvsa.svg``. Alleen bij één bron.                       |
-| `--section`                  | Deze ``@sectie``-id (niet ``@blok``).                                                            |
-| `--engine`                   | `musescore` (default) of `osmd`.                                                                 |
-| `--musescore`                | MuseScore-executable (alleen `musescore`-engine).                                                |
-| `--keep-mscz`                | Bewaar tussenliggende ``.mscz`` (alleen `musescore`).                                            |
-| `--keep-mxl`                 | `musescore`: partituur-``.mxl``; `osmd`: from-ir ``.musicxml``.                                  |
-| `--translit`                 | Tweede lyric-laag in tussen-MXL/MSCZ (koormap «met translit»; alleen `musescore`).               |
-| `--translit-modus`           | Schrift van lyric 2: `latn` of `cyrl` (alleen `musescore`; impliceert `--translit`).             |
-| `--no-trim`                  | Sla viewBox-trim over (alleen `musescore`).                                                      |
-| `--transparent`              | Geen witte achtergrond na trim (alleen `musescore`). `osmd` schrijft altijd witte `vsa-page-bg`. |
-| `--bibliotheek-id`           | Genegeerd voor layout ``muziek`` / OSMD-chrome.                                                  |
-| `--compact`                  | Compact-baseline (alleen `musescore`; default voor die engine).                                  |
-| `--min-system-distance SP`   | Min. systeemafstand (alleen `musescore`).                                                        |
-| `--max-system-distance SP`   | Max. systeemafstand (alleen `musescore`).                                                        |
-| `--staff-distance SP`        | Stafafstand in één systeem (alleen `musescore`).                                                 |
-| `--page-margin-top MM`       | Bovenmarge in mm (alleen `musescore`).                                                           |
-| `--page-margin-bottom MM`    | Ondermarge in mm (alleen `musescore`).                                                           |
-| `--lyrics-font FACE`         | Lettertype zangtekst (alleen `musescore`).                                                       |
-| `--lyrics-font-size PT`      | Puntgrootte zangtekst (alleen `musescore`).                                                      |
-| `--cue-font FACE`            | Lettertype cues/`@tekst` (alleen `musescore`).                                                   |
-| `--cue-font-size PT`         | Puntgrootte cues (alleen `musescore`).                                                           |
-| `--measure-spacing F`        | Maat-spreiding (alleen `musescore`).                                                             |
+| Naam                         | Betekenis                                                                                                        |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `path`                       | Bron-``.mvsa``, of map met ``.mvsa``-bestanden.                                                                  |
+| `-o` / `--output`            | Uitvoer-``.svg``. Default: sibling ``lied.mvsa.svg`` (`musescore`) of ``…eigen-….svg``.                          |
+| `--section`                  | Deze ``@sectie``-id (niet ``@blok``).                                                                            |
+| `--engine`                   | `musescore` (default) of `eigen`.                                                                                |
+| `--view`                     | Alleen `eigen`: `notes` (default), `vsa-notes` of `vsa`.                                                         |
+| `--system-width PX`          | Alleen `eigen`. Regelbreedte (default 1270); breekt tussen complete maten (O8). `none`: alleen `@nieuw-systeem`. |
+| `--systemen N`               | Alleen `eigen`. Zoek de regelbreedte waarbij het stuk N systemen krijgt (O39); gaat vóór `--system-width`.       |
+| `--musescore`                | MuseScore-executable (alleen `musescore`-engine).                                                                |
+| `--keep-mscz`                | Bewaar tussenliggende ``.mscz`` (alleen `musescore`).                                                            |
+| `--keep-mxl`                 | `musescore`: partituur-``.mxl``.                                                                                 |
+| `--translit`                 | Tweede lyric-laag (koormap «met translit»; `musescore` en `eigen`).                                              |
+| `--translit-modus`           | Schrift van lyric 2: `latn` of `cyrl` (`musescore` en `eigen`; impliceert `--translit`).                         |
+| `--no-trim`                  | Sla viewBox-trim over (alleen `musescore`).                                                                      |
+| `--transparent`              | Geen witte achtergrond na trim (alleen `musescore`).                                                             |
+| `--bibliotheek-id`           | Genegeerd voor layout ``muziek``.                                                                                |
+| `--compact`                  | Compact-baseline (alleen `musescore`; default voor die engine).                                                  |
+| `--min-system-distance SP`   | Min. systeemafstand (alleen `musescore`).                                                                        |
+| `--max-system-distance SP`   | Max. systeemafstand (alleen `musescore`).                                                                        |
+| `--staff-distance SP`        | Stafafstand in één systeem (alleen `musescore`).                                                                 |
+| `--page-margin-top MM`       | Bovenmarge in mm (alleen `musescore`).                                                                           |
+| `--page-margin-bottom MM`    | Ondermarge in mm (alleen `musescore`).                                                                           |
+| `--lyrics-font FACE`         | Lettertype zangtekst. `musescore`: vrij. `eigen`: alleen Source Sans 3.                                          |
+| `--lyrics-font-size PT`      | Puntgrootte zangtekst (`musescore` en `eigen`).                                                                  |
+| `--cue-font FACE`            | Lettertype cues/`@tekst`. `musescore`: vrij. `eigen`: alleen Source Sans 3.                                      |
+| `--cue-font-size PT`         | Puntgrootte cues (`musescore` en `eigen`).                                                                       |
+| `--measure-spacing F`        | Maat-spreiding (alleen `musescore`).                                                                             |
 
 ### Voorbeelden
 
@@ -632,18 +644,18 @@ mvsa svg examples\mvsa\1a-vredeslitanie.mvsa -o generated\spike-svg\1a-muziek.sv
 mvsa svg examples\mvsa\1a-vredeslitanie.mvsa --lyrics-font-size 14 --cue-font-size 11
 mvsa svg examples\mvsa\1a-vredeslitanie.mvsa --measure-spacing 1.8
 mvsa svg examples\mvsa\1a-vredeslitanie.mvsa --compact
-cd scripts\osmd-svg && npm install && npx puppeteer browsers install chrome
-cd /d C:\Git\orthodox-ronl\VSA-tooling
-mvsa svg examples\mvsa\1a-vredeslitanie.mvsa -o generated\spike-svg\1a-osmd.svg --engine osmd
+mvsa svg examples\mvsa\1a-vredeslitanie.mvsa --engine eigen --view vsa-notes
+mvsa svg examples\bug-cases\corib\alleluia-toon-8.mvsa --engine eigen --view vsa
+mvsa svg examples\bug-cases\corib\alleluia-toon-8.mvsa --engine eigen --system-width 420
 mscz svg generated\spike-mscz\1a.mscz -o generated\spike-svg\1a-from-mscz.svg
 ```
 
 ### Exit status
 
-| Exitcode | Betekenis                                                              |
-| -------- | ---------------------------------------------------------------------- |
-| `0`      | SVG succesvol geschreven.                                              |
-| `1`      | Bestand ontbreekt, validatie-, MuseScore-/OSMD- of trimfout.           |
+| Exitcode | Betekenis                                                                         |
+| -------- | --------------------------------------------------------------------------------- |
+| `0`      | SVG succesvol geschreven.                                                         |
+| `1`      | Bestand ontbreekt, validatie-, MuseScore-/eigen-muziekrenderer- of trimfout.      |
 
 ---
 
@@ -1009,17 +1021,17 @@ resten (zelfde als `vsa syllabify`).
 
 ### Argumenten en opties
 
-| Naam                          | Verplicht | Betekenis                                                      | Default         | Beperkingen             |
-| ----------------------------- | --------- | -------------------------------------------------------------- | --------------- | ----------------------- |
-| `path`                        | Ja        | `.mvsa`-bestand of map met `.mvsa`-bestanden.                  | —               | Moet bestaan.           |
-| `--dry-run`                   | Nee       | Toon resultaat zonder te schrijven.                            | Uit (schrijven) | —                       |
-| `--verbose`, `-v`             | Nee       | Per bestand een statusregel (anders alleen summary).           | Uit             | —                       |
-| `--in-place`                  | Nee       | Expliciet in-place (zelfde als default).                       | Aan (impliciet) | Niet met `--extension`. |
-| `--extension EXT`             | Nee       | Sibling met deze extensie (eindigt op `.mvsa`).                | Uit             | Niet met `--in-place`.  |
-| `--unsyllabify`               | Nee       | Verwijder soft `-` in recite.                                  | Uit             | —                       |
-| `--no-align`                  | Nee       | Sla kolomuitlijning na herschrijven over.                      | Uit             | —                       |
-| `--config`                    | Nee       | Pad naar `vsa.toml`.                                           | auto            | —                       |
-| `--syllable-dictionary`       | Nee       | Pad naar `syllable_dictionary.nl.txt` of `.ksl.txt`.           | auto            | —                       |
+| Naam                          | Verplicht | Betekenis                                                                       | Default         | Beperkingen             |
+| ----------------------------- | --------- | ------------------------------------------------------------------------------- | --------------- | ----------------------- |
+| `path`                        | Ja        | `.mvsa`-bestand of map met `.mvsa`-bestanden.                                   | —               | Moet bestaan.           |
+| `--dry-run`                   | Nee       | Toon resultaat zonder te schrijven.                                             | Uit (schrijven) | —                       |
+| `--verbose`, `-v`             | Nee       | Per bestand een statusregel (anders alleen summary).                            | Uit             | —                       |
+| `--in-place`                  | Nee       | Expliciet in-place (zelfde als default).                                        | Aan (impliciet) | Niet met `--extension`. |
+| `--extension EXT`             | Nee       | Sibling met deze extensie (eindigt op `.mvsa`).                                 | Uit             | Niet met `--in-place`.  |
+| `--unsyllabify`               | Nee       | Verwijder soft `-` in recite.                                                   | Uit             | —                       |
+| `--no-align`                  | Nee       | Sla kolomuitlijning na herschrijven over.                                       | Uit             | —                       |
+| `--config`                    | Nee       | Pad naar `vsa.toml`.                                                            | auto            | —                       |
+| `--syllable-dictionary`       | Nee       | Pad naar `syllable_dictionary.nl.txt` of `.ksl.txt`.                            | auto            | —                       |
 | `--lyrics-lang {auto,nl,ksl}` | Nee       | `auto` = per woord Latijns schrift→`nl` / Cyrillisch schrift→`ksl`; of forceer. | `auto`          | —                       |
 
 ### Voorbeelden
@@ -1094,19 +1106,19 @@ Extraheert een **eenstemmige** `.vsa` uit een `.mvsa` (product, geen
 tweede canonieke bron). Contract:
 [mvsa-vsa-contract.md](../../formats/mvsa-vsa-contract.md) (E1–E6).
 
-| Onderdeel        | Betekenis                                                                                                                      |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `path`           | Eén `.mvsa` of een map (recursief; alleen kale bron-`.mvsa`, geen `*.mscz.mvsa` in batch). Expliciet `lied.mscz.mvsa` mag wél. |
-| Zonder `--voice` | Stem `S` → sibling `{bronnaam}.vsa` (bijv. `lied.mvsa.vsa`)                                                                    |
-| `--voice ID`     | Die stem (case-insensitive); uitvoer blijft `{bronnaam}.vsa`                                                                   |
-| `--voice all`    | Alle niet-lyrics-stemmen; per stem `{bronnaam}.{stem}.vsa` (lowercase, ook `.s.vsa`; geen `-o`)                                |
-| `-o`             | Alleen bij precies één bron én één uitvoerbestand                                                                              |
-| Frontmatter      | `herkomst.generator: mvsa-vsa`, `herkomst.bron`, `herkomst.stem`                                                               |
-| Maten            | Elke MVSA-maat = één VSA-strofe (`*` tussen maten)                                                                             |
-| Controle         | Invoer én uitvoer moeten geldig zijn (E7); anders foutmeldingen en exitcode 1. Een ongeldige uitvoer blijft staan.             |
-| `--allow-noncanonical` | Controle overslaan (niet voor de catalogus)                                                                              |
+| Onderdeel              | Betekenis                                                                                                                      |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `path`                 | Eén `.mvsa` of een map (recursief; alleen kale bron-`.mvsa`, geen `*.mscz.mvsa` in batch). Expliciet `lied.mscz.mvsa` mag wél. |
+| Zonder `--voice`       | Stem uit `@melodie`, anders `S` → sibling `{bronnaam}.vsa` (bijv. `lied.mvsa.vsa`)                                             |
+| `--voice ID`           | Die stem (case-insensitive); uitvoer blijft `{bronnaam}.vsa`                                                                   |
+| `--voice all`          | Alle niet-lyrics-stemmen; per stem `{bronnaam}.{stem}.vsa` (lowercase, ook `.s.vsa`; geen `-o`)                                |
+| `-o`                   | Alleen bij precies één bron én één uitvoerbestand                                                                              |
+| Frontmatter            | `herkomst.generator: mvsa-vsa`, `herkomst.bron`, `herkomst.stem`                                                               |
+| Maten                  | Elke MVSA-maat = één VSA-strofe (`*` tussen maten)                                                                             |
+| Controle               | Invoer én uitvoer moeten geldig zijn (E7); anders foutmeldingen en exitcode 1. Een ongeldige uitvoer blijft staan.             |
+| `--allow-noncanonical` | Controle overslaan (niet voor de catalogus)                                                                                    |
 
-Ook via [`mvsa products`](#mvsa-products) (meta-key `vsa`, default-stem S).
+Ook via [`mvsa products`](#mvsa-products) (meta-key `vsa`; stem uit [`@melodie`](../../specification-mvsa/keywords.md#melodie), anders S).
 
 ### Voorbeelden
 
@@ -1140,7 +1152,7 @@ Schrijft voor elke `.mvsa` onder `path`:
 | Preview-mp3               | `{stam}.mvsa.mp3`                                                |
 | Gezongen tekst            | `{stam}.mvsa.lyrics.txt`                                         |
 | SVG (tenzij `--skip-svg`) | `{stam}.mvsa.svg` (tall, compact)                                |
-| Eenstemmige VSA (E*)      | `{stam}.mvsa.vsa` (default-stem S; key `vsa`)                    |
+| Eenstemmige VSA (E*)      | `{stam}.mvsa.vsa` (`@melodie`, anders S; key `vsa`)              |
 | Meta                      | `{stam}.mvsa.products-meta.json`                                 |
 
 Geen `{stam}.mvsa.pdf`. Die maak je alleen met [`mvsa pdf`](#mvsa-pdf)

@@ -65,7 +65,7 @@ def test_musicxml_regression(case: Path):
     assert root.tag == "score-partwise"
 
     # Validate against expected: compare key structural elements
-    expected_root = ET.fromstring(
+    ET.fromstring(
         expected_content.split("?>", 1)[-1].split("dtd\">", 1)[-1]
     )
 
@@ -74,7 +74,6 @@ def test_musicxml_regression(case: Path):
 
 def _assert_notes_match(actual_xml: str, expected_xml: str, case_name: str) -> None:
     """Compare notes (step, octave, type, lyric text) between actual and expected."""
-    ns = ""
 
     def notes(xml_str: str):
         root = ET.fromstring(xml_str.split("?>", 1)[-1].split("dtd\">", 1)[-1])

@@ -103,12 +103,19 @@ C3/C4-toets + uitzonderingen, sibling-uitvoer, gedeelde vlaggen
 
 - Helpers: `vsa.input_paths.collect_cli_sources` /
   `resolve_cli_path` (via `_cli_collect_sources` /
-  `_cli_resolve_existing` in `cli.py`).
+  `_cli_resolve_existing` in `cli_gedeeld.py`).
 - Geen ad-hoc `Path.rglob` in `src/vsa/cli*.py` zonder
   `# G2-allow: …`.
 - Handhaving: `tests/test_cli_input_contract_scan.py` +
   `.cursor/rules/cli-input-bestand-of-map.mdc`.
 - Inventaris van commando’s bijhouden op de contractpagina.
+
+### 7. Foutmeldingen voor de beheerder (F1-F10)
+
+Elke fout die een beheerder te zien krijgt, volgt
+[`docs/specification/error-handling.md`](docs/specification/error-handling.md),
+sectie "Fouten melden aan de beheerder": plaats, gewone taal, oplossing, nooit
+een traceback. Nieuwe startpunten gebruiken `vsa.vangnet.run`.
 
 ---
 
@@ -119,14 +126,13 @@ C3/C4-toets + uitzonderingen, sibling-uitvoer, gedeelde vlaggen
 | Python   | 3.14 (`.\scripts` op PATH; geen bootstrap-stap)                                   |
 | Tests    | `test` / pytest                                                                   |
 | Docs     | `serve` / `build` (MkDocs Material)                                               |
-| bron     | sibling `../bron` of `vendor/bron` (**catalogus**)                                |
 
 ```cmd
 cd /d C:\Git\orthodox-ronl\VSA-tooling
 test
 ```
 
-`_ensure` installeert **catalogus** uit `vendor\bron` of `..\bron` en `vsa-tool[rendering]` in Python 3.14.
+`_ensure` installeert `vsa-tool[rendering]` in Python 3.14. De repo `bron` is niet nodig voor de code.
 Globale `vsa` op PATH blijft uit `.venv\Scripts` (zelfde Python 3.14 na herinstall).
 
 **Rendering (SVG):** Pillow via `--vsa-tool` / `requirements-rendering.txt` (DejaVu in `assets/fonts/`).
@@ -209,7 +215,7 @@ docs/guides/                   # Taakgerichte handleidingen
 docs/manuals/                  # MkDocs-handleidingen
 docs/plans/                    # Plannen en toekomstvoorstellen
 generated/                     # build-output — niet handmatig redigeren
-vendor/bron/                   # bron-checkout (CI)
+vendor/bibliotheek/            # bibliotheek-checkout (CI)
 ```
 
 Specificatie: `docs/specification/`. Consumer-integratie: `docs/manuals/consumer-site.md`.
@@ -219,7 +225,7 @@ Hergebruik: `docs/guides/reuse-vsa-tooling.md`.
 [`docs/specification-vsa-templates/rendering-pitfalls.md`](docs/specification-vsa-templates/rendering-pitfalls.md)
 lezen (maatstrepen, collapse-regels, MuseScore `position`, Coria vs print).
 
-**Contracten (alle formaten / OSMD):** start bij
+**Contracten (alle formaten / eigen muziekrenderer):** start bij
 [`docs/formats/contract-index.md`](docs/formats/contract-index.md)
 (§Contract-skelet, §Canoniciteit C1–C4, §Nieuwe regel → naleving).
 **MVSA → MXL/MSCZ:** checklists in
@@ -249,6 +255,17 @@ test(parser): regressie voor height-marker policy
 ```
 
 **Maak alleen commits wanneer de gebruiker dat expliciet vraagt.**
+
+---
+
+## Branches opruimen
+
+Een branch (feature, fix, docs, ...) die naar `development` is gemerged, wordt
+meteen opgeruimd: lokaal door de agent, op GitHub door de workflow
+`branch-opruimen.yml`. Nooit: `development`, `main`, `gh-pages`. Naar
+`development` kan alleen via een pull request met groene checks (merge-methode
+`merge`). Detail:
+`.cursor/rules/branch-opruimen.mdc`.
 
 ---
 
@@ -283,7 +300,7 @@ Overzicht **wanneer welke workflow** draait: [.github/workflows/README.md](.gith
 | `pages-deploy-reusable.yml` | Herbruikbare Pages-deploy voor org-repo's                 |
 | `vsa-render-reusable.yml`   | Herbruikbaar VSA-renderen voor andere org-repo's          |
 
-CI checkt `bron` uit naar `vendor/bron` (`ref: main`).
+CI (`vsa-ci.yml`) checkt `bibliotheek` (`development`) uit naar `vendor/bibliotheek`.
 
 ---
 

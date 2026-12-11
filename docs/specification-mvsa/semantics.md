@@ -31,10 +31,25 @@ S: … a4&b4&c5 …
 T: … d4&-&- …
 ```
 
-`d4&-&-` betekent semantisch hetzelfde als `d4&d4&d4`. Bij export naar **MSCZ**
-(partituur) trekt tooling opeenvolgende melisma-noten op dezelfde hoogte samen
-tot **één noot** waarvan de duur de som is van de slot-duren. Playback-``.mxl``
-houdt de slots apart (Coria).
+`d4&-&-` betekent semantisch hetzelfde als `d4&d4&d4`. Bij export trekt
+tooling opeenvolgende melisma-noten op dezelfde hoogte samen tot **één noot**
+waarvan de duur de som is van de slot-duren (checklists M5a/S13).
+
+### Aanhouden of opnieuw aanslaan
+
+Binnen één lettergreep is `-` (of dezelfde toon nog eens voluit) **aanhouden**:
+de noten worden samengevoegd. Moet de stem dezelfde toon **opnieuw zingen**,
+schrijf dan `=`:
+
+```text
+L: … uw.&.&.&.&~ dig …
+T: … a3&/&/&\&=  -   …
+```
+
+De tenor zingt hier A B C B (achtsten) en dan nog eens B (kwart): twee aparte
+noten, zonder boog. Met `-` op die plek zou het één gepunteerde kwart worden.
+`mscz mvsa` / `mxl mvsa` schrijven `=` waar de bron op dezelfde toon geen boog
+heeft, en `-` waar wel een boog staat.
 
 ### Rusten op de stemregel
 
@@ -75,6 +90,27 @@ B: e3     | r&r&r&r   | e3     |
 Syntaxis: [Stemregel](syntax.md#7-stemregel). Validate, export en import
 ondersteunen `r`/`R`. Opeenvolgende rustslots mogen bij MusicXML-export tot
 één rust met de somduur samentrekken (zelfde mechanisme als same-pitch).
+
+## Triool `3{…}`
+
+Een triool op L ([syntax](syntax.md#accolades-alleen-voor-een-triool)) geldt
+voor **alle stemmen** tegelijk: elke duur in de groep wordt maal 2/3. Drie
+kwarten duren samen twee tellen.
+
+| Uitvoer                  | Wat er gebeurt                                                                    |
+| ------------------------ | --------------------------------------------------------------------------------- |
+| MusicXML (partituur)     | `<time-modification>` 3:2 per noot, haak met `3` (`<tuplet>`)                     |
+| MusicXML (playback)      | `<time-modification>`; geen haak (notaties gaan eruit, zoals altijd)              |
+| MSCZ                     | `<Tuplet>` 3:2 rond de noten                                                      |
+| Score-IR                 | `duration.tuplet` = `{actual: 3, normal: 2, start?, stop?}`                       |
+| Eigen muziekrenderer     | juiste tijd; haak met `3` boven de sopraan en onder de bas (eenstemmig: die stem) |
+
+Een melisma op dezelfde toon binnen de groep wordt niet tot één noot
+samengetrokken (M5a/S13 gelden niet binnen een triool). Zonder triool blijft
+de MusicXML `<divisions>4</divisions>`; met een triool wordt het 12.
+
+Nog niet: `mscz mvsa` / `mxl mvsa` maken van een triool in de bron nog geen
+`3{…}`.
 
 ## Reciteertoon
 

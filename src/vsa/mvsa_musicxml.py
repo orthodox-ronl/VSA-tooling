@@ -12,13 +12,67 @@ Layouts (canonieke checklists):
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Literal
 from xml.sax.saxutils import escape
 
 from .duration_model import elm_to_duration
-from .music import Duration, Pitch
+# Cue-tekst-helpers: eigen module (migratieplan stap 9); namen blijven hier importeerbaar.
+from .mvsa_cue_tekst import (  # noqa: F401
+    _CUE_SPACE,
+    _CUE_WIDTH_BASE,
+    _CUE_WIDTH_CAP,
+    _CUE_WIDTH_FLOOR,
+    _CUE_WIDTH_PER_CHAR,
+    _prepare_partituur_tekst_frames,
+    cue_text_for_score,
+    estimate_cue_width_tenths,
+    wrap_tekst_at_ellipsis,
+)
+from .mvsa_barlines import (  # noqa: F401  (stap 9: eigen module; namen blijven hier importeerbaar)
+    _emit_measure_barlines,
+    _is_section_end_bar,
+    _mvsa_bar_to_style,
+    _right_bar_style,
+)
+from .mvsa_nav_marks import (  # noqa: F401
+    _NAV_END_MARKS,
+    _NAV_START_MARKS,
+    _emit_nav_marks,
+    _split_nav_marks,
+)
+from .music import Pitch
+from .mvsa_melisma import (  # noqa: F401  (stap 9: namen blijven hier importeerbaar)
+    _COLLAPSE_SAFE_DIVS,
+    _DIVS_TO_DURATION,
+    _PACK_ORDER,
+    _PACK_ORDER_DOTTED,
+    _apply_melisma_slurs_by_syllable,
+    _collapse_same_pitch_melisma,
+    _duration_from_divs,
+    _finalize_same_pitch_run,
+    _note_divs,
+    _note_has_lyric_text,
+    _pack_safe_divs,
+    _pack_same_pitch_run,
+)
+from .mvsa_note_events import (  # noqa: F401  (stap 9: namen blijven hier importeerbaar)
+    LyricSyllable,
+    NoteEvent,
+    _MARKS_AFTER,
+    _MARKS_BEFORE,
+    _carry_marks,
+    _pitch_equal,
+)
+from .mvsa_recite import (  # noqa: F401  (stap 9: namen blijven hier importeerbaar)
+    RECITE_PRINT_COLLAPSE_MIN,
+    _apply_recite_print_collapse_gated,
+    _apply_recite_print_collapse_to_measure,
+    _collapse_recite_for_partituur,
+    _duration_key,
+    _extend_recite_run_for_print,
+    _measure_has_s8_eligible_run,
+)
 from .musicxml_package import write_musicxml_output
 from .mvsa_parse import (
     HEIGHT_DEGREE_RE,
@@ -28,6 +82,7 @@ from .mvsa_parse import (
     StickyContext,
     VoicePosition,
     parse_mvsa,
+    tuplet_normal,
 )
 from .mvsa_validate import is_lyrics_stem
 from .mvsa_validate import MvsaValidationError
@@ -72,52 +127,47 @@ _EHM_RE = HEIGHT_EHM_RE
 _DEGREE_INDEX = {"do": 0, "re": 1, "mi": 2, "fa": 3, "sol": 4, "la": 5, "ti": 6}
 
 
-@dataclass
-class LyricSyllable:
-    text: str
-    syllabic: str = "single"
-    number: int = 1
-    extend: bool = False  # MusicXML <extend/> (melisma-lijn na lettergreep)
-
-
-@dataclass
-class NoteEvent:
-    pitch: Pitch | None  # None = stemrust (``r`` / ``R``)
-    duration: Duration
-    lyrics: list[LyricSyllable] = field(default_factory=list)
-    recite: bool = False
-    spacer: bool = False  # onzichtbare kop, zichtbare lyric (partituur-recite)
-    duration_divisions: int | None = None  # override MusicXML <duration>
-    stemless: bool = False  # stokloos (||O||-midden of spacer)
-    breve_head: bool = False  # print als ||O||; metrisch = duration (niet type=breve)
-    slur_start: bool = False  # melisma-boog start (S2) — alleen bij toonwissels
-    slur_stop: bool = False  # melisma-boog eind
-    tie_start: bool = False  # same-pitch hold-keten (I2)
-    tie_stop: bool = False
-    caesura: bool = False  # L-mark [//] → <caesura/>
-    # Optionele ELM-duur voor Coria-rust (None = standaard ``~`` / kwart).
-    caesura_elm: str | None = None
-    breath: bool = False  # L-mark [adem] → <breath-mark/>
-    fermata: bool = False  # L-mark [ferm] → <fermata/>
-    dynamics: str | None = None  # L-mark [mf] e.d. → <dynamics><mf/>
-    wedge_start: str | None = None  # crescendo | diminuendo
-    wedge_stop: bool = False
-    direction_words: str | None = None  # L-mark [rit]/[atempo] → <words>
-    # L-sprongtekens → maat-nav (alleen partituur; ids als speelplan ``_emit_nav_marks``).
-    nav_marks: list[str] = field(default_factory=list)
-
-
-# Partituur-print: recite met ≥6 lettergrepen → 1-(n-2)-1 (randnoten + ||O||).
-# Midden: stokloos met breve-kop; metrisch = randduur (geen MusicXML type=breve —
-# MuseScore rekt die anders tot 8/4 en blaas maten op).
-RECITE_PRINT_COLLAPSE_MIN = 6
-
 # Cue-spacer (legacy / peiling): minimale onzichtbare maat. Partituur/MSCZ
 # gebruikt voor mid-flow ``@tekst`` géén spacermaat en géén mid-systeem-HBox.
 CUE_GAP_DURATION_DIVS = 1
 CUE_GAP_NOTE_TYPE = "16th"
 PAUSE_LYRIC = "[PAUZE]"
 PAUSE_DURATION_DIVS = 16  # whole @ divisions=4
+# Intern schrijft de export 12 divisions per kwart, zodat triolen (2/3 van een
+# kwart, achtste, ...) een heel getal zijn. Zonder triool gaat het document aan
+# het eind terug naar 4 per kwart (``_finish_divisions``): dezelfde uitvoer als
+# voorheen.
+_DIV_SCALE = 3
+
+
+def _divs_scaled(ev: NoteEvent) -> int:
+    """MusicXML ``<duration>`` van *ev* bij 12 divisions per kwart."""
+    base = (
+        ev.duration_divisions
+        if ev.duration_divisions is not None
+        else ev.duration.divisions_value
+    ) * _DIV_SCALE
+    if ev.tuplet:
+        base = base * tuplet_normal(ev.tuplet) // ev.tuplet
+    return base
+
+
+_DURATION_TAG_RE = re.compile(r"<duration>(\d+)</duration>")
+
+
+def _finish_divisions(xml: str) -> str:
+    """Terug naar 4 divisions per kwart als er geen triool in staat."""
+    if "<time-modification>" in xml:
+        return xml
+    values = [int(v) for v in _DURATION_TAG_RE.findall(xml)]
+    if any(v % _DIV_SCALE for v in values):
+        return xml
+    xml = xml.replace(
+        f"<divisions>{4 * _DIV_SCALE}</divisions>", "<divisions>4</divisions>"
+    )
+    return _DURATION_TAG_RE.sub(
+        lambda m: f"<duration>{int(m.group(1)) // _DIV_SCALE}</duration>", xml
+    )
 
 # Extra Coria-parts voor translit (volume 0; geen dubbel geluid by default).
 _TRANSLIT_VOLUME = "0"
@@ -351,6 +401,7 @@ def _clone_notes_for_lyric_number(
                     slur_stop=ev.slur_stop,
                     tie_start=ev.tie_start,
                     tie_stop=ev.tie_stop,
+                    restrike=ev.restrike,
                 )
             )
         cloned.append(cm)
@@ -424,7 +475,9 @@ def _apply_translit_to_notes(
             dir_ = direction if direction is not None else detect_direction(ly.text)
             if not modus_allows_direction(translit_modus, dir_):
                 continue
-            rendered = render_syllable(ly.text, direction=dir_)
+            rendered = render_syllable(
+                ly.text, direction=dir_, heel_woord=ly.syllabic == "single"
+            )
             if rendered == ly.text:
                 continue
             extras.append(
@@ -449,7 +502,6 @@ def _apply_translit_lyric_layer(
             _apply_translit_to_notes(
                 measure, direction=None, translit_modus=translit_modus
             )
-
 
 
 def export_mvsa_to_musicxml(
@@ -517,16 +569,20 @@ def export_mvsa_to_musicxml(
     # Lopende toon per stem over mvsa-systeemovergangen (exportvolgorde =
     # sections_for_layout: playback = speelplan-expansie, partituur = blad).
     pitch_carry: dict[str, Pitch] = {}
+    all_systems = [s for sec in sections for s in sec.systems]
     for section in sections:
         section_start = len(bar_styles)
         for system in section.systems:
             systems_flat.append(system)
+            nxt_i = len(systems_flat)
             events_by_voice, pitch_carry = _system_to_events(
                 system,
                 layout=layout,
                 translit=translit,
                 translit_modus=translit_modus,
                 pitch_carry=pitch_carry,
+                next_system_continues=nxt_i < len(all_systems)
+                and system_starts_mid_word(all_systems[nxt_i]),
             )
             for voice, measures in events_by_voice.items():
                 voice_measures.setdefault(voice, [])
@@ -593,6 +649,21 @@ def export_mvsa_to_musicxml(
             repeat_times,
         )
     elif nav is not None and nav.kind == "ds_al_fine" and nav.ds is not None:
+        _apply_ds_al_fine(nav.ds, blok_measure_range, nav_marks)
+    elif (
+        nav is not None
+        and nav.kind == "volta_ds_al_fine"
+        and nav.volta is not None
+        and nav.ds is not None
+    ):
+        _apply_volta_ab_ac(
+            nav.volta,
+            blok_measure_range,
+            measure_left_styles,
+            bar_styles,
+            ending_start,
+            ending_stop,
+        )
         _apply_ds_al_fine(nav.ds, blok_measure_range, nav_marks)
     elif nav is not None and nav.kind == "ds_al_coda" and nav.coda is not None:
         _apply_ds_al_coda(nav.coda, blok_measure_range, nav_marks)
@@ -725,7 +796,7 @@ def export_mvsa_to_musicxml(
     from .musicxml_coria_timing import finalize_coria_musicxml
 
     # Timing al in emit ([PAUZE]); hier alleen sanitize + accidentals + geen DOCTYPE.
-    return finalize_coria_musicxml(xml, apply_timing=False)
+    return _finish_divisions(finalize_coria_musicxml(xml, apply_timing=False))
 
 
 def export_mvsa_path(
@@ -877,6 +948,19 @@ def seed_voice_resolver(
     return resolver
 
 
+def first_l_continues_word(positions: list[LPosition]) -> bool:
+    """Begint deze rij L-posities midden in een woord (``-hei``)?"""
+    return bool(positions) and positions[0].continues_word
+
+
+def system_starts_mid_word(system) -> bool:
+    """Begint het systeem met een lettergreep die een woord voortzet?"""
+    lyric_markers = [m for m in system.markers if is_lyrics_stem(m)]
+    if not lyric_markers or not system.measures:
+        return False
+    return first_l_continues_word(system.measures[0].lyrics.get(lyric_markers[0], []))
+
+
 def _system_to_events(
     system,
     *,
@@ -884,7 +968,10 @@ def _system_to_events(
     translit: bool = False,
     translit_modus: str | None = None,
     pitch_carry: dict[str, Pitch] | None = None,
+    next_system_continues: bool = False,
 ) -> tuple[dict[str, list[list[NoteEvent]]], dict[str, Pitch]]:
+    """``next_system_continues``: het volgende systeem begint midden in een
+    woord (``-hei``), dus de laatste lettergreep hier krijgt een streepje."""
     ctx: StickyContext = system.context
     lyric_markers = [m for m in system.markers if is_lyrics_stem(m)]
     if not lyric_markers:
@@ -934,16 +1021,25 @@ def _system_to_events(
 
     primary_number = _lyric_number_for_marker(primary_lyric, index=0)
 
-    for bundle in system.measures:
+    for bundle_i, bundle in enumerate(system.measures):
         l_positions = bundle.lyrics.get(primary_lyric, [])
+        # Loopt het woord door over de maatstreep? Kijk naar de eerste
+        # lettergreep van de volgende maat (of het volgende systeem).
+        if bundle_i + 1 < len(system.measures):
+            after_bar = first_l_continues_word(
+                system.measures[bundle_i + 1].lyrics.get(primary_lyric, [])
+            )
+        else:
+            after_bar = next_system_continues
         measure_events: dict[str, list[NoteEvent]] = {
             _vkey(m): [] for m in voice_markers
         }
 
         for vi, lpos in enumerate(l_positions):
-            next_continues = (
-                vi + 1 < len(l_positions) and l_positions[vi + 1].continues_word
-            )
+            if vi + 1 < len(l_positions):
+                next_continues = l_positions[vi + 1].continues_word
+            else:
+                next_continues = after_bar
             extra_layers: list[tuple[int, LPosition]] = []
             for pi, pm in enumerate(parallel_lyrics, start=1):
                 pl_list = bundle.lyrics.get(pm, [])
@@ -1293,9 +1389,9 @@ def _position_to_notes(
         lyrics: list[LyricSyllable] = []
         if si == 0 and lpos.syllables:
             if len(lpos.syllables) == 1:
+                # Eenlettergrepig woord met melisma blijft ``single`` + extend
+                # (K3/K4): ``begin`` zou een los streepje tonen («uw - ge»).
                 syl = primary_syl
-                if n > 1 and syl == "single":
-                    syl = "begin"
                 lyrics.append(
                     LyricSyllable(
                         text=lpos.syllables[0],
@@ -1306,7 +1402,7 @@ def _position_to_notes(
                 )
             else:
                 text = _join_lyric_text(lpos.syllables, lpos.links)
-                syl = primary_syl if primary_syl != "single" else "begin"
+                syl = primary_syl
                 lyrics.append(
                     LyricSyllable(
                         text=text,
@@ -1323,6 +1419,7 @@ def _position_to_notes(
                 # Geen slur over rusten (melisma met ``r``).
                 slur_start=(n > 1 and si == 0 and not has_rest),
                 slur_stop=(n > 1 and si == n - 1 and not has_rest),
+                restrike=slot.strip() == "=",
             )
         )
     for num, plpos in extra_lyric_layers:
@@ -1333,6 +1430,8 @@ def _position_to_notes(
             number=num,
             layout=layout,
         )
+    if lpos.tuplet:
+        _mark_tuplet_notes(notes, lpos)
     # Same-pitch melisma (S13/R7 / M5a). Partituur: I1 ongestipte pack + ties.
     # Playback/Coria: gestipte ELM's behouden; same-pitch → één noot zolang
     # representeerbaar (≤ 28). Langer → I2-tie-keten (MuseScore speelt
@@ -1342,558 +1441,25 @@ def _position_to_notes(
     )
 
 
-def _pitch_equal(a: Pitch | None, b: Pitch | None) -> bool:
-    if a is None or b is None:
-        return a is None and b is None
-    return a.step == b.step and a.octave == b.octave and a.alter == b.alter
+def _mark_tuplet_notes(notes: list[NoteEvent], lpos: LPosition) -> None:
+    """Triool ``3{…}``: elke noot krijgt het aantal; groepsbegin/-eind.
 
-
-def _note_divs(ev: NoteEvent) -> int:
-    if ev.duration_divisions is not None:
-        return ev.duration_divisions
-    return ev.duration.divisions_value
-
-
-_DIVS_TO_DURATION: dict[int, Duration] = {
-    1: Duration(note_type="16th", dots=0),
-    2: Duration(note_type="eighth", dots=0),
-    3: Duration(note_type="eighth", dots=1),
-    4: Duration(note_type="quarter", dots=0),
-    6: Duration(note_type="quarter", dots=1),
-    7: Duration(note_type="quarter", dots=2),  # double-dotted quarter
-    8: Duration(note_type="half", dots=0),
-    12: Duration(note_type="half", dots=1),
-    14: Duration(note_type="half", dots=2),  # double-dotted half
-    16: Duration(note_type="whole", dots=0),
-    24: Duration(note_type="whole", dots=1),
-    28: Duration(note_type="whole", dots=2),  # _.&-&_. same-pitch (7 quarters)
-    # Geen 32→breve: MuseScore zet durationType=breve en rekt de maat (corrupt).
-}
-
-# Melisma-collapse partituur/MSCZ: alleen ongestipt (MuseScore dropte dots
-# bij senza-misura-import → stem-len mismatch → “corrupt score”).
-_COLLAPSE_SAFE_DIVS = frozenset({1, 2, 4, 8, 16})
-_PACK_ORDER = (16, 8, 4, 2, 1)
-# Playback/Coria: gestipte standaardduuren ok (geen MuseScore-import).
-_PACK_ORDER_DOTTED = (28, 24, 16, 14, 12, 8, 7, 6, 4, 3, 2, 1)
-
-
-def _duration_from_divs(divs: int) -> tuple[Duration, int | None]:
-    """Map divisions → (Duration, optional duration_divisions override).
-
-    Nooit MusicXML ``type=breve``: MuseScore gebruikt dat als maatbreedte
-    (vaak 8/4) en stemmen lopen uit sync. Wel tot dubbelgepunt whole (28).
-    """
-    if divs in _DIVS_TO_DURATION:
-        return _DIVS_TO_DURATION[divs], None
-    for note_type, base in (
-        ("whole", 16),
-        ("half", 8),
-        ("quarter", 4),
-        ("eighth", 2),
-        ("16th", 1),
-    ):
-        if divs == base:
-            return Duration(note_type=note_type, dots=0), None
-        if divs == base + base // 2:
-            return Duration(note_type=note_type, dots=1), None
-        if base >= 4 and divs == base + base // 2 + base // 4:
-            return Duration(note_type=note_type, dots=2), None
-    return Duration(note_type="quarter", dots=0), divs
-
-
-def _pack_safe_divs(total: int, *, allow_dotted: bool = False) -> list[int]:
-    """Split ``total`` into standaardduuren ≤ dotted-whole.
-
-    Partituur (``allow_dotted=False``): alleen ongestipt ≤ whole (I1+I2).
-    Playback: gestipte waarden toegestaan.
-    """
-    if total <= 0:
-        return []
-    parts: list[int] = []
-    remaining = total
-    order = _PACK_ORDER_DOTTED if allow_dotted else _PACK_ORDER
-    for size in order:
-        while remaining >= size:
-            parts.append(size)
-            remaining -= size
-    return parts
-
-
-def _pack_same_pitch_run(
-    run: list[NoteEvent], *, allow_dotted: bool = False
-) -> list[NoteEvent]:
-    """One same-pitch melisma run → one note or a tie-chain (I2)."""
-    # S8 recite-print: breve + spacers niet samentrekken (zelfde pitch).
-    # Korte recite (n < 6, nog geen ||O||): ook niet — één noot per lettergreep.
-    if any(n.spacer or n.breve_head or n.recite for n in run):
-        return list(run)
-    # Eén noot in deze pitch-run: niet herbouwen (behoud extend/slur van
-    # multi-pitch-melisma). Alleen langere same-pitch-runs packen/collapsen.
-    if len(run) == 1:
-        return list(run)
-    first = run[0]
-    total = sum(_note_divs(n) for n in run)
-
-    if allow_dotted:
-        # Coria stript ``<tie>``: prefer one sounding note when representable.
-        dur, div_override = _duration_from_divs(total)
-        if div_override is None:
-            # ≤ double-dotted whole: één MusicXML-duur, type en duration matchen.
-            # Collapse: geen melisma-extender op de ene klinkende noot.
-            lyrics = [
-                LyricSyllable(
-                    text=ly.text,
-                    syllabic=ly.syllabic,
-                    number=ly.number,
-                    extend=False,
-                )
-                for ly in first.lyrics
-            ]
-            return [
-                NoteEvent(
-                    pitch=first.pitch,
-                    duration=dur,
-                    lyrics=lyrics,
-                    recite=first.recite,
-                    spacer=first.spacer,
-                    breve_head=first.breve_head,
-                    duration_divisions=None,
-                    stemless=first.stemless,
-                )
-            ]
-        # Langer dan één standaardduur (bijv. 8 kwarten = 32): nooit
-        # ``type=quarter`` + ``duration=32`` — MuseScore heraanslaat elke
-        # kwart. Fall through naar I2-tie-keten (ongestipt ≤ whole).
-        # Coria kan bij tie-joins heraanslaan; beter dan per-kwart chops.
-
-    parts = _pack_safe_divs(total, allow_dotted=False)
-    if not parts:
-        lyrics = [
-            LyricSyllable(
-                text=ly.text,
-                syllabic=ly.syllabic,
-                number=ly.number,
-                extend=False,
-            )
-            for ly in first.lyrics
-        ]
-        return [
-            NoteEvent(
-                pitch=first.pitch,
-                duration=first.duration,
-                lyrics=lyrics,
-                recite=first.recite,
-                spacer=first.spacer,
-                breve_head=first.breve_head,
-                duration_divisions=first.duration_divisions,
-                stemless=first.stemless,
-            )
-        ]
-    out: list[NoteEvent] = []
-    for i, divs in enumerate(parts):
-        dur, div_override = _duration_from_divs(divs)
-        if i == 0:
-            lyrics = [
-                LyricSyllable(
-                    text=ly.text,
-                    syllabic=ly.syllabic,
-                    number=ly.number,
-                    # Collapse/tie-keten: extender alleen bij multi-pitch elders.
-                    extend=False,
-                )
-                for ly in first.lyrics
-            ]
-        else:
-            lyrics = []
-        out.append(
-            NoteEvent(
-                pitch=first.pitch,
-                duration=dur,
-                lyrics=lyrics,
-                recite=first.recite,
-                spacer=first.spacer,
-                breve_head=first.breve_head if i == 0 else False,
-                duration_divisions=div_override,
-                stemless=first.stemless,
-                tie_start=(i < len(parts) - 1),
-                tie_stop=(i > 0),
-            )
-        )
-    return out
-
-
-def _finalize_same_pitch_run(packed: list[NoteEvent]) -> list[NoteEvent]:
-    """Lyric/slur-opschoning binnen één same-pitch-run (niet over S8-spacers)."""
-    # S8 / korte recite: per-lettergreep-lyrics behouden; geen frase-slur.
-    if any(n.spacer or n.breve_head or n.recite for n in packed):
-        return list(packed)
-
-    n = len(packed)
-    if n == 1:
-        only = packed[0]
-        # Enkele noot in deze pitch-run: behoud extend/slur van multi-pitch-
-        # melisma (gezet in ``_position_to_notes``). Same-pitch-collapse heeft
-        # extend al uitgezet in ``_pack_same_pitch_run``.
-        lyrics = [
-            LyricSyllable(
-                text=ly.text,
-                syllabic=(
-                    "single"
-                    if ly.syllabic == "begin" and not ly.extend
-                    else ly.syllabic
-                ),
-                number=ly.number,
-                extend=ly.extend,
-            )
-            for ly in only.lyrics
-        ]
-        return [
-            NoteEvent(
-                pitch=only.pitch,
-                duration=only.duration,
-                lyrics=lyrics,
-                recite=only.recite,
-                spacer=only.spacer,
-                breve_head=only.breve_head,
-                duration_divisions=only.duration_divisions,
-                stemless=only.stemless,
-                slur_start=only.slur_start,
-                slur_stop=only.slur_stop,
-                tie_start=only.tie_start,
-                tie_stop=only.tie_stop,
-            )
-        ]
-
-    use_slur = any(
-        packed[i].pitch is not None
-        and packed[i + 1].pitch is not None
-        and not _pitch_equal(packed[i].pitch, packed[i + 1].pitch)
-        for i in range(n - 1)
-    )
-    n_sounding = sum(1 for note in packed if note.pitch is not None)
-    out: list[NoteEvent] = []
-    for i, note in enumerate(packed):
-        lyrics = list(note.lyrics)
-        if i == 0 and lyrics:
-            lyrics = [
-                LyricSyllable(
-                    text=ly.text,
-                    syllabic=(
-                        "begin"
-                        if n_sounding > 1 and ly.syllabic == "single"
-                        else (
-                            "single"
-                            if n_sounding <= 1 and ly.syllabic == "begin"
-                            else ly.syllabic
-                        )
-                    ),
-                    number=ly.number,
-                    # Geen extender over rustslots.
-                    extend=n_sounding > 1,
-                )
-                for ly in lyrics
-            ]
-        elif i > 0:
-            lyrics = []
-        out.append(
-            NoteEvent(
-                pitch=note.pitch,
-                duration=note.duration,
-                lyrics=lyrics,
-                recite=note.recite,
-                spacer=note.spacer,
-                breve_head=note.breve_head,
-                duration_divisions=note.duration_divisions,
-                stemless=note.stemless,
-                slur_start=(use_slur and i == 0),
-                slur_stop=(use_slur and i == n - 1),
-                tie_start=note.tie_start,
-                tie_stop=note.tie_stop,
-            )
-        )
-    return out
-
-
-def _note_has_lyric_text(note: NoteEvent) -> bool:
-    """True als de noot gezongen lettergreeptekst draagt (K2/K3)."""
-    return any((ly.text or "").strip() for ly in note.lyrics)
-
-
-def _collapse_same_pitch_melisma(
-    notes: list[NoteEvent], *, allow_dotted: bool = False
-) -> list[NoteEvent]:
-    """Same-pitch melisma → collapse and/or tie-keten (S13/R7 / M5a).
-
-    *allow_dotted* (playback/Coria): behoud gestipte ELM's; same-pitch → één
-    noot zolang de som ≤ dubbelgepunt whole (28). Langer → I2-tie-keten
-    (geen ``type``/``duration``-mismatch; MuseScore heraanslaat anders).
-    Partituur/MSCZ (default): **I1** ongestipt ≤ whole; **I2** tie-keten.
-
-    Collapse alleen **binnen één lettergreep** (K2/L3/M5a): een noot met
-    eigen lyric-tekst is een nieuwe lettergreep en mag niet met de vorige
-    same-pitch-noot worden samengevoegd (hyphen ≠ melisma).
-
-    Slur alleen bij toonwissels binnen die lettergreep (S2/S13); pure hold
-    → ties (partituur, of playback bij overflow) of één noot (playback ≤ 28).
+    Aanhouden binnen een triool-lettergreep (``-``) wordt een boog: de noten
+    worden niet samengevoegd.
     """
     if not notes:
-        return notes
-    if len(notes) == 1:
-        return _apply_melisma_slurs_by_syllable(notes)
-
-    runs: list[list[NoteEvent]] = []
-    for note in notes:
-        # Vervolgslot zonder eigen tekst mag same-pitch bij de vorige;
-        # nieuwe lettergreep (lyric) breekt de run — ook bij gelijke toon.
-        if (
-            runs
-            and _pitch_equal(runs[-1][-1].pitch, note.pitch)
-            and not _note_has_lyric_text(note)
-        ):
-            runs[-1].append(note)
-        else:
-            runs.append([note])
-
-    out: list[NoteEvent] = []
-    for run in runs:
-        packed = _pack_same_pitch_run(run, allow_dotted=allow_dotted)
-        out.extend(_finalize_same_pitch_run(packed))
-    return _apply_melisma_slurs_by_syllable(out)
-
-
-def _apply_melisma_slurs_by_syllable(notes: list[NoteEvent]) -> list[NoteEvent]:
-    """S2/S13: melisma-slur per lettergreep bij toonwissels; nooit open slur.
-
-    Groep = noot met lyric-tekst + lyric-loze vervolgnoten tot de volgende
-    lettergreep. Recite/spacers: geen slur (R4).
-    """
-    if not notes:
-        return notes
-
-    groups: list[list[int]] = []
+        return
     for i, note in enumerate(notes):
-        if not groups or _note_has_lyric_text(note):
-            groups.append([i])
-        else:
-            groups[-1].append(i)
-
-    slur_start = [False] * len(notes)
-    slur_stop = [False] * len(notes)
-    force_extend = [False] * len(notes)
-
-    for group in groups:
-        group_notes = [notes[i] for i in group]
-        if any(n.spacer or n.breve_head or n.recite for n in group_notes):
-            continue
-        sounding = [i for i in group if notes[i].pitch is not None]
-        if len(sounding) < 2:
-            continue
-        if not any(
-            not _pitch_equal(notes[sounding[j]].pitch, notes[sounding[j + 1]].pitch)
-            for j in range(len(sounding) - 1)
+        note.tuplet = lpos.tuplet
+        if i and not note.restrike and note.pitch is not None and (
+            _pitch_equal(notes[i - 1].pitch, note.pitch)
         ):
-            continue
-        slur_start[sounding[0]] = True
-        slur_stop[sounding[-1]] = True
-        force_extend[sounding[0]] = True
-
-    out: list[NoteEvent] = []
-    for i, note in enumerate(notes):
-        lyrics = list(note.lyrics)
-        if force_extend[i] and lyrics:
-            lyrics = [
-                LyricSyllable(
-                    text=ly.text,
-                    syllabic=(
-                        "begin"
-                        if ly.syllabic == "single"
-                        else ly.syllabic
-                    ),
-                    number=ly.number,
-                    extend=True,
-                )
-                for ly in lyrics
-            ]
-        out.append(
-            replace(
-                note,
-                lyrics=lyrics,
-                slur_start=slur_start[i],
-                slur_stop=slur_stop[i],
-            )
-        )
-    return out
-
-
-def _collapse_recite_for_partituur(
-    notes: list[NoteEvent],
-    *,
-    edge_dur: Duration,
-) -> list[NoteEvent]:
-    """Printmodel 1-(n-2)-1 met spacers (model A) voor ``n ≥ RECITE_PRINT_COLLAPSE_MIN``.
-
-    Eerste en laatste lettergreep: zichtbare randnoot (``edge_dur``).
-    Midden: één stokloze breve (``||O||``) met de **eerste** midden-lettergreep
-    gecentreerd; overige midden-lettergrepen elk op een spacer-noot (onzichtbare
-    kop, **zichtbare** lyric — geen ``print-object=no`` op de hele noot).
-    Elke slot duurt ``edge_dur``, zodat de speelduur = ``n ×`` rand = Coria.
-    Geen melisma-extender onder de recite-body.
-    """
-    n = len(notes)
-    if n < RECITE_PRINT_COLLAPSE_MIN:
-        return notes
-    first = notes[0]
-    last = notes[-1]
-    middle = notes[1:-1]
-    # Midden: stokloos + breve-kop in MSCZ; metrisch = edge (geen type=breve).
-    out: list[NoteEvent] = [
-        NoteEvent(
-            pitch=first.pitch,
-            duration=edge_dur,
-            lyrics=list(first.lyrics),
-            recite=True,
-        ),
-        NoteEvent(
-            pitch=middle[0].pitch,
-            duration=edge_dur,
-            lyrics=list(middle[0].lyrics),
-            recite=True,
-            stemless=True,
-            breve_head=True,
-        ),
-    ]
-    for body in middle[1:]:
-        out.append(
-            NoteEvent(
-                pitch=body.pitch,
-                duration=edge_dur,
-                lyrics=list(body.lyrics),
-                recite=True,
-                spacer=True,
-                stemless=True,
-            )
-        )
-    out.append(
-        NoteEvent(
-            pitch=last.pitch,
-            duration=edge_dur,
-            lyrics=list(last.lyrics),
-            recite=True,
-        )
-    )
-    return out
-
-
-def _duration_key(dur: Duration) -> tuple[str, int]:
-    return (dur.note_type, dur.dots)
-
-
-def _extend_recite_run_for_print(notes: list[NoteEvent], start: int) -> int:
-    """Einde (exclusief) van recite-run vanaf *start*, incl. zelfde-toon-vervolg.
-
-    Na een korte ``(…)``-recite mag een volgende lettergreep op dezelfde toon
-    en duur (bijv. ``-le`` na ``(Al-le-lu-ja, Al)``) meetellen voor S8.
-    """
-    first = notes[start]
-    end = start + 1
-    while end < len(notes):
-        nxt = notes[end]
-        if nxt.spacer or nxt.breve_head:
-            break
-        if not _pitch_equal(first.pitch, nxt.pitch):
-            break
-        if _duration_key(nxt.duration) != _duration_key(first.duration):
-            break
-        if not nxt.recite and not nxt.lyrics:
-            break
-        end += 1
-        if not nxt.recite:
-            # Eén of meer vervolgnoten na de haakjes-recite; blijf zoeken.
-            continue
-    return end
-
-
-def _measure_has_s8_eligible_run(notes: list[NoteEvent]) -> bool:
-    """True als deze stem in de maat minstens één S8-collapse zou krijgen.
-
-    Telt reeds ge-collapse'de breve/spacers mee, én verse recite-runs na
-    zelfde-toon-vervolg (``_extend_recite_run_for_print``).
-    """
-    if not notes:
-        return False
-    i = 0
-    while i < len(notes):
-        cur = notes[i]
-        if cur.spacer or cur.breve_head:
-            return True
-        if not cur.recite:
-            i += 1
-            continue
-        end = _extend_recite_run_for_print(notes, i)
-        if end - i >= RECITE_PRINT_COLLAPSE_MIN:
-            return True
-        i = end
-    return False
-
-
-def _apply_recite_print_collapse_gated(
-    measure_by_voice: dict[str, list[NoteEvent]],
-) -> dict[str, list[NoteEvent]]:
-    """S8-breve alleen als **alle** klinkende stemmen S8-geschikt zijn.
-
-    Contract S8 stemmen-sync: heeft één stem géén (lange) recite — bijv.
-    toonwissels terwijl een andere stem doorhoudt en via zelfde-toon-vervolg
-    wél ``n ≥ 6`` haalt — dan géén breve; elke stem houdt één noot per
-    lettergreep (zelfde aantallen als de stemmen zonder collapse).
-    """
-    sounding = {
-        key: evs
-        for key, evs in measure_by_voice.items()
-        if any(ev.pitch is not None for ev in evs)
-    }
-    if sounding and not all(
-        _measure_has_s8_eligible_run(evs) for evs in sounding.values()
-    ):
-        return measure_by_voice
-    return {
-        key: _apply_recite_print_collapse_to_measure(evs)
-        for key, evs in measure_by_voice.items()
-    }
-
-
-def _apply_recite_print_collapse_to_measure(
-    notes: list[NoteEvent],
-) -> list[NoteEvent]:
-    """S8 op maatniveau: korte recite + zelfde-toon-vervolg → 1-(n-2)-1.
-
-    Reeds ge-collapse'de S8 (breve/spacers) blijft onaangeroerd. Alleen
-    partituur-layout roept dit aan (via ``_apply_recite_print_collapse_gated``).
-    """
-    if not notes:
-        return notes
-    out: list[NoteEvent] = []
-    i = 0
-    while i < len(notes):
-        cur = notes[i]
-        if cur.spacer or cur.breve_head:
-            out.append(cur)
-            i += 1
-            continue
-        if not cur.recite:
-            out.append(cur)
-            i += 1
-            continue
-        end = _extend_recite_run_for_print(notes, i)
-        run = notes[i:end]
-        if len(run) >= RECITE_PRINT_COLLAPSE_MIN:
-            out.extend(
-                _collapse_recite_for_partituur(run, edge_dur=run[0].duration)
-            )
-        else:
-            out.extend(run)
-        i = end
-    return out
+            notes[i - 1].tie_start = True
+            note.tie_stop = True
+    if lpos.tuplet_start:
+        notes[0].tuplet_start = True
+    if lpos.tuplet_end:
+        notes[-1].tuplet_stop = True
 
 
 def _apply_volta_ab_ac(
@@ -1977,197 +1543,6 @@ def _apply_ds_al_coda(
     nav_marks[rc[0]].append("coda")
 
 
-# MuseScore-conventie: Segno/Coda begin maat; Fine/To Coda/D.S.|D.C. eind maat.
-_NAV_START_MARKS = frozenset({"segno", "coda"})
-_NAV_END_MARKS = frozenset(
-    {
-        "fine",
-        "to_coda",
-        "ds_al_fine",
-        "dc_al_fine",
-        "ds_al_coda",
-        "dc_al_coda",
-    }
-)
-
-
-def _split_nav_marks(marks: list[str]) -> tuple[list[str], list[str]]:
-    """Splits navigatiemarkeringen in begin- vs eind-van-maat."""
-    start = [m for m in marks if m in _NAV_START_MARKS]
-    end = [m for m in marks if m in _NAV_END_MARKS]
-    return start, end
-
-
-def _emit_nav_marks(out: list[str], marks: list[str]) -> None:
-    """MusicXML-directions voor segno / Fine / Coda / D.S.|D.C. jumps."""
-    for mark in marks:
-        if mark == "segno":
-            out.append(
-                '<direction placement="above">'
-                "<direction-type><segno/></direction-type>"
-                '<sound segno="segno"/>'
-                "</direction>"
-            )
-        elif mark == "fine":
-            out.append(
-                '<direction placement="above">'
-                '<direction-type>'
-                '<words font-weight="bold" justify="right" halign="right">'
-                "Fine</words>"
-                "</direction-type>"
-                '<sound fine="yes"/>'
-                "</direction>"
-            )
-        elif mark == "ds_al_fine":
-            out.append(
-                '<direction placement="above">'
-                '<direction-type>'
-                '<words font-weight="bold" justify="right" halign="right">'
-                "D.S. al Fine</words>"
-                "</direction-type>"
-                '<sound dalsegno="segno"/>'
-                "</direction>"
-            )
-        elif mark == "dc_al_fine":
-            out.append(
-                '<direction placement="above">'
-                '<direction-type>'
-                '<words font-weight="bold" justify="right" halign="right">'
-                "D.C. al Fine</words>"
-                "</direction-type>"
-                '<sound dacapo="yes"/>'
-                "</direction>"
-            )
-        elif mark == "to_coda":
-            out.append(
-                '<direction placement="above">'
-                '<direction-type>'
-                '<words font-weight="bold" justify="right" halign="right">'
-                "To Coda</words>"
-                "</direction-type>"
-                '<sound tocoda="coda"/>'
-                "</direction>"
-            )
-        elif mark == "coda":
-            out.append(
-                '<direction placement="above">'
-                "<direction-type><coda/></direction-type>"
-                '<sound coda="coda"/>'
-                "</direction>"
-            )
-        elif mark == "ds_al_coda":
-            out.append(
-                '<direction placement="above">'
-                '<direction-type>'
-                '<words font-weight="bold" justify="right" halign="right">'
-                "D.S. al Coda</words>"
-                "</direction-type>"
-                '<sound dalsegno="segno"/>'
-                "</direction>"
-            )
-        elif mark == "dc_al_coda":
-            out.append(
-                '<direction placement="above">'
-                '<direction-type>'
-                '<words font-weight="bold" justify="right" halign="right">'
-                "D.C. al Coda</words>"
-                "</direction-type>"
-                '<sound dacapo="yes"/>'
-                "</direction>"
-            )
-
-
-def _mvsa_bar_to_style(token: str) -> str:
-    """MVSA-maatstreep → interne bar-code voor MusicXML-export.
-
-    Codes:
-    - ``regular`` / ``light-light`` / ``none`` — alleen streepstijl
-    - ``repeat-start`` — ``|:`` (forward-repeat als *linker* streep van de volgende maat)
-    - ``repeat-end`` — ``:|`` (backward-repeat rechts)
-    - ``repeat-end-section`` — ``:||`` (dubbele streep + backward-repeat)
-    """
-    t = (token or "|").strip()
-    if t == "|:":
-        return "repeat-start"
-    if t == ":|":
-        return "repeat-end"
-    if t == ":||":
-        return "repeat-end-section"
-    if t == "||":
-        return "light-light"
-    return "regular"
-
-
-def _is_section_end_bar(style: str) -> bool:
-    """``||`` / ``:||`` (en afgeleide pauzestrepen) — dubbele streep / Coria-pauze."""
-    return style in ("light-light", "repeat-end-section")
-
-
-def _right_bar_style(mi: int, n_measures: int, bar_styles: list[str]) -> str:
-    """``||`` → ``light-light``; cue-spacer → ``none``; slot = ``light-heavy``."""
-    raw = bar_styles[mi] if 0 <= mi < len(bar_styles) else "regular"
-    if raw == "repeat-start":
-        # Start-herhaling hoort links op de *volgende* maat; rechts hier gewoon.
-        raw = "regular"
-    elif raw == "repeat-end":
-        return "light-heavy"
-    elif raw == "repeat-end-section":
-        return "light-light"
-    if raw in ("light-light", "none"):
-        return raw
-    if mi == n_measures - 1:
-        return "light-heavy"
-    return raw
-
-
-def _emit_measure_barlines(
-    out: list[str],
-    mi: int,
-    n_measures: int,
-    bar_styles: list[str],
-    *,
-    left_style: str | None = None,
-    pauzes: list[bool] | None = None,
-    ending_start: str | None = None,
-    ending_stop: str | None = None,
-    repeat_times: int | None = None,
-) -> None:
-    """Linker forward-repeat (na ``|:``) + rechter streep (eventueel backward).
-
-    Linker streep komt van ``start_bar`` (leidende ``|:`` zonder lege maat) of
-    van de vorige maat die op ``|:`` eindigde. Pauzematen tussen ``|:`` en de
-    koormaat worden overgeslagen. Optioneel MusicXML-``<ending>`` (volta).
-    """
-    need_forward = left_style == "repeat-start"
-    if not need_forward:
-        j = mi - 1
-        while j >= 0 and pauzes and j < len(pauzes) and pauzes[j]:
-            j -= 1
-        prev = bar_styles[j] if j >= 0 and j < len(bar_styles) else None
-        need_forward = prev == "repeat-start"
-    left_bits: list[str] = []
-    if need_forward:
-        left_bits.append("<bar-style>heavy-light</bar-style>")
-        left_bits.append('<repeat direction="forward"/>')
-    if ending_start:
-        left_bits.append(f'<ending number="{ending_start}" type="start"/>')
-    if left_bits:
-        out.append(f'<barline location="left">{"".join(left_bits)}</barline>')
-    raw = bar_styles[mi] if 0 <= mi < len(bar_styles) else "regular"
-    style = _right_bar_style(mi, n_measures, bar_styles)
-    right_bits: list[str] = [f"<bar-style>{style}</bar-style>"]
-    if raw in ("repeat-end", "repeat-end-section"):
-        if repeat_times and repeat_times > 2:
-            right_bits.append(
-                f'<repeat direction="backward" times="{repeat_times}"/>'
-            )
-        else:
-            right_bits.append('<repeat direction="backward"/>')
-    if ending_stop:
-        right_bits.append(f'<ending number="{ending_stop}" type="stop"/>')
-    out.append(f'<barline location="right">{"".join(right_bits)}</barline>')
-
-
 def _resolve_slot(
     token: str,
     resolver: PitchResolver,
@@ -2182,7 +1557,7 @@ def _resolve_slot(
     tok = token.strip()
     if tok.lower() == "r":
         return None
-    if tok in ("-", "~"):
+    if tok in ("-", "~", "="):
         if last_pitch is not None:
             return last_pitch
         return resolver.current_pitch
@@ -2271,135 +1646,18 @@ def _resolve_slot(
         ) from exc
 
 
-# NBSP: MuseScore/OSMD trimmen leidende/eindspaties en comprimeren runs;
-# single spaties tussen woorden blijven ASCII (S19).
-_CUE_SPACE = "\u00a0"
-
-
-def cue_text_for_score(text: str) -> str:
-    """Bewaar leidende/eind-/meervoudige spaties als NBSP; single spaties intact."""
-    if not text or " " not in text:
-        return text
-    i = 0
-    while i < len(text) and text[i] == " ":
-        i += 1
-    j = len(text)
-    while j > i and text[j - 1] == " ":
-        j -= 1
-    mid = text[i:j]
-    # Runs van 2+ spaties middenin → NBSP (zelfde breedte, niet gecomprimeerd).
-    mid = re.sub(r" {2,}", lambda m: _CUE_SPACE * len(m.group(0)), mid)
-    return (_CUE_SPACE * i) + mid + (_CUE_SPACE * (len(text) - j))
-
-
-def wrap_tekst_at_ellipsis(text: str) -> str:
-    """Lange cue: vanaf eerste ``...`` een nieuwe regel (``...`` op regel 2)."""
-    idx = text.find("...")
-    if idx <= 0:
-        return text
-    before = text[:idx].rstrip()
-    after = text[idx:].lstrip()
-    if not before:
-        return text
-    return f"{before}\n{after}"
-
-
-# Cue-maatbreedte (MusicXML ``width``, tenths). Milder dan *14/char zonder
-# plafond: lange ``@tekst`` blies maten op → noten links geclusterd (C3b).
-_CUE_WIDTH_FLOOR = 80
-_CUE_WIDTH_CAP = 240
-_CUE_WIDTH_BASE = 40
-_CUE_WIDTH_PER_CHAR = 9
-
-
-def estimate_cue_width_tenths(texts: list[str]) -> int:
-    """MusicXML measure ``width`` in tenths for ``@tekst`` cues.
-
-    Floor/cap so the measure is wide enough for short cues but long cues do
-    not force a cavernous bar (notes stuck left). Multi-line: longest line.
-    """
-    lines: list[str] = []
-    for t in texts:
-        lines.extend(t.splitlines() or [t])
-    max_len = max((len(line) for line in lines), default=0)
-    raw = _CUE_WIDTH_BASE + max_len * _CUE_WIDTH_PER_CHAR
-    return max(_CUE_WIDTH_FLOOR, min(_CUE_WIDTH_CAP, raw))
-
-
-def _prepare_partituur_tekst_frames(
-    bar_styles: list[str],
-    measure_staff_texts: list[list[str]],
-    measure_new_system: list[bool],
-    measure_widths: list[int | None],
-) -> None:
-    """Mid-flow ``@tekst``: vorige maat dubbele streep; maatbreedte voor de cue.
-
-    Herhalingen (``:|``) blijven ``repeat-end`` (light-heavy + backward).
-    Geen HBox/spacermaat: MuseScore tekent daar mid-systeem-accolades of
-    lege balklijnen. Scheiding = ``‖`` + SystemText (+ optioneel ``@nieuw-systeem``).
-    """
-    n = len(measure_staff_texts)
-    while len(bar_styles) < n:
-        bar_styles.append("regular")
-    while len(measure_new_system) < n:
-        measure_new_system.append(False)
-    while len(measure_widths) < n:
-        measure_widths.append(None)
-
-    for i in range(n):
-        texts = measure_staff_texts[i]
-        if not texts:
-            continue
-        measure_widths[i] = estimate_cue_width_tenths(texts)
-        starts_system = i == 0 or measure_new_system[i]
-        if starts_system:
-            continue
-        if i > 0:
-            prev = bar_styles[i - 1]
-            if prev not in (
-                "repeat-start",
-                "repeat-end",
-                "repeat-end-section",
-                "light-light",
-                "none",
-            ):
-                bar_styles[i - 1] = "light-light"
-
-
-def osmd_width_factor_for_cues(texts: list[str]) -> float | None:
-    """OSMD ``osmdWidthFactor`` zodat lange ``@tekst``-cues in de maat passen.
-
-    OSMD negeert MusicXML ``width``; wel ``osmdWidthFactor`` op ``<measure>``.
-    """
-    if not texts:
-        return None
-    lines: list[str] = []
-    for t in texts:
-        lines.extend(str(t).splitlines() or [str(t)])
-    max_len = max((len(line) for line in lines), default=0)
-    if max_len < 8:
-        return None
-    # Lichte verbreding: OSMD past de factor echt toe (1.8.9+). Te hoog
-    # (bijv. 2.5) → één maat per regel en cues die links van de sleutel
-    # buiten het SVG vallen. Doel: iets ruimer, niet een hele regel.
-    factor = max(1.05, min(1.28, 1.0 + (max_len - 8) / 80.0))
-    if len(lines) >= 2:
-        factor = max(factor, 1.1)
-    return round(factor, 2)
-
-
 def _emit_staff_text_directions(
     out: list[str],
     texts: list[str],
     *,
-    osmd: bool = False,
+    default_x: bool = False,
     system_start: bool = False,
-    osmd_cue_font: str | None = None,
-    osmd_cue_font_size: str | None = None,
+    cue_font: str | None = None,
+    cue_font_size: str | None = None,
 ) -> None:
     """Staff-tekst boven de balk; newlines in ``words`` voor wrap bij ``...``.
 
-    ``osmd=True``: ``default-x`` vanaf maatbegin (tenths) richting eerste noot —
+    ``default_x=True``: ``default-x`` vanaf maatbegin (tenths) richting eerste noot —
     geen ``relative-x`` (die hing cues links naast de sleutel); font zoals
     MuseScore-partituur (Source Sans 3 / 12).
     """
@@ -2407,13 +1665,13 @@ def _emit_staff_text_directions(
         out.append('<direction placement="above">')
         out.append("<direction-type>")
         # Escape per regel; behoud echte newlines. Spaties → NBSP (S19):
-        # MuseScore/OSMD trimmen of comprimeren anders gewone spaties.
+        # MuseScore trimt of comprimeert anders gewone spaties.
         escaped = escape(cue_text_for_score(text))
-        if osmd:
+        if default_x:
             # Tenths vanaf maatbegin / systeembegin: voorbij sleutel of maatstreep.
             dx = "110" if system_start else "28"
-            face = osmd_cue_font or "Source Sans 3"
-            size = osmd_cue_font_size or "12"
+            face = cue_font or "Source Sans 3"
+            size = cue_font_size or "12"
             out.append(
                 f'<words font-family="{escape(face)}" font-size="{escape(size)}" '
                 f'justify="left" default-x="{dx}" default-y="50">{escaped}</words>'
@@ -2457,8 +1715,8 @@ def _emit_tempo_direction(
     PDF; afspelen (audio/Coria) gebruikt nog steeds ``sound tempo``.
     Optioneel tempo-woord (``@tempo 72 "Andante"``) is wél zichtbaar.
 
-    ``sound_only=True`` (Score-IR → OSMD): geen metronoom-element — OSMD
-    negeert ``print-object="no"`` en tekent anders ♩=BPM over de cues.
+    ``sound_only=True`` (from-ir): geen metronoom-element, alleen
+    ``<sound tempo>``.
     """
     if label:
         out.append('<direction placement="above">')
@@ -2553,7 +1811,8 @@ def _emit_cue_gap_rest(out: list[str], *, voice: int | None = None) -> None:
     """Onzichtbare minimale rust voor een cue-spacermaat."""
     voice_xml = f"<voice>{voice}</voice>" if voice is not None else ""
     out.append(
-        f'<note print-object="no"><rest/><duration>{CUE_GAP_DURATION_DIVS}</duration>'
+        f'<note print-object="no"><rest/>'
+        f"<duration>{CUE_GAP_DURATION_DIVS * _DIV_SCALE}</duration>"
         f"{voice_xml}<type>{CUE_GAP_NOTE_TYPE}</type></note>"
     )
 
@@ -2567,7 +1826,7 @@ def _emit_pauze_rest(out: list[str], *, with_lyric: bool) -> None:
             f"<text>{PAUSE_LYRIC}</text></lyric>"
         )
     out.append(
-        f"<note><rest/><duration>{PAUSE_DURATION_DIVS}</duration>"
+        f"<note><rest/><duration>{PAUSE_DURATION_DIVS * _DIV_SCALE}</duration>"
         f"<type>whole</type>{lyric_xml}</note>"
     )
 
@@ -2728,7 +1987,7 @@ def _emit_score_playback(
             if mi == 0:
                 clef_sign, clef_line = part["clef"]
                 out.append("<attributes>")
-                out.append("<divisions>4</divisions>")
+                out.append(f"<divisions>{4 * _DIV_SCALE}</divisions>")
                 out.append(f"<key><fifths>{fifths}</fifths></key>")
                 out.append("<time><senza-misura/></time>")
                 out.append(
@@ -2752,7 +2011,8 @@ def _emit_score_playback(
                 _emit_cue_gap_rest(out)
             elif not events:
                 out.append(
-                    '<note><rest/><duration>16</duration><type>whole</type></note>'
+                    f"<note><rest/><duration>{16 * _DIV_SCALE}</duration>"
+                    "<type>whole</type></note>"
                 )
             else:
                 measure_alters: dict[str, int] = {}
@@ -2790,15 +2050,14 @@ def _emit_score_partituur(
     measure_tempos: list[int | None] | None = None,
     measure_tempo_labels: list[str | None] | None = None,
     meta: dict[str, str | None] | None = None,
-    staff_text_osmd: bool = False,
+    staff_text_default_x: bool = False,
     tempo_sound_only: bool = False,
-    osmd_cue_font: str | None = None,
-    osmd_cue_font_size: str | None = None,
-    measure_osmd_width_factors: list[float | None] | None = None,
+    cue_font: str | None = None,
+    cue_font_size: str | None = None,
 ) -> str:
     """Twee balken SA/TB: voice 1 (S/T) stok omhoog, voice 2 (A/B) stok omlaag.
 
-    ``staff_text_osmd`` / ``tempo_sound_only``: Score-IR → OSMD-brug (geen
+    ``staff_text_default_x`` / ``tempo_sound_only``: Score-IR → from-ir (geen
     metronoom-glyph; cues met ``default-x`` richting eerste noot).
     """
     do_p = parse_pitch_string(context.do)
@@ -2810,7 +2069,6 @@ def _emit_score_partituur(
     new_systems = list(measure_new_system or [])
     cue_gaps = list(measure_cue_gap or [])
     widths = list(measure_widths or [])
-    osmd_factors = list(measure_osmd_width_factors or [])
     end_starts = list(measure_ending_start or [])
     end_stops = list(measure_ending_stop or [])
     rep_times = list(measure_repeat_times or [])
@@ -2827,8 +2085,6 @@ def _emit_score_partituur(
         cue_gaps.append(False)
     while len(widths) < n_measures:
         widths.append(None)
-    while len(osmd_factors) < n_measures:
-        osmd_factors.append(None)
     while len(end_starts) < n_measures:
         end_starts.append(None)
     while len(end_stops) < n_measures:
@@ -2879,16 +2135,11 @@ def _emit_score_partituur(
             upper = upper_ms[mi]
             lower = lower_ms[mi]
             wattr = f' width="{widths[mi]}"' if widths[mi] else ""
-            fattr = (
-                f' osmdWidthFactor="{osmd_factors[mi]}"'
-                if osmd_factors[mi]
-                else ""
-            )
-            out.append(f'<measure number="{mi + 1}"{wattr}{fattr}>')
+            out.append(f'<measure number="{mi + 1}"{wattr}>')
             if mi == 0:
                 clef_sign, clef_line = part["clef"]
                 out.append("<attributes>")
-                out.append("<divisions>4</divisions>")
+                out.append(f"<divisions>{4 * _DIV_SCALE}</divisions>")
                 out.append(f"<key><fifths>{fifths}</fifths></key>")
                 out.append("<time><senza-misura/></time>")
                 out.append(
@@ -2916,16 +2167,16 @@ def _emit_score_partituur(
                     _emit_staff_text_directions(
                         out,
                         staff_texts[mi],
-                        osmd=staff_text_osmd,
+                        default_x=staff_text_default_x,
                         system_start=system_start,
-                        osmd_cue_font=osmd_cue_font,
-                        osmd_cue_font_size=osmd_cue_font_size,
+                        cue_font=cue_font,
+                        cue_font_size=cue_font_size,
                     )
             if cue_gaps[mi]:
                 _emit_cue_gap_rest(out, voice=1)
             elif not upper and not lower:
                 out.append(
-                    '<note><rest/><duration>16</duration>'
+                    f"<note><rest/><duration>{16 * _DIV_SCALE}</duration>"
                     "<type>whole</type><voice>1</voice></note>"
                 )
             else:
@@ -2954,7 +2205,7 @@ def _emit_score_partituur(
             out.append("</measure>")
         out.append("</part>")
     out.append("</score-partwise>")
-    return "\n".join(out)
+    return _finish_divisions("\n".join(out))
 
 
 def _emit_staff_voices(
@@ -2979,7 +2230,7 @@ def _emit_staff_voices(
             stem="up",
             measure_alters=alters,
         )
-    total_u = sum(_note_divs(ev) for ev in upper)
+    total_u = sum(_divs_scaled(ev) for ev in upper)
     if upper and lower:
         out.append(f"<backup><duration>{total_u}</duration></backup>")
     elif not upper and lower:
@@ -3104,30 +2355,31 @@ def _emit_single_note(
         out.append(
             f"<pitch><step>{p.step}</step>{alt}<octave>{p.octave}</octave></pitch>"
         )
-    divs = (
-        ev.duration_divisions
-        if ev.duration_divisions is not None
-        else d.divisions_value
-    )
-    out.append(f"<duration>{divs}</duration>")
+    out.append(f"<duration>{_divs_scaled(ev)}</duration>")
     if ev.tie_start:
         out.append('<tie type="start"/>')
     if ev.tie_stop:
         out.append('<tie type="stop"/>')
     out.append(f"<voice>{voice}</voice>")
     out.append(f"<type>{d.note_type}</type>{dots}{accidental}")
+    if ev.tuplet:
+        out.append(
+            f"<time-modification><actual-notes>{ev.tuplet}</actual-notes>"
+            f"<normal-notes>{tuplet_normal(ev.tuplet)}</normal-notes>"
+            "</time-modification>"
+        )
     if is_rest:
         pass  # rust: geen stem/notehead
     elif ev.spacer:
         # S8 spacer: lyrics zichtbaar. MuseScore-PDF: geen print-object=no op
         # hele <note> (verbergt lyrics); MSCZ zet visible=0+play=0.
-        # from-ir / OSMD: ``notehead none`` is **A1-marker** voor de
-        # scherm-adapter — OSMD tekent de kop wél (zie osmd-s8-recite).
+        # from-ir: ``notehead none`` is de spacer-marker (de eigen muziekrenderer
+        # tekent daar alleen tekst).
         out.append("<stem>none</stem>")
         out.append("<notehead>none</notehead>")
     elif ev.breve_head:
         # S8 ||O||: stokloos + breve-kop; metrisch = ``type`` van rand (geen
-        # ``type=breve`` — MuseScore rekt maat). OSMD eert ``notehead breve``.
+        # ``type=breve`` — MuseScore rekt maat).
         out.append("<stem>none</stem>")
         out.append("<notehead>breve</notehead>")
     elif ev.stemless:
@@ -3144,9 +2396,15 @@ def _emit_single_note(
         or ev.caesura
         or ev.breath
         or ev.fermata
+        or ev.tuplet_start
+        or ev.tuplet_stop
     )
     if needs_notations:
         out.append("<notations>")
+        if ev.tuplet_start:
+            out.append('<tuplet type="start" bracket="yes" show-number="actual"/>')
+        if ev.tuplet_stop:
+            out.append('<tuplet type="stop"/>')
         if ev.slur_start:
             placement = "above" if stem == "up" else "below"
             out.append(

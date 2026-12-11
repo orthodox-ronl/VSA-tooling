@@ -39,5 +39,5 @@ VSA-SEMANTIC-MODIFIER-COUNT-MISMATCH = "warning"
     output = capsys.readouterr().out
 
     assert exit_code == 0
-    assert "WARNING" in output
+    assert "(waarschuwing)" in output
     assert "VSA-SEMANTIC-MODIFIER-COUNT-MISMATCH" in output

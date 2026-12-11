@@ -6,7 +6,6 @@ import argparse
 from pathlib import Path
 from types import SimpleNamespace
 
-import pytest
 
 from vsa import cli_vsa_mvsa
 from vsa.cli_vsa_mvsa import run_vsa_mvsa

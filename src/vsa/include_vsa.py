@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from pathlib import Path
 import re
 
+from .catalogus_bridge import resolve_logical_vsa_path
 from .yaml_frontmatter import parse_vsa_frontmatter
 
 
@@ -23,9 +24,6 @@ class IncludeVsaWarning:
     code: str
     message_nl: str
     line: int
-
-
-from .catalogus_bridge import resolve_logical_vsa_path
 
 
 INCLUDE_VSA_PATTERN = re.compile(

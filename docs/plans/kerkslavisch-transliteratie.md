@@ -205,7 +205,7 @@ Vastgelegd voor tooling + bibliotheek-UI. Wijzigen alleen via bewuste herziening
 - Welke uitvoeringsvormen **beide** blad/scherm-varianten krijgen (niet verplicht overal).
 - Standaardstand van de UI-schakelaar (bijv. KSL vaker “met”, NL vaker “zonder”).
 - Stabiele [representatie](@bron)-namen / bestandsnamen voor met vs zonder.
-- Of Score-IR/OSMD-scherm dezelfde met/zonder-split volgt (zodra dat het toonpad is).
+- Of Score-IR/muziekrenderer-scherm dezelfde met/zonder-split volgt (zodra dat het toonpad is).
 
 ### Bewust later
 

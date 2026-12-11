@@ -97,8 +97,78 @@ _VSA_VALIDATE_SUFFIXES = frozenset({".vsa", ".md", ".markdown"})
 _VSA_VALIDATE_SUFFIX_LIST = tuple(sorted(_VSA_VALIDATE_SUFFIXES))
 
 
-def validate_path(path: str | Path, config: VSAConfig | None = None) -> ValidationResult:
+# Geen formule voor deze soort/toon is geen fout in de bron (tenzij ``formule:``).
+_TEMPLATE_GEEN_FORMULE = frozenset({"TEMPLATE-SELECT-MISSING", "TEMPLATE-SELECT-META"})
+
+
+def _validate_one(
+    path: Path, config: VSAConfig | None, template_check: bool
+) -> ValidationResult:
+    result = validate_file(path, config=config)
+    if template_check and result.ok and path.suffix.lower() == ".vsa":
+        _add_template_findings(path, result, config)
+    return result
+
+
+def _add_template_findings(
+    path: Path, result: ValidationResult, config: VSAConfig | None
+) -> None:
+    """Zelfde formulekeuze en mapping als ``vsa mvsa``, zonder te schrijven."""
+    from .template_instance import TemplateInstanceError
+    from .template_library import TemplateLibraryError
+    from .vsa_mvsa import convert_vsa_to_mvsa, default_vsa_mvsa_output
+
+    def meld(code: str, message_nl: str, line: int, column: int, hint_nl: str):
+        severity = "error"
+        if config is not None:
+            severity = config.validation.severity.get(code, severity)
+        if severity not in {"error", "warning"}:
+            severity = "error"
+        result.add_message(
+            source=str(path),
+            code=code,
+            message_nl=message_nl,
+            line=line,
+            column=column,
+            severity=severity,
+            category="template",
+            hint_nl=hint_nl,
+        )
+
+    try:
+        convert_vsa_to_mvsa(path, output=default_vsa_mvsa_output(path), write=False)
+    except TemplateInstanceError as exc:
+        meld(
+            exc.code,
+            exc.message_nl,
+            exc.line or 1,
+            exc.column or 1,
+            exc.hint_nl or "",
+        )
+    except TemplateLibraryError as exc:
+        meta, _body, _base = strip_yaml_frontmatter(path.read_text(encoding="utf-8"))
+        eigen_keuze = isinstance(meta, dict) and meta.get("formule")
+        if exc.code in _TEMPLATE_GEEN_FORMULE and not eigen_keuze:
+            return
+        meld(
+            exc.code,
+            str(exc),
+            1,
+            1,
+            "Controleer `formule:` / `template:` in de kop van het bestand.",
+        )
+
+
+def validate_path(
+    path: str | Path,
+    config: VSAConfig | None = None,
+    *,
+    template_check: bool = False,
+) -> ValidationResult:
     """Valideer bestand, map, korte lookup of catalogus-id (G2).
+
+    ``template_check`` (``vsa validate``): controleer ook of elke ``.vsa`` op
+    zijn melodieformule past, zoals ``vsa mvsa``.
 
     Lege map / soort-map zonder passende ``.vsa``/``.md`` → OK (zelfde als
     ``validate.cmd`` op een map zonder VSA-bronnen). Ontbrekend pad → fout.
@@ -116,7 +186,7 @@ def validate_path(path: str | Path, config: VSAConfig | None = None) -> Validati
             target = None
 
     if target is not None and target.is_file():
-        return validate_file(target, config=config)
+        return _validate_one(target, config, template_check)
 
     if target is not None and target.is_dir():
         files = collect_input_files(
@@ -124,7 +194,7 @@ def validate_path(path: str | Path, config: VSAConfig | None = None) -> Validati
         )
         result = ValidationResult()
         for file in files:
-            result.extend(validate_file(file, config=config))
+            result.extend(_validate_one(file, config, template_check))
             if result.interactive_aborted:
                 break
         return result
@@ -148,7 +218,7 @@ def validate_path(path: str | Path, config: VSAConfig | None = None) -> Validati
 
     result = ValidationResult()
     for file in files:
-        result.extend(validate_file(file, config=config))
+        result.extend(_validate_one(file, config, template_check))
         if result.interactive_aborted:
             break
     return result

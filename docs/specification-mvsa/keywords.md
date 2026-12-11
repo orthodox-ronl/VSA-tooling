@@ -124,6 +124,41 @@ Zie [Semantiek — schrijfoctaaf](semantics.md#schrijfoctaaf).
 
 ---
 
+## `@melodie`
+
+**Wat het is.** Noemt de **melodiestem** van het stuk: de stem die de melodie
+draagt. Meestal is dat de sopraan.
+
+**Vorm.** `@melodie` + spatie + een stem-id zoals op de stemregels, bv. `A`.
+Hoofdletters maken niet uit.
+
+**Plaats.** Eenmaal per bestand, vóór het eerste LSATB-systeem (bij `@do` en
+`@mode`). De keuze geldt voor het hele bestand.
+
+**Wel gebruiken** als de melodie niet in de sopraan ligt.
+
+**Niet nodig** als de sopraan de melodie zingt: zonder `@melodie` is het `S`.
+
+**Wie leest dit.**
+
+| Wie                                      | Gevolg                                                                                       |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `mvsa vsa` en `mvsa products`            | Die stem komt in de `.mvsa.vsa` ([E3](../formats/mvsa-vsa-contract.md)); `--voice` gaat voor |
+| Score-IR                                 | `meta.melodie` ([score-ir](../formats/score-ir.md))                                          |
+| `vsa mvsa --melody` (uit VSA en formule) | Schrijft `@melodie` als de melodiestem niet `S` is (T2)                                      |
+
+**Errors** (`MVSA-MELODIE`): geen of meer dan één stem-id, een stem die niet in
+het bestand voorkomt (ook een lyrics-id), tweemaal `@melodie`, of `@melodie`
+ná het eerste systeem.
+
+```text
+@do F4
+@mode major
+@melodie A
+```
+
+---
+
 ## `@start`
 
 **Wat het is.** Zet beginankers (EHM) per stem voor relatieve hoogtestijl,

@@ -104,6 +104,10 @@ def escape_lyric_periods_for_mvsa(text: str) -> str:
     return text.replace(".", "\\.")
 
 
+# ``@melodie``-waarde: één stem-id (zelfde tekens als op de stemregels).
+MELODIE_RE = re.compile(r"[A-Za-z][A-Za-z0-9_-]*")
+
+
 @dataclass
 class StickyContext:
     do: str = "F4"
@@ -148,6 +152,169 @@ class LPosition:
     # Uitvoeraanwijzingen (tellen niet mee voor sync); zie mvsa_marks / ontwerpdocs.
     marks_before: list[Mark] = field(default_factory=list)
     marks_after: list[Mark] = field(default_factory=list)
+    # Triool ``3{…}``: aantal (3) op elke positie binnen de groep; begin/eind
+    # markeren de eerste en laatste positie van de groep.
+    tuplet: int | None = None
+    tuplet_start: bool = False
+    tuplet_end: bool = False
+    # Interne bronpositie (index in de L-maat zonder ``N{``/``}``).
+    src_start: int = field(default=-1, compare=False, repr=False)
+
+
+# Triool-groep op de L-regel: ``3{hei~-li~-ge~}``.
+TUPLET_OPEN_RE = re.compile(r"(\d+)\{")
+SUPPORTED_TUPLETS = frozenset({3})
+# Gewone nootwaarden (divisions @4/kwart) die als triool-eenheid mogen dienen.
+_TUPLET_UNIT_DIVS = frozenset({1, 2, 4, 8, 16})
+
+
+@dataclass
+class TupletGroup:
+    count: int  # 3 bij een triool
+    start: int  # index in de L-maat zonder accolades
+    end: int
+    raw_start: int  # index van het getal in de ruwe L-maat
+
+
+def tuplet_normal(count: int) -> int:
+    """Aantal gewone noten waarin de groep past (3 → 2)."""
+    normal = 1
+    while normal * 2 < count:
+        normal *= 2
+    return normal
+
+
+def split_tuplet_braces(
+    measure: str,
+) -> tuple[str, list[TupletGroup], list[tuple[int, str]]]:
+    """Haal ``N{`` en ``}`` uit een L-maat.
+
+    Geeft (tekst zonder accolades, groepen, fouten) terug. Fouten zijn
+    ``(ruwe index, melding)``. Inhoud van ``[…]``-marks blijft ongemoeid.
+    """
+    out: list[str] = []
+    groups: list[TupletGroup] = []
+    errors: list[tuple[int, str]] = []
+    open_group: tuple[int, int, int] | None = None  # (count, start, raw_start)
+    i = 0
+    n = len(measure)
+    while i < n:
+        c = measure[i]
+        if c == "[":
+            close = measure.find("]", i + 1)
+            j = n if close < 0 else close + 1
+            out.append(measure[i:j])
+            i = j
+            continue
+        m = TUPLET_OPEN_RE.match(measure, i)
+        if m is not None:
+            if open_group is not None:
+                errors.append((i, "triool binnen een triool kan niet"))
+            else:
+                open_group = (int(m.group(1)), len("".join(out)), i)
+            i = m.end()
+            continue
+        if c == "{":
+            errors.append((i, "'{' zonder getal ervoor; schrijf bijv. 3{…}"))
+            i += 1
+            continue
+        if c == "}":
+            if open_group is None:
+                errors.append((i, "'}' zonder bijbehorende '3{'"))
+            else:
+                count, start, raw_start = open_group
+                groups.append(
+                    TupletGroup(
+                        count=count,
+                        start=start,
+                        end=len("".join(out)),
+                        raw_start=raw_start,
+                    )
+                )
+                open_group = None
+            i += 1
+            continue
+        out.append(c)
+        i += 1
+    if open_group is not None:
+        errors.append(
+            (
+                open_group[2],
+                "triool niet gesloten in deze maat; '}' ontbreekt "
+                "(een triool blijft binnen één maat)",
+            )
+        )
+    return "".join(out), groups, errors
+
+
+def _apply_tuplet_groups(
+    positions: list[LPosition], groups: list[TupletGroup]
+) -> None:
+    for g in groups:
+        members = [p for p in positions if g.start <= p.src_start < g.end]
+        for p in members:
+            p.tuplet = g.count
+        if members:
+            members[0].tuplet_start = True
+            members[-1].tuplet_end = True
+
+
+def tuplet_problems(measure: str) -> list[tuple[int, str]]:
+    """Fouten in de triolen van één L-maat (leeg = in orde)."""
+    from .duration_model import elm_to_duration
+
+    stripped, groups, errors = split_tuplet_braces(measure)
+    problems = list(errors)
+    if not groups:
+        return problems
+    positions = parse_l_positions(measure)
+    for g in groups:
+        if g.count not in SUPPORTED_TUPLETS:
+            problems.append(
+                (
+                    g.raw_start,
+                    f"{g.count}{{…}} wordt (nog) niet ondersteund; alleen "
+                    "3{…} (triool)",
+                )
+            )
+            continue
+        before = stripped[: g.start]
+        if before.count("(") > before.count(")"):
+            problems.append(
+                (
+                    g.raw_start,
+                    "geen triool binnen een recite (…); haal de lettergrepen "
+                    "uit de haakjes",
+                )
+            )
+            continue
+        members = [p for p in positions if g.start <= p.src_start < g.end]
+        if not members:
+            problems.append((g.raw_start, "lege triool"))
+            continue
+        if any(p.recite for p in members):
+            problems.append(
+                (g.raw_start, "geen recite (…) binnen een triool")
+            )
+            continue
+        divs: list[int] = []
+        for p in members:
+            for elm in p.elms or ["~"]:
+                try:
+                    divs.append(elm_to_duration(elm).divisions_value)
+                except ValueError:
+                    divs.append(4)
+        total = sum(divs)
+        unit = total // g.count if total % g.count == 0 else 0
+        if unit not in _TUPLET_UNIT_DIVS or any(d % unit for d in divs):
+            problems.append(
+                (
+                    g.raw_start,
+                    f"triool past niet: de duren moeten samen {g.count} "
+                    "gelijke gewone delen zijn (bijv. 3{~ ~ ~} of 3{. . .})",
+                )
+            )
+    return problems
 
 
 def _is_woordstreepje(c: str) -> bool:
@@ -232,6 +399,8 @@ class ParsedDocument:
     opmerkingen: str | None = None
     speelplan: list[str] | None = None
     speelplan_line: int | None = None
+    # ``@melodie``: stem-id van de melodiestem; None = niet gezet (default S).
+    melodie: str | None = None
     # Optionele YAML-kop (o.a. ``zoektekst``); leeg als geen geldige frontmatter.
     frontmatter: dict[str, Any] = field(default_factory=dict)
 
@@ -257,6 +426,8 @@ def parse_mvsa(text: str) -> ParsedDocument:
     doc_meta: dict[str, str] = {}
     speelplan: list[str] | None = None
     speelplan_line: int | None = None
+    melodie: str | None = None
+    melodie_line: int | None = None
     ctx = StickyContext()
     i = 0
     n = len(lines)
@@ -335,6 +506,19 @@ def parse_mvsa(text: str) -> ParsedDocument:
                 else:
                     speelplan = ids
                     speelplan_line = line_no
+            elif name == "melodie":
+                # Documentbreed: eenmaal, voor het eerste LSATB-systeem.
+                fout = None
+                if not MELODIE_RE.fullmatch(rest):
+                    fout = f"ongeldige @melodie {rest!r} (een stem-id, bv. S of A)"
+                elif melodie_line is not None:
+                    fout = f"@melodie staat al op regel {melodie_line}"
+                elif any(s.systems for s in sections):
+                    fout = "@melodie moet vóór het eerste LSATB-systeem staan"
+                if fout:
+                    diagnostics.append(MvsaDiagnostic("MVSA-MELODIE", fout, line_no))
+                else:
+                    melodie, melodie_line = rest, line_no
             elif name in ALLOWED_DIRECTIVES:
                 _validate_directive_value(name, rest, line_no, diagnostics)
                 if name == "taal":
@@ -553,6 +737,7 @@ def parse_mvsa(text: str) -> ParsedDocument:
         opmerkingen=doc_meta.get("opmerkingen"),
         speelplan=speelplan,
         speelplan_line=speelplan_line,
+        melodie=melodie,
         frontmatter=frontmatter,
     )
     from .mvsa_bar_anchors import collect_bar_anchor_diagnostics
@@ -560,6 +745,23 @@ def parse_mvsa(text: str) -> ParsedDocument:
 
     diagnostics.extend(collect_bar_anchor_diagnostics(doc))
     diagnostics.extend(collect_speelplan_diagnostics(doc))
+    if melodie is not None:
+        stems = {
+            m: m
+            for section in sections
+            for system in section.systems
+            for m in system.markers
+            if not is_lyrics_stem(m)
+        }
+        if stems and resolve_stem_map_key(stems, melodie) is None:
+            diagnostics.append(
+                MvsaDiagnostic(
+                    "MVSA-MELODIE",
+                    f"@melodie {melodie}: die stem komt niet voor "
+                    f"(wel: {', '.join(stems)})",
+                    melodie_line,
+                )
+            )
     return doc
 
 
@@ -687,6 +889,14 @@ def _build_measures(
             seg = sp.segments[mi]
             if is_lyrics_stem(marker):
                 lyrics[marker] = parse_l_positions(seg)
+                for _idx, msg in tuplet_problems(seg):
+                    diagnostics.append(
+                        MvsaDiagnostic(
+                            "MVSA-TRIOOL",
+                            f"maat {mi + 1} van dit systeem: {msg}",
+                            system.line_nos.get(marker, system.start_line),
+                        )
+                    )
             else:
                 voices[marker] = parse_voice_positions(seg)
             if mi < len(sp.bar_anchors):
@@ -768,6 +978,16 @@ def _validate_voice_height_tokens(
                 )
 
 
+# Stemslot ``=``: zelfde toon als de vorige, maar **opnieuw aanslaan** (geen
+# boog, nooit samenvoegen). ``-``/``~`` binnen een melisma = aanhouden.
+RESTRIKE_SLOT = "="
+
+
+def is_restrike_slot(token: str) -> bool:
+    """True if ``token`` is the re-strike slot ``=``."""
+    return token.strip() == RESTRIKE_SLOT
+
+
 def is_rest_slot(token: str) -> bool:
     """True if ``token`` is a stem rest (``r`` / ``R``)."""
     return token.strip().lower() == "r"
@@ -780,7 +1000,7 @@ def is_valid_height_slot(token: str) -> bool:
         return False
     if is_rest_slot(tok):
         return True
-    if tok in ("-", "~"):
+    if tok in ("-", "~", RESTRIKE_SLOT):
         return True
     if tok in _STEM_DURATION_ELMS:
         return False
@@ -970,8 +1190,8 @@ def parse_l_positions(measure: str) -> list[LPosition]:
     Bekende uitvoeraanwijzingen ``[…]`` (zie ``mvsa_marks``) plakken aan een
     L-positie en tellen niet mee voor sync.
     """
-    s = measure.strip()
-    if not s:
+    s, tuplet_groups, _tuplet_errors = split_tuplet_braces(measure.strip())
+    if not s.strip():
         return []
     positions: list[LPosition] = []
     pending_before: list[Mark] = []
@@ -1013,6 +1233,7 @@ def parse_l_positions(measure: str) -> list[LPosition]:
             continue
 
         if s[i] == "(":
+            recite_start = i
             close = s.find(")", i + 1)
             if close < 0:
                 close = n
@@ -1043,6 +1264,7 @@ def parse_l_positions(measure: str) -> list[LPosition]:
                     continues_word=cont_word,
                     continues_word_hard=cont_hard,
                     marks_before=before,
+                    src_start=recite_start,
                 )
             )
             i = _append_trailing_marks(s, i, positions, pending_before)
@@ -1075,6 +1297,7 @@ def parse_l_positions(measure: str) -> list[LPosition]:
         used_leading = False
         before = pending_before
         pending_before = []
+        pos_start = progress_at
 
         while True:
             if i >= n:
@@ -1086,6 +1309,8 @@ def parse_l_positions(measure: str) -> list[LPosition]:
             syll = s[start:i]
             if not syll:
                 break
+            if not syllables:
+                pos_start = start
             syll, i = _attach_lyric_punct(s, i, syll)
 
             piece_elms, i = _read_elms(s, i)
@@ -1130,6 +1355,7 @@ def parse_l_positions(measure: str) -> list[LPosition]:
                         continues_word=continues_word,
                         continues_word_hard=continues_word_hard,
                         marks_before=before,
+                        src_start=pos_start,
                     )
                 )
                 before = []
@@ -1157,6 +1383,7 @@ def parse_l_positions(measure: str) -> list[LPosition]:
                     continues_word=continues_word,
                     continues_word_hard=continues_word_hard,
                     marks_before=before,
+                    src_start=pos_start,
                 )
             )
             i = _append_trailing_marks(s, i, positions, pending_before)
@@ -1164,6 +1391,8 @@ def parse_l_positions(measure: str) -> list[LPosition]:
             # Onverwacht teken (geen ELM, geen lettergreep): voorkom oneindige lus.
             i += 1
 
+    if tuplet_groups:
+        _apply_tuplet_groups(positions, tuplet_groups)
     return positions
 
 

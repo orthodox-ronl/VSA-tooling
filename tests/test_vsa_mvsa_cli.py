@@ -36,7 +36,6 @@ from vsa.vsa_mvsa import (
     section_id_for_phrase_index,
     split_notes_by_source_line,
 )
-from vsa.template_library import load_resolved_template
 
 ROOT = Path(__file__).resolve().parents[1]
 LIBRARY = ROOT / "docs" / "specification-vsa-templates" / "library"

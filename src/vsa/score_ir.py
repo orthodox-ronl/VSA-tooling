@@ -7,6 +7,7 @@ Draft contract: ``docs/plans/partituur-ir.md``. Layout profile is always
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -24,9 +25,10 @@ from .mvsa_musicxml import (
     _collect_l_jump_nav_marks,
     _mvsa_bar_to_style,
     _system_to_events,
+    system_starts_mid_word,
     wrap_tekst_at_ellipsis,
 )
-from .mvsa_parse import StickyContext, parse_mvsa
+from .mvsa_parse import StickyContext, parse_mvsa, tuplet_normal
 from .mvsa_validate import MvsaValidationError
 
 SCORE_IR_FORMAT = "score-ir"
@@ -103,6 +105,17 @@ def _serialize_voice_event(
             "pitch": _pitch_to_ir(ev.pitch),
             "duration": {"elm": _duration_to_elm(ev.duration)},
         }
+    if ev.tuplet:
+        # Triool ``3{…}``: geschreven ELM blijft; werkelijke duur = normal/actual.
+        tup: dict[str, Any] = {
+            "actual": ev.tuplet,
+            "normal": tuplet_normal(ev.tuplet),
+        }
+        if ev.tuplet_start:
+            tup["start"] = True
+        if ev.tuplet_stop:
+            tup["stop"] = True
+        event["duration"]["tuplet"] = tup
     if lyric_index is not None:
         event["lyricIndex"] = lyric_index
     melisma: dict[str, Any] = {}
@@ -181,6 +194,8 @@ def _measure_from_voices(
     ending_stop: str | None = None,
     repeat_times: int | None = None,
     navigation: list[str] | None = None,
+    new_system: bool = False,
+    tempo: tuple[int, str | None] | None = None,
 ) -> dict[str, Any]:
     # Shared lyrics from soprano (same L-line on all singing voices).
     lyrics: list[dict[str, Any]] = []
@@ -236,6 +251,13 @@ def _measure_from_voices(
         out["repeatTimes"] = repeat_times
     if navigation:
         out["navigation"] = list(navigation)
+    if new_system:
+        out["newSystem"] = True
+    if tempo is not None:
+        bpm, label = tempo
+        out["tempo"] = {"bpm": bpm}
+        if label:
+            out["tempo"]["label"] = label
     return out
 
 
@@ -247,6 +269,8 @@ def export_mvsa_to_score_ir(
     source_path: Path | None = None,
     bibliotheek_id: str | None = None,
     allow_import_sync_errors: bool = False,
+    translit: bool = False,
+    translit_modus: str | None = None,
 ) -> dict[str, Any]:
     """Validate + build Score-IR document (profile ``partituur``).
 
@@ -289,20 +313,30 @@ def export_mvsa_to_score_ir(
     bar_styles: list[str] = []
     measure_left_styles: list[str | None] = []
     measure_staff_texts: list[list[str]] = []
+    measure_new_system: list[bool] = []
+    # ``@tempo`` vóór een systeem hoort bij de eerste maat daarvan.
+    measure_tempos: list[tuple[int, str | None] | None] = []
     blok_measure_range: dict[str, tuple[int, int]] = {}
     pitch_carry: dict[str, Pitch] = {}
+    score_started = False
+    all_systems = [s for sec in sections for s in sec.systems]
+    system_n = 0
     for section in sections:
         section_start = len(bar_styles)
         for system in section.systems:
+            system_n += 1
             events_by_voice, pitch_carry = _system_to_events(
                 system,
                 layout="partituur",
-                translit=False,
+                translit=translit,
+                translit_modus=translit_modus,
                 pitch_carry=pitch_carry,
+                next_system_continues=system_n < len(all_systems)
+                and system_starts_mid_word(all_systems[system_n]),
             )
             for voice, measures in events_by_voice.items():
                 voice_measures.setdefault(voice, [])
-                # S13 eindvorm voor OSMD: gestipte same-pitch (niet I1-ties).
+                # S13 eindvorm: gestipte same-pitch (niet I1-ties).
                 # S8-spacers/breve blijven intact via pack-guard.
                 collapsed = [
                     _collapse_same_pitch_melisma(m, allow_dotted=True)
@@ -318,8 +352,20 @@ def export_mvsa_to_score_ir(
                 if mi == 0:
                     texts = list(getattr(system, "staff_texts", None) or [])
                     measure_staff_texts.append(texts)
+                    wants_break = bool(getattr(system, "mscz_newline", False))
+                    measure_new_system.append(wants_break and score_started)
+                    bpm = getattr(system, "tempo", None)
+                    measure_tempos.append(
+                        (int(bpm), getattr(system, "tempo_label", None))
+                        if bpm is not None
+                        else None
+                    )
                 else:
                     measure_staff_texts.append([])
+                    measure_new_system.append(False)
+                    measure_tempos.append(None)
+            if system.measures:
+                score_started = True
         if (
             section.origin == "blok"
             and section.id
@@ -355,6 +401,21 @@ def export_mvsa_to_score_ir(
             _apply_ds_al_fine(nav.ds, blok_measure_range, nav_marks)
         elif nav is not None and nav.kind == "ds_al_coda" and nav.coda is not None:
             _apply_ds_al_coda(nav.coda, blok_measure_range, nav_marks)
+        elif (
+            nav is not None
+            and nav.kind == "volta_ds_al_fine"
+            and nav.volta is not None
+            and nav.ds is not None
+        ):
+            _apply_volta_ab_ac(
+                nav.volta,
+                blok_measure_range,
+                measure_left_styles,
+                bar_styles,
+                ending_start,
+                ending_stop,
+            )
+            _apply_ds_al_fine(nav.ds, blok_measure_range, nav_marks)
         _collect_l_jump_nav_marks(voice_measures.get("S", []), nav_marks)
 
     for i, texts in enumerate(measure_staff_texts):
@@ -393,6 +454,12 @@ def export_mvsa_to_score_ir(
                     repeat_times[mi] if mi < len(repeat_times) else None
                 ),
                 navigation=nav_marks[mi] if mi < len(nav_marks) else None,
+                new_system=bool(
+                    measure_new_system[mi]
+                    if mi < len(measure_new_system)
+                    else False
+                ),
+                tempo=measure_tempos[mi],
             )
         )
 
@@ -410,6 +477,10 @@ def export_mvsa_to_score_ir(
         meta["sourceLabel"] = doc.bron
     if getattr(doc, "tempo", None) is not None:
         meta["tempo"] = str(doc.tempo)
+    # Alleen bij ``@melodie`` in de bron; ontbreekt de sleutel, dan is het S.
+    if doc.melodie and re.fullmatch(r"[SATBsatb]\d*", doc.melodie):
+        letter = doc.melodie[0].upper()
+        meta["melodie"] = letter
 
     return {
         "format": SCORE_IR_FORMAT,
@@ -434,6 +505,8 @@ def export_mvsa_to_score_ir_json(
     bibliotheek_id: str | None = None,
     indent: int = 2,
     allow_import_sync_errors: bool = False,
+    translit: bool = False,
+    translit_modus: str | None = None,
 ) -> str:
     doc = export_mvsa_to_score_ir(
         text,
@@ -442,6 +515,8 @@ def export_mvsa_to_score_ir_json(
         source_path=source_path,
         bibliotheek_id=bibliotheek_id,
         allow_import_sync_errors=allow_import_sync_errors,
+        translit=translit,
+        translit_modus=translit_modus,
     )
     return json.dumps(doc, ensure_ascii=False, indent=indent) + "\n"
 
@@ -454,6 +529,8 @@ def export_mvsa_path_to_score_ir(
     bibliotheek_id: str | None = None,
     allow_import_sync_errors: bool = False,
     allow_noncanonical: bool = False,
+    translit: bool = False,
+    translit_modus: str | None = None,
 ) -> None:
     path = Path(path)
     if path.suffix.lower() != ".mvsa":
@@ -468,6 +545,8 @@ def export_mvsa_path_to_score_ir(
         source_path=path,
         bibliotheek_id=bibliotheek_id,
         allow_import_sync_errors=allow_import_sync_errors,
+        translit=translit,
+        translit_modus=translit_modus,
     )
     from .atomic_io import write_text
     from .canonicity_gate import require_canonical_score_ir_target

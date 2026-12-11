@@ -59,7 +59,9 @@ def test_mvsa_subs_merge_meta_keys(tmp_path: Path) -> None:
     ):
         assert mvsa_main(["score-ir", str(bron), "--musicxml"]) == 0
     data = json.loads(meta_path_for(bron).read_text(encoding="utf-8"))
-    assert set(data["products"]) >= {"mxl", "score-ir", "from-ir"}
+    assert set(data["products"]) >= {"mxl", "from-ir"}
+    # Score-IR is tussenbestand: niet in de meta.
+    assert "score-ir" not in data["products"]
 
     with patch("vsa.mvsa_mscz.export_mvsa_to_svg", side_effect=_fake_svg):
         assert mvsa_main(["svg", str(bron)]) == 0
@@ -69,6 +71,6 @@ def test_mvsa_subs_merge_meta_keys(tmp_path: Path) -> None:
     with patch("vsa.mvsa_mscz.export_mvsa_to_pdf", side_effect=_fake_pdf):
         assert mvsa_main(["pdf", str(bron)]) == 0
     data = json.loads(meta_path_for(bron).read_text(encoding="utf-8"))
-    assert set(data["products"]) >= {"mxl", "score-ir", "from-ir", "svg", "pdf"}
-    for key in ("mxl", "score-ir", "from-ir", "svg", "pdf"):
+    assert set(data["products"]) >= {"mxl", "from-ir", "svg", "pdf"}
+    for key in ("mxl", "from-ir", "svg", "pdf"):
         assert isinstance(data["products"][key].get("generated_at"), str)

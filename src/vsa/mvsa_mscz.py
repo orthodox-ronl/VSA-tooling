@@ -443,43 +443,23 @@ def export_mvsa_to_svg(
     """Export ``.mvsa`` to één kale tall-SVG.
 
     Default ``engine=musescore``: partituur-MXL → MSCZ → MuseScore → trim.
-    ``engine=osmd``: Score-IR → from-ir MusicXML → headless OSMD (geen MuseScore).
-    Style-kwargs gelden alleen voor MuseScore.
+    ``engine`` is ``musescore`` (de eigen SVG loopt via ``eigen_svg``).
     *translit*: tweede lyric-laag in de tussen-MXL/MSCZ (koormap «met translit»).
     Return: altijd ``[out]``.
     """
     from .mscz_partituur import apply_compact_style_preset
-    from .osmd_svg import OsmdSvgError, export_mvsa_to_osmd_svg, normalize_svg_engine
 
     path = Path(path)
     out = Path(out)
     if out.suffix.lower() != ".svg":
         out = out.with_suffix(".svg")
 
-    try:
-        eng = normalize_svg_engine(engine)
-    except OsmdSvgError as exc:
-        raise MvsaMsczError(str(exc)) from exc
-
-    if eng == "osmd":
-        if keep_mscz is not None:
-            raise MvsaMsczError(
-                "--keep-mscz geldt niet bij --engine osmd (geen MSCZ-keten)"
-            )
-        try:
-            return export_mvsa_to_osmd_svg(
-                path,
-                out,
-                section_id=section_id,
-                bibliotheek_id=bibliotheek_id,
-                keep_musicxml=keep_mxl,
-            )
-        except OsmdSvgError as exc:
-            raise MvsaMsczError(str(exc)) from exc
-        except MvsaExportError:
-            raise
-        except Exception as exc:
-            raise MvsaMsczError(f"OSMD-SVG mislukt: {exc}") from exc
+    eng = (engine or "musescore").strip().lower()
+    if eng != "musescore":
+        raise MvsaMsczError(
+            f"onbekende SVG-engine {engine!r} (verwacht: musescore; "
+            "de eigen SVG-tekenaar draait via mvsa svg --engine eigen)"
+        )
 
     style = apply_compact_style_preset(
         {

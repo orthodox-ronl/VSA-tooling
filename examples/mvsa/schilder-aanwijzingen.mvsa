@@ -1,0 +1,42 @@
+# Testblad voor de eigen muziekrenderer: alle L-uitvoeraanwijzingen, @tempo,
+# cues, herhaling en D.S. al Fine. Volta staat in schilder-volta.mvsa,
+# coda in schilder-coda.mvsa.
+# Zie docs/specification-mvsa/uitvoeraanwijzingen.md
+
+@title "Testblad uitvoeringsaanwijzingen"
+@composer "Voorbeeld (VSA-tooling)"
+@bron "oefenstuk uitvoeraanwijzingen"
+@copyright "CC0 1.0 (voorbeeld, vrij te gebruiken)"
+@tempo 60 "Langzaam"
+@do F4
+@mode major
+@oct S=0 A=0 T=-1 B=-1
+
+@tekst "P: Laat ons bidden."
+L: |: [p]Zacht_ en stil_[//_] | [mp]en dan_ hei_-lig_[adem] :|
+S: |: do    re  mi_           | re  mi   fa_ mi_            :|
+A: |: do    -   do_           | -   do   re_ do_            :|
+T: |: do    -   do_           | -   -    do_ do_            :|
+B: |: do    -   do_           | sol- do   sol- do_            :|
+
+@tempo 96 "Andante"
+@tekst "Koor"
+L: [segno] [mf][cresc]Dan_ klinkt_ het_ ster_-ke_[/cresc] | [ff]luid_[ferm] en breed_[//] [fine] |
+S:         do         re      mi_  fa_  sol_              | sol_      fa    mi_                 |
+A:         do         -       do_  -    do_               | mi_       re    do_                 |
+T:         do         -       do_  -    do_               | do_       -     do_                 |
+B:         do         -       do_  -    do_               | do_       sol-   do_                 |
+
+@tempo 144 "Vlug"
+L: [f](Ver-heugt u, he-mel en aar-de, om de) ko_-ning_[//.] | [fff]en nog_ ster_-ke_[adem] |
+S: mi                                           fa_   mi_         | sol  sol_  fa_  mi_        |
+A: do                                           re_   do_         | mi   mi_   re_  do_        |
+T: do                                           -     do_         | do   -     -    do_        |
+B: do                                           sol-_  do_         | do   -     sol-_ do_        |
+
+@tempo 72
+L: [rit][dim]Nu_ weer_ vre_-de_[/dim] | [atempo][ppp]heel_ zacht_[//] [pp]A_-men_[ferm] [dsalfine] ||
+S: sol       fa  mi_   re_              | mi            re            do          -                  ||
+A: mi_       re  do_   -                | do            -             do          -                  ||
+T: do_       -   do_   -                | do            -             do          -                  ||
+B: do_       sol- do_   -                | do            sol-           do          -                  ||

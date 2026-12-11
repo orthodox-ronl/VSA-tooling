@@ -1,4 +1,4 @@
-"""Score-IR → partituur MusicXML (OSMD / schermbrug).
+"""Score-IR → from-ir MusicXML (bron voor de Inzet-knop en de checks).
 
 Draft: ``docs/plans/partituur-ir.md``. Hergebruikt
 :func:`vsa.mvsa_musicxml._emit_score_partituur`.
@@ -23,8 +23,8 @@ from .mvsa_parse import StickyContext
 from .score_ir import SCORE_IR_FORMAT, SCORE_IR_PROFILE
 
 # Zelfde defaults als MuseScore-partituur (``mscz_partituur``).
-_OSMD_CUE_FONT = "Source Sans 3"
-_OSMD_CUE_FONT_SIZE = "12"
+_CUE_FONT = "Source Sans 3"
+_CUE_FONT_SIZE = "12"
 
 _IR_BAR_TO_STYLE: dict[str, str] = {
     "single": "regular",
@@ -80,11 +80,7 @@ def _duration_from_ir(raw: Any):
 
 
 def _screen_cue_text(text: str) -> str:
-    """Cue voor OSMD: wrap op ``...`` (uitgangspunt voor maatbreedte).
-
-    ``score-osmd.js`` zet na layout terug naar één regel als die nóg in de
-    (al berekende) maatbreedte past; anders blijft de wrap staan.
-    """
+    """Cue-tekst in from-ir: wrap op ``...``."""
     flat = " ".join(str(text).split())
     return wrap_tekst_at_ellipsis(flat)
 
@@ -142,10 +138,17 @@ def _event_to_note(
     marks = ev.get("marks") or {}
     if not isinstance(marks, dict):
         marks = {}
+    tup = (ev.get("duration") or {}).get("tuplet") or {}
+    if not isinstance(tup, dict):
+        tup = {}
+    tuplet = int(tup["actual"]) if tup.get("actual") else None
     return NoteEvent(
         pitch=pitch,
         duration=duration,
         lyrics=lyrics,
+        tuplet=tuplet,
+        tuplet_start=bool(tup.get("start")),
+        tuplet_stop=bool(tup.get("stop")),
         recite=bool(ev.get("recite")),
         spacer=bool(print_opts.get("spacer")),
         stemless=bool(print_opts.get("stemless")),
@@ -240,22 +243,16 @@ def score_ir_to_musicxml(doc: dict[str, Any]) -> str:
     tempo_in = meta_in.get("tempo")
     if tempo_in is not None and str(tempo_in).strip():
         meta["tempo"] = str(tempo_in).strip()
-    # MusicXML width: licht voor MuseScore. Geen osmdWidthFactor: cues mogen
-    # op scherm over maten heen (score-osmd.js); verbreden per cue tilt de
-    # layout en duwt buur-cues omhoog.
+    # MusicXML width: licht voor MuseScore.
     measure_widths: list[int | None] = []
-    measure_osmd_factors: list[float | None] = []
     for texts in measure_staff_texts:
         if not texts:
             measure_widths.append(None)
-            measure_osmd_factors.append(None)
             continue
         base = estimate_cue_width_tenths(texts)
         measure_widths.append(max(base, 120))
-        measure_osmd_factors.append(None)
     # Geen geforceerde new-system na herhaal/sectie: dat zet vaak één maat
-    # alleen op een regel. Cue-plaatsing t.o.v. de sleutel doet score-osmd.js
-    # na render (OSMD negeert default-x grotendeels).
+    # alleen op een regel.
     measure_new_system = [False] * len(measures)
     return _emit_score_partituur(
         voice_measures,
@@ -271,11 +268,10 @@ def score_ir_to_musicxml(doc: dict[str, Any]) -> str:
         measure_repeat_times=measure_repeat_times,
         measure_nav_marks=measure_nav_marks,
         meta=meta,
-        staff_text_osmd=True,
+        staff_text_default_x=True,
         tempo_sound_only=True,
-        osmd_cue_font=_OSMD_CUE_FONT,
-        osmd_cue_font_size=_OSMD_CUE_FONT_SIZE,
-        measure_osmd_width_factors=measure_osmd_factors,
+        cue_font=_CUE_FONT,
+        cue_font_size=_CUE_FONT_SIZE,
     )
 
 

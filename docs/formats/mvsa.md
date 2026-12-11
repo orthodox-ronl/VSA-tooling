@@ -57,8 +57,10 @@ n.v.t. in `.mvsa` als tweede L-laag. Translit = apart product
 
 ## Stemmen en partijen
 
-Typisch L + S/A/T/B. Melodiestem-default bij VSA→MVSA: **S** (T2). Extractie
-naar `.vsa`: [mvsa-vsa-contract](mvsa-vsa-contract.md) (E\*; default S).
+Typisch L + S/A/T/B. De melodiestem staat in
+[`@melodie`](../specification-mvsa/keywords.md#melodie); zonder dat keyword is
+het **S**. Bij VSA→MVSA kiest `--melody` de stem (T2). Extractie naar `.vsa`:
+[mvsa-vsa-contract](mvsa-vsa-contract.md) (E\*).
 
 ## Leesbaarheid
 
@@ -104,6 +106,28 @@ n.v.t. voor het brontype. Afgeleiden: `{naam}.mvsa.products-meta.json` —
 
 Default: canonieke schrijfvorm, `--pitch ag-vsa`, `--octave-style @oct`
 (relatieve a–g zoals `Bb` / `c+`, geen `Bb4`), `--section schets`.
+
+Wat de import verder uit de partituur meeneemt:
+
+- **Teksten** boven de balk (MuseScore StaffText/SystemText, MusicXML
+  `<direction><words>`) worden `@tekst "..."` boven het systeem waarin ze
+  staan; een tekst met meerdere regels geeft een `@tekst` per regel. Begint
+  een regel met `...`, dan hoort hij bij de regel ervoor en komen ze samen in
+  een `@tekst` (`"P: Laat ons eerbiedig staan ... om het heilig Offer"`);
+  bij het tekenen splitst de tooling zo'n tekst weer op `...`.
+  Een maat met tekst begint altijd een nieuw systeem.
+- **Zelfde toon zonder boog** binnen een melisma wordt `=` (opnieuw
+  aanslaan); met boog `-` (aanhouden). Zie
+  [semantiek](../specification-mvsa/semantics.md#aanhouden-of-opnieuw-aanslaan).
+- **Dubbele maatstrepen** (ook een slotstreep midden in het stuk) delen het
+  stuk in genummerde secties: `@sectie s1`, `@sectie s2`, ... Elke sectie
+  eindigt met `||`. Zonder dubbele maatstreep blijft het een sectie met de
+  naam uit `--section` (default `schets`).
+- **Notenlengtes** van A/T/B worden op tijd uitgelijnd tegen de sopraan:
+  elk `&`-slot krijgt de toon die op dat moment klinkt. Wisselt een
+  onderstem midden in een sopraan-slot, dan worden alle stemmen op dezelfde
+  tijdstippen gesplitst (alleen als die lengtes in mvsa schrijfbaar zijn;
+  anders de oude, gewogen verdeling).
 Met `--octave-style none` krijg je wetenschappelijke absolute hoogtes
 (`Bb4`); dat mag niet samen met `--pitch doremi`. Zie
 [mvsa-conversions](../plans/mvsa-conversions.md).

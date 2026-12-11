@@ -11,6 +11,12 @@ if errorlevel 1 exit /b 1
 
 if exist generated\ci rmdir /s /q generated\ci
 
+python -m ruff check src tests
+if errorlevel 1 (
+  call scripts\_msg.cmd hard "ERROR  ruff failed"
+  exit /b 1
+)
+
 python -m pytest
 if errorlevel 1 (
   call scripts\_msg.cmd hard "ERROR  pytest failed"

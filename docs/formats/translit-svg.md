@@ -1,7 +1,8 @@
 # `*.translit-*.svg` — transliteratie-SVG
 
-Afgeleide SVG waarin een **tweede schriftlaag** (transliteratie) zichtbaar
-is voor scherm/download. Start: [contract-index](contract-index.md).
+Afgeleide SVG waarin de transliteratie zichtbaar is voor scherm/download:
+als **tweede schriftlaag** onder de brontekst, of (alleen `.vsa`, met
+`--translit-alleen`) **op de plaats van** de brontekst. Start: [contract-index](contract-index.md).
 Plan/diepte: [kerkslavisch-transliteratie](../plans/kerkslavisch-transliteratie.md).
 Begrippen en namen: [taal en schrift](taal-en-schrift.md).
 
@@ -13,6 +14,19 @@ Begrippen en namen: [taal en schrift](taal-en-schrift.md).
 | Rol      | Afgeleid schermproduct (bibliotheek publiceert per leaf)              |
 | Sibling  | naast de notatiebron, bijv. `lied.vsa.translit-cyrl.svg`              |
 | Wanneer  | Tweede schrift zichtbaar moet zijn naast of i.p.v. standaard-SVG      |
+
+## Twee vormen
+
+| Vorm       | Vlaggen                                    | Wat je ziet                                      |
+| ---------- | ------------------------------------------ | ------------------------------------------------ |
+| Twee regels | `--translit-modus latn` of `cyrl`          | Brontekst met transliteratie eronder             |
+| Vervangend | idem plus `--translit-alleen` (`vsa svg`)  | Alles in het gevraagde schrift, geen tweede regel |
+
+Bij `.vsa` zetten twee regels de hoogtetekens en lengtestrepen ver uit elkaar;
+daarom gebruikt de bibliotheek daar de vervangende vorm. De vervangende vorm
+tekent als de gewone [vsa-SVG](vsa-svg.md): zachte `-` verdwijnt, en tekst die
+al in het gevraagde schrift staat blijft gelijk. De bestandsnaam is voor beide
+vormen gelijk.
 
 ## Canoniciteit
 
@@ -37,7 +51,7 @@ telt, niet de stemregels, frontmatter of commentaar.
 
 ## Syllabificatie
 
-**Zichtbare deling behouden** in de translit-weergave (niet strippen zoals
+**Zichtbare deling behouden** in de twee-regelige weergave (niet strippen zoals
 `.lyrics.txt`). Hub: [syllabificatie](syllabificatie.md).
 
 ## Melisma en binding

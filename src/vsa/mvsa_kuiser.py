@@ -39,6 +39,7 @@ from .mvsa_normalize import (
     MvsaNormalizeError,
     normalize_mvsa_text,
 )
+from .mvsa_tuplet_braces import restore_line_tuplets, strip_line_tuplets
 from .mvsa_parse import (
     _ELMS,
     _is_syllable_char,
@@ -54,7 +55,6 @@ from .mvsa_validate import (
     _split_bars,
     is_lyrics_stem,
     parse_regelidentifier,
-    validate_mvsa_text,
 )
 from .syllabify import dehyphenate_dutch_word, hyphenate_dutch_word
 
@@ -259,14 +259,20 @@ def _repair_systems_body(
         for mk, _ehm, content, _eol, line_no, content_start in system_lines:
             if not is_lyrics_stem(mk):
                 continue
+            # Triool-accolades eruit; deze reparaties kennen ze niet.
+            tuplets = strip_line_tuplets(content)
+            tuplet_groups = []
+            if tuplets is not None:
+                content, tuplet_groups = tuplets
             warnings.extend(
                 _ambiguous_dash_warnings(content, line_no, content_start)
             )
             warnings.extend(
                 _semantic_hyphen_warnings(content, line_no, content_start)
             )
-            contents[mk] = _omit_implicit_lone_tildes(
-                _canonicalize_l_standard_elms(content)
+            contents[mk] = restore_line_tuplets(
+                _omit_implicit_lone_tildes(_canonicalize_l_standard_elms(content)),
+                tuplet_groups,
             )
 
         try:

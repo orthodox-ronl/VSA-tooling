@@ -4,20 +4,33 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from vsa.cli_messages import emit_cli_error, format_cli_error, path_label
+from vsa.cli_messages import format_cli_error, path_label
 from vsa.cli import main as vsa_main
 
 
-def test_path_label_strips_content_source_catalogus(
+def test_path_label_blijft_volledig_en_aanklikbaar(
     tmp_path: Path, monkeypatch
 ) -> None:
+    """K1: niet inkorten; een ingekort pad is niet te openen met een klik."""
     cat = tmp_path / "content-source" / "catalogus" / "lied" / "default" / "x"
     cat.mkdir(parents=True)
     f = cat / "lied-default-x.mvsa"
     f.write_text("L: a\n", encoding="utf-8")
     monkeypatch.chdir(tmp_path)
-    assert path_label(f) == "lied/default/x/lied-default-x.mvsa"
-    assert path_label(Path("catalogus") / "lied" / "a.mvsa") == "lied/a.mvsa"
+    volledig = "content-source/catalogus/lied/default/x/lied-default-x.mvsa"
+    assert path_label(f) == volledig
+    assert path_label(Path(volledig)) == volledig
+
+
+def test_foutmelding_kleurt_alleen_het_korte_pad(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.chdir(tmp_path)
+    pad = Path("content-source") / "catalogus" / "lied" / "a.mvsa"
+    kaal = format_cli_error("Fout.", path=pad, line=3, kleur=False)
+    # Op Windows staan er backslashes in het pad (ook aanklikbaar).
+    assert kaal.replace("\\", "/") == "content-source/catalogus/lied/a.mvsa:3: Fout."
+    kleur = format_cli_error("Fout.", path=pad, line=3, kleur=True).replace("\\", "/")
+    assert "\x1b[" in kleur
+    assert "content-source/catalogus/" in kleur and "lied/a.mvsa:3" in kleur
 
 
 def test_format_cli_error_path_line_column() -> None:
@@ -29,7 +42,7 @@ def test_format_cli_error_path_line_column() -> None:
         hint="Sluit de { … } af.",
     )
     assert text.startswith("lied.vsa:3:1: Scope zonder sluitaccolade.")
-    assert "Hint: Sluit de { … } af." in text
+    assert "Oplossing: Sluit de { … } af." in text
 
 
 def test_format_cli_error_path_only() -> None:
@@ -49,7 +62,7 @@ def test_format_cli_error_multiline_message_and_hint() -> None:
     assert lines[0] == "lied.vsa:10:4: hoogte-mismatch op lettergreep 'x'."
     assert lines[1] == "Geen passend slot meer."
     assert lines[2] == ""
-    assert lines[3] == "Hint: Pas de markeringen aan."
+    assert lines[3] == "Oplossing: Pas de markeringen aan."
     assert lines[4] == "Of kies --template andere-formule."
 
 
@@ -60,7 +73,7 @@ def test_vsa_mp3_reject_has_path_and_hint(tmp_path: Path, capsys) -> None:
     err = capsys.readouterr().err
     assert "lied.mscz" in err
     assert "weigert .mscz" in err
-    assert "Hint:" in err
+    assert "Oplossing:" in err
     assert "mscz mp3" in err
 
 
@@ -68,4 +81,4 @@ def test_vsa_no_command_has_hint(capsys) -> None:
     assert vsa_main([]) == 1
     err = capsys.readouterr().err
     assert "Geen subcommando" in err
-    assert "Hint:" in err
+    assert "Oplossing:" in err

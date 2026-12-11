@@ -1,0 +1,15 @@
+# Testblad voor de eigen muziekrenderer: Segno, To Coda, D.S. al Coda, Coda.
+
+@title "Testblad coda"
+@composer "Voorbeeld (VSA-tooling)"
+@bron "oefenstuk uitvoeraanwijzingen"
+@copyright "CC0 1.0 (voorbeeld, vrij te gebruiken)"
+@do F4
+@mode major
+@oct S=0 A=0 T=-1 B=-1
+
+L: [segno] [mf]Eer-ste_ deel_[//] [tocoda] | twee_-de_ deel_ [dsalcoda] | [coda] [p]A_-men_[ferm] ||
+S:         do  re_     mi_                 | fa_   mi_ re_              |        do   -           ||
+A:         do  -       do_                 | do_   -   re_              |        do   -           ||
+T:         do  -       do_                 | do_   -   re_              |        do   -           ||
+B:         do  -       do_                 | do_   -   sol-_             |        do   -           ||

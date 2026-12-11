@@ -49,6 +49,7 @@ ALLOWED_DIRECTIVES = frozenset(
         "do",
         "mode",
         "oct",
+        "melodie",
         "sectie",
         "blok",
         "speelplan",
@@ -329,6 +330,7 @@ def validate_mvsa_text(
     doc = parse_mvsa(text)
     _MERGE_FROM_PARSE = (
         "MVSA-BAR-ANKER",
+        "MVSA-TRIOOL",
         "MVSA-BLOK-ID",
         "MVSA-BLOK-DUP",
         "MVSA-SPEELPLAN-SYNTAX",
@@ -339,6 +341,7 @@ def validate_mvsa_text(
         "MVSA-SPEELPLAN-JUMP-MARK",
         "MVSA-SPEELPLAN-UNUSED",
         "MVSA-BLOK-EMPTY",
+        "MVSA-MELODIE",
     )
     for d in doc.diagnostics:
         if d.code in _MERGE_FROM_PARSE:
@@ -1342,12 +1345,17 @@ def _validate_system_l_marks(
 
 
 def format_diagnostic(d: MvsaDiagnostic, path: Path | None = None) -> str:
+    """F1-F4: ``pad:regel:kolom: CODE``, uitleg ingesprongen, bronregel met ^."""
     from .cli_messages import path_label
 
     loc = f"{path_label(path)}:" if path else ""
     col = f"{d.column}:" if d.column is not None else ""
-    head = f"{loc}{d.line}:{col} {d.severity}: {d.code}: {d.message}"
+    severity = str(d.severity or "error").lower()
+    soort = {"warning": " (waarschuwing)", "info": " (info)"}.get(severity, "")
+    lines = [f"{loc}{d.line}:{col} {d.code}{soort}"]
+    for regel in str(d.message).splitlines() or [""]:
+        lines.append(f"  {regel}")
     if d.column is not None and d.source_line:
-        caret = " " * max(0, d.column - 1) + "^"
-        return f"{head}\n{d.source_line}\n{caret}"
-    return head
+        lines.append(d.source_line)
+        lines.append(" " * max(0, d.column - 1) + "^")
+    return "\n".join(lines)

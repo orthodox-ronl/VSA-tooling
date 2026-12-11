@@ -6,6 +6,7 @@ from vsa.mvsa_speelplan import (
     match_ds_al_coda,
     match_ds_al_fine,
     match_simple_repeat,
+    match_volta_ds_al_fine,
     match_volta_ab_ac,
     plan_partituur_navigation,
 )
@@ -231,3 +232,66 @@ B: fa ||
     nav = plan_partituur_navigation(doc)
     assert nav is not None
     assert nav.kind == "ds_al_fine"
+
+
+TRISAGION_VOLTA_DS = """@do C4
+@mode major
+
+@speelplan nls-1, nls-2, ksl, nls-1, nls-2, doxologie, nls-2, ksl
+
+@blok nls-1
+L: a_ |
+S: do |
+A: do |
+T: do |
+B: do |
+
+@blok nls-2
+L: b_ |
+S: re |
+A: re |
+T: re |
+B: re |
+
+@blok ksl
+L: c_ |
+S: mi |
+A: mi |
+T: mi |
+B: mi |
+
+@blok doxologie
+L: d_ ||
+S: fa ||
+A: fa ||
+T: fa ||
+B: fa ||
+"""
+
+
+def test_volta_met_ds_al_fine_combineert():
+    """Trisagion 8a: ``(n1,n2,ksl)`` herhaald met 1e/2e keer, dan D.S. al Fine."""
+    ids = ["nls-1", "nls-2", "ksl", "doxologie"]
+    plan = ["nls-1", "nls-2", "ksl", "nls-1", "nls-2", "doxologie", "nls-2", "ksl"]
+    combo = match_volta_ds_al_fine(plan, ids)
+    assert combo is not None
+    volta, ds = combo
+    assert (volta.a, volta.b, volta.c, volta.n) == ("nls-1", "ksl", "doxologie", 1)
+    assert (ds.segno_id, ds.fine_id, ds.ds_after_id) == ("nls-2", "ksl", "doxologie")
+    assert ds.use_da_capo is False
+
+
+def test_volta_met_ds_valt_niet_samen_met_losse_patronen():
+    ids = ["1", "2", "3", "4"]
+    # Zuivere D.S. al Fine, zuivere volta en D.C. al Coda behouden hun vorm.
+    assert match_volta_ds_al_fine(["1", "2", "3", "4", "2", "3"], ids) is None
+    assert match_volta_ds_al_fine(["1", "2", "3", "1", "2", "4"], ids) is None
+    assert match_volta_ds_al_fine(["1", "2", "3", "2", "4"], ids) is None
+
+
+def test_plan_navigatie_volta_ds_al_fine():
+    doc = parse_mvsa(TRISAGION_VOLTA_DS)
+    nav = plan_partituur_navigation(doc)
+    assert nav is not None
+    assert nav.kind == "volta_ds_al_fine"
+    assert nav.is_compact

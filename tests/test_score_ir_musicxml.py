@@ -83,11 +83,9 @@ def test_from_ir_tempo_from_mvsa_meta() -> None:
 
 
 def test_from_ir_s8_emits_spacer_noteheads() -> None:
-    """A1-marker: spacer → notehead none (+ stem none); midden → breve (S8).
+    """Marker: spacer → notehead none (+ stem none); midden → breve (S8).
 
-    ``notehead none`` is het canonieke scherm-markercontract voor de OSMD-
-    adapter (bibliotheek). OSMD zelf eert de tag niet als onzichtbare kop —
-    zie docs/plans/osmd-s8-recite.md.
+    Zie docs/formats/from-ir.md en docs/formats/eigen-partituur-svg.md.
     """
     doc = export_mvsa_to_score_ir(_S8_RECITE)
     xml = score_ir_to_musicxml(doc)
@@ -454,3 +452,19 @@ B: g3 | g3 ||
         ]
         assert len(f_sharps) == 1
         assert f_sharps[0].findtext("accidental") == "sharp"
+
+
+def test_ir_volta_met_ds_al_fine():
+    from tests.test_mvsa_speelplan_nav import TRISAGION_VOLTA_DS
+
+    doc = export_mvsa_to_score_ir(TRISAGION_VOLTA_DS)
+    assert len(doc["measures"]) == 4
+    assert doc["measures"][1]["navigation"] == ["segno"]
+    assert doc["measures"][2]["navigation"] == ["fine"]
+    assert doc["measures"][3]["navigation"] == ["ds_al_fine"]
+    xml = score_ir_to_musicxml(doc)
+    assert "<segno/>" in xml
+    assert ">Fine</words>" in xml
+    assert 'type="start"' in xml and 'number="1"' in xml  # 1e volta
+    assert 'number="2"' in xml  # 2e volta
+    assert "<repeat" in xml

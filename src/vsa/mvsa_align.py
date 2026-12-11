@@ -18,6 +18,7 @@ from .mvsa_parse import (
     _read_elms,
     escape_lyric_periods_for_mvsa,
     parse_l_positions,
+    split_tuplet_braces,
     split_voice_measure_tokens,
 )
 from .mvsa_validate import is_lyrics_stem, parse_regelidentifier, _split_bars
@@ -174,10 +175,40 @@ def _format_lpos_with_marks(p: LPosition) -> str:
 
 
 def _l_tokens(measure: str) -> list[str]:
+    braced = _l_tokens_with_tuplets(measure)
+    if braced is not None:
+        return braced
     spans = _l_position_spans(measure)
     if spans:
         return [measure[a:b] for a, b in spans]
     return [_format_lpos_with_marks(p) for p in parse_l_positions(measure)]
+
+
+def _l_tokens_with_tuplets(measure: str) -> list[str] | None:
+    """L-tokens als de maat een triool ``3{…}`` bevat, anders ``None``.
+
+    De accolades gaan er eerst uit (zodat alle tellers gewoon werken) en
+    komen daarna terug op de eerste en laatste positie van de groep:
+    ``3{`` vóór het eerste token, ``}`` achter het laatste.
+    """
+    if "{" not in measure and "}" not in measure:
+        return None
+    stripped, groups, errors = split_tuplet_braces(measure)
+    if errors or not groups:
+        return None
+    positions = parse_l_positions(measure)
+    tokens = _l_tokens(stripped)
+    if len(tokens) != len(positions):
+        return None
+    for k, p in enumerate(positions):
+        if p.tuplet_start:
+            tok = tokens[k]
+            # Woordstreepje blijft vooraan: ``Al-3{hei~``, niet ``Al 3{-hei~``.
+            cut = 1 if tok[:1] in ("-", "=") and p.continues_word else 0
+            tokens[k] = tok[:cut] + f"{p.tuplet}{{" + tok[cut:]
+        if p.tuplet_end:
+            tokens[k] = tokens[k] + "}"
+    return tokens
 
 
 def _format_lpos(p: LPosition) -> str:

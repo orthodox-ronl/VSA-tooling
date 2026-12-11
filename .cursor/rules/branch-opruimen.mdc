@@ -1,0 +1,31 @@
+---
+description: Gemergde branches opruimen na merge naar development (workflow doet het op GitHub)
+alwaysApply: true
+---
+
+# Branches opruimen na merge naar development
+
+1. Merget een agent (chat) een feature-, fix-, docs- of andere branch naar
+   `development` (met een merge-commit), dan wordt die branch meteen daarna
+   opgeruimd:
+   - lokaal ruimt de agent hem zelf op (`git branch -D <branch>`);
+   - op GitHub doet de workflow `.github/workflows/branch-opruimen.yml` het
+     na de push naar `development`. Een chat in de cloud mag zelf geen
+     branches op GitHub verwijderen (`git push --delete` geeft 403); dat is
+     geen fout. Lokaal in Cursor mag `git push origin --delete <branch>` wel.
+2. **In VSA-tooling accepteert `development` alleen merges via een pull
+   request** (ruleset "CI verplicht voor development": de checks
+   "Windows tool CI" en "TEv2 + MkDocs --strict" moeten groen zijn; een
+   directe push wordt geweigerd). Dus: branch pushen, PR maken (REST-API),
+   wachten tot beide checks op de PR groen zijn, dan mergen met merge-methode
+   `merge` (geen squash of rebase: dan ziet `branch-opruimen.yml` geen
+   merge-commit en blijft de branch staan).
+3. Alleen mergen en opruimen als de CI van die branch groen was. Open PR of
+   niet-gemerged werk: branch laten staan en dat melden. Controleer na de push
+   dat de branch weg is; zo niet, meld het.
+4. **Nooit verwijderen:** `development`, `main`, `gh-pages` (en in
+   `bibliotheek`: `werkplaats`).
+5. Een agent ruimt alleen branches op die hij zelf heeft gemerged. Oude branches
+   van anderen (ook van Cursor) alleen op uitdrukkelijk verzoek.
+
+Zie ook `branch-afstemming.mdc` (welke branch gebruiken).

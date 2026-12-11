@@ -1218,6 +1218,37 @@ def _chord_has_tie_prev(chord_xml: str) -> bool:
     )
 
 
+_TUPLET_SCAN_RE = re.compile(
+    r"<Tuplet\b[^>]*>.*?</Tuplet>|<endTuplet\s*/>"
+    r"|<Chord\b[^>]*>.*?</Chord>|<Rest\b[^>]*>.*?</Rest>",
+    re.DOTALL,
+)
+
+
+def _tuplet_factor(tuplet_xml: str) -> Fraction:
+    """``<Tuplet>`` (MuseScore 4): normalNotes/actualNotes, bijv. 2/3."""
+    normal = re.search(r"<normalNotes>(\d+)</normalNotes>", tuplet_xml)
+    actual = re.search(r"<actualNotes>(\d+)</actualNotes>", tuplet_xml)
+    if normal is None or actual is None or int(actual.group(1)) == 0:
+        return Fraction(1)
+    return Fraction(int(normal.group(1)), int(actual.group(1)))
+
+
+def _voice_real_duration(voice_body: str) -> Fraction:
+    """Som van Chord/Rest-duren in een voice, triolen meegerekend (2/3)."""
+    total = Fraction(0)
+    factor = Fraction(1)
+    for m in _TUPLET_SCAN_RE.finditer(voice_body):
+        tok = m.group(0)
+        if tok.startswith("<Tuplet"):
+            factor = _tuplet_factor(tok)
+        elif tok.startswith("<endTuplet"):
+            factor = Fraction(1)
+        else:
+            total += _chord_nominal_duration(tok) * factor
+    return total
+
+
 def _collapse_forbidden(chord_xml: str) -> bool:
     """Recite spacers / ||O|| — niet samentrekken."""
     if "<visible>0</visible>" in chord_xml:
@@ -1326,8 +1357,13 @@ def _slur_has_prev(chord_xml: str) -> bool:
     )
 
 
-def _recompute_slur_fractions(chords: list[str]) -> list[str]:
-    """Herbereken Slur next/prev fractions uit werkelijke chord-duuren."""
+def _recompute_slur_fractions(
+    chords: list[str], factors: list[Fraction] | None = None
+) -> list[str]:
+    """Herbereken Slur next/prev fractions uit werkelijke chord-duuren.
+
+    *factors*: per chord de triool-factor (2/3 binnen ``3{…}``, anders 1).
+    """
     starts: list[int] = []
     pairs: list[tuple[int, int]] = []
     for i, ch in enumerate(chords):
@@ -1342,7 +1378,11 @@ def _recompute_slur_fractions(chords: list[str]) -> list[str]:
             # Degenerate: slur op één noot → weg.
             out[start] = _SLUR_SPANNER_RE.sub("", out[start])
             continue
-        dist = sum(_chord_nominal_duration(out[i]) for i in range(start, end))
+        dist = sum(
+            _chord_nominal_duration(out[i])
+            * (factors[i] if factors is not None else Fraction(1))
+            for i in range(start, end)
+        )
         if dist <= 0:
             continue
         out[start] = _set_slur_fractions(out[start], next_frac=dist, prev_frac=None)
@@ -1357,11 +1397,28 @@ def _collapse_tie_runs_in_voice(voice_body: str) -> str:
     if len(chord_indices) < 2:
         return voice_body
 
+    # Triool-noten (tussen ``<Tuplet>`` en ``<endTuplet/>``) nooit samentrekken.
+    tuplet_factors: dict[int, Fraction] = {}
+    factor: Fraction | None = None
+    ci = 0
+    for part in parts:
+        if part.startswith("<Chord"):
+            if factor is not None:
+                tuplet_factors[ci] = factor
+            ci += 1
+            continue
+        for tm in re.finditer(
+            r"<Tuplet\b[^>]*>.*?</Tuplet>|<endTuplet\s*/>", part, flags=re.S
+        ):
+            tok = tm.group(0)
+            factor = _tuplet_factor(tok) if tok.startswith("<Tuplet") else None
+    in_tuplet_chord = set(tuplet_factors)
+
     chords: list[str | None] = [parts[i] for i in chord_indices]
     i = 0
     while i < len(chords) - 1:
         cur = chords[i]
-        if cur is None or _collapse_forbidden(cur):
+        if cur is None or _collapse_forbidden(cur) or i in in_tuplet_chord:
             i += 1
             continue
         key = _chord_pitch_key(cur)
@@ -1371,7 +1428,7 @@ def _collapse_tie_runs_in_voice(voice_body: str) -> str:
         j = i + 1
         while j < len(chords):
             nxt = chords[j]
-            if nxt is None or _collapse_forbidden(nxt):
+            if nxt is None or _collapse_forbidden(nxt) or j in in_tuplet_chord:
                 break
             if _chord_pitch_key(nxt) != key:
                 break
@@ -1406,7 +1463,12 @@ def _collapse_tie_runs_in_voice(voice_body: str) -> str:
         i = run_end
 
     surviving = [c for c in chords if c is not None]
-    surviving = _recompute_slur_fractions(surviving)
+    factors = [
+        tuplet_factors.get(k, Fraction(1))
+        for k, c in enumerate(chords)
+        if c is not None
+    ]
+    surviving = _recompute_slur_fractions(surviving, factors)
     kept_flags = [c is not None for c in chords]
     kept_iter = iter(surviving)
     out_parts: list[str] = []
@@ -1542,11 +1604,7 @@ def _recompute_measure_lens(mscx: str) -> str:
             body = mm.group(1)
             voice_totals: list[Fraction] = []
             for vm in re.finditer(r"<voice>(.*?)</voice>", body, flags=re.S):
-                total = Fraction(0)
-                for cm in re.finditer(r"<Chord>.*?</Chord>", vm.group(1), flags=re.S):
-                    total += _chord_nominal_duration(cm.group(0))
-                for rm in re.finditer(r"<Rest>.*?</Rest>", vm.group(1), flags=re.S):
-                    total += _chord_nominal_duration(rm.group(0))
+                total = _voice_real_duration(vm.group(1))
                 if total > 0:
                     voice_totals.append(total)
             lengths.append(max(voice_totals) if voice_totals else Fraction(0))

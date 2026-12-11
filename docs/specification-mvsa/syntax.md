@@ -287,10 +287,31 @@ optionele EHM per regel).
 
 ## 6. Lyrics-regel (L)
 
-### Geen accolades
+### Accolades: alleen voor een triool
 
 In mvsa staan geen VSA-scopes `{…}` op de lyrics-regel. Duur hoort als ELM
 achter de lettergreep of in melisma-slots.
+
+De enige accolades op L zijn een **triool**: `3{` vóór de eerste positie van
+de groep en `}` direct achter de laatste. De drie noten duren samen zo lang
+als twee van dezelfde soort.
+
+```text
+L: Al-3{hei-li-ge} Moe-der Gods_&_ red_&_ ons__ ||
+S: g  -     -  -   -   /   /    &\  \   &\  /     ||g
+```
+
+Hier zijn `hei-li-ge` drie kwarten in de tijd van twee tellen. Regels:
+
+- alleen `3{…}` (andere getallen geven een fout);
+- de groep blijft binnen één maat, niet in een recite `( … )` en niet in een
+  andere triool;
+- de duren in de groep zijn samen 3 gelijke gewone delen: `3{~ ~ ~}`,
+  `3{. . .}`, maar ook `3{_ ~}` (twee + een kwart);
+- een woordstreepje mag vóór of na `3{`: `Al-3{hei` en `Al 3{-hei` betekenen
+  hetzelfde; kuiser schrijft `Al-3{hei`;
+- de stemregels hebben geen accolades; hun slots horen gewoon bij de
+  posities van L.
 
 ### Brokgrenzen (L-stukken)
 
@@ -421,6 +442,7 @@ L: (Al-le-lu-ia, Al-le-lu-ia, Al)_-le-lu_&-&-&_ i_ a__ ||
 | `(… aan_)`                | **Fout** (`MVSA-RECITE-INTERIOR-ELM`): ELM hoort niet in de haakjes       |
 | `(… voor) Uw aan_…`       | Canoniek: `aan_` als aparte positie buiten de recite                      |
 | `-` op de **stemregel**   | EHM “zelfde toon” — los van lyrics-haakjes                                |
+| `=` op de **stemregel**   | Zelfde toon, **opnieuw aanslaan** (geen boog); ≠ hard streepje op L       |
 | `so-` op de **stemregel** | Octaafsuffix — geen lettergreepstreepje                                   |
 
 #### Randgevallen
@@ -492,6 +514,11 @@ door spaties:
 - octaaf: suffix `-` / `+` / `-1` / `+2` / … of wetenschappelijk cijfer op
   toonnamen (`g3`, `bb4`);
 - melisma: `a4&b4&c5` of `d4&-&-` (aanhouden / zelfde toon in volgende slots);
+- **opnieuw aanslaan:** `=` — zelfde toon als het vorige slot, maar opnieuw
+  gezongen (geen boog). Binnen een melisma: `b3&=` is twee noten B, `b3&-`
+  is één aangehouden B. Bij een nieuwe lettergreep wordt de toon toch al
+  opnieuw gezongen; daar is `-` canoniek. Semantiek:
+  [Aanhouden of opnieuw aanslaan](semantics.md#aanhouden-of-opnieuw-aanslaan);
 - **rust:** `r` of `R` — één slot zonder klinkende toon (duur via de L-ELM van
   dat slot). Mag alleen staan, of in een melisma: `f#4&r&r&r`. Niet hetzelfde
   als `-` (aanhouden). Semantiek:

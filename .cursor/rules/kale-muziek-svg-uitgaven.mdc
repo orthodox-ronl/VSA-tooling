@@ -1,7 +1,7 @@
 ---
 description: >-
   Afspraak kale scherm-/blad-SVG; catalogus-PDF ≠ koormap-bouwsteen;
-  herinner open fase 3 (Score-IR/OSMD productiescherm) bij relevant werk.
+  herinner open fase 3 (Score-IR/muziekrenderer productiescherm) bij relevant werk.
 globs:
   - src/vsa/musescore_cli.py
   - src/vsa/mvsa_mscz.py
@@ -22,8 +22,8 @@ Afspraak: `docs/plans/kale-muziek-svg-en-uitgaven.md`.
 
 - **Kale muziek** = SVG zonder titel/componist/copyright/catalogus-chrome
   (layout ``muziek``).
-- **Scherm** vs **blad**: productieschermrichting = Score-IR → MusicXML →
-  OSMD; print = blad-SVG-fragmenten ≤ één A4-blad (MuseScore).
+- **Scherm** vs **blad**: productieschermrichting = Score-IR → eigen
+  muziekrenderer; print = blad-SVG-fragmenten ≤ één A4-blad (MuseScore).
 - **Pagina-PDF** (`index.md.pdf`) komt uit Markdown-layout + kale
   blad-SVG’s. `.vsa.pdf` / `.mvsa.pdf` / `.mscz.pdf` zijn geen
   standaardproduct en geen download, print of navigatie.
@@ -34,14 +34,14 @@ Afspraak: `docs/plans/kale-muziek-svg-en-uitgaven.md`.
 | ---- | ---------------------------------------------- | ------------------------------- |
 | 1    | Multi-page MuseScore-SVG als bladreeks         | gedaan                          |
 | 2    | bibliotheek `pagina-pdf` op blad-SVG’s         | gedaan                          |
-| 3    | Score-IR/OSMD productiescherm (site-embed)     | in gang — richting vast, §4     |
+| 3    | Score-IR/muziekrenderer productiescherm (site-embed) | in gang — richting vast, §4     |
 
 ## Herinnering (verplicht bij relevant werk)
 
-Als je werkt aan `mvsa svg`, multi-page SVG, trim/pagina’s, Score-IR/OSMD,
+Als je werkt aan `mvsa svg`, multi-page SVG, trim/pagina’s, Score-IR/muziekrenderer,
 shortcode `muziek`, of `pagina-pdf`:
 
-1. Lees of §4 van het plan nog **open** is (productie-embed Score-IR/OSMD).
+1. Lees of §4 van het plan nog **open** is (productie-embed Score-IR/muziekrenderer).
 2. Zo ja: **noem dat expliciet** in je antwoord (één zin + link naar het
    plan), tenzij de gebruiker die fase nu bewust oppakt.
 3. Fase 1/2 niet stil overslaan naar fase 3 zonder dat de gebruiker dat vraagt.

@@ -1,11 +1,11 @@
 ---
-description: Bij format/export/normalize/OSMD/VSA-template→MVSA eerst de contract-index
+description: Bij format/export/normalize/eigen-muziekrenderer/VSA-template→MVSA eerst de contract-index
 alwaysApply: true
 ---
 
 # Contracten eerst
 
-Voor **elk** werk aan export, normalize, layout, Score-IR/from-ir, OSMD,
+Voor **elk** werk aan export, normalize, layout, Score-IR/from-ir, eigen muziekrenderer,
 MusicXML/MSCZ/SVG/PDF, melisma, recite, productstraten, **of**
 VSA+template→MVSA (`vsa mvsa`, mapper, emit, corpus) — **vóór** code
 of content wijzigen, niet pas na een bugmelding:

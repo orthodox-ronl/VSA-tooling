@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "vsa-tool"
-version = "0.3.0"
+version = "0.4.0"
 requires-python = ">=3.14"
 dependencies = [
     "PyYAML>=6.0",
@@ -34,4 +34,13 @@ rendering = [
 ]
 dev = [
     "pytest>=8.0",
+    "ruff>=0.17",
 ]
+
+# Alleen rapporteren (migratieplan stap 10): docs/plans/ruff-rapport.md.
+# Nog geen CI-stap; niets automatisch repareren.
+[tool.ruff]
+target-version = "py314"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]

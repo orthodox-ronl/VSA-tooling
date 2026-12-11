@@ -6,7 +6,7 @@ Vorm:
 - met bronlocatie: ``pad:regel:kolom: beschrijving`` (kolom weglaten als onbekend);
 - alleen pad: ``pad: beschrijving``;
 - zonder pad (CLI-gebruik): alleen de beschrijving;
-- optioneel tweede regel: ``Hint: …`` (wat de beheerder kan doen).
+- optioneel tweede regel: ``Oplossing: …`` (wat de beheerder kan doen).
 """
 
 from __future__ import annotations
@@ -15,26 +15,12 @@ import sys
 from pathlib import Path
 
 
-def _strip_catalogus_prefixes(relative: Path) -> Path:
-    """``content-source/catalogus/…`` of ``catalogus/…`` → catalogus-relatief.
-
-    Korte paden blijven aanklikbaar in de terminal; lange prefixen knippen
-    de klikbare ``pad:regel:kolom``-link af.
-    """
-    parts = relative.parts
-    if (
-        len(parts) >= 2
-        and parts[0] in ("content-source", "content_source")
-        and parts[1] == "catalogus"
-    ):
-        return Path(*parts[2:]) if len(parts) > 2 else Path()
-    if parts and parts[0] == "catalogus":
-        return Path(*parts[1:]) if len(parts) > 1 else Path()
-    return relative
-
-
 def path_label(path: Path | str | None) -> str:
-    """Kort, aanklikbaar pad (posix); catalogus-prefixen weggelaten."""
+    """Aanklikbaar pad (posix): volledig vanaf de werkmap, niet ingekort.
+
+    Een ingekort pad is niet te openen met een klik in de terminal. Het korte
+    deel valt op door kleur, zie :func:`vsa.vangnet.toon_pad`.
+    """
     if path is None:
         return ""
     raw = str(path).strip()
@@ -45,22 +31,11 @@ def path_label(path: Path | str | None) -> str:
         cwd = Path.cwd().resolve()
         resolved = p.resolve() if p.is_absolute() else (cwd / p).resolve()
         try:
-            relative = _strip_catalogus_prefixes(resolved.relative_to(cwd))
+            relative = resolved.relative_to(cwd)
             if str(relative) not in ("", "."):
                 return relative.as_posix()
         except ValueError:
             pass
-        # Sibling/bibliotheek: strip tot onder …/content-source/catalogus.
-        parts = resolved.parts
-        for i, part in enumerate(parts):
-            if (
-                part in ("content-source", "content_source")
-                and i + 1 < len(parts)
-                and parts[i + 1] == "catalogus"
-            ):
-                tail = parts[i + 2 :]
-                if tail:
-                    return Path(*tail).as_posix()
         if p.is_absolute():
             return resolved.as_posix()
     except OSError:
@@ -75,25 +50,29 @@ def format_cli_error(
     line: int | None = None,
     column: int | None = None,
     hint: str | None = None,
+    kleur: bool = False,
 ) -> str:
     """Bouw een beheerder-leesbare fouttekst (meerdere regels toegestaan).
 
     Locatie op de eerste regel; verdere regels van ``message`` blijven
-    onder elkaar. Hint-blok daaronder, eveneens regel-per-regel.
+    onder elkaar. Oplossing-blok daaronder, eveneens regel-per-regel.
     """
     raw = (message or "").strip() or "Onbekende fout."
     msg_lines = raw.splitlines() or [raw]
     first = (msg_lines[0] if msg_lines else raw).strip() or "Onbekende fout."
     rest = [ln.rstrip() for ln in msg_lines[1:]]
 
+    from .vangnet import toon_pad
+
     label = path_label(path) if path is not None else ""
     if label:
-        if line is not None and column is not None:
-            head = f"{label}:{int(line)}:{int(column)}: {first}"
-        elif line is not None:
-            head = f"{label}:{int(line)}: {first}"
-        else:
-            head = f"{label}: {first}"
+        plaats = toon_pad(
+            label,
+            int(line) if line is not None else None,
+            int(column) if line is not None and column is not None else None,
+            kleur=kleur,
+        )
+        head = f"{plaats}: {first}"
     else:
         head = first
 
@@ -104,8 +83,11 @@ def format_cli_error(
     if hint_text:
         hint_lines = hint_text.splitlines()
         first_hint = hint_lines[0].strip()
-        if not first_hint.lower().startswith("hint:"):
-            first_hint = f"Hint: {first_hint}"
+        low = first_hint.lower()
+        if low.startswith("hint:"):  # oudere aanroepers
+            first_hint = first_hint[5:].strip()
+        if not low.startswith("oplossing:"):
+            first_hint = f"Oplossing: {first_hint}"
         parts.append("")
         parts.append(first_hint)
         for ln in hint_lines[1:]:
@@ -121,10 +103,17 @@ def emit_cli_error(
     column: int | None = None,
     hint: str | None = None,
 ) -> None:
-    """Schrijf :func:`format_cli_error` naar stderr."""
+    """Schrijf :func:`format_cli_error` naar stderr (met kleur op een terminal)."""
+    from .vangnet import _kleur_mag
+
     print(
         format_cli_error(
-            message, path=path, line=line, column=column, hint=hint
+            message,
+            path=path,
+            line=line,
+            column=column,
+            hint=hint,
+            kleur=_kleur_mag(sys.stderr),
         ),
         file=sys.stderr,
     )

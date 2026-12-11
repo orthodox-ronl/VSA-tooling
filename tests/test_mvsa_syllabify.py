@@ -379,7 +379,7 @@ def test_cli_writes_tty_fixes_even_when_dictionary_still_errors(
         return 1, fixed
 
     monkeypatch.setattr(
-        "vsa.cli._mvsa_syllabify_dictionary_gate", fake_gate
+        "vsa.cli_syllabify._mvsa_syllabify_dictionary_gate", fake_gate
     )
     assert mvsa_main(["syllabify", str(path)]) == 1
     assert "Leer-lin-gen" in path.read_text(encoding="utf-8")

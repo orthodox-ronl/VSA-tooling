@@ -1,6 +1,6 @@
 ---
 description: MVSA/MXL/MSCZ-export volgt canonieke contracten (checklists)
-globs: src/vsa/mvsa_musicxml.py,src/vsa/musicxml_*.py,src/vsa/mscz_*.py,src/vsa/mvsa_mscz.py,src/vsa/cli_mxl.py,src/vsa/cli_mscz.py,tests/test_mvsa_musicxml.py,tests/test_musicxml_*.py,tests/test_mvsa_mscz.py,docs/formats/canonical-checklists.md,docs/formats/mxl.md,docs/formats/mscz*.md
+globs: src/vsa/mvsa_musicxml.py,src/vsa/mvsa_melisma.py,src/vsa/mvsa_recite.py,src/vsa/mvsa_note_events.py,src/vsa/musicxml_*.py,src/vsa/mscz_*.py,src/vsa/mvsa_mscz.py,src/vsa/cli_mxl.py,src/vsa/cli_mscz.py,tests/test_mvsa_musicxml.py,tests/test_musicxml_*.py,tests/test_mvsa_mscz.py,docs/formats/canonical-checklists.md,docs/formats/mxl.md,docs/formats/mscz*.md
 alwaysApply: false
 ---
 
@@ -29,7 +29,7 @@ PR als de code (niet alleen in chat of een losse test).
 | **Same-pitch melisma** | **Wél** samentrekken (M5a): één noot incl. gestipte ELM; geen heraangeslagen kwarten | MusicXML-tussenbestand: I1 tie-keten (veilige import). **MSCZ-postprocess** (`_collapse_same_pitch_tie_runs`): compacte noot incl. stip |
 | **Melisma met toonwissels** | Lyric + `<extend/>` op eerste; slur mag (Coria-sanitize kan notations strippen) | Lyric + `<extend/>` + slur |
 
-Implementatie playback/partituur-MusicXML: `mvsa_musicxml._collapse_same_pitch_melisma`
+Implementatie playback/partituur-MusicXML: `mvsa_melisma._collapse_same_pitch_melisma`
 (aanroepen voor **beide** layouts). Leesbaar gestipt blad: `mscz_partituur._collapse_same_pitch_tie_runs`.
 
 ## Checklist bij elke export-PR

@@ -31,7 +31,9 @@ def _heights(source):
 )
 def test_digit_form_equals_stacked_form(digit, stacked):
     assert _heights(digit) == _heights(stacked)
-    document = lambda s: SVGRenderer().render_document(Parser(s).parse())
+    def document(s):
+        return SVGRenderer().render_document(Parser(s).parse())
+
     assert document(digit) == document(stacked)
 
 
