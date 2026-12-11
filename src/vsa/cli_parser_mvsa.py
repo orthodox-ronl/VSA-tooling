@@ -446,6 +446,17 @@ def _build_mvsa_parser() -> argparse.ArgumentParser:
             "op @nieuw-systeem."
         ),
     )
+    m_svg.add_argument(
+        "--systemen",
+        metavar="N",
+        type=int,
+        default=None,
+        help=(
+            "Alleen bij --engine eigen. Zoek de regelbreedte waarbij het stuk "
+            "N systemen (notenbalkregels) krijgt; minder systemen = dichter, "
+            "meer = ruimer. Gaat vóór --system-width."
+        ),
+    )
     _add_partituur_style_args(m_svg)
     from .canonicity_gate import add_allow_noncanonical_arg as _add_c3_msvg
 

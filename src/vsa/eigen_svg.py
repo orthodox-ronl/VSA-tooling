@@ -520,8 +520,9 @@ def _piece_staff_protrusions(doc: dict[str, Any]) -> tuple[float, float]:
                     head_hi -= 1.0
                 if staff == "treble":
                     drop = max(drop, head_lo - treble_bottom)
-                    if letter == "A":
-                        # O21: alt-stok omlaag minimaal 2,5 SP vanaf nootcentrum.
+                    if letter == "A" or ev.stem_up is False:
+                        # O21: alt-stok omlaag minimaal 2,5 SP vanaf nootcentrum
+                        # (O38: ook een eenstemmige stok omlaag).
                         drop = max(drop, (cy + ALT_TENOR_STEM_MIN) - treble_bottom)
                     for lp in _ledger_positions(pos):
                         ly = treble_bottom - lp * (SP / 2.0)
@@ -816,6 +817,47 @@ class Ev:
     tuplet: int | None = None
     tuplet_start: bool = False
     tuplet_stop: bool = False
+    # O38: stokrichting per noot (eenstemmig, standaardnotatie); ``None`` =
+    # per stem (S/T omhoog, A/B omlaag).
+    stem_up: bool | None = None
+
+
+def _is_up(ev: Ev) -> bool:
+    """Stok omhoog? O38-keuze per noot, anders de vaste richting van de stem."""
+    if ev.stem_up is not None:
+        return ev.stem_up
+    return ev.voice in _STEM_UP
+
+
+# O38: middelste lijn van de vioolsleutel (B4).
+_TREBLE_MIDDLE_DIATONIC = 4 * 7 + 6
+
+
+def _assign_standard_stems(evs: list[Ev]) -> None:
+    """O38: stokrichting zoals gebruikelijk bij eenstemmige muziek.
+
+    Eén noot: onder de middelste lijn omhoog, op of boven die lijn omlaag.
+    Een balkgroep krijgt één richting: de noot die het verst van de middelste
+    lijn ligt beslist; bij gelijke afstand omlaag.
+    """
+    notes = [ev for ev in evs if not ev.rest and ev.step is not None and ev.octave is not None]
+
+    def afstand(ev: Ev) -> int:
+        return _diatonic(ev.step or "B", ev.octave or 4) - _TREBLE_MIDDLE_DIATONIC
+
+    for ev in notes:
+        ev.stem_up = afstand(ev) < 0
+    drawable = [
+        ev
+        for ev in notes
+        if not ev.spacer and not ev.breve and not ev.stemless and not _whole(ev.elm)
+    ]
+    for group in _beam_groups(drawable):
+        hoog = max(afstand(ev) for ev in group)
+        laag = min(afstand(ev) for ev in group)
+        up = -laag > hoog
+        for ev in group:
+            ev.stem_up = up
 
 
 def _q(value: float) -> float:
@@ -1502,10 +1544,13 @@ def _font_css(
 
 
 def _voice_map(measure: dict[str, Any]) -> dict[str, list[Ev]]:
-    return {
+    voices = {
         letter: _events_for_voice(list((measure.get("voices") or {}).get(letter) or []), letter)
         for letter in ("S", "A", "T", "B")
     }
+    if measure.get("_stokken") == "standaard":
+        _assign_standard_stems(voices["S"])
+    return voices
 
 
 def _bar_extent(style: str) -> float:
@@ -2317,12 +2362,17 @@ def render_score_ir_svg(
     vsa_stroke_mul: float = 1.9,
     vsa_length_mul: float = 1.75,
     bogen: str = "boven",
+    stokken: str = "omhoog",
 ) -> str:
     """Teken Score-IR. ``view`` is ``notes``, ``vsa-notes`` of ``vsa``.
 
-    ``bogen`` (O37, alleen eenstemmig): ``boven`` (default hier; meerstemmig
+    ``bogen`` (O38, alleen eenstemmig): ``boven`` (default hier; meerstemmig
     altijd), ``auto`` (onder als daar ruimte is) of ``onder`` (altijd onder;
-    de tekst schuift zo nodig omlaag).
+    de tekst schuift zo nodig omlaag) of ``standaard`` (O38: aan de kant
+    van de koppen, dus tegenover de stokken).
+
+    ``stokken`` (O38, alleen eenstemmig): ``omhoog`` (default hier) of
+    ``standaard`` (per noot: onder de middelste lijn omhoog, anders omlaag).
 
     ``system_width`` is de regelbreedte (afbreken tussen complete maten).
     ``None`` breekt alleen op ``@nieuw-systeem``.
@@ -2350,9 +2400,51 @@ def render_score_ir_svg(
             vsa_stroke_mul=vsa_stroke_mul,
             vsa_length_mul=vsa_length_mul,
             bogen=bogen,
+            stokken=stokken,
         )
     finally:
         LYRIC_PT, CUE_PT, LYRIC_FONT, LYRIC_GAP = saved
+
+
+# O39: zoekbereik voor ``systemen`` (regelbreedte in tekening-eenheden).
+SYSTEMEN_MIN_WIDTH = 400.0
+SYSTEMEN_MAX_WIDTH = 6000.0
+
+
+def _count_systems(svg: str) -> int:
+    return svg.count('<g class="system"')
+
+
+def render_score_ir_svg_systemen(doc: dict[str, Any], systemen: int, **kw: Any) -> str:
+    """O39: teken met de kleinste regelbreedte die hoogstens ``systemen`` systemen geeft.
+
+    Kleinste breedte = grootste weergave. Lukt precies dat aantal niet (een
+    ``@nieuw-systeem`` dwingt meer af, of het stuk heeft minder maten), dan
+    komt het dichtstbijzijnde haalbare aantal.
+    """
+    if systemen < 1:
+        raise EigenSvgError("systemen moet minstens 1 zijn")
+    def teken(width: float) -> tuple[str, int]:
+        svg = render_score_ir_svg(doc, system_width=width, **kw)
+        return svg, _count_systems(svg)
+
+    lo, hi = SYSTEMEN_MIN_WIDTH, SYSTEMEN_MAX_WIDTH
+    best_svg, best_n = teken(hi)
+    if best_n > systemen:
+        return best_svg
+    low_svg, low_n = teken(lo)
+    if low_n <= systemen:
+        return low_svg
+    for _ in range(14):
+        mid = (lo + hi) / 2.0
+        svg, n = teken(mid)
+        if n <= systemen:
+            hi, best_svg, best_n = mid, svg, n
+        else:
+            lo = mid
+        if hi - lo < 4.0:
+            break
+    return best_svg
 
 
 def _without_note_marks(doc: dict[str, Any]) -> dict[str, Any]:
@@ -2383,10 +2475,25 @@ def _render_score_ir_svg(
     vsa_stroke_mul: float = 1.9,
     vsa_length_mul: float = 1.75,
     bogen: str = "boven",
+    stokken: str = "omhoog",
 ) -> str:
     if bogen not in BOGEN_KEUZES:
         raise EigenSvgError(f"bogen {bogen!r} onbekend; kies uit {', '.join(BOGEN_KEUZES)}")
-    modus = bogen if chosen != "vsa" and _eenstemmig(doc) else "boven"
+    if stokken not in STOKKEN_KEUZES:
+        raise EigenSvgError(
+            f"stokken {stokken!r} onbekend; kies uit {', '.join(STOKKEN_KEUZES)}"
+        )
+    eenstemmig = chosen != "vsa" and _eenstemmig(doc)
+    modus = bogen if eenstemmig else "boven"
+    if eenstemmig and stokken == "standaard":
+        # O38: _voice_map leest deze markering, zodat breedte, O20-ruimte en
+        # tekenen dezelfde stokrichting zien.
+        doc = {
+            **doc,
+            "measures": [
+                {**m, "_stokken": "standaard"} for m in doc.get("measures") or []
+            ],
+        }
     kw = dict(
         system_width=system_width,
         slur_voices=slur_voices,
@@ -2395,10 +2502,8 @@ def _render_score_ir_svg(
         vsa_stroke_mul=vsa_stroke_mul,
         vsa_length_mul=vsa_length_mul,
     )
-    if modus != "onder":
-        return _render_score_ir_pass(doc, chosen, bogen_modus=modus, **kw)
-    # O37 ``onder``: eerst tekenen en meten hoe ver de laagste boog in de
-    # tekst-/VSA-strook steekt; dan die ruimte (stukbreed, O20) erbij.
+    # O38: eerst tekenen en meten hoe ver een boog of tie onder de koppen
+    # in de tekst-/VSA-strook steekt; dan die ruimte (stukbreed, O20) erbij.
     overloop: list[float] = []
     svg = _render_score_ir_pass(doc, chosen, bogen_modus=modus, overloop=overloop, **kw)
     if not overloop:
@@ -3048,9 +3153,11 @@ def _render_system(
                 onder_grens=(lyric_y - above_clear) if bogen_modus != "boven" else None,
                 onder_altijd=bogen_modus == "onder",
                 overloop=overloop,
+                volg_stokken=bogen_modus == "standaard",
             )
             tie_top, tie_low = _draw_ties(
-                svg, voices, note_centers, tips, boxes=sky.boxes
+                svg, voices, note_centers, tips, boxes=sky.boxes,
+                onder_grens=lyric_y - above_clear, overloop=overloop,
             )
             tup_top, tup_low = _draw_tuplets(
                 svg, voices, note_centers, tips, boxes=sky.boxes
@@ -3258,11 +3365,15 @@ def _stem_end(
     *,
     above_lyric_clear: float = 28.0,
     below_lyric_clear: float = 12.0,
+    up: bool | None = None,
 ) -> float:
-    """Stok stopt vóór de tekst/VSA-strook, zodat slur en lettergreep vrij blijven."""
+    """Stok stopt vóór de tekst/VSA-strook, zodat slur en lettergreep vrij blijven.
+
+    ``up`` (O38) overschrijft de vaste richting van de stem.
+    """
     reach = ALT_TENOR_STEM_MIN if voice in {"A", "T"} else 3.0 * SP
     short = 2.0 * SP
-    if voice in _STEM_UP:
+    if (voice in _STEM_UP) if up is None else up:
         y2 = cy - reach
         if _STAFF_OF[voice] == "bass":
             # Niet door de lettergreep/ELM-strook.
@@ -3293,7 +3404,7 @@ def _draw_note(
     first_dot_x: float | None = None,
 ) -> None:
     kind = "spacer" if ev.spacer else "breve" if ev.breve else "whole" if _whole(ev.elm) else "note"
-    stem_dir = "up" if ev.voice in _STEM_UP else "down"
+    stem_dir = "up" if _is_up(ev) else "down"
     svg.add(
         f'<g class="note voice-{ev.voice} {kind}" data-voice="{ev.voice}" '
         f'data-kind="{kind}" data-index="{ev.index}" '
@@ -3337,6 +3448,7 @@ def _draw_note(
             lyric_y,
             above_lyric_clear=above_lyric_clear,
             below_lyric_clear=below_lyric_clear,
+            up=_is_up(ev),
         )
         if stem_dir == "up":
             x = cx + rx - 0.8
@@ -3369,7 +3481,7 @@ def _draw_note(
 
 def _stem_x(ev: Ev, cx: float) -> float:
     rx = _half_width(_head_name(ev))
-    if ev.voice in _STEM_UP:
+    if _is_up(ev):
         return cx + rx - 0.8
     return cx - rx + 0.8
 
@@ -3417,7 +3529,7 @@ def _beam_groups(evs: list[Ev]) -> list[list[Ev]]:
 
 
 def _draw_stem_line(svg: _Svg, ev: Ev, x: float, y1: float, y2: float) -> None:
-    direction = "up" if ev.voice in _STEM_UP else "down"
+    direction = "up" if _is_up(ev) else "down"
     svg.add(
         f'<line class="stem stem-{direction} voice-{ev.voice}" data-voice="{ev.voice}" '
         f'data-index="{ev.index}" x1="{x:.1f}" y1="{y1:.1f}" x2="{x:.1f}" y2="{y2:.1f}" '
@@ -3429,7 +3541,7 @@ def _draw_flag(svg: _Svg, ev: Ev, x: float, y: float) -> None:
     level = _short_level(ev)
     if level <= 0:
         return
-    up = ev.voice in _STEM_UP
+    up = _is_up(ev)
     if level >= 2:
         name = "flag16thUp" if up else "flag16thDown"
     else:
@@ -3468,7 +3580,6 @@ def _draw_stems_and_beams(
         groups = _beam_groups(drawable)
         beamed = {ev.index for group in groups for ev in group}
         balk_noten.update((letter, index) for index in beamed)
-        up = letter in _STEM_UP
         for ev in drawable:
             if ev.index in beamed:
                 continue
@@ -3480,12 +3591,14 @@ def _draw_stems_and_beams(
                 lyric_y,
                 above_lyric_clear=above_lyric_clear,
                 below_lyric_clear=below_lyric_clear,
+                up=_is_up(ev),
             )
             _draw_stem_line(svg, ev, x, cy, y2)
             _draw_flag(svg, ev, x, y2)
             tips[(letter, ev.index)] = (x, y2)
             ink_top = min(ink_top, y2, cy)
         for group in groups:
+            up = _is_up(group[0])
             xs: list[float] = []
             preferred: list[float] = []
             for ev in group:
@@ -3498,6 +3611,7 @@ def _draw_stems_and_beams(
                         lyric_y,
                         above_lyric_clear=above_lyric_clear,
                         below_lyric_clear=below_lyric_clear,
+                        up=up,
                     )
                 )
             x0 = xs[0]
@@ -3584,10 +3698,14 @@ SLUR_TIP_INSET_SP = 0.50
 SLUR_STEM_SIDE_SP = 0.35
 SLUR_HEAD_OFF_SP = 1.39  # zonder stok: vanaf nootcentrum, buiten de tie (O25)
 SLUR_OBSTACLE_CLEAR_SP = 0.20
-# O37: boog onder de koppen (eenstemmig, ``bogen="auto"``): afstand tot het kopcentrum.
+# O38: boog onder de koppen (eenstemmig, ``bogen="auto"``): afstand tot het kopcentrum.
 SLUR_UNDER_HEAD_OFF_SP = 0.90
-BOGEN_KEUZES: tuple[str, ...] = ("onder", "auto", "boven")
-BOGEN_DEFAULT = "onder"
+BOGEN_KEUZES: tuple[str, ...] = ("standaard", "onder", "auto", "boven")
+BOGEN_DEFAULT = "standaard"
+# O38: stokrichting bij eenstemmig. ``standaard`` = per noot (middelste
+# lijn), ``omhoog`` = alle stokken omhoog (zoals de sopraan in SATB).
+STOKKEN_KEUZES: tuple[str, ...] = ("standaard", "omhoog")
+STOKKEN_DEFAULT = "standaard"
 # Extra marge onder een boog die de tekst omlaag duwt (``bogen="onder"``).
 SLUR_UNDER_LYRIC_PAD_SP = 0.30
 # Aan een balk hangende noot: de boog eindigt buiten de balk, niet erdoorheen of erop.
@@ -3619,6 +3737,9 @@ def _slur_anchor(
         return None
     cx, cy = center
     tip = tips.get((letter, index))
+    if tip is not None and (tip[1] < cy) != up:
+        # O38: stok aan de andere kant dan de boog; de boog hoort aan de kop.
+        tip = None
     if tip is None:
         off = SLUR_HEAD_OFF_SP * SP
         return cx, cy - off if up else cy + off
@@ -3757,7 +3878,11 @@ def _slur_obstacles(
         if center is None:
             continue
         tip = tips.get((letter, index))
-        if tip is None:
+        if tip is not None and (tip[1] < center[1]) != up:
+            # O38: stok aan de andere kant; alleen de kop is een obstakel.
+            half = 0.5 * SP
+            out.append((center[0], center[1] - half if up else center[1] + half))
+        elif tip is None:
             out.append((center[0], center[1]))
         elif (letter, index) in beamed:
             half = BEAM_WIDTH / 2.0
@@ -3775,8 +3900,9 @@ def _slur_under(
     *,
     altijd: bool = False,
     overloop: list[float] | None = None,
+    tips: dict[tuple[str, int], tuple[float, float]] | None = None,
 ) -> tuple[str, float, float] | None:
-    """O37: boog onder de koppen.
+    """O38: boog onder de koppen.
 
     ``None`` als hij onder ``grens`` zou komen, behalve bij ``altijd``: dan
     komt hij er toch en gaat het tekort naar ``overloop`` (de tekst schuift
@@ -3792,6 +3918,12 @@ def _slur_under(
         for i in present
         if (letter, i) in centers
     ]
+    for i in present:
+        # O38: een stok omlaag (of balk eronder) moet de boog ook ontwijken.
+        tip = (tips or {}).get((letter, i))
+        center = centers.get((letter, i))
+        if tip is not None and center is not None and tip[1] > center[1]:
+            heads.append((tip[0], tip[1] + BEAM_WIDTH / 2.0))
     path, top, bottom = _filled_bow(
         first[0], first[1] + off, last[0], last[1] + off, up=False, obstacles=heads
     )
@@ -3815,12 +3947,17 @@ def _draw_slurs(
     onder_grens: float | None = None,
     onder_altijd: bool = False,
     overloop: list[float] | None = None,
+    volg_stokken: bool = False,
 ) -> tuple[float, float]:
     """Melismaboog (S13/L4/S2 + O18): gevulde boog, ankers op stokzijde.
 
-    ``onder_grens`` (O37, alleen eenstemmig): een boog van de sopraan mag onder
+    ``onder_grens`` (O38, alleen eenstemmig): een boog van de sopraan mag onder
     de koppen, als hij dan boven deze y blijft (de tekst-/VSA-strook); anders
     blijft hij boven.
+
+    ``volg_stokken`` (O38, ``bogen=standaard``): staan alle stokken onder de
+    boog omhoog, dan komt hij onder de koppen (zo nodig schuift de tekst);
+    anders boven.
     """
     ink_top = 10_000.0
     ink_bottom = -10_000.0
@@ -3846,14 +3983,19 @@ def _draw_slurs(
             if a is None or b is None:
                 continue
             onder = None
-            if onder_grens is not None and letter == "S":
+            altijd = onder_altijd
+            if volg_stokken:
+                by_index = {ev.index: ev for ev in evs}
+                altijd = all(_is_up(by_index[i]) for i in present if i in by_index)
+            if onder_grens is not None and letter == "S" and (altijd or not volg_stokken):
                 onder = _slur_under(
                     letter,
                     present,
                     centers,
                     onder_grens,
-                    altijd=onder_altijd,
+                    altijd=altijd,
                     overloop=overloop,
+                    tips=tips,
                 )
             if onder is not None:
                 path, top, bottom = onder
@@ -3909,16 +4051,24 @@ def _draw_ties(
     centers: dict[tuple[str, int], tuple[float, float]],
     tips: dict[tuple[str, int], tuple[float, float]],
     boxes: list[tuple[float, float, float]] | None = None,
+    onder_grens: float | None = None,
+    overloop: list[float] | None = None,
 ) -> tuple[float, float]:
-    """S13/M5a: same-pitch hold als tie (geen melisma-slur)."""
+    """S13/M5a: same-pitch hold als tie (geen melisma-slur).
+
+    O38: heeft de noot een eigen stokrichting, dan komt de tie aan de
+    andere kant; komt hij onder ``onder_grens``, dan gaat het tekort naar
+    ``overloop`` (de tekst schuift omlaag).
+    """
     ink_top = 10_000.0
     ink_bottom = -10_000.0
     for letter, evs in voices.items():
-        up = letter in {"S", "T"}
+        stem_side_up = letter in {"S", "T"}
         pending: Ev | None = None
         for ev in evs:
             # Eerst stop (keten: middennoot heeft stop+start), dan pas nieuwe start.
             if ev.tie_stop and pending is not None:
+                up = stem_side_up if pending.stem_up is None else not pending.stem_up
                 a = _tie_anchor(letter, pending.index, centers, tips, start=True, up=up)
                 b = _tie_anchor(letter, ev.index, centers, tips, start=False, up=up)
                 if a is not None and b is not None and b[0] > a[0] + 4:
@@ -3934,6 +4084,13 @@ def _draw_ties(
                     if boxes is not None:
                         boxes.append((a[0], b[0], top))
                     ink_bottom = max(ink_bottom, bottom)
+                    if (
+                        not up
+                        and onder_grens is not None
+                        and overloop is not None
+                        and bottom > onder_grens
+                    ):
+                        overloop.append(bottom - onder_grens)
                 pending = None
             if ev.tie_start:
                 pending = ev
@@ -4846,16 +5003,24 @@ def export_vsa_to_eigen_svg(
     translit_modus: str | None = None,
     system_width: float | None = DEFAULT_SYSTEM_WIDTH,
     bogen: str = BOGEN_DEFAULT,
+    stokken: str = STOKKEN_DEFAULT,
     lyric_pt: float | None = None,
+    systemen: int | None = None,
 ) -> Path:
-    """``.vsa`` → eenstemmige Score-IR → eigen SVG (O35, zonder MuseScore)."""
+    """``.vsa`` → eenstemmige Score-IR → eigen SVG (O35, zonder MuseScore).
+
+    ``systemen`` (O39): zoek de regelbreedte waarbij het stuk zoveel
+    systemen krijgt (gaat vóór ``system_width``).
+    """
     from .atomic_io import write_text
     from .vsa_melodie_ir import export_vsa_to_score_ir
 
     doc = export_vsa_to_score_ir(path, translit=translit, translit_modus=translit_modus)
-    svg = render_score_ir_svg(
-        doc, view=view, system_width=system_width, bogen=bogen, lyric_pt=lyric_pt
-    )
+    kw: dict[str, Any] = dict(view=view, bogen=bogen, stokken=stokken, lyric_pt=lyric_pt)
+    if systemen is not None:
+        svg = render_score_ir_svg_systemen(doc, systemen, **kw)
+    else:
+        svg = render_score_ir_svg(doc, system_width=system_width, **kw)
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
     write_text(out, svg, encoding="utf-8", newline="\n")
@@ -4874,8 +5039,12 @@ def export_mvsa_to_eigen_svg(
     lyric_pt: float | None = None,
     cue_pt: float | None = None,
     system_width: float | None = DEFAULT_SYSTEM_WIDTH,
+    systemen: int | None = None,
 ) -> Path:
-    """``.mvsa`` → Score-IR → eigen SVG. Schrijft ``out`` en geeft dat pad terug."""
+    """``.mvsa`` → Score-IR → eigen SVG. Schrijft ``out`` en geeft dat pad terug.
+
+    ``systemen`` (O39): zoek de regelbreedte voor zoveel systemen.
+    """
     from .atomic_io import write_text
     from .score_ir import export_mvsa_to_score_ir
 
@@ -4890,13 +5059,11 @@ def export_mvsa_to_eigen_svg(
         translit=translit,
         translit_modus=translit_modus,
     )
-    svg = render_score_ir_svg(
-        doc,
-        view=view,
-        lyric_pt=lyric_pt,
-        cue_pt=cue_pt,
-        system_width=system_width,
-    )
+    kw: dict[str, Any] = dict(view=view, lyric_pt=lyric_pt, cue_pt=cue_pt)
+    if systemen is not None:
+        svg = render_score_ir_svg_systemen(doc, systemen, **kw)
+    else:
+        svg = render_score_ir_svg(doc, system_width=system_width, **kw)
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
     write_text(out, svg, encoding="utf-8", newline="\n")

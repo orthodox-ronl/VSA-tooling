@@ -89,7 +89,7 @@ def test_bogen_auto_kan_onder(tmp_path: Path) -> None:
     assert 'data-kant="onder"' in auto
 
 
-def test_bogen_onder_is_default_en_schuift_tekst(tmp_path: Path) -> None:
+def test_bogen_default_lage_melisma_onder_schuift_tekst(tmp_path: Path) -> None:
     import re
 
     # Lage melisma (F-G): onder past alleen als de tekst omlaag gaat.
