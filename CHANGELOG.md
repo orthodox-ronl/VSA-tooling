@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.4.0 - 2026-12-11 - eigen muziekrenderer, .mvsa-uitbreidingen, foutmeldingen
+
 - **Fix (transliteratie Nederlands → Cyrillisch):** de uitzondering `den`→`дэн` gold ook voor de lettergreep `den` binnen een woord, zodat `gebeden` `хебедэн` werd. Nu geldt die alleen voor het losse woord `den`; binnen een woord (`{/ge}{/be_}den`, of lettergreep `den` met `syllabic` begin/middle/end) wordt het `ден`. Geldt voor `vsa svg --translit`, `--translit-alleen` en de translit-laag in MusicXML/MSCZ. De andere uitzonderingen (`Heer`, `Eer`, `en`, `Ky`, ...) blijven ook binnen een woord gelden. Gevolg in de catalogus: 58 `.vsa` en 71 `.mvsa` met `-den` in een woord krijgen een andere transliteratie.
 - **Nieuw (`vsa svg --engine eigen --balken lettergreep|tel`, O40):** standaard balken zoals in traditionele zangmuziek: alleen noten op één lettergreep (melisma) krijgen een balk; een achtste met een eigen lettergreep krijgt een vlaggetje. `tel`: balken per tel. Ook het Noten-beeld van `.vsa`-stukken op de site gebruikt `lettergreep`. `mvsa svg` blijft per tel.
 - **Fix (`mvsa svg --engine eigen`, O38):** na de eenstemmige standaardnotatie kreeg een meerstemmig stuk met een tie onder de alt of bas soms extra ruimte boven de tekst. Nu geldt O38 echt alleen eenstemmig; alle mvsa-beelden zijn weer gelijk aan ervoor.
