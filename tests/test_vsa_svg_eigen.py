@@ -58,6 +58,33 @@ def test_bogen_zonder_eigen_is_fout(tmp_path, capsys) -> None:
     assert "--engine eigen" in capsys.readouterr().err
 
 
+def test_stokken_en_systemen_zonder_eigen_is_fout(tmp_path, capsys) -> None:
+    source = _bron(tmp_path)
+    for extra in (["--stokken", "omhoog"], ["--systemen", "2"]):
+        assert main(["svg", str(source), *extra, "--allow-noncanonical"]) == 1
+        assert "--engine eigen" in capsys.readouterr().err
+
+
+def test_systemen_via_cli(tmp_path) -> None:
+    source = _bron(tmp_path)
+    assert (
+        main(
+            [
+                "svg",
+                str(source),
+                "--engine",
+                "eigen",
+                "--systemen",
+                "1",
+                "--allow-noncanonical",
+            ]
+        )
+        == 0
+    )
+    svg = (tmp_path / "lied.vsa.eigen-notes.svg").read_text(encoding="utf-8")
+    assert svg.count('<g class="system"') == 1
+
+
 def test_elm_token_achtste_is_punt() -> None:
     from vsa.music import Duration
     from vsa.template_instance import MappedNote

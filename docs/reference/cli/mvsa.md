@@ -571,7 +571,7 @@ mvsa svg [-h] [-o OUTPUT] [--section SECTION] [--musescore PATH]
              [--translit] [--translit-modus {latn,cyrl}] [--no-trim]
              [--transparent] [--engine {musescore,eigen}]
              [--view {notes,vsa-notes,vsa}] [--system-width PX]
-             [--bibliotheek-id ID] [--compact]
+             [--systemen N] [--bibliotheek-id ID] [--compact]
              [--min-system-distance SP] [--max-system-distance SP]
              [--staff-distance SP]
              [--page-margin-top MM] [--page-margin-bottom MM]
@@ -581,9 +581,9 @@ mvsa svg [-h] [-o OUTPUT] [--section SECTION] [--musescore PATH]
 
 ### Keten
 
-| Engine       | Pad                                                                                           |
-| ------------ | --------------------------------------------------------------------------------------------- |
-| `musescore`  | partituur-MXL → MSCZ (layout ``muziek``) → MuseScore SVG → trim (**default**)                 |
+| Engine       | Pad                                                                                                 |
+| ------------ | --------------------------------------------------------------------------------------------------- |
+| `musescore`  | partituur-MXL → MSCZ (layout ``muziek``) → MuseScore SVG → trim (**default**)                       |
 | `eigen`      | Score-IR → eigen muziekrenderer. `--view notes` (default), `vsa-notes` of `vsa`. Geen products-meta |
 
 Bij `musescore`: **één tall-SVG** (compact Style) — scherm-fallback én
@@ -609,19 +609,20 @@ default bij `musescore`; andere Style-vlaggen winnen. Heb je al een
 | Naam                         | Betekenis                                                                                                        |
 | ---------------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | `path`                       | Bron-``.mvsa``, of map met ``.mvsa``-bestanden.                                                                  |
-| `-o` / `--output`            | Uitvoer-``.svg``. Default: sibling ``lied.mvsa.svg`` (`musescore`) of ``…eigen-….svg``.                           |
+| `-o` / `--output`            | Uitvoer-``.svg``. Default: sibling ``lied.mvsa.svg`` (`musescore`) of ``…eigen-….svg``.                          |
 | `--section`                  | Deze ``@sectie``-id (niet ``@blok``).                                                                            |
 | `--engine`                   | `musescore` (default) of `eigen`.                                                                                |
 | `--view`                     | Alleen `eigen`: `notes` (default), `vsa-notes` of `vsa`.                                                         |
 | `--system-width PX`          | Alleen `eigen`. Regelbreedte (default 1270); breekt tussen complete maten (O8). `none`: alleen `@nieuw-systeem`. |
+| `--systemen N`               | Alleen `eigen`. Zoek de regelbreedte waarbij het stuk N systemen krijgt (O39); gaat vóór `--system-width`.       |
 | `--musescore`                | MuseScore-executable (alleen `musescore`-engine).                                                                |
 | `--keep-mscz`                | Bewaar tussenliggende ``.mscz`` (alleen `musescore`).                                                            |
-| `--keep-mxl`                 | `musescore`: partituur-``.mxl``.                                                                                  |
-| `--translit`                 | Tweede lyric-laag (koormap «met translit»; `musescore` en `eigen`).                                                |
+| `--keep-mxl`                 | `musescore`: partituur-``.mxl``.                                                                                 |
+| `--translit`                 | Tweede lyric-laag (koormap «met translit»; `musescore` en `eigen`).                                              |
 | `--translit-modus`           | Schrift van lyric 2: `latn` of `cyrl` (`musescore` en `eigen`; impliceert `--translit`).                         |
 | `--no-trim`                  | Sla viewBox-trim over (alleen `musescore`).                                                                      |
-| `--transparent`              | Geen witte achtergrond na trim (alleen `musescore`).                                                                |
-| `--bibliotheek-id`           | Genegeerd voor layout ``muziek``.                                                                                 |
+| `--transparent`              | Geen witte achtergrond na trim (alleen `musescore`).                                                             |
+| `--bibliotheek-id`           | Genegeerd voor layout ``muziek``.                                                                                |
 | `--compact`                  | Compact-baseline (alleen `musescore`; default voor die engine).                                                  |
 | `--min-system-distance SP`   | Min. systeemafstand (alleen `musescore`).                                                                        |
 | `--max-system-distance SP`   | Max. systeemafstand (alleen `musescore`).                                                                        |

@@ -320,7 +320,7 @@ ziet hoe dan ook drie beelden van dezelfde bron, niet drie zangstukken.
 
 ### 4.3 Horizontale layout (eigen muziekrenderer)
 
-**Canonieke hub** voor O1–O37:
+**Canonieke hub** voor O1–O39:
 [formats/eigen-partituur-svg.md](../formats/eigen-partituur-svg.md)
 (§Opmaakchecklist). Samenvatting ook op
 [mvsa-svg](../formats/mvsa-svg.md) §Leesbaarheid.

@@ -127,12 +127,37 @@ def _build_parser():
     svg.add_argument(
         "--bogen",
         metavar="KANT",
-        choices=["onder", "auto", "boven"],
+        choices=["standaard", "onder", "auto", "boven"],
         default=None,
         help=(
-            "Alleen bij --engine eigen. onder (default): melismabogen onder "
-            "de noten; de tekst schuift zo nodig iets omlaag. auto: onder als "
-            "daar ruimte is, anders boven. boven: altijd boven."
+            "Alleen bij --engine eigen. standaard (default): melismaboog aan "
+            "de kant van de noten, dus tegenover de stokken (stokken omhoog: "
+            "boog onder; anders boven). onder: altijd onder; de tekst schuift "
+            "zo nodig iets omlaag. auto: onder als daar ruimte is, anders "
+            "boven. boven: altijd boven."
+        ),
+    )
+    svg.add_argument(
+        "--stokken",
+        metavar="RICHTING",
+        choices=["standaard", "omhoog"],
+        default=None,
+        help=(
+            "Alleen bij --engine eigen. standaard (default): zoals gebruikelijk "
+            "bij eenstemmige muziek; onder de middelste lijn omhoog, op of "
+            "boven die lijn omlaag; een balkgroep volgt de noot die het verst "
+            "van de middelste lijn ligt. omhoog: alle stokken omhoog."
+        ),
+    )
+    svg.add_argument(
+        "--systemen",
+        metavar="N",
+        type=int,
+        default=None,
+        help=(
+            "Alleen bij --engine eigen. Zoek de regelbreedte waarbij het stuk "
+            "N systemen (notenbalkregels) krijgt; minder systemen = dichter, "
+            "meer = ruimer. Gaat vóór --system-width."
         ),
     )
 

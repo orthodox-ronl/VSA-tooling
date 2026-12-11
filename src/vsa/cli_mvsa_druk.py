@@ -153,6 +153,10 @@ def _cmd_mvsa_svg_eigen(args, files: list[Path], tkw: dict) -> int:
                     file=sys.stderr,
                 )
                 return 1
+    systemen = getattr(args, "systemen", None)
+    if systemen is not None and systemen < 1:
+        print("mvsa svg --engine eigen: --systemen moet minstens 1 zijn.", file=sys.stderr)
+        return 1
     from .canonicity_gate import cli_gate_source
 
     exit_code = 0
@@ -181,6 +185,7 @@ def _cmd_mvsa_svg_eigen(args, files: list[Path], tkw: dict) -> int:
                 translit_modus=tkw.get("translit_modus"),
                 lyric_pt=getattr(args, "lyrics_font_size", None),
                 cue_pt=getattr(args, "cue_font_size", None),
+                systemen=systemen,
                 **system_width_arg,
             )
         except MvsaValidationError as exc:
@@ -216,9 +221,13 @@ def _cmd_mvsa_svg(args) -> int:
     }
     if engine == "eigen":
         return _cmd_mvsa_svg_eigen(args, files, tkw)
-    if getattr(args, "view", None) or getattr(args, "system_width", None):
+    if (
+        getattr(args, "view", None)
+        or getattr(args, "system_width", None)
+        or getattr(args, "systemen", None) is not None
+    ):
         print(
-            "mvsa svg: --view en --system-width horen bij --engine eigen.",
+            "mvsa svg: --view, --system-width en --systemen horen bij --engine eigen.",
             file=sys.stderr,
         )
         return 1

@@ -360,9 +360,12 @@ def _cmd_svg(args, config):
         getattr(args, "view", None)
         or getattr(args, "system_width", None)
         or getattr(args, "bogen", None)
+        or getattr(args, "stokken", None)
+        or getattr(args, "systemen", None) is not None
     ):
         print(
-            "FOUT: --view, --system-width en --bogen horen bij --engine eigen.",
+            "FOUT: --view, --system-width, --systemen, --bogen en --stokken "
+            "horen bij --engine eigen.",
             file=sys.stderr,
         )
         return 1
@@ -439,7 +442,12 @@ def _cmd_svg(args, config):
 def _cmd_svg_eigen(args, files, tkw, config):
     """``.vsa`` → eenstemmige partituur met de eigen muziekrenderer (O35)."""
     from .canonicity_gate import cli_gate_source
-    from .eigen_svg import BOGEN_DEFAULT, eigen_svg_suffix, export_vsa_to_eigen_svg
+    from .eigen_svg import (
+        BOGEN_DEFAULT,
+        STOKKEN_DEFAULT,
+        eigen_svg_suffix,
+        export_vsa_to_eigen_svg,
+    )
 
     if getattr(args, "translit_alleen", False) or args.max_line_width is not None:
         print(
@@ -460,6 +468,10 @@ def _cmd_svg_eigen(args, files, tkw, config):
                 file=sys.stderr,
             )
             return 1
+    systemen = getattr(args, "systemen", None)
+    if systemen is not None and systemen < 1:
+        print("FOUT: --systemen moet minstens 1 zijn.", file=sys.stderr)
+        return 1
     translit = bool(tkw.get("translit"))
     modus = tkw.get("translit_modus")
     exit_code = 0
@@ -483,6 +495,8 @@ def _cmd_svg_eigen(args, files, tkw, config):
                 translit=translit,
                 translit_modus=modus,
                 bogen=getattr(args, "bogen", None) or BOGEN_DEFAULT,
+                stokken=getattr(args, "stokken", None) or STOKKEN_DEFAULT,
+                systemen=systemen,
                 **width,
             )
         except IncludeVsaError as exc:
