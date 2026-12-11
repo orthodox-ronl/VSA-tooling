@@ -15,7 +15,7 @@ vsa svg [-h] [--config CONFIG] [--max-line-width MAX_LINE_WIDTH]
         [--engine {vsa,eigen}] [--view {notes,vsa-notes}]
         [--system-width PX] [--systemen N]
         [--bogen {standaard,onder,auto,boven}] [--stokken {standaard,omhoog}]
-        [-o OUTPUT] input
+        [--balken {lettergreep,tel}] [-o OUTPUT] input
 ```
 
 **Invoer:** `input` mag één `.vsa` **of** een map zijn (recursief). Default
@@ -82,6 +82,12 @@ verst van de middelste lijn ligt beslist (bij gelijke afstand omlaag). Met
 `--stokken omhoog` krijgen alle noten een stok omhoog (zoals de sopraan in
 een vierstemmige partituur).
 
+**Balken (O40).** Standaard (`--balken lettergreep`) volgt de partituur de
+traditionele manier van zangmuziek: een balk verbindt alleen noten die op één
+lettergreep gezongen worden (een melisma). Een achtste met een eigen
+lettergreep krijgt een vlaggetje. Met `--balken tel` komen er balken per tel,
+zoals in moderne uitgaven.
+
 Melismabogen, met `--bogen`:
 
 | Waarde                | Wat er gebeurt                                                                                          |
@@ -127,6 +133,7 @@ Bij sibling-output (default) merget `vsa svg` product-key `svg` in
 | `--systemen N`                         | Nee       | Zoek de regelbreedte waarbij het stuk N systemen krijgt (O39).              | —                                                                                                       | Alleen bij `--engine eigen`; N ≥ 1.  |
 | `--bogen {standaard,onder,auto,boven}` | Nee       | Melismabogen bij `--engine eigen` (O38).                                    | `standaard`                                                                                             | Alleen bij `--engine eigen`.         |
 | `--stokken {standaard,omhoog}`         | Nee       | Stokrichting bij `--engine eigen` (O38).                                    | `standaard`                                                                                             | Alleen bij `--engine eigen`.         |
+| `--balken {lettergreep,tel}`           | Nee       | Balken bij `--engine eigen` (O40): per lettergreep of per tel.              | `lettergreep`                                                                                           | Alleen bij `--engine eigen`.         |
 | `-h`, `--help`                         | Nee       | Toon hulp voor dit subcommando.                                             | —                                                                                                       | —                                    |
 
 ## Output

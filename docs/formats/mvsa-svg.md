@@ -83,7 +83,7 @@ breedte 1,25×–2,4×; half alleen uit `.` in `_.`/`-.`/`~.`), EHM blijft 1,5×
 
 
 
-[eigen-partituur-svg (O1–O39)](eigen-partituur-svg.md).
+[eigen-partituur-svg (O1–O40)](eigen-partituur-svg.md).
 EHM/ELM volgen de melodiestem (`meta.melodie`, default `S`; §4.2);
 EHM-breedte = **1,5×** zwarte nootkop (**O15**); ELM-breedte variabel
 (**O13**: `_`/`__` volle streep zelfde breedte 1,25×–2,4×; half alleen uit `.`);

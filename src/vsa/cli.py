@@ -361,11 +361,12 @@ def _cmd_svg(args, config):
         or getattr(args, "system_width", None)
         or getattr(args, "bogen", None)
         or getattr(args, "stokken", None)
+        or getattr(args, "balken", None)
         or getattr(args, "systemen", None) is not None
     ):
         print(
-            "FOUT: --view, --system-width, --systemen, --bogen en --stokken "
-            "horen bij --engine eigen.",
+            "FOUT: --view, --system-width, --systemen, --bogen, --stokken en "
+            "--balken horen bij --engine eigen.",
             file=sys.stderr,
         )
         return 1
@@ -443,6 +444,7 @@ def _cmd_svg_eigen(args, files, tkw, config):
     """``.vsa`` → eenstemmige partituur met de eigen muziekrenderer (O35)."""
     from .canonicity_gate import cli_gate_source
     from .eigen_svg import (
+        BALKEN_DEFAULT,
         BOGEN_DEFAULT,
         STOKKEN_DEFAULT,
         eigen_svg_suffix,
@@ -496,6 +498,7 @@ def _cmd_svg_eigen(args, files, tkw, config):
                 translit_modus=modus,
                 bogen=getattr(args, "bogen", None) or BOGEN_DEFAULT,
                 stokken=getattr(args, "stokken", None) or STOKKEN_DEFAULT,
+                balken=getattr(args, "balken", None) or BALKEN_DEFAULT,
                 systemen=systemen,
                 **width,
             )
