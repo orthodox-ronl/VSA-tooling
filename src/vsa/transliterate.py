@@ -206,6 +206,15 @@ _NL_OVERRIDES: dict[str, str] = {
     "vergeef": "верхейф",
 }
 
+# ``den`` geldt alleen als los woord: in ge-be-den, Hei-den, ... is het een
+# lettergreep en volgt die de gewone regels (``ден``). De andere overrides
+# gelden ook voor een stuk van een woord (``ky`` in ky-ri-e, ``heer`` in
+# heer-lijk-heid, ``en`` in En-ge-len). Zie ``heel_woord``.
+_NL_ALLEEN_HEEL_WOORD = frozenset({"den"})
+_NL_OVERRIDES_IN_WOORD: dict[str, str] = {
+    k: v for k, v in _NL_OVERRIDES.items() if k not in _NL_ALLEEN_HEEL_WOORD
+}
+
 
 def _is_cyrillic_char(ch: str) -> bool:
     o = ord(ch)
@@ -304,22 +313,42 @@ def transliterate_document(document, modus: str):
     if normalize_translit_modus(modus) == "both":
         raise ValueError("alleen één schrift kan de brontekst vervangen (latn of cyrl)")
 
-    def token(text: str, taal: str | None) -> str:
+    def token(text: str, taal: str | None, *, heel: bool = True) -> str:
         direction = detect_direction(text)
         if not taal_allows_translit(taal) or not modus_allows_direction(modus, direction):
             return text
-        return render_syllable(text, direction=direction)
+        return render_syllable(text, direction=direction, heel_woord=heel)
 
-    def convert(node):
+    def convert(node, vorige, volgende):
         if isinstance(node, ScopeNode):
-            return replace(node, text=token(node.text, node.taal))
+            heel = heel_woord(vorige, node.text, volgende)
+            return replace(node, text=token(node.text, node.taal, heel=heel))
         if isinstance(node, TextNode):
             # Per woord, want de richting kan binnen vrije tekst wisselen.
+            # Alleen het eerste en laatste deel kunnen aan een buur vastzitten.
             parts = re.split(r"(\s+)", node.text)
-            return replace(node, text="".join(token(p, node.taal) for p in parts))
+            out = []
+            for i, p in enumerate(parts):
+                heel = heel_woord(
+                    vorige if i == 0 else None,
+                    p,
+                    volgende if i == len(parts) - 1 else None,
+                )
+                out.append(token(p, node.taal, heel=heel))
+            return replace(node, text="".join(out))
         return node
 
-    return Document(nodes=[convert(node) for node in document.nodes])
+    nodes = document.nodes
+    return Document(
+        nodes=[
+            convert(
+                node,
+                nodes[i - 1] if i > 0 else None,
+                nodes[i + 1] if i + 1 < len(nodes) else None,
+            )
+            for i, node in enumerate(nodes)
+        ]
+    )
 
 
 def translit_schriften_for_source(path: Path | str) -> tuple[str, ...]:
@@ -364,6 +393,35 @@ def _lookup_override(text: str, table: dict[str, str]) -> str | None:
     if mapped is None:
         return None
     return _case_like(text, mapped)
+
+
+def _plakt(ch: str) -> bool:
+    """Hoort *ch* bij een woord dat doorloopt (letter of lettergreepteken)?"""
+    return ch.isalpha() or ch in "-=\u00ad'\u2019\u02bc"
+
+
+def _node_tekst(node) -> str | None:
+    if type(node).__name__ in ("TextNode", "ScopeNode"):
+        return node.text or None
+    return None
+
+
+def heel_woord(vorige, tekst: str, volgende) -> bool:
+    """Staat *tekst* los, of plakt hij aan de tekst van een buurknoop vast?
+
+    *vorige* en *volgende* zijn de buurknopen (``TextNode``/``ScopeNode``; andere
+    soorten en ``None`` tellen als woordgrens). In ``{/ge}{/be_}den`` is ``den``
+    geen heel woord; in ``de {/en} van`` is ``en`` dat wel.
+    """
+    if not tekst:
+        return True
+    links = _node_tekst(vorige)
+    if links and _plakt(links[-1]) and _plakt(tekst[0]):
+        return False
+    rechts = _node_tekst(volgende)
+    if rechts and _plakt(rechts[0]) and _plakt(tekst[-1]):
+        return False
+    return True
 
 
 def _is_cyr_vowel(ch: str) -> bool:
@@ -463,8 +521,10 @@ def render_ksl_to_latin(text: str) -> str:
     return "".join(out)
 
 
-def render_nl_to_cyrillic(text: str) -> str:
-    hit = _lookup_override(text, _NL_OVERRIDES)
+def render_nl_to_cyrillic(text: str, *, heel_woord: bool = True) -> str:
+    hit = _lookup_override(
+        text, _NL_OVERRIDES if heel_woord else _NL_OVERRIDES_IN_WOORD
+    )
     if hit is not None:
         return hit
 
@@ -512,8 +572,14 @@ def render_syllable(
     *,
     direction: Direction | None = None,
     scheme: Scheme = "parochie",
+    heel_woord: bool = True,
 ) -> str:
-    """Zet één lettergreep/token om; onbekende richting → ongewijzigd."""
+    """Zet één lettergreep/token om; onbekende richting → ongewijzigd.
+
+    *heel_woord*: ``False`` als de token een stuk van een woord is (lettergreep,
+    of tekst die aan een accentbereik vastzit). Nederlandse overrides die alleen
+    voor een los woord gelden (``den``) worden dan overgeslagen.
+    """
     if scheme != "parochie":
         raise ValueError(f"onbekend schema {scheme!r}")
     if not text:
@@ -523,7 +589,7 @@ def render_syllable(
         return text
     if dir_ == "ksl_to_latin":
         return render_ksl_to_latin(text)
-    return render_nl_to_cyrillic(text)
+    return render_nl_to_cyrillic(text, heel_woord=heel_woord)
 
 
 def render_syllables(
@@ -556,6 +622,7 @@ __all__ = [
     "detect_direction",
     "has_cyrillic",
     "has_latin_letter",
+    "heel_woord",
     "modus_allows_direction",
     "normalize_translit_modus",
     "render_ksl_to_latin",
