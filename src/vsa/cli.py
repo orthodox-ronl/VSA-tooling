@@ -356,9 +356,13 @@ def _cmd_svg(args, config):
     tkw = _cli_translit_kwargs(args)
     if getattr(args, "engine", "vsa") == "eigen":
         return _cmd_svg_eigen(args, files, tkw, config)
-    if getattr(args, "view", None) or getattr(args, "system_width", None):
+    if (
+        getattr(args, "view", None)
+        or getattr(args, "system_width", None)
+        or getattr(args, "bogen", None)
+    ):
         print(
-            "FOUT: --view en --system-width horen bij --engine eigen.",
+            "FOUT: --view, --system-width en --bogen horen bij --engine eigen.",
             file=sys.stderr,
         )
         return 1
@@ -478,6 +482,7 @@ def _cmd_svg_eigen(args, files, tkw, config):
                 view=view,
                 translit=translit,
                 translit_modus=modus,
+                bogen=getattr(args, "bogen", None) or "boven",
                 **width,
             )
         except IncludeVsaError as exc:

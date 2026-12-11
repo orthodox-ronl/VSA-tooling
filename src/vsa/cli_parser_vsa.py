@@ -124,6 +124,17 @@ def _build_parser():
             "(default 1270)."
         ),
     )
+    svg.add_argument(
+        "--bogen",
+        metavar="KANT",
+        choices=["boven", "auto"],
+        default=None,
+        help=(
+            "Alleen bij --engine eigen. boven (default): melismabogen altijd "
+            "boven de noten. auto: onder de noten als daar ruimte is (boven "
+            "de tekst), anders boven."
+        ),
+    )
 
     from .street_products import add_products_parser as _add_vsa_products_parser
 

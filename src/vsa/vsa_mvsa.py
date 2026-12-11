@@ -303,7 +303,10 @@ def elm_token(note: MappedNote) -> str:
     elif nt == "half":
         base = "_"
     elif nt == "eighth":
-        base = "~"
+        # .mvsa: ``.`` = achtste, ``~`` = kwart (duration_model).
+        base = "."
+    elif nt == "16th":
+        base = ".."
     else:
         base = ""  # quarter = default
     if dots == 1:
