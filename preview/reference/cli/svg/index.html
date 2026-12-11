@@ -97,8 +97,8 @@
             
   
   <strong>Preview</strong>
-   — branch <code>development</code>
-  , gebouwd 2026-12-11 12:16 CET.
+   — branch <code>feat/vsa-partituur-bogen-onder-dichtheid</code>
+  , gebouwd 2026-12-11 12:24 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -5754,7 +5754,7 @@
 <div class="highlight"><pre><span></span><code>vsa svg [-h] [--config CONFIG] [--max-line-width MAX_LINE_WIDTH]
         [--translit] [--translit-modus {latn,cyrl}] [--translit-alleen]
         [--engine {vsa,eigen}] [--view {notes,vsa-notes}]
-        [--system-width PX] [--bogen {boven,auto}] [-o OUTPUT] input
+        [--system-width PX] [--bogen {onder,auto,boven}] [-o OUTPUT] input
 </code></pre></div>
 <p><strong>Invoer:</strong> <code>input</code> mag één <code>.vsa</code> <strong>of</strong> een map zijn (recursief). Default
 per bron: sibling <code>&lt;bronnaam&gt;.vsa.svg</code> (zie <a href="../../../formats/vsa-svg/">derived pad</a>).
@@ -5819,10 +5819,36 @@ boven de balk. Zie <a href="../../../formats/eigen-partituur-svg/">eigen partitu
 <code>….vsa.eigen-notes.translit-cyrl.svg</code>). Bij <code>--engine eigen</code> gelden
 <code>--translit-alleen</code> en <code>--max-line-width</code> niet; de regelbreedte zet je met
 <code>--system-width</code> (default 1270).</p>
-<p>Met <code>--bogen auto</code> mag een melismaboog onder de noten staan als daar ruimte
-is: hij blijft dan boven de tekst (en bij <code>vsa-notes</code> boven de VSA-strepen).
-Past dat niet, dan staat hij boven. Default <code>--bogen boven</code>: altijd boven
-(O37). Deze plaatjes zijn geen standaardproduct:
+<p>Melismabogen (O37), met <code>--bogen</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Waarde</th>
+<th>Wat er gebeurt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>onder</code> (default)</td>
+<td>Elke boog onder de noten. Past hij niet boven de tekst, dan schuift de tekst (en de VSA-strook) omlaag.</td>
+</tr>
+<tr>
+<td><code>auto</code></td>
+<td>Onder de noten als hij boven de tekst/VSA-strook past, anders boven.</td>
+</tr>
+<tr>
+<td><code>boven</code></td>
+<td>Altijd boven de noten.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Dichter of ruimer.</strong> Hoeveel maten op een regel komen, hangt af van de
+regelbreedte en de tekst: de ruimte tussen de noten volgt vooral de breedte
+van de lettergrepen. Met een grotere <code>--system-width</code> komen er meer maten op
+een regel (indikken), met een kleinere minder (verruimen). Het plaatje wordt
+op het scherm of blad even breed getoond, dus bij een grotere regelbreedte
+wordt alles (noten en tekst) evenredig kleiner. Voorbeeld: Moeder-Godslied
+ontslapen-moeder-gods hemelum heeft bij 1270 twaalf regels en bij 1500 acht. Deze plaatjes zijn geen standaardproduct:
 er komt geen key in <code>products-meta.json</code>.</p>
 <p><code>vsa svg</code> valideert de invoer niet expliciet vooraf; een parsefout leidt tot
 een foutmelding en exitcode <code>1</code>. Draai bij twijfel eerst
@@ -5912,10 +5938,10 @@ een foutmelding en exitcode <code>1</code>. Draai bij twijfel eerst
 <td>Alleen bij <code>--engine eigen</code>.</td>
 </tr>
 <tr>
-<td><code>--bogen {boven,auto}</code></td>
+<td><code>--bogen {onder,auto,boven}</code></td>
 <td>Nee</td>
-<td>Melismabogen bij <code>--engine eigen</code>: altijd boven, of onder als er ruimte is.</td>
-<td><code>boven</code></td>
+<td>Melismabogen bij <code>--engine eigen</code>: onder, onder als er ruimte is, of boven.</td>
+<td><code>onder</code></td>
 <td>Alleen bij <code>--engine eigen</code>.</td>
 </tr>
 <tr>
