@@ -50,3 +50,27 @@ def test_standaard_blijft_vsa_notatie(tmp_path) -> None:
     assert main(["svg", str(source), "--allow-noncanonical"]) == 0
     assert (tmp_path / "lied.vsa.svg").exists()
     assert not (tmp_path / "lied.vsa.eigen-notes.svg").exists()
+
+
+def test_bogen_zonder_eigen_is_fout(tmp_path, capsys) -> None:
+    source = _bron(tmp_path)
+    assert main(["svg", str(source), "--bogen", "auto", "--allow-noncanonical"]) == 1
+    assert "--engine eigen" in capsys.readouterr().err
+
+
+def test_elm_token_achtste_is_punt() -> None:
+    from vsa.music import Duration
+    from vsa.template_instance import MappedNote
+    from vsa.vsa_mvsa import elm_token
+
+    def noot(soort: str) -> MappedNote:
+        return MappedNote(
+            lyric="la",
+            duration=Duration(note_type=soort, dots=0),
+            s_pitch=None,
+            template_event={},
+        )
+
+    assert elm_token(noot("eighth")) == "."
+    assert elm_token(noot("16th")) == ".."
+    assert elm_token(noot("quarter")) == ""

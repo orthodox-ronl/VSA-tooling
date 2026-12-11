@@ -37,7 +37,8 @@ def test_regel_per_bronregel_en_alleen_melodie(tmp_path: Path) -> None:
     een, twee = doc["measures"]
     assert _woorden(een) == ["Door", "de", "ge", "be", "den."]
     assert _woorden(twee) == ["Be", "lijd", "de", "Heer."]
-    assert twee["newSystem"] is True
+    # Elke bronregel een eigen maat; de renderer zet korte maten samen op een regel.
+    assert "newSystem" not in twee
     assert all(not m["voices"][v] for m in doc["measures"] for v in "ATB")
     assert [c["text"] for c in een["cues"]] == ["refrein"]
     assert [(c["text"], c["anchor"]) for c in twee["cues"]] == [
@@ -64,3 +65,23 @@ def test_eenstemmig_beeld_heeft_een_balk(tmp_path: Path) -> None:
         assert 'data-staff="bass"' not in svg
         assert 'class="bracket"' not in svg
         assert ">refrein</text>" in svg
+
+
+def test_achtste_blijft_achtste(tmp_path: Path) -> None:
+    bron = "---\ndo: F4\n---\n\n[/:] {/het.} {/Ont.}{/sla}pen {/&\\rei.&.} [:]\n"
+    doc = export_vsa_to_score_ir(_bron(tmp_path, bron))
+    elms = [n["duration"]["elm"] for m in doc["measures"] for n in m["voices"]["S"]]
+    assert elms[:2] == [".", "."]
+    assert elms[-2:] == [".", "."]
+
+
+def test_bogen_auto_kan_onder(tmp_path: Path) -> None:
+    bron = "---\ndo: F4\n---\n\n[/:] {/&/aan.&.}{/&\\schou}{\\wend_} [:]\n"
+    path = _bron(tmp_path, bron)
+    boven = export_vsa_to_eigen_svg(path, tmp_path / "b.svg").read_text(encoding="utf-8")
+    auto = export_vsa_to_eigen_svg(path, tmp_path / "a.svg", bogen="auto").read_text(
+        encoding="utf-8"
+    )
+    assert 'class="melisma-slur"' in boven
+    assert 'data-kant="onder"' not in boven
+    assert 'data-kant="onder"' in auto

@@ -13,7 +13,7 @@
 vsa svg [-h] [--config CONFIG] [--max-line-width MAX_LINE_WIDTH]
         [--translit] [--translit-modus {latn,cyrl}] [--translit-alleen]
         [--engine {vsa,eigen}] [--view {notes,vsa-notes}]
-        [--system-width PX] [-o OUTPUT] input
+        [--system-width PX] [--bogen {boven,auto}] [-o OUTPUT] input
 ```
 
 **Invoer:** `input` mag één `.vsa` **of** een map zijn (recursief). Default
@@ -56,8 +56,8 @@ Met `--engine eigen` tekent `vsa svg` geen VSA-notatie, maar een
 met de eigen muziekrenderer (dezelfde als
 [`mvsa svg --engine eigen`](mvsa.md#mvsa-svg)). Er komt geen MuseScore,
 MusicXML of `.mvsa` aan te pas en er worden geen stemmen bij verzonnen. Elke
-bronregel wordt een eigen regel op het blad; een te lange regel breekt af op
-een woordgrens. Tekst die niet gezongen wordt (strofenummer, `refrein`) staat
+bronregel wordt een eigen maat; korte maten komen samen op één regel als ze
+passen, een te lange bronregel breekt af op een woordgrens. Tekst die niet gezongen wordt (strofenummer, `refrein`) staat
 boven de balk. Zie [eigen partituur-SVG](../../formats/eigen-partituur-svg.md)
 (O35/O36, §Conversies).
 
@@ -70,7 +70,12 @@ Met `--translit` / `--translit-modus` krijgt de naam er
 `.translit-latn`, `.translit-cyrl` of `.translit` bij (bijvoorbeeld
 `….vsa.eigen-notes.translit-cyrl.svg`). Bij `--engine eigen` gelden
 `--translit-alleen` en `--max-line-width` niet; de regelbreedte zet je met
-`--system-width` (default 1270). Deze plaatjes zijn geen standaardproduct:
+`--system-width` (default 1270).
+
+Met `--bogen auto` mag een melismaboog onder de noten staan als daar ruimte
+is: hij blijft dan boven de tekst (en bij `vsa-notes` boven de VSA-strepen).
+Past dat niet, dan staat hij boven. Default `--bogen boven`: altijd boven
+(O37). Deze plaatjes zijn geen standaardproduct:
 er komt geen key in `products-meta.json`.
 
 `vsa svg` valideert de invoer niet expliciet vooraf; een parsefout leidt tot
@@ -82,19 +87,20 @@ Bij sibling-output (default) merget `vsa svg` product-key `svg` in
 
 ## Argumenten en opties
 
-| Naam                              | Verplicht | Betekenis                                                             | Default                                                                                                 | Beperkingen                          |
-| --------------------------------- | --------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------ |
-| `input`                           | Ja        | `.vsa`-bestand of map met `.vsa`-bestanden.                           | —                                                                                                       | Moet bestaan.                        |
-| `-o` / `--output` OUTPUT          | Nee       | Uitvoer-``.svg``.                                                     | Sibling ``.vsa.svg``; met translit: ``.translit-latn.svg`` / ``.translit-cyrl.svg`` / ``.translit.svg`` | Alleen bij precies één bronbestand.  |
-| `--config CONFIG`                 | Nee       | Pad naar een alternatief `vsa.toml`.                                  | Auto-detectie van `vsa.toml`                                                                            | —                                    |
-| `--max-line-width MAX_LINE_WIDTH` | Nee       | Maximale SVG-regelbreedte voordat wordt afgebroken.                   | `max-line-width` uit `vsa.toml`, anders `800`                                                           | Getal (float)                        |
-| `--translit`                      | Nee       | Tweede tekstregel (vorm A): transliteratie onder de bron.             | uit                                                                                                     | —                                    |
-| `--translit-modus {latn,cyrl}`    | Nee       | Schrift van de transliteratie + sibling-naam.                         | beide (als alleen `--translit`)                                                                         | Impliceert `--translit`.             |
-| `--translit-alleen`               | Nee       | Transliteratie vervangt de brontekst (geen tweede regel).             | uit                                                                                                     | Vereist `--translit-modus`.          |
-| `--engine {vsa,eigen}`            | Nee       | `vsa`: VSA-notatie. `eigen`: eenstemmige partituur (muziekrenderer).  | `vsa`                                                                                                   | —                                    |
-| `--view {notes,vsa-notes}`        | Nee       | Beeld bij `--engine eigen`: noten, of noten met VSA-strepen.          | `notes`                                                                                                 | Alleen bij `--engine eigen`.         |
-| `--system-width PX`               | Nee       | Regelbreedte in tekening-eenheden bij `--engine eigen`.               | `1270`                                                                                                  | Alleen bij `--engine eigen`.         |
-| `-h`, `--help`                    | Nee       | Toon hulp voor dit subcommando.                                       | —                                                                                                       | —                                    |
+| Naam                              | Verplicht | Betekenis                                                                   | Default                                                                                                 | Beperkingen                          |
+| --------------------------------- | --------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| `input`                           | Ja        | `.vsa`-bestand of map met `.vsa`-bestanden.                                 | —                                                                                                       | Moet bestaan.                        |
+| `-o` / `--output` OUTPUT          | Nee       | Uitvoer-``.svg``.                                                           | Sibling ``.vsa.svg``; met translit: ``.translit-latn.svg`` / ``.translit-cyrl.svg`` / ``.translit.svg`` | Alleen bij precies één bronbestand.  |
+| `--config CONFIG`                 | Nee       | Pad naar een alternatief `vsa.toml`.                                        | Auto-detectie van `vsa.toml`                                                                            | —                                    |
+| `--max-line-width MAX_LINE_WIDTH` | Nee       | Maximale SVG-regelbreedte voordat wordt afgebroken.                         | `max-line-width` uit `vsa.toml`, anders `800`                                                           | Getal (float)                        |
+| `--translit`                      | Nee       | Tweede tekstregel (vorm A): transliteratie onder de bron.                   | uit                                                                                                     | —                                    |
+| `--translit-modus {latn,cyrl}`    | Nee       | Schrift van de transliteratie + sibling-naam.                               | beide (als alleen `--translit`)                                                                         | Impliceert `--translit`.             |
+| `--translit-alleen`               | Nee       | Transliteratie vervangt de brontekst (geen tweede regel).                   | uit                                                                                                     | Vereist `--translit-modus`.          |
+| `--engine {vsa,eigen}`            | Nee       | `vsa`: VSA-notatie. `eigen`: eenstemmige partituur (muziekrenderer).        | `vsa`                                                                                                   | —                                    |
+| `--view {notes,vsa-notes}`        | Nee       | Beeld bij `--engine eigen`: noten, of noten met VSA-strepen.                | `notes`                                                                                                 | Alleen bij `--engine eigen`.         |
+| `--system-width PX`               | Nee       | Regelbreedte in tekening-eenheden bij `--engine eigen`.                     | `1270`                                                                                                  | Alleen bij `--engine eigen`.         |
+| `--bogen {boven,auto}`            | Nee       | Melismabogen bij `--engine eigen`: altijd boven, of onder als er ruimte is. | `boven`                                                                                                 | Alleen bij `--engine eigen`.         |
+| `-h`, `--help`                    | Nee       | Toon hulp voor dit subcommando.                                             | —                                                                                                       | —                                    |
 
 ## Output
 

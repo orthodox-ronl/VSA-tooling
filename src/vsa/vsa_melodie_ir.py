@@ -3,7 +3,8 @@
 Rechtstreeks, zonder MusicXML, MuseScore of formule-template:
 
 - alleen de melodie (stem ``S``); er worden geen stemmen bij verzonnen;
-- elke bronregel wordt een eigen regel (systeem) op het blad;
+- elke bronregel wordt een eigen maat; korte maten komen samen op één
+  regel (systeem) als ze passen;
 - tekst die niet gezongen wordt (strofenummer, ``refrein``) staat als
   aanwijzing boven de balk. Zelfde regel als bij de playback-MusicXML:
   een stuk tussen twee hoogte-markeringen zonder noten in accolades;
@@ -224,9 +225,7 @@ def export_vsa_to_score_ir(
     measures = doc["measures"]
     if len(measures) != len(regels):
         raise ValueError(f"{path.name}: {len(regels)} regels, {len(measures)} maten")
-    for i, (measure, regel) in enumerate(zip(measures, regels)):
-        if i:
-            measure["newSystem"] = True
+    for measure, regel in zip(measures, regels):
         if not regel.maatstreep:
             measure["bar"]["right"] = "none"
         cues = []

@@ -2316,8 +2316,12 @@ def render_score_ir_svg(
     vsa_em_mul: float = 1.0,
     vsa_stroke_mul: float = 1.9,
     vsa_length_mul: float = 1.75,
+    bogen: str = "boven",
 ) -> str:
     """Teken Score-IR. ``view`` is ``notes``, ``vsa-notes`` of ``vsa``.
+
+    ``bogen`` (O37): ``boven`` (default) of ``auto``: bij een eenstemmig stuk
+    mag een melismaboog onder de koppen als daar ruimte is.
 
     ``system_width`` is de regelbreedte (afbreken tussen complete maten).
     ``None`` breekt alleen op ``@nieuw-systeem``.
@@ -2344,6 +2348,7 @@ def render_score_ir_svg(
             vsa_em_mul=vsa_em_mul,
             vsa_stroke_mul=vsa_stroke_mul,
             vsa_length_mul=vsa_length_mul,
+            bogen=bogen,
         )
     finally:
         LYRIC_PT, CUE_PT, LYRIC_FONT, LYRIC_GAP = saved
@@ -2376,7 +2381,10 @@ def _render_score_ir_svg(
     vsa_em_mul: float = 1.0,
     vsa_stroke_mul: float = 1.9,
     vsa_length_mul: float = 1.75,
+    bogen: str = "boven",
 ) -> str:
+    if bogen not in BOGEN_KEUZES:
+        raise EigenSvgError(f"bogen {bogen!r} onbekend; kies uit {', '.join(BOGEN_KEUZES)}")
     if chosen == "vsa":
         doc = _without_note_marks(doc)  # O26: ook geen ruimte reserveren
     marks, underlines = soprano_vsa_plan(doc)
@@ -2440,6 +2448,7 @@ def _render_score_ir_svg(
         vsa_stroke_mul=vsa_stroke_mul,
         vsa_length_mul=vsa_length_mul,
         vsa_strip=strip,
+        bogen_onder=bogen == "auto" and _eenstemmig(doc),
     )
 
     def _kw(group: list[tuple[int, dict[str, Any]]]) -> dict[str, Any]:
@@ -2751,6 +2760,7 @@ def _render_system(
     vsa_length_mul: float = 1.75,
     vsa_strip: _VsaStripLayout | None = None,
     vert: _VertPack | None = None,
+    bogen_onder: bool = False,
 ) -> tuple[float, float, str, float, float]:
     """Eén systeem. Kale VSA slaat de notenbalk over.
 
@@ -2996,6 +3006,7 @@ def _render_system(
             slur_top, slur_low = _draw_slurs(
                 svg, voices, note_centers, tips, slur_voices=slur_voices,
                 boxes=sky.boxes, beamed=balk_noten,
+                onder_grens=(lyric_y - above_clear) if bogen_onder else None,
             )
             tie_top, tie_low = _draw_ties(
                 svg, voices, note_centers, tips, boxes=sky.boxes
@@ -3532,6 +3543,9 @@ SLUR_TIP_INSET_SP = 0.50
 SLUR_STEM_SIDE_SP = 0.35
 SLUR_HEAD_OFF_SP = 1.39  # zonder stok: vanaf nootcentrum, buiten de tie (O25)
 SLUR_OBSTACLE_CLEAR_SP = 0.20
+# O37: boog onder de koppen (eenstemmig, ``bogen="auto"``): afstand tot het kopcentrum.
+SLUR_UNDER_HEAD_OFF_SP = 0.90
+BOGEN_KEUZES: tuple[str, ...] = ("boven", "auto")
 # Aan een balk hangende noot: de boog eindigt buiten de balk, niet erdoorheen of erop.
 SLUR_BEAM_CLEAR_SP = 0.30
 # Ties: aan de kop; stok aan dezelfde kant → ernaast.
@@ -3709,6 +3723,31 @@ def _slur_obstacles(
     return out
 
 
+def _slur_under(
+    letter: str,
+    present: list[int],
+    centers: dict[tuple[str, int], tuple[float, float]],
+    grens: float,
+) -> tuple[str, float, float] | None:
+    """O37: boog onder de koppen; ``None`` als hij onder ``grens`` zou komen."""
+    first = centers.get((letter, present[0]))
+    last = centers.get((letter, present[-1]))
+    if first is None or last is None:
+        return None
+    off = SLUR_UNDER_HEAD_OFF_SP * SP
+    heads = [
+        (centers[(letter, i)][0], centers[(letter, i)][1] + 0.5 * SP)
+        for i in present
+        if (letter, i) in centers
+    ]
+    path, top, bottom = _filled_bow(
+        first[0], first[1] + off, last[0], last[1] + off, up=False, obstacles=heads
+    )
+    if bottom > grens:
+        return None
+    return path, top, bottom
+
+
 def _draw_slurs(
     svg: _Svg,
     voices: dict[str, list[Ev]],
@@ -3718,8 +3757,14 @@ def _draw_slurs(
     slur_voices: frozenset[str] | None = None,
     boxes: list[tuple[float, float, float]] | None = None,
     beamed: frozenset[tuple[str, int]] = frozenset(),
+    onder_grens: float | None = None,
 ) -> tuple[float, float]:
-    """Melismaboog (S13/L4/S2 + O18): gevulde boog, ankers op stokzijde."""
+    """Melismaboog (S13/L4/S2 + O18): gevulde boog, ankers op stokzijde.
+
+    ``onder_grens`` (O37, alleen eenstemmig): een boog van de sopraan mag onder
+    de koppen, als hij dan boven deze y blijft (de tekst-/VSA-strook); anders
+    blijft hij boven.
+    """
     ink_top = 10_000.0
     ink_bottom = -10_000.0
     allowed = slur_voices if slur_voices is not None else frozenset({"S", "A", "T", "B"})
@@ -3742,6 +3787,17 @@ def _draw_slurs(
             a = _slur_anchor(letter, present[0], centers, tips, up=up, start=True, beamed=beamed)
             b = _slur_anchor(letter, present[-1], centers, tips, up=up, start=False, beamed=beamed)
             if a is None or b is None:
+                continue
+            onder = None
+            if onder_grens is not None and letter == "S":
+                onder = _slur_under(letter, present, centers, onder_grens)
+            if onder is not None:
+                path, top, bottom = onder
+                svg.add(
+                    f'<path class="melisma-slur" data-voice="{letter}" data-from="{start}" '
+                    f'data-to="{stop}" data-kant="onder" d="{path}" {BOW_PAINT}/>'
+                )
+                ink_bottom = max(ink_bottom, bottom)
                 continue
             obstacles = _slur_obstacles(letter, present, centers, tips, up=up, beamed=beamed)
             path, top, bottom = _filled_bow(
@@ -4725,13 +4781,14 @@ def export_vsa_to_eigen_svg(
     translit: bool = False,
     translit_modus: str | None = None,
     system_width: float | None = DEFAULT_SYSTEM_WIDTH,
+    bogen: str = "boven",
 ) -> Path:
     """``.vsa`` → eenstemmige Score-IR → eigen SVG (O35, zonder MuseScore)."""
     from .atomic_io import write_text
     from .vsa_melodie_ir import export_vsa_to_score_ir
 
     doc = export_vsa_to_score_ir(path, translit=translit, translit_modus=translit_modus)
-    svg = render_score_ir_svg(doc, view=view, system_width=system_width)
+    svg = render_score_ir_svg(doc, view=view, system_width=system_width, bogen=bogen)
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
     write_text(out, svg, encoding="utf-8", newline="\n")
