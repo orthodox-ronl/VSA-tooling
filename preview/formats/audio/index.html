@@ -98,7 +98,7 @@
   
   <strong>Preview</strong>
    — branch <code>feat/eigen-audio</code>
-  , gebouwd 2026-12-12 13:34 CET.
+  , gebouwd 2026-12-12 16:34 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -5895,17 +5895,19 @@ toolchain schrijft het artefact; de consumer zet de afspeelknop.</p>
 </thead>
 <tbody>
 <tr>
-<td><code>musescore</code></td>
-<td>MuseScore rendert de playback-MXL (nog de default)</td>
-<td>MuseScore 4, ffmpeg</td>
+<td><code>eigen</code></td>
+<td><strong>Default.</strong> Eigen generator (<a href="../../reference/cli/audio/#eigen-generator"><code>audio_synth</code></a>): noten + tempo uit de playback-MXL, piano uit samples</td>
+<td>ffmpeg, numpy</td>
 </tr>
 <tr>
-<td><code>eigen</code></td>
-<td>Eigen generator (<a href="../../reference/cli/audio/#eigen-generator"><code>audio_synth</code></a>): noten + tempo uit de playback-MXL, piano uit samples</td>
-<td>ffmpeg, numpy</td>
+<td><code>musescore</code></td>
+<td>Oud: MuseScore rendert de playback-MXL (<code>--engine musescore</code>)</td>
+<td>MuseScore 4, ffmpeg</td>
 </tr>
 </tbody>
 </table>
+<p>Bij een <code>.mscz</code>-bron is MuseScore nog nodig voor de stap <code>.mscz</code> -&gt; <code>.mxl</code>;
+daarna klinkt het via dezelfde engine.</p>
 <p>Beide eindigen in dezelfde knip- en codeerstap (A5).</p>
 <h2 id="canoniciteit">Canoniciteit<a class="headerlink" href="#canoniciteit" title="Permanent link">&para;</a></h2>
 <p>Canoniek = checklist A1–A5 hieronder. C1–C4:
