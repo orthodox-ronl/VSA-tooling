@@ -97,8 +97,8 @@
             
   
   <strong>Preview</strong>
-   — branch <code>development</code>
-  , gebouwd 2026-12-11 16:49 CET.
+   — branch <code>feat/eigen-audio</code>
+  , gebouwd 2026-12-12 13:34 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -5882,9 +5882,31 @@ niet partituurlayout en niet oefenen-met-stemkeuze (dat blijft Coria). Start:
 </tr>
 </tbody>
 </table>
-<p>Afgeleide via MuseScore uit playback-<code>.mxl</code> (of notatiebron / fallback
-<code>.mscz</code>). De toolchain schrijft het artefact; de consumer zet de
-afspeelknop.</p>
+<p>Afgeleide uit playback-<code>.mxl</code> (of notatiebron / fallback <code>.mscz</code>). De
+toolchain schrijft het artefact; de consumer zet de afspeelknop.</p>
+<p>Twee manieren om de noten te laten klinken (<code>--engine</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Engine</th>
+<th>Wat</th>
+<th>Nodig</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>musescore</code></td>
+<td>MuseScore rendert de playback-MXL (nog de default)</td>
+<td>MuseScore 4, ffmpeg</td>
+</tr>
+<tr>
+<td><code>eigen</code></td>
+<td>Eigen generator (<a href="../../reference/cli/audio/#eigen-generator"><code>audio_synth</code></a>): noten + tempo uit de playback-MXL, piano uit samples</td>
+<td>ffmpeg, numpy</td>
+</tr>
+</tbody>
+</table>
+<p>Beide eindigen in dezelfde knip- en codeerstap (A5).</p>
 <h2 id="canoniciteit">Canoniciteit<a class="headerlink" href="#canoniciteit" title="Permanent link">&para;</a></h2>
 <p>Canoniek = checklist A1–A5 hieronder. C1–C4:
 <a href="../contract-index/#canoniciteit-en-conversiegates-c">contract-index §C*</a>.</p>
@@ -5909,6 +5931,10 @@ afspeelknop.</p>
 <td>Tempo / klank</td>
 <td>Uit score (MIDI in playback-MXL + <code>@tempo</code> in <code>.mvsa</code>)</td>
 </tr>
+<tr>
+<td>Luidheid</td>
+<td><code>eigen</code>: piek -12 dBFS (gelijk aan de bestaande mp3's)</td>
+</tr>
 </tbody>
 </table>
 <h2 id="syllabificatie">Syllabificatie<a class="headerlink" href="#syllabificatie" title="Permanent link">&para;</a></h2>
@@ -5919,7 +5945,7 @@ zing-deling hebben vóór export (C3); geen soft <code>-</code> “in” audio.<
 <h2 id="transliteratie">Transliteratie<a class="headerlink" href="#transliteratie" title="Permanent link">&para;</a></h2>
 <p>n.v.t.</p>
 <h2 id="stemmen-en-partijen">Stemmen en partijen<a class="headerlink" href="#stemmen-en-partijen" title="Permanent link">&para;</a></h2>
-<p>Alle parts gemengd (MuseScore-default); geen stemkeuze-wizard (A3).</p>
+<p>Alle parts gemengd; geen stemkeuze-wizard (A3).</p>
 <h2 id="leesbaarheid">Leesbaarheid<a class="headerlink" href="#leesbaarheid" title="Permanent link">&para;</a></h2>
 <p>n.v.t. (geen blad).</p>
 <h2 id="herkomst">Herkomst<a class="headerlink" href="#herkomst" title="Permanent link">&para;</a></h2>
@@ -5952,7 +5978,7 @@ zing-deling hebben vóór export (C3); geen soft <code>-</code> “in” audio.<
 </tbody>
 </table>
 <h2 id="validatie">Validatie<a class="headerlink" href="#validatie" title="Permanent link">&para;</a></h2>
-<p>A1–A5 (hand/CI speelbaarheid + trim). ffmpeg op PATH voor A5.</p>
+<p>A1–A5 (hand/CI speelbaarheid + trim). ffmpeg op PATH voor A5. Bij <code>--engine eigen</code> is MuseScore niet nodig; wel numpy (komt mee met <code>vsa-tool</code>).</p>
 <p><strong>C4 (fase 3, structureel):</strong> na <code>{straat} mp3</code>/<code>ogg</code>/<code>wav</code> en <code>products</code>
 (key <code>mp3</code>) controleert <code>require_canonical_audio_target</code> dat het bestand
 bestaat en een herkenbare container-header heeft (<code>ID3</code>/MPEG-sync,
@@ -5977,7 +6003,7 @@ Uitzondering: <code>--allow-noncanonical</code>.</p>
 <tr>
 <td>A2</td>
 <td>Pitch/duur-equivalent</td>
-<td>Zelfde klinkende noten als playback-<code>.mxl</code></td>
+<td>Zelfde klinkende noten als playback-<code>.mxl</code> (<code>eigen</code>: tempo-kaart, bindbogen, akkoord en herhalingstekens; sierlijke noten klinken niet)</td>
 </tr>
 <tr>
 <td>A3</td>
@@ -6063,7 +6089,7 @@ playback-MXL: piano per partij (M8).</p>
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-11-15
+        Bijgewerkt: 2026-12-12
         
       </p>
       
