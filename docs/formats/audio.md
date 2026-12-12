@@ -13,9 +13,17 @@ niet partituurlayout en niet oefenen-met-stemkeuze (dat blijft Coria). Start:
 | Sibling  | `{stam}.{bron}.mp3` (bijv. `lied.mscz.mp3`)           |
 | Wanneer  | Preview op de consumer-site                           |
 
-Afgeleide via MuseScore uit playback-``.mxl`` (of notatiebron / fallback
-``.mscz``). De toolchain schrijft het artefact; de consumer zet de
-afspeelknop.
+Afgeleide uit playback-``.mxl`` (of notatiebron / fallback ``.mscz``). De
+toolchain schrijft het artefact; de consumer zet de afspeelknop.
+
+Twee manieren om de noten te laten klinken (`--engine`):
+
+| Engine      | Wat                                                                            | Nodig                 |
+| ----------- | ------------------------------------------------------------------------------ | --------------------- |
+| `musescore` | MuseScore rendert de playback-MXL (nog de default)                             | MuseScore 4, ffmpeg   |
+| `eigen`     | Eigen generator ([`audio_synth`](../reference/cli/audio.md#eigen-generator)): noten + tempo uit de playback-MXL, piano uit samples | ffmpeg, numpy         |
+
+Beide eindigen in dezelfde knip- en codeerstap (A5).
 
 ## Canoniciteit
 
@@ -29,6 +37,7 @@ Canoniek = checklist A1–A5 hieronder. C1–C4:
 | Frontmatter   | n.v.t.                                                 |
 | Encoding      | Container (mp3/ogg/wav); geen tekstinhoud              |
 | Tempo / klank | Uit score (MIDI in playback-MXL + `@tempo` in `.mvsa`) |
+| Luidheid      | `eigen`: piek -12 dBFS (gelijk aan de bestaande mp3's) |
 
 ## Syllabificatie
 
@@ -45,7 +54,7 @@ n.v.t.
 
 ## Stemmen en partijen
 
-Alle parts gemengd (MuseScore-default); geen stemkeuze-wizard (A3).
+Alle parts gemengd; geen stemkeuze-wizard (A3).
 
 ## Leesbaarheid
 
@@ -66,7 +75,7 @@ Merge key `mp3` in [products-meta](products-meta.md).
 
 ## Validatie
 
-A1–A5 (hand/CI speelbaarheid + trim). ffmpeg op PATH voor A5.
+A1–A5 (hand/CI speelbaarheid + trim). ffmpeg op PATH voor A5. Bij `--engine eigen` is MuseScore niet nodig; wel numpy (komt mee met `vsa-tool`).
 
 **C4 (fase 3, structureel):** na `{straat} mp3`/`ogg`/`wav` en `products`
 (key `mp3`) controleert `require_canonical_audio_target` dat het bestand
@@ -81,7 +90,7 @@ Uitzondering: `--allow-noncanonical`.
 | #   | Eis                   | Toelichting                                |
 | --  | ---                   | -----------                                |
 | A1  | Speelbaar             | Gangbare spelers / HTML5 `<audio>`         |
-| A2  | Pitch/duur-equivalent | Zelfde klinkende noten als playback-`.mxl` |
+| A2  | Pitch/duur-equivalent | Zelfde klinkende noten als playback-`.mxl` (`eigen`: tempo-kaart, bindbogen, akkoord en herhalingstekens; sierlijke noten klinken niet) |
 | A3  | Geen stemkeuze        | Alle parts gemengd                         |
 | A4  | Geen partituur-eis    | Lyrics/layout geen vereiste                |
 | A5  | Geen sleepstilte      | ≤ ~10 ms stilte na laatste sample (ffmpeg) |

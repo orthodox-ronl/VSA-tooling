@@ -70,6 +70,10 @@ def _cmd_audio(args, config) -> int:
                 musescore=musescore,
                 keep_mxl=keep_mxl,
                 allow_noncanonical=allow,
+                engine=getattr(args, "engine", "musescore"),
+                klanken=(
+                    Path(args.klanken) if getattr(args, "klanken", None) else None
+                ),
             )
         except NonCanonicalTargetError as exc:
             emit_noncanonical_error(exc)
@@ -162,6 +166,10 @@ def _cmd_mvsa_audio(args) -> int:
                 section_id=args.section,
                 keep_mxl=keep_mxl,
                 allow_noncanonical=allow,
+                engine=getattr(args, "engine", "musescore"),
+                klanken=(
+                    Path(args.klanken) if getattr(args, "klanken", None) else None
+                ),
             )
         except NonCanonicalTargetError as exc:
             emit_noncanonical_error(exc)
@@ -192,7 +200,7 @@ def _cmd_mvsa_audio(args) -> int:
 
 def _add_vsa_audio_format_parsers(subparsers) -> None:
     """Register ``vsa mp3`` / ``ogg`` / ``wav`` (+ ``audio`` alias for mp3)."""
-    from .audio_export import AUDIO_FORMATS
+    from .audio_export import AUDIO_ENGINES, AUDIO_FORMATS, DEFAULT_AUDIO_ENGINE
 
     for format_name in AUDIO_FORMATS:
         extra: dict = {}
@@ -249,6 +257,26 @@ def _add_vsa_audio_format_parsers(subparsers) -> None:
             default=None,
             help="Bewaar ook het tussenliggende playback-.mxl op dit pad.",
         )
+        parser.add_argument(
+            "--engine",
+            choices=AUDIO_ENGINES,
+            default=DEFAULT_AUDIO_ENGINE,
+            help=(
+                "Waarmee de noten klinken: musescore (MuseScore op de pc) of "
+                "eigen (eigen generator, geen MuseScore). "
+                "Default: %(default)s."
+            ),
+        )
+        parser.add_argument(
+            "--klanken",
+            metavar="MAP",
+            default=None,
+            help=(
+                "Map met instrument-samples (bij --engine eigen; daarin "
+                "salamander-grand-piano/<nootnummer>.mp3). Default: omgevings"
+                "variabele VSA_KLANKEN_DIR; anders ingebouwde reserve-klank."
+            ),
+        )
         from .canonicity_gate import add_allow_noncanonical_arg
 
         add_allow_noncanonical_arg(parser)
@@ -256,7 +284,7 @@ def _add_vsa_audio_format_parsers(subparsers) -> None:
 
 def _add_mvsa_audio_format_parsers(mvsa_sub) -> None:
     """Register ``mp3`` / ``ogg`` / ``wav`` (uitvoer = subcommando-naam)."""
-    from .audio_export import AUDIO_FORMATS
+    from .audio_export import AUDIO_ENGINES, AUDIO_FORMATS, DEFAULT_AUDIO_ENGINE
 
     for format_name in AUDIO_FORMATS:
         extra: dict = {}
@@ -320,6 +348,26 @@ def _add_mvsa_audio_format_parsers(mvsa_sub) -> None:
             metavar="PATH",
             default=None,
             help="Bewaar ook het tussenliggende playback-.mxl op dit pad.",
+        )
+        parser.add_argument(
+            "--engine",
+            choices=AUDIO_ENGINES,
+            default=DEFAULT_AUDIO_ENGINE,
+            help=(
+                "Waarmee de noten klinken: musescore (MuseScore op de pc) of "
+                "eigen (eigen generator, geen MuseScore). "
+                "Default: %(default)s."
+            ),
+        )
+        parser.add_argument(
+            "--klanken",
+            metavar="MAP",
+            default=None,
+            help=(
+                "Map met instrument-samples (bij --engine eigen; daarin "
+                "salamander-grand-piano/<nootnummer>.mp3). Default: omgevings"
+                "variabele VSA_KLANKEN_DIR; anders ingebouwde reserve-klank."
+            ),
         )
         from .canonicity_gate import add_allow_noncanonical_arg
 

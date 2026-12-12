@@ -9,6 +9,7 @@ requires-python = ">=3.14"
 dependencies = [
     "PyYAML>=6.0",
     "markdown>=3.5",
+    "numpy>=2.0",
     "pyphen>=0.14",
 ]
 
