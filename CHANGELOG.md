@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.0 - 2026-12-12 - eigen audio-generator
 
 - **Nieuw (`mvsa|vsa mp3|ogg|wav --engine eigen`):** eigen audio-generator zonder MuseScore (`vsa.audio_synth`). Leest noten en tempo uit de playback-MusicXML, voegt gebonden noten samen en mixt alle partijen als piano (samples uit `--klanken` of `VSA_KLANKEN_DIR`, anders een ingebouwde reserve-klank), op hetzelfde niveau (piek -12 dBFS) als de bestaande MuseScore-mp3's. Knippen en coderen (A5) blijft hetzelfde. **`eigen` is de default** (`--engine musescore` voor de oude route; bij een `.mscz`-bron blijft MuseScore nodig voor `.mscz` -> `.mxl`). Een opgegeven `--klanken`/`VSA_KLANKEN_DIR` zonder `salamander-grand-piano` geeft een fout; zonder samples klinkt een ingebouwde reserve-klank met een melding. Nieuwe afhankelijkheid: `numpy`.
 
