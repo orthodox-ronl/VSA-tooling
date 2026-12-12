@@ -25,6 +25,10 @@ from .musescore_cli import (
 )
 
 AUDIO_FORMATS = ("mp3", "ogg", "wav")
+#: ``eigen`` = eigen generator (audio_synth, default); ``musescore`` = oud
+#: (MuseScore op de pc).
+AUDIO_ENGINES = ("musescore", "eigen")
+DEFAULT_AUDIO_ENGINE = "eigen"
 DEFAULT_AUDIO_FORMAT = "mp3"
 
 _MUSICXML_SUFFIXES = {".mxl", ".musicxml", ".xml"}
@@ -70,8 +74,13 @@ def export_musicxml_to_audio(
     format_name: str | None = None,
     trailing_pad_ms: int = DEFAULT_TRAILING_PAD_MS,
     allow_noncanonical: bool = False,
+    engine: str = DEFAULT_AUDIO_ENGINE,
+    klanken: Path | None = None,
 ) -> Path:
-    """Convert an existing ``.mxl`` / ``.musicxml`` to audio via MuseScore.
+    """Convert an existing ``.mxl`` / ``.musicxml`` to audio.
+
+    ``engine="musescore"`` rendert via MuseScore; ``engine="eigen"`` via de
+    eigen generator (:mod:`vsa.audio_synth`, geen MuseScore nodig).
 
     MuseScore renders to a temporary ``.wav``; trailing silence is trimmed
     (checklist A5) before encoding to the requested format with ffmpeg.
@@ -91,10 +100,23 @@ def export_musicxml_to_audio(
     os.close(fd)
     render_wav = Path(name)
     try:
-        try:
-            convert_with_musescore(source, render_wav, musescore=musescore)
-        except (MuseScoreNotFoundError, MuseScoreConvertError) as exc:
-            raise AudioExportError(str(exc)) from exc
+        if engine not in AUDIO_ENGINES:
+            raise AudioExportError(
+                f"Onbekende audio-engine: {engine!r}. "
+                f"Gebruik: {', '.join(AUDIO_ENGINES)}."
+            )
+        if engine == "eigen":
+            from .audio_synth import SynthError, render_musicxml_to_wav
+
+            try:
+                render_musicxml_to_wav(source, render_wav, klanken=klanken)
+            except SynthError as exc:
+                raise AudioExportError(str(exc)) from exc
+        else:
+            try:
+                convert_with_musescore(source, render_wav, musescore=musescore)
+            except (MuseScoreNotFoundError, MuseScoreConvertError) as exc:
+                raise AudioExportError(str(exc)) from exc
         try:
             encode_trimmed_audio(
                 render_wav,
@@ -121,6 +143,8 @@ def export_to_audio(
     keep_mxl: Path | None = None,
     trailing_pad_ms: int = DEFAULT_TRAILING_PAD_MS,
     allow_noncanonical: bool = False,
+    engine: str = DEFAULT_AUDIO_ENGINE,
+    klanken: Path | None = None,
 ) -> Path:
     """Export ``.mxl`` / ``.vsa`` / ``.mvsa`` / ``.mscz`` to audio.
 
@@ -151,6 +175,8 @@ def export_to_audio(
             format_name=format_name,
             trailing_pad_ms=trailing_pad_ms,
             allow_noncanonical=allow_noncanonical,
+            engine=engine,
+            klanken=klanken,
         )
 
     tmp_mxl: Path | None = None
@@ -179,6 +205,8 @@ def export_to_audio(
             format_name=format_name,
             trailing_pad_ms=trailing_pad_ms,
             allow_noncanonical=allow_noncanonical,
+            engine=engine,
+            klanken=klanken,
         )
     finally:
         if tmp_mxl is not None:

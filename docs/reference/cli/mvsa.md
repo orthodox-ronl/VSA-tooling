@@ -59,10 +59,13 @@ mvsa svg [-h] [-o OUTPUT] [--section SECTION] [--musescore PATH]
          [--lyrics-font FACE] [--lyrics-font-size PT]
          [--cue-font FACE] [--cue-font-size PT] path   # path: .mvsa
 mvsa mp3 [-h] [-o OUTPUT] [--section SECTION] [--musescore PATH]
+           [--engine {musescore,eigen}] [--klanken MAP]
            [--keep-mxl PATH] path
 mvsa ogg [-h] [-o OUTPUT] [--section SECTION] [--musescore PATH]
+           [--engine {musescore,eigen}] [--klanken MAP]
            [--keep-mxl PATH] path
 mvsa wav [-h] [-o OUTPUT] [--section SECTION] [--musescore PATH]
+           [--engine {musescore,eigen}] [--klanken MAP]
            [--keep-mxl PATH] path
 mvsa normalize [-h] [-o OUTPUT] [--pitch …] [--dry-run] [--verbose] …
 mvsa transpose [-h] --to TONIC [-o OUTPUT] [--pitch …] [--dry-run] [--verbose] …
