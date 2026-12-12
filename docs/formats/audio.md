@@ -18,10 +18,13 @@ toolchain schrijft het artefact; de consumer zet de afspeelknop.
 
 Twee manieren om de noten te laten klinken (`--engine`):
 
-| Engine      | Wat                                                                            | Nodig                 |
-| ----------- | ------------------------------------------------------------------------------ | --------------------- |
-| `musescore` | MuseScore rendert de playback-MXL (nog de default)                             | MuseScore 4, ffmpeg   |
-| `eigen`     | Eigen generator ([`audio_synth`](../reference/cli/audio.md#eigen-generator)): noten + tempo uit de playback-MXL, piano uit samples | ffmpeg, numpy         |
+| Engine      | Wat                                                                                                                                  | Nodig               |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------- |
+| `eigen`     | **Default.** Eigen generator ([`audio_synth`](../reference/cli/audio.md#eigen-generator)): noten + tempo uit de playback-MXL, piano uit samples | ffmpeg, numpy       |
+| `musescore` | Oud: MuseScore rendert de playback-MXL (`--engine musescore`)                                                                        | MuseScore 4, ffmpeg |
+
+Bij een `.mscz`-bron is MuseScore nog nodig voor de stap `.mscz` -> `.mxl`;
+daarna klinkt het via dezelfde engine.
 
 Beide eindigen in dezelfde knip- en codeerstap (A5).
 

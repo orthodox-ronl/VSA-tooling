@@ -193,3 +193,22 @@ def test_volta_geeft_duidelijke_fout(tmp_path: Path) -> None:
     p.write_text(_HERHALING % '<ending number="1" type="stop"/>', encoding="utf-8")
     with pytest.raises(audio_synth.SynthError, match="ending"):
         audio_synth.parse_playback(p)
+
+
+def test_default_engine_is_eigen() -> None:
+    from vsa.audio_export import DEFAULT_AUDIO_ENGINE
+
+    assert DEFAULT_AUDIO_ENGINE == "eigen"
+
+
+def test_opgegeven_klankenmap_zonder_piano_geeft_fout(tmp_path: Path) -> None:
+    with pytest.raises(audio_synth.SynthError, match="salamander-grand-piano"):
+        audio_synth.find_klanken_dir(tmp_path)
+
+
+def test_omgevingsvariabele_zonder_piano_geeft_fout(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv(audio_synth.KLANKEN_ENV, str(tmp_path))
+    with pytest.raises(audio_synth.SynthError, match=audio_synth.KLANKEN_ENV):
+        audio_synth.find_klanken_dir(None)

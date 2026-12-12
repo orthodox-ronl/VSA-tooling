@@ -16,6 +16,7 @@ from __future__ import annotations
 import io
 import os
 import subprocess
+import sys
 import wave
 import zipfile
 from collections.abc import Callable
@@ -397,12 +398,23 @@ class SamplePiano(Instrument):
 
 
 def find_klanken_dir(explicit: Path | None = None) -> Path | None:
-    """Zoek de map met samples: argument, ``VSA_KLANKEN_DIR``, of niets."""
-    for cand in (explicit, os.environ.get(KLANKEN_ENV)):
+    """Zoek de map met samples: argument, ``VSA_KLANKEN_DIR``, of niets.
+
+    Een map die je zelf opgeeft (argument of omgevingsvariabele) moet de
+    piano-samples bevatten; anders volgt een duidelijke fout in plaats van
+    stilletjes de reserve-klank.
+    """
+    for bron, cand in (("--klanken", explicit), (KLANKEN_ENV, os.environ.get(KLANKEN_ENV))):
         if cand:
             p = Path(cand)
-            if (p / PIANO_MAP).is_dir():
-                return p
+            if not (p / PIANO_MAP).is_dir():
+                raise SynthError(
+                    f"{bron}: geen map '{PIANO_MAP}' in {p}. "
+                    "Geef de map met instrument-samples op (daarin "
+                    f"{PIANO_MAP}/<nootnummer>.mp3), of laat hem weg voor de "
+                    "ingebouwde reserve-klank."
+                )
+            return p
     return None
 
 
@@ -466,7 +478,13 @@ def render_musicxml_to_wav(
     """Playback-MusicXML -> wav (zonder MuseScore)."""
     try:
         notes, tempo_map = parse_playback(Path(source))
-        klanken = klanken or find_klanken_dir()
+        klanken = find_klanken_dir(klanken)
+        if klanken is None:
+            print(
+                "Let op: geen instrument-samples gevonden (--klanken of "
+                f"{KLANKEN_ENV}); de ingebouwde reserve-klank wordt gebruikt.",
+                file=sys.stderr,
+            )
         samples = render_notes(notes, tempo_map, klanken=klanken)
     except AudioTrimError as exc:
         raise SynthError(str(exc)) from exc

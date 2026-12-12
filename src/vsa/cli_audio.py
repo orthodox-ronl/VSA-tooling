@@ -17,6 +17,7 @@ from .cli_gedeeld import (
 )
 from .cli_messages import emit_cli_exception, path_label
 from .derived_path import derived_output_path
+from .audio_export import DEFAULT_AUDIO_ENGINE
 
 
 def _cmd_audio(args, config) -> int:
@@ -70,7 +71,7 @@ def _cmd_audio(args, config) -> int:
                 musescore=musescore,
                 keep_mxl=keep_mxl,
                 allow_noncanonical=allow,
-                engine=getattr(args, "engine", "musescore"),
+                engine=getattr(args, "engine", None) or DEFAULT_AUDIO_ENGINE,
                 klanken=(
                     Path(args.klanken) if getattr(args, "klanken", None) else None
                 ),
@@ -166,7 +167,7 @@ def _cmd_mvsa_audio(args) -> int:
                 section_id=args.section,
                 keep_mxl=keep_mxl,
                 allow_noncanonical=allow,
-                engine=getattr(args, "engine", "musescore"),
+                engine=getattr(args, "engine", None) or DEFAULT_AUDIO_ENGINE,
                 klanken=(
                     Path(args.klanken) if getattr(args, "klanken", None) else None
                 ),

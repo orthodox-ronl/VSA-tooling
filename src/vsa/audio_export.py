@@ -25,9 +25,10 @@ from .musescore_cli import (
 )
 
 AUDIO_FORMATS = ("mp3", "ogg", "wav")
-#: ``musescore`` = oud (MuseScore op de pc); ``eigen`` = eigen generator (audio_synth).
+#: ``eigen`` = eigen generator (audio_synth, default); ``musescore`` = oud
+#: (MuseScore op de pc).
 AUDIO_ENGINES = ("musescore", "eigen")
-DEFAULT_AUDIO_ENGINE = "musescore"
+DEFAULT_AUDIO_ENGINE = "eigen"
 DEFAULT_AUDIO_FORMAT = "mp3"
 
 _MUSICXML_SUFFIXES = {".mxl", ".musicxml", ".xml"}

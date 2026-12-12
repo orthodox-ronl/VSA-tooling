@@ -105,7 +105,7 @@ def test_export_musicxml_without_musescore_raises(tmp_path: Path):
         side_effect=MuseScoreNotFoundError("x"),
     ):
         with pytest.raises(AudioExportError, match="x"):
-            export_musicxml_to_audio(mxl, out)
+            export_musicxml_to_audio(mxl, out, engine="musescore")
 
 
 def test_export_rejects_unknown_suffix(tmp_path: Path):
