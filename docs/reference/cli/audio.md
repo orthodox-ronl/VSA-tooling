@@ -49,9 +49,28 @@ Vereist **MuseScore 4** (of 3), zoals `mvsa pdf` / `mvsa mscz`, én
 | `--format {mp3,ogg,wav}`   | Nee       | Formaat als `output` geen audio-extensie heeft                                   | ``mp3`` of ``[audio].format``    |
 | `--musescore PATH`         | Nee       | Pad naar MuseScore-executable                                                    | Auto-detectie                    |
 | `--section SECTION`        | Nee       | Alleen bij ``.mvsa``: deze ``@sectie``-id (niet ``@blok``)                       | Hele bestand                     |
+| `--engine {musescore,eigen}` | Nee     | Waarmee de noten klinken: MuseScore, of de [eigen generator](#eigen-generator)  | ``eigen``                        |
+| `--klanken MAP`            | Nee       | Bij `--engine eigen`: map met samples (`salamander-grand-piano/<nootnummer>.mp3`) | `VSA_KLANKEN_DIR`; anders reserve-klank (met melding). Een opgegeven map zonder `salamander-grand-piano` geeft een fout |
 | `--keep-mxl PATH`          | Nee       | Bewaar tussenliggende playback-``.mxl`` (alleen bij één bron)                    | — (tijdelijk bestand)            |
 | `--config CONFIG`          | Nee       | Pad naar ``vsa.toml``                                                            | Auto-detectie                    |
 | `-h`, `--help`             | Nee       | Toon hulp                                                                        | —                                |
+
+## Eigen generator
+
+De eigen generator is de default; MuseScore is **niet** nodig (`--engine musescore` voor de oude route). De generator
+(`src/vsa/audio_synth.py`) leest de noten uit de playback-MusicXML, rekent
+posities met de tempo-aanwijzingen (`<sound tempo>`) om naar seconden,
+voegt gebonden noten samen, laat sierlijke noten en rusten buiten beschouwing
+en mixt alle partijen met één instrument per MIDI-programma. Nu klinkt alles
+als piano: uit de samples in `--klanken` (pitch-shift naar de gevraagde toon),
+of zonder samples uit een ingebouwde reserve-klank. Het niveau is piek
+-12 dBFS, gelijk aan de bestaande MuseScore-mp3's. Daarna knippen en
+coderen zoals altijd (A5).
+
+Eenvoudige herhalingstekens (`repeat forward/backward`) worden twee keer
+gespeeld; volta's (`ending`), segno, coda en dergelijke geven een duidelijke
+foutmelding in plaats van verkeerde audio. Niet in v1: dynamiek, pedaal,
+andere instrumenten dan piano.
 
 ## Output
 
