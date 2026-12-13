@@ -1712,6 +1712,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#eigen-generator" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Eigen generator
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#output" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4626,6 +4637,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#eigen-generator" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Eigen generator
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#output" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5748,6 +5770,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#eigen-generator" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Eigen generator
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#output" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5911,6 +5944,18 @@ of <code>[audio].format</code> in <code>vsa.toml</code>).</p>
 <td>Hele bestand</td>
 </tr>
 <tr>
+<td><code>--engine {musescore,eigen}</code></td>
+<td>Nee</td>
+<td>Waarmee de noten klinken: MuseScore, of de <a href="#eigen-generator">eigen generator</a></td>
+<td><code>eigen</code></td>
+</tr>
+<tr>
+<td><code>--klanken MAP</code></td>
+<td>Nee</td>
+<td>Bij <code>--engine eigen</code>: map met samples (<code>salamander-grand-piano/&lt;nootnummer&gt;.mp3</code>)</td>
+<td><code>VSA_KLANKEN_DIR</code>; anders reserve-klank (met melding). Een opgegeven map zonder <code>salamander-grand-piano</code> geeft een fout</td>
+</tr>
+<tr>
 <td><code>--keep-mxl PATH</code></td>
 <td>Nee</td>
 <td>Bewaar tussenliggende playback-<code>.mxl</code> (alleen bij één bron)</td>
@@ -5930,6 +5975,20 @@ of <code>[audio].format</code> in <code>vsa.toml</code>).</p>
 </tr>
 </tbody>
 </table>
+<h2 id="eigen-generator">Eigen generator<a class="headerlink" href="#eigen-generator" title="Permanent link">&para;</a></h2>
+<p>De eigen generator is de default; MuseScore is <strong>niet</strong> nodig (<code>--engine musescore</code> voor de oude route). De generator
+(<code>src/vsa/audio_synth.py</code>) leest de noten uit de playback-MusicXML, rekent
+posities met de tempo-aanwijzingen (<code>&lt;sound tempo&gt;</code>) om naar seconden,
+voegt gebonden noten samen, laat sierlijke noten en rusten buiten beschouwing
+en mixt alle partijen met één instrument per MIDI-programma. Nu klinkt alles
+als piano: uit de samples in <code>--klanken</code> (pitch-shift naar de gevraagde toon),
+of zonder samples uit een ingebouwde reserve-klank. Het niveau is piek
+-12 dBFS, gelijk aan de bestaande MuseScore-mp3's. Daarna knippen en
+coderen zoals altijd (A5).</p>
+<p>Eenvoudige herhalingstekens (<code>repeat forward/backward</code>) worden twee keer
+gespeeld; volta's (<code>ending</code>), segno, coda en dergelijke geven een duidelijke
+foutmelding in plaats van verkeerde audio. Niet in v1: dynamiek, pedaal,
+andere instrumenten dan piano.</p>
 <h2 id="output">Output<a class="headerlink" href="#output" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>stdout</strong>: <code>Audio geschreven naar: &lt;pad&gt;</code> (en optioneel <code>MXL: …</code>)</li>
@@ -6003,7 +6062,7 @@ vsa audio generated\lied.mxl generated\lied --format ogg
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-11-14
+        Bijgewerkt: 2026-12-12
         
       </p>
       
