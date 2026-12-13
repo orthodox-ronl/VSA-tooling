@@ -97,8 +97,8 @@
             
   
   <strong>Preview</strong>
-   — branch <code>development</code>
-  , gebouwd 2026-12-13 08:44 CET.
+   — branch <code>feat/syllabify-markdown</code>
+  , gebouwd 2026-12-13 22:22 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -4301,6 +4301,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#markdown-met-vsa-blokken" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Markdown met ::: vsa-blokken
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#schrijfmodi" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5636,6 +5647,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#markdown-met-vsa-blokken" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Markdown met ::: vsa-blokken
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#schrijfmodi" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5799,6 +5821,18 @@ zing-deling; controleer twijfelgevallen handmatig. Woorden die Pyphen als
 meerlettergrepig ziet maar één lettergreep moeten blijven, horen op de
 uitzonderingslijst in de syllabificatie-norm — niet “stil” ongesplitst
 laten zonder die lijst.</p>
+<h3 id="markdown-met-vsa-blokken">Markdown met <code>::: vsa</code>-blokken<a class="headerlink" href="#markdown-met-vsa-blokken" title="Permanent link">&para;</a></h3>
+<p><code>path</code> mag ook één <code>.md</code>-bestand zijn. Dan worden alleen de gezongen regels in
+de <code>::: vsa</code>-blokken aangepast; kop, gewone tekst, shortcodes en
+<code>sleutel: waarde</code>-regels in een blok blijven letterlijk staan (ook het
+regeleinde, LF of CRLF). <code>::: mvsa</code>-blokken worden niet aangepast. Daarna
+draait meteen <code>vsa validate</code> op het bestand. Een map blijft alleen <code>.vsa</code>
+doorzoeken. <code>--extension</code> werkt niet bij Markdown; <code>--dry-run</code> toont de regels
+die zouden veranderen en stelt geen vragen.</p>
+<div class="highlight"><pre><span></span><code>vsa syllabify pad\naar\index.md
+</code></pre></div>
+<p>Ook <code>vsa validate pad\naar\index.md</code> schrijft de woordkeuze die je op een TTY
+maakt terug in het blok.</p>
 <h3 id="schrijfmodi">Schrijfmodi<a class="headerlink" href="#schrijfmodi" title="Permanent link">&para;</a></h3>
 <p>Zelfde patroon als <a href="../zoektekst/"><code>vsa zoektekst</code></a> / <a href="../mvsa/#mvsa-kuiser"><code>mvsa kuiser</code></a>:
 <strong>default schrijft in-place</strong>; <code>--dry-run</code> toont alleen een preview.</p>
@@ -5852,7 +5886,7 @@ bij <code>--extension .syl.vsa</code>) worden overgeslagen, zodat je geen
 <tr>
 <td><code>path</code></td>
 <td>Ja</td>
-<td>Pad naar een <code>.vsa</code>-bestand of een map met <code>.vsa</code>-bestanden.</td>
+<td>Pad naar een <code>.vsa</code>-bestand, een map met <code>.vsa</code>-bestanden, of één <code>.md</code>-bestand.</td>
 <td>—</td>
 <td>Moet bestaan.</td>
 </tr>
@@ -6066,7 +6100,7 @@ syllabify meer.</p>
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-11-30
+        Bijgewerkt: 2026-12-13
         
       </p>
       
