@@ -77,6 +77,23 @@ meerlettergrepig ziet maar één lettergreep moeten blijven, horen op de
 uitzonderingslijst in de syllabificatie-norm — niet “stil” ongesplitst
 laten zonder die lijst.
 
+### Markdown met `::: vsa`-blokken
+
+`path` mag ook één `.md`-bestand zijn. Dan worden alleen de gezongen regels in
+de `::: vsa`-blokken aangepast; kop, gewone tekst, shortcodes en
+`sleutel: waarde`-regels in een blok blijven letterlijk staan (ook het
+regeleinde, LF of CRLF). `::: mvsa`-blokken worden niet aangepast. Daarna
+draait meteen `vsa validate` op het bestand. Een map blijft alleen `.vsa`
+doorzoeken. `--extension` werkt niet bij Markdown; `--dry-run` toont de regels
+die zouden veranderen en stelt geen vragen.
+
+```cmd
+vsa syllabify pad\naar\index.md
+```
+
+Ook `vsa validate pad\naar\index.md` schrijft de woordkeuze die je op een TTY
+maakt terug in het blok.
+
 ### Schrijfmodi
 
 Zelfde patroon als [`vsa zoektekst`](zoektekst.md) / [`mvsa kuiser`](mvsa.md#mvsa-kuiser):
@@ -101,7 +118,7 @@ bij `--extension .syl.vsa`) worden overgeslagen, zodat je geen
 
 | Naam                          | Verplicht | Betekenis                                                                               | Default          | Beperkingen                                     |
 | ----------------------------- | --------- | --------------------------------------------------------------------------------------- | ---------------- | ----------------------------------------------- |
-| `path`                        | Ja        | Pad naar een `.vsa`-bestand of een map met `.vsa`-bestanden.                            | —                | Moet bestaan.                                   |
+| `path`                        | Ja        | Pad naar een `.vsa`-bestand, een map met `.vsa`-bestanden, of één `.md`-bestand.        | —                | Moet bestaan.                                   |
 | `--dry-run`                   | Nee       | Toon het resultaat zonder bestanden te schrijven.                                       | Uit (schrijven)  | —                                               |
 | `--verbose`, `-v`             | Nee       | Per bestand een statusregel (anders alleen eindsummary).                                | Uit              | —                                               |
 | `--in-place`                  | Nee       | Schrijf terug naar elk bronbestand (default-gedrag).                                    | Aan (impliciet)  | Niet combineren met `--extension`.              |

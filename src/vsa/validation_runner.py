@@ -3,6 +3,7 @@ from pathlib import Path
 import re
 
 from .block_parser import parse_markdown_blocks
+from .markdown_syllabify import MARKDOWN_SUFFIXES, apply_replacements_to_block
 from .config import VSAConfig
 from .bracket_directive import ehm_error_hint
 from .parser import HALFTOON_CANONICAL, Parser
@@ -733,6 +734,10 @@ def _add_syllable_dictionary_findings(
                         body
                     )
                 else:
+                    if path.suffix.lower() in MARKDOWN_SUFFIXES and path.is_file():
+                        apply_replacements_to_block(
+                            path, source_line_offset, session.replacements
+                        )
                     semantic_text = apply_replacements_to_text(
                         semantic_text, session.replacements
                     )
