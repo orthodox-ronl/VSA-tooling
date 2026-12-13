@@ -210,10 +210,10 @@ def _add_vsa_audio_format_parsers(subparsers) -> None:
         parser = subparsers.add_parser(
             format_name,
             help=(
-                f"Exporteer .vsa naar audio (.{format_name}) via MuseScore."
+                f"Exporteer .vsa naar audio (.{format_name})."
             ),
             description=(
-                f"Preview-luisteren: .vsa → playback-.mxl → MuseScore → "
+                f"Preview-luisteren: .vsa → playback-.mxl → "
                 f".{format_name}. Alleen .vsa (straat-puur); voor .mvsa: "
                 f"mvsa {format_name}; voor .mscz: mscz {format_name}. "
                 "Zelfde vorm als mvsa/mscz: PATH [-o OUTPUT]."
@@ -294,10 +294,10 @@ def _add_mvsa_audio_format_parsers(mvsa_sub) -> None:
         parser = mvsa_sub.add_parser(
             format_name,
             help=(
-                f"Exporteer .mvsa naar audio (.{format_name}) via MuseScore."
+                f"Exporteer .mvsa naar audio (.{format_name})."
             ),
             description=(
-                f"Preview-luisteren: .mvsa → playback-.mxl → MuseScore → "
+                f"Preview-luisteren: .mvsa → playback-.mxl → "
                 f".{format_name}. Alleen .mvsa (straat-puur); voor .mscz: "
                 f"mscz {format_name}; voor .vsa: vsa {format_name}."
                 + (

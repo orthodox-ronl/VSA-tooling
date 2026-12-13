@@ -319,7 +319,10 @@ def _build_parser():
     )
     syllabify.add_argument(
         "path",
-        help="VSA-bestand (.vsa) of map (recursief alle .vsa).",
+        help=(
+            "VSA-bestand (.vsa), map (recursief alle .vsa) of één "
+            "Markdown-bestand (.md: alleen de ::: vsa-blokken, daarna validate)."
+        ),
     )
     syllabify.add_argument(
         "--dry-run",
