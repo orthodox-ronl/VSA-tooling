@@ -224,7 +224,7 @@ def _version():
         except PackageNotFoundError:
             continue
 
-    return "0.6.0"
+    return "0.7.0"
 
 
 def _cmd_validate(args, config):
