@@ -98,7 +98,7 @@
   
   <strong>Preview</strong>
    — branch <code>feat/herhaal-aantal</code>
-  , gebouwd 2026-12-14 23:33 CET.
+  , gebouwd 2026-12-14 23:43 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -3449,6 +3449,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#vaker-dan-twee-keer-herhalen-nx" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Vaker dan twee keer herhalen (:|&lt;n&gt;x)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#eindanker-aan-de-maatstreep" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5962,6 +5973,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#vaker-dan-twee-keer-herhalen-nx" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Vaker dan twee keer herhalen (:|&lt;n&gt;x)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#eindanker-aan-de-maatstreep" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -6520,6 +6542,26 @@ volledige kuiser-pipeline is <code>mvsa kuiser</code>).</p>
 </tr>
 </tbody>
 </table>
+<h3 id="vaker-dan-twee-keer-herhalen-nx">Vaker dan twee keer herhalen (<code>:|&lt;n&gt;x</code>)<a class="headerlink" href="#vaker-dan-twee-keer-herhalen-nx" title="Permanent link">&para;</a></h3>
+<p>Direct achter <code>:|</code> of <code>:||</code> (zonder spatie) mag het aantal keren staan dat het
+herhaalde stuk <strong>in totaal</strong> klinkt: <code>:|3x</code>, <code>:|4x</code>, <code>:||3x</code>.</p>
+<div class="highlight"><pre><span></span><code>L: |: Hei -li -ge  :|3x
+S: |: do  re  mi   :|3x
+A: |: do  re  mi   :|3x
+T: |: do  re  mi   :|3x
+B: |: do  re  mi   :|3x
+</code></pre></div>
+<ul>
+<li>Schrijf het aantal op <strong>alle</strong> regels van het systeem, ook op <code>L:</code>; anders
+  meldt <code>mvsa validate</code> een fout.</li>
+<li>Het aantal is minstens 2. <code>:|2x</code> betekent hetzelfde als <code>:|</code>.</li>
+<li>Vanaf 3 staat het aantal op het blad boven de herhaalstreep (bijv. <code>3×</code>), gaat
+  het als <code>times</code> mee in MusicXML en spelen de eigen audio en afspeel-MusicXML
+  het zo vaak.</li>
+<li>Een eindanker komt erachter: <code>:|3xmi</code>.</li>
+<li>Binnen <code>@speelplan</code>-blokken blijft een herhaalstreep verboden; daar geef je
+  het aantal door het blok vaker in het plan te noemen.</li>
+</ul>
 <p>v0 vereist <strong>geen</strong> <code>\|\|:</code> of <code>:\|\|:</code> als overgang naar een volgende sectie.
 Een nieuwe sectie begint altijd in een <strong>nieuw</strong> LSATB-systeem (nieuwe set
 regels), zodat die gecombineerde tekens niet nodig zijn.</p>
@@ -7110,7 +7152,7 @@ dezelfde kolom; zie
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-12-10
+        Bijgewerkt: 2026-12-14
         
       </p>
       
