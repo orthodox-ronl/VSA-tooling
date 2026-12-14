@@ -709,5 +709,6 @@ def _paint_marks(
     painter.dynamics_and_hairpins(boxes, doc_measures, content_start, content_end)
     painter.words(boxes, content_end)
     painter.cues(boxes, _cue_lines, _cue_bottom_baseline(painter.sky.floor + 4.0 * SP))
+    painter.repeat_counts(boxes)
     painter.voltas(boxes, doc_measures, content_start)
     painter.jumps_and_tempo(boxes, content_end)
