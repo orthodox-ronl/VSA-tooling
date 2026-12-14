@@ -8,6 +8,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Literal
 
+from .mvsa_barlines import split_repeat_count
 from .mvsa_validate import BLOK_ID_RE, MvsaDiagnostic
 
 if TYPE_CHECKING:
@@ -474,7 +475,7 @@ def collect_speelplan_diagnostics(doc: ParsedDocument) -> list[MvsaDiagnostic]:
         for system in s.systems:
             for bundle in system.measures:
                 for bar in (bundle.start_bar, bundle.final_bar):
-                    if bar in _FORBIDDEN_REPEAT_BARS:
+                    if split_repeat_count(bar)[0] in _FORBIDDEN_REPEAT_BARS:
                         diags.append(
                             MvsaDiagnostic(
                                 "MVSA-SPEELPLAN-REPEAT-BAR",
