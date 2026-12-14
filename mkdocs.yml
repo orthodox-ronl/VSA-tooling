@@ -125,6 +125,7 @@ nav:
     - Scripts (cmd): formats/scripts.md
     - Conversieplan: plans/mvsa-conversions.md
     - Straat-CLIs (plan): plans/straat-clis.md
+    - MSCZ-producten, gap-analyse: plans/mscz-producten-gap-analyse.md
   - Handleidingen:
     - Overzicht: manuals/index.md
     - Consumer-site — waar hoort wat: manuals/consumer-site.md
@@ -237,6 +238,7 @@ nav:
     - mvsa v0 — meerstemmige invoer: plans/mvsa-v0-syntax.md
     - mvsa-conversies (mxl/mscz/normalize): plans/mvsa-conversions.md
     - Straat-CLIs (plan): plans/straat-clis.md
+    - MSCZ-producten, gap-analyse: plans/mscz-producten-gap-analyse.md
     - Eigen partituur-SVG (plan): plans/eigen-partituur-svg.md
     - CoriB MVP (plan): plans/corib-mvp.md
     - plans/vsa-polyphony-proposal.md
