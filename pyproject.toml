@@ -38,8 +38,8 @@ dev = [
     "ruff>=0.17",
 ]
 
-# Alleen rapporteren (migratieplan stap 10): docs/plans/ruff-rapport.md.
-# Nog geen CI-stap; niets automatisch repareren.
+# ruff draait in scripts/check.cmd (dus ook in de CI) op src en tests.
+# Rapport en achtergrond: docs/plans/ruff-rapport.md.
 [tool.ruff]
 target-version = "py314"
 

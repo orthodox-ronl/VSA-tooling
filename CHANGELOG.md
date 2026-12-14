@@ -1,5 +1,12 @@
 # Changelog
 
+## Nog niet uitgebracht
+
+- **Nieuw (`.mvsa`):** `:|3x`, `:|4x`, ... (ook `:||3x`) laat een herhaald stuk zo vaak klinken; het aantal staat op alle regels van het systeem. Zie `specification-mvsa/syntax.md`.
+- **Fix (`mvsa transpose` en `normalize`):** een leidende `|:` op de stemregels ging verloren.
+- **Nieuw (eigen muziekrenderer):** bij een herhaling van meer dan twee keer staat boven de herhaalstreep groot en vet het aantal (bijv. 3×).
+- **Wijziging (eigen muziekrenderer):** een partituur-SVG sluit voor de maat- en triool-cijfers niet meer het hele lettertype Edwin in, maar alleen de cijfers 0-9 (`VSA Maatcijfers`). Elk plaatje is daardoor ca. 160 kB kleiner; het beeld is gelijk.
+
 ## 0.6.0 - 2026-12-14 - syllabify voor Markdown
 
 - **Nieuw (`vsa syllabify <bestand.md>`):** zet lettergreepstreepjes in de `::: vsa`-blokken van een Markdown-bestand (de rest blijft staan) en draait daarna `validate`.
@@ -37,8 +44,6 @@
 - **Fix (foutmeldingen, K1):** `path_label` kort het cataloguspad niet meer in; het pad in een melding is volledig en aanklikbaar. Op een terminal (niet bij `NO_COLOR`/CI) is het voorste deel gedimd en het korte deel opvallend gekleurd.
 - **Fix (foutmeldingen):** `emit_cli_error` schrijft `Oplossing:` in plaats van `Hint:` (contract F4); de losse `ERROR:`-regels bij `products` en `mvsa`-omzettingen gebruiken dezelfde meldingsvorm.
 - **Besluit (Score-IR):** `score-ir` is geen standaardproduct meer. `{straat} products` maakt de Score-IR tijdelijk om `from-ir` te schrijven en bewaart hem niet; de key staat niet meer in `products-meta.json` (een oude key wordt bij `products` weggehaald, het bestand blijft staan). Het commando `{straat} score-ir` schrijft het bestand nog wel, zonder meta-registratie.
-- **Besluit (fase 4):** de eigen schilder (`mvsa svg --engine eigen`) vervangt OSMD als scherm. Verwijderd: `mvsa svg --engine osmd`, `scripts/osmd-svg` (Node), `vsa.osmd_svg`, de OSMD-toetsbestanden onder `examples/bug-cases/corib/` en het plan `osmd-s8-recite`. Het S8-recite-beeld staat nu in `docs/formats/eigen-partituur-svg.md` (§Recite) met een test. De lettertypen staan in `assets/fonts/source-sans-3/`. De from-ir MusicXML blijft (bron van de Inzet-knop) en is byte-identiek.
-- **Nieuw (eigen muziekrenderer, O7a):** een `@tekst` van meer regels klapt in tot één regel als die in de getekende maat past (zoals OSMD deed); anders blijven het twee regels.
 - **Nieuw (eigen muziekrenderer, O7a):** een `@tekst` van meer regels klapt in tot één regel als die past, ook als hij doorloopt in de volgende maten van het systeem zonder eigen `@tekst` (zoals OSMD deed); anders blijven het twee regels.
 - **Besluit (fase 4):** de eigen muziekrenderer (`mvsa svg --engine eigen`) vervangt OSMD als scherm. Verwijderd: `mvsa svg --engine osmd`, `scripts/osmd-svg` (Node), `vsa.osmd_svg`, de OSMD-toetsbestanden onder `examples/bug-cases/corib/` en het plan `osmd-s8-recite`. Het S8-recite-beeld staat nu in `docs/formats/eigen-partituur-svg.md` (§Recite) met een test. De lettertypen staan in `assets/fonts/source-sans-3/`. De from-ir MusicXML blijft (bron van de Inzet-knop) en is byte-identiek.
 - **Nieuw (foutmeldingen):** contract F1-F10 voor meldingen aan de beheerder en module `vsa.vangnet` (geen traceback, Ctrl+C, Nederlandse commandofouten). `vsa`, `mvsa`, `mxl`, `mscz` en `markdown` gebruiken het vangnet.

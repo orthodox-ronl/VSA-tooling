@@ -5,7 +5,7 @@ SVG- en MusicXML-export, Markdown-build en hergebruik in andere repositories.
 
 Deze site is voor **wie de tool gebruikt of documenteert** — niet voor het koor
 dat een dienst oefent. Daarvoor: de parochie-site
-([VSA-demo](https://github.com/orthodox-ronl/VSA-demo) als voorbeeld).
+([bibliotheek](https://github.com/orthodox-ronl/bibliotheek) als voorbeeld).
 
 ## Wie ben je? (kies je route)
 
@@ -16,7 +16,7 @@ dat een dienst oefent. Daarvoor: de parochie-site
 | Docs of TEv2 bijdragen                                 | Docs-/tool-contributor      | [TEv2 in tool-docs](guides/tev2-docs.md)                                                   |
 | Formele taal-/toolregels                               | Spec-/PR-reviewer           | [Specificaties](specification/README.md) · [Terminologie](glossary.md)                     |
 | [Zangstuk](@bron) / `access:` in de [bron-repo](@bron) | Bron-contentbeheerder       | [bron — handleidingen](https://orthodox-ronl.github.io/bron/manuals/)                 |
-| Partituur oefenen / liturgie volgen                    | Koor / liturgie             | **Niet hier** — parochie-site / [VSA-demo](https://github.com/orthodox-ronl/VSA-demo) |
+| Partituur oefenen / liturgie volgen                    | Koor / liturgie             | **Niet hier** — parochie-site / [bibliotheek](https://github.com/orthodox-ronl/bibliotheek) |
 
 Rollen en toon: [bron — schrijfconventies](https://orthodox-ronl.github.io/bron/specs/schrijfconventies/).
 
@@ -44,11 +44,11 @@ Rollen en toon: [bron — schrijfconventies](https://orthodox-ronl.github.io/bro
 
 ## Wat is dit *niet*
 
-| Repo / site                                                | Rol                                                                |
-| ---------------------------------------------------------- | ------------------------------------------------------------------ |
-| [bron](https://orthodox-ronl.github.io/bron/)         | Org-specs en [zangstukken](@bron) (single source of truth)         |
-| [VSA-demo](https://orthodox-ronl.github.io/VSA-demo/) | Hugo-presentatiesite / voorbeeldconsumer                           |
-| **Deze site**                                              | Documentatie van de **tool**, geen liturgische browsable catalogus |
+| Repo / site                                                 | Rol                                                                |
+| ----------------------------------------------------------- | ------------------------------------------------------------------ |
+| [bron](https://orthodox-ronl.github.io/bron/)               | Org-specs en [zangstukken](@bron) (single source of truth)         |
+| [bibliotheek](https://orthodox-ronl.github.io/bibliotheek/) | Hugo-presentatiesite / voorbeeldconsumer                           |
+| **Deze site**                                               | Documentatie van de **tool**, geen liturgische browsable catalogus |
 
 > **URL-cutover:** docs staan op `/` (`main`) en `/preview/` (andere branches).
 > Oude paden `/docs/` en `/docs-preview/` zijn vervangen.

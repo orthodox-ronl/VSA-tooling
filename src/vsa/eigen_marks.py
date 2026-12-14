@@ -41,6 +41,9 @@ MARK_GAP_SP = 0.35
 CAESURA_BELOW_LINE_SP = 1.0
 BREATH_ABOVE_LINE_SP = 0.5
 AFTER_NOTE_PAD = 3.0
+# Aantal keren herhalen: groter dan gewone tekst, met lucht eronder.
+REPEAT_COUNT_SCALE = 1.6
+REPEAT_COUNT_GAP_SP = 0.8
 
 
 def _scale(sp: float) -> float:
@@ -458,6 +461,25 @@ class MarkPainter:
                     f"{self.text_face(self.text_pt)}>{html.escape(text)}</text>"
                 )
                 self.sky.add(x0, box.right, y - 0.8 * size)
+
+    # -- herhalen: meer dan twee keer -----------------------------------------
+    def repeat_counts(self, boxes: list[MeasureBox]) -> None:
+        """Groot ``3\u00d7`` boven de herhaalstreep, zodat zangers niet hoeven te tellen."""
+        pt = self.text_pt * REPEAT_COUNT_SCALE
+        size = pt * self.pt_to_px
+        for box in boxes:
+            times = box.measure.get("repeatTimes")
+            right = str((box.measure.get("bar") or {}).get("right") or "")
+            if not times or not right.startswith("repeat-end"):
+                continue
+            text = f"{times}\u00d7"
+            x0 = box.right - self.text_width(text, pt)
+            y = self.sky.baseline(x0, box.right, 0.1 * size, REPEAT_COUNT_GAP_SP * self.sp)
+            self.parts.append(
+                f'<text class="repeat-count" x="{box.right:.1f}" y="{y:.1f}" text-anchor="end" '
+                f'{self.text_face(pt)} style="font-weight:bold">{html.escape(text)}</text>'
+            )
+            self.sky.add(x0 - 0.5 * self.sp, box.right, y - 0.8 * size)
 
     # -- volta, sprongtekens, tempo -------------------------------------------
     def voltas(

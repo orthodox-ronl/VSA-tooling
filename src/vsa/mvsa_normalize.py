@@ -230,7 +230,8 @@ def normalize_mvsa_text(
                 voice_oct = ctx.oct_for(vm)
                 pitch_carry[letter] = resolvers[letter].current_pitch
                 bars = _split_bars(system.lines[vm])
-                parts: list[str] = []
+                # Een leidende ``|:`` hoort ook na herschrijven op de stemregel.
+                parts: list[str] = [f"{bars.leading_bar} "] if bars.leading_bar else []
                 segs = new_segs[vm]
                 end_pitch = last_pitch[letter]
                 for i, seg in enumerate(segs):

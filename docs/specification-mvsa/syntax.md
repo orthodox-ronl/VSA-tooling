@@ -191,6 +191,29 @@ volledige kuiser-pipeline is `mvsa kuiser`).
 | `\|\|`  | Dubbele maatstreep (blad / Coria-pauze); **geen** einde van `@sectie`     |
 | `:\|\|` | Dubbele maatstreep mét herhalingsteken; evenmin einde van named `@sectie` |
 
+### Vaker dan twee keer herhalen (`:|<n>x`)
+
+Direct achter `:|` of `:||` (zonder spatie) mag het aantal keren staan dat het
+herhaalde stuk **in totaal** klinkt: `:|3x`, `:|4x`, `:||3x`.
+
+```text
+L: |: Hei -li -ge  :|3x
+S: |: do  re  mi   :|3x
+A: |: do  re  mi   :|3x
+T: |: do  re  mi   :|3x
+B: |: do  re  mi   :|3x
+```
+
+- Schrijf het aantal op **alle** regels van het systeem, ook op `L:`; anders
+  meldt `mvsa validate` een fout.
+- Het aantal is minstens 2. `:|2x` betekent hetzelfde als `:|`.
+- Vanaf 3 staat het aantal op het blad boven de herhaalstreep (bijv. `3×`), gaat
+  het als `times` mee in MusicXML en spelen de eigen audio en afspeel-MusicXML
+  het zo vaak.
+- Een eindanker komt erachter: `:|3xmi`.
+- Binnen `@speelplan`-blokken blijft een herhaalstreep verboden; daar geef je
+  het aantal door het blok vaker in het plan te noemen.
+
 v0 vereist **geen** `\|\|:` of `:\|\|:` als overgang naar een volgende sectie.
 Een nieuwe sectie begint altijd in een **nieuw** LSATB-systeem (nieuwe set
 regels), zodat die gecombineerde tekens niet nodig zijn.

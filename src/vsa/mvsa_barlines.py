@@ -7,6 +7,19 @@ imports blijven werken.
 
 from __future__ import annotations
 
+import re
+
+# ``:|3x`` / ``:||4x``: aantal keren dat het herhaalde stuk klinkt.
+_AANTAL_RE = re.compile(r"^(:\|\|?)([0-9]+)x$")
+
+
+def split_repeat_count(token: str | None) -> tuple[str | None, int | None]:
+    """``":|3x"`` → ``(":|", 3)``; een streep zonder aantal → ``(streep, None)``."""
+    match = _AANTAL_RE.match(token or "")
+    if not match:
+        return token, None
+    return match.group(1), int(match.group(2))
+
 
 def _mvsa_bar_to_style(token: str) -> str:
     """MVSA-maatstreep → interne bar-code voor MusicXML-export.
@@ -17,7 +30,7 @@ def _mvsa_bar_to_style(token: str) -> str:
     - ``repeat-end`` — ``:|`` (backward-repeat rechts)
     - ``repeat-end-section`` — ``:||`` (dubbele streep + backward-repeat)
     """
-    t = (token or "|").strip()
+    t = split_repeat_count((token or "|").strip())[0]
     if t == "|:":
         return "repeat-start"
     if t == ":|":

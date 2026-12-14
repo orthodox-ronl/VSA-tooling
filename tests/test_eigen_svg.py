@@ -772,7 +772,7 @@ def test_syllables_keep_a_small_gap() -> None:
 
 
 def test_system_starts_with_bracket_barline_and_measure_number() -> None:
-    """S18/S10: Leland-haak, beginmaatstreep 0.18sp, maatnummer Edwin op x=0."""
+    """S18/S10: Leland-haak, beginmaatstreep 0.18sp, maatnummer (Edwin-cijfers) op x=0."""
     from vsa import eigen_svg as es
 
     svg = render_score_ir_svg(_doc(COMMUNIEVERS), view="notes")
@@ -822,11 +822,15 @@ def test_system_starts_with_bracket_barline_and_measure_number() -> None:
     nx, ny = float(m.group(1)), float(m.group(2))
     assert abs(nx - left) < 0.05
     assert abs(ny - (y_top - es.MEASURE_NUMBER_BASELINE_SP * sp)) < 0.15
-    assert "Edwin" in svg
+    assert "font-family=\"'VSA Maatcijfers', 'Edwin', serif\"" in svg
     assert 'font-style="italic"' in svg
     assert es.CLEF_INSET >= 8.0
-    # Edwin Italic embedded (geen stille fallback).
-    assert "font-family:'Edwin'" in svg or "font-family:'Edwin'" in svg.replace(" ", "")
+    # Cijfers embedded (geen stille fallback), niet het hele lettertype Edwin.
+    face = re.search(
+        r"font-family:'VSA Maatcijfers';[^}]*base64,([A-Za-z0-9+/=]+)\)", svg
+    )
+    assert face
+    assert len(face.group(1)) < 10_000
 
 
 def test_communievers_notes_stay_inside_barlines() -> None:
@@ -2914,3 +2918,14 @@ def test_ehm_en_elm_even_dik_met_telbaar_wit() -> None:
     )
     assert strip.upper_stroke == pytest.approx(strip.lower_stroke)
     assert strip.lower_stack_gap - strip.lower_stroke == pytest.approx(1.5 * strip.lower_stroke)
+
+
+def test_lyric_pt_lekt_niet_naar_volgende_render() -> None:
+    """Een render met lyric_pt/cue_pt laat geen lettermaten achter."""
+    doc = _doc(HEMELUM)
+    before = render_score_ir_svg(doc, view="notes", system_width=None)
+    render_score_ir_svg(
+        doc, view="notes", system_width=None, lyric_pt=20.0, cue_pt=18.0
+    )
+    after = render_score_ir_svg(doc, view="notes", system_width=None)
+    assert after == before

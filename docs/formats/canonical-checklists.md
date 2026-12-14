@@ -12,10 +12,10 @@ Normatieve eenstemmige MusicXML-details:
 [rendering — MusicXML-export](../specification/rendering.md#musicxml-export).
 Partituur-valkuilen:
 [vsa-templates — rendering-pitfalls](../specification-vsa-templates/rendering-pitfalls.md).
-Oefenhoek-bronnen (VSA-demo; later hierheen):
+Oefenhoek-contracten (overgenomen uit VSA-demo):
 
-- `VSA-demo/scripts/mscz-partituur-contract.md` — A4, typografie, maatstrepen, recite-print
-- `VSA-demo/scripts/mscz-product-transforms.md` — PDF- en Coria-`.mxl`-transforms
+- [MSCZ-partituurcontract](mscz-partituur-contract.md) — A4, typografie, maatstrepen, recite-print
+- [MSCZ-producttransforms](mscz-product-transforms.md) — PDF- en Coria-`.mxl`-transforms
 
 ## Gemeenschappelijke kern (MXL én MSCZ)
 
@@ -36,7 +36,7 @@ Zoveel mogelijk gelijk houden; **layout** (aantal balken, partijnamen) hoort
 
 Primair profiel: **`playback`**. Zie ook
 [MusicXML-exportprofielen](../specification/rendering.md#musicxml-exportprofielen)
-en Oefenhoek `VSA-demo/scripts/mscz-product-transforms.md` (Coria-kolom).
+en [MSCZ-producttransforms](mscz-product-transforms.md) (Coria-kolom).
 
 | #   | Eis                                 | Toelichting                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | --- | ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -73,7 +73,7 @@ Primair: leesbare SATB-partituur in MuseScore 4 (en afgeleide print-PDF).
 Bron van waarheid voor layout-pitfalls:
 [rendering-pitfalls](../specification-vsa-templates/rendering-pitfalls.md).
 Oefenhoek-detailnorm (A4, typografie, copyright, recite-print):
-`VSA-demo/scripts/mscz-partituur-contract.md`.
+[MSCZ-partituurcontract](mscz-partituur-contract.md).
 Leesregels in deze repo: [MSCZ-leesbaarheid](mscz-leesbaarheid.md).
 
 | #   | Eis                                  | Toelichting                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |

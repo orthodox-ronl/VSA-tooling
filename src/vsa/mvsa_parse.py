@@ -11,6 +11,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from .mvsa_marks import Mark, lookup_mark, mark_from_raw, read_bracket_token
+from .mvsa_barlines import split_repeat_count
 from .mvsa_validate import (
     ALLOWED_DIRECTIVES,
     ALLOWED_MODES,
@@ -344,6 +345,12 @@ class MeasureBundle:
     bar_anchors: dict[str, str | None] = field(default_factory=dict)
     # Linker streep van deze maat (bv. leidende ``|:`` zonder lege voorafgaande maat)
     start_bar: str | None = None
+
+    @property
+    def repeat_times(self) -> int | None:
+        """Aantal keren bij ``:|3x`` (alleen vanaf 3; 2x is de gewone herhaling)."""
+        n = split_repeat_count(self.final_bar)[1]
+        return n if n and n > 2 else None
 
 
 @dataclass
@@ -847,7 +854,7 @@ def _system_ends_with_double_bar(
             )
         )
     final = endings[0]
-    return final in ("||", ":||"), endings
+    return split_repeat_count(final)[0] in ("||", ":||"), endings
 
 
 def _build_measures(

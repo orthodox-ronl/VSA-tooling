@@ -4,8 +4,8 @@ VSA-tooling is de gereedschapskist voor het schrijven, controleren, renderen en
 publiceren van VSA-notatie.
 
 De repository bevat de Python CLI (`vsa`) en documentatie (MkDocs Material).
-Een voorbeeld-Hugo-consumer staat in
-[VSA-demo](https://github.com/orthodox-ronl/VSA-demo).
+De site waarin dit gereedschap gebruikt wordt, is de
+[bibliotheek](https://github.com/orthodox-ronl/bibliotheek).
 
 ## Waarvoor is deze repo?
 
@@ -52,7 +52,7 @@ vsa --version
 vsa validate examples\minimal\001_plain_text.vsa
 ```
 
-Docs: `serve`. Voorbeeldconsumer: repo VSA-demo, commando's `check` / `serve`.
+Docs: `serve`. Voorbeeldconsumer: `examples\consumer-minimal` (zie `check`).
 
 ## Belangrijke mappen
 

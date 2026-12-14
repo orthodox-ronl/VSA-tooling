@@ -6,7 +6,7 @@ Overzicht van alle workflows in deze map: **wanneer** ze draaien, **waarvoor** j
 
 | Ik wil…                                 | Workflow                    | Hoe starten                        |
 | --------------------------------------- | --------------------------- | ---------------------------------- |
-| Controleren of code groen is (Windows)  | `vsa-ci.yml`                | Automatisch bij push/PR            |
+| Controleren of code groen is (Windows en Linux) | `vsa-ci.yml`        | Automatisch bij push/PR            |
 | Controleren of MkDocs bouwt (Linux)     | `docs-build.yml`            | Automatisch bij push/PR            |
 | Documentatiesite (MkDocs) publiceren    | `docs-pages.yml`            | Automatisch bij elke push          |
 | Release-wheel/sdist + smoke-artifact    | `release-artifacts.yml`     | Actions → handmatig + versienummer |
@@ -15,7 +15,7 @@ Overzicht van alle workflows in deze map: **wanneer** ze draaien, **waarvoor** j
 
 ## Wat draait automatisch bij een push?
 
-1. **vsa-ci.yml** — Windows: checkout `bron` → bootstrap → pytest + consumer-minimal
+1. **vsa-ci.yml** — twee jobs: Windows (`scripts\ci.cmd`) en Linux (ruff, pytest, consumer-minimal); beide met `bibliotheek` (`development`) als buurmap
 2. **docs-pages.yml** — TEv2 + MkDocs → `/` (`main`) of `/preview/` (andere branches)
 
 **docs-build.yml** draait bij **pull_request** (en handmatig), niet bij push — voorkomt

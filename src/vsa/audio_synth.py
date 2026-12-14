@@ -116,6 +116,7 @@ class _Measure:
     tempos: list[tuple[float, float]] = field(default_factory=list)
     repeat_forward: bool = False
     repeat_backward: bool = False
+    repeat_times: int = 2
 
 
 _NIET_ONDERSTEUND = {
@@ -152,6 +153,7 @@ def _read_part(part: ET.Element) -> list[_Measure]:
                             m.repeat_forward = True
                         elif sub.get("direction") == "backward":
                             m.repeat_backward = True
+                            m.repeat_times = int(sub.get("times") or 2)
                     elif t in _NIET_ONDERSTEUND:
                         raise SynthError(
                             f"Terugspringen met <{t}> wordt door de eigen "
@@ -191,21 +193,21 @@ def _read_part(part: ET.Element) -> list[_Measure]:
 
 
 def _speelvolgorde(measures: list[_Measure]) -> list[int]:
-    """Maatnummers in afspeelvolgorde: eenvoudige herhalingstekens (2x)."""
+    """Maatnummers in afspeelvolgorde: herhalingstekens (2x, of ``times``)."""
     order: list[int] = []
     start = 0
-    done: set[int] = set()
+    done: dict[int, int] = {}  # maat -> al teruggesprongen
     i = 0
     guard = 0
     while i < len(measures):
         guard += 1
-        if guard > 10 * len(measures) + 10:
+        if guard > 100 * len(measures) + 100:
             raise SynthError("Herhalingstekens kloppen niet (oneindige lus).")
         if measures[i].repeat_forward:
             start = i
         order.append(i)
-        if measures[i].repeat_backward and i not in done:
-            done.add(i)
+        if measures[i].repeat_backward and done.get(i, 0) < measures[i].repeat_times - 1:
+            done[i] = done.get(i, 0) + 1
             i = start
             continue
         i += 1
@@ -218,7 +220,7 @@ def parse_playback(path: Path) -> tuple[list[Note], list[tuple[float, float]]]:
     De tempo-kaart is een gesorteerde lijst ``(kwartnoot-positie, bpm)``.
     Gebonden noten (``tie``) zijn samengevoegd; sierlijke noten en rusten
     leveren geen geluid. Eenvoudige herhalingstekens worden uitgespeeld
-    (``repeat forward/backward``, twee keer); volta's, segno, coda en dergelijke
+    (``repeat forward/backward``, ``times``); volta's, segno, coda en dergelijke
     geven een :class:`SynthError`.
     """
     root = _read_xml(path)

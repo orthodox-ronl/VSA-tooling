@@ -1,7 +1,7 @@
 # VSA-tooling — examples
 
 Fixtures voor tests, regressie en CI-smoke. Geen volledige Hugo-site — die staat in
-[VSA-demo](https://github.com/orthodox-ronl/VSA-demo).
+[bibliotheek](https://github.com/orthodox-ronl/bibliotheek).
 
 | Map                   | Doel                                                              |
 | --------------------- | ----------------------------------------------------------------- |
@@ -14,4 +14,4 @@ Fixtures voor tests, regressie en CI-smoke. Geen volledige Hugo-site — die sta
 | `mvsa/`               | Experimentele meerstemmige invoer (niet door `vsa` geparsed)      |
 | `formule-tekst/`      | Herstart: formule=muziek + tekst=klemtoon (tropaar toon 4)        |
 
-Volledige presentatiesite: [VSA-demo](https://github.com/orthodox-ronl/VSA-demo).
+Volledige presentatiesite: [bibliotheek](https://github.com/orthodox-ronl/bibliotheek).

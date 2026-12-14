@@ -555,6 +555,7 @@ def export_mvsa_to_musicxml(
         p["voice"]: [] for p in PARTS
     }
     bar_styles: list[str] = []
+    bar_times: list[int | None] = []
     measure_left_styles: list[str | None] = []
     measure_staff_texts: list[list[str]] = []
     measure_new_system: list[bool] = []
@@ -589,6 +590,7 @@ def export_mvsa_to_musicxml(
                 voice_measures[voice].extend(measures)
             for mi, bundle in enumerate(system.measures):
                 bar_styles.append(_mvsa_bar_to_style(bundle.final_bar))
+                bar_times.append(bundle.repeat_times)
                 left = None
                 if mi == 0 and bundle.start_bar:
                     left = _mvsa_bar_to_style(bundle.start_bar)
@@ -629,7 +631,7 @@ def export_mvsa_to_musicxml(
     nav = plan_partituur_navigation(doc) if layout == "partituur" else None
     ending_start: list[str | None] = [None] * len(bar_styles)
     ending_stop: list[str | None] = [None] * len(bar_styles)
-    repeat_times: list[int | None] = [None] * len(bar_styles)
+    repeat_times: list[int | None] = list(bar_times)
     nav_marks: list[list[str]] = [[] for _ in bar_styles]
     if nav is not None and nav.kind == "volta_ab_ac" and nav.volta is not None:
         _apply_volta_ab_ac(
@@ -787,6 +789,7 @@ def export_mvsa_to_musicxml(
         measure_new_system=measure_new_system,
         measure_cue_gap=measure_cue_gap,
         measure_pauze=measure_pauze,
+        measure_repeat_times=repeat_times,
         measure_tempos=measure_tempos,
         measure_tempo_labels=measure_tempo_labels,
         meta=meta,
@@ -1915,6 +1918,7 @@ def _emit_score_playback(
     measure_new_system: list[bool] | None = None,
     measure_cue_gap: list[bool] | None = None,
     measure_pauze: list[bool] | None = None,
+    measure_repeat_times: list[int | None] | None = None,
     measure_tempos: list[int | None] | None = None,
     measure_tempo_labels: list[str | None] | None = None,
     meta: dict[str, str | None] | None = None,
@@ -1932,6 +1936,7 @@ def _emit_score_playback(
     pauzes = list(measure_pauze or [])
     tempos = list(measure_tempos or [])
     tempo_labels = list(measure_tempo_labels or [])
+    rep_times = list(measure_repeat_times or [])
     while len(left_styles) < n_measures:
         left_styles.append(None)
     while len(staff_texts) < n_measures:
@@ -2025,6 +2030,7 @@ def _emit_score_playback(
                 styles,
                 left_style=left_styles[mi],
                 pauzes=pauzes,
+                repeat_times=rep_times[mi] if mi < len(rep_times) else None,
             )
             out.append("</measure>")
         out.append("</part>")
