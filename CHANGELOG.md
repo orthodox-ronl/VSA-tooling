@@ -1,6 +1,6 @@
 # Changelog
 
-## Onuitgebracht
+## 0.6.0 - 2026-12-14 - syllabify voor Markdown
 
 - **Nieuw (`vsa syllabify <bestand.md>`):** zet lettergreepstreepjes in de `::: vsa`-blokken van een Markdown-bestand (de rest blijft staan) en draait daarna `validate`.
 - **Fix (`vsa validate <bestand.md>`):** de woordkeuze op een TTY werd niet in het bestand geschreven; nu wel, in het betreffende blok.
