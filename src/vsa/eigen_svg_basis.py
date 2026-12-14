@@ -514,3 +514,30 @@ def _system_key_ref(left: float, *, fifths: int = 0) -> tuple[float, float]:
         clef_r = _clef_right(left)
         return clef_r, clef_r
     return sig_left + _key_sig_width(fifths=fifths), sig_left
+
+
+TREBLE_TOP_PAD = 56.0
+
+SYSTEM_BOTTOM_PAD = 12.0
+
+# O20: verticale witruimte op werkelijke inkt (spatium).
+# EHM- en ELM-strepen: even dik (factor × eenheid × vsa_stroke_mul); wit tussen
+# gestapelde strepen = STACK_WIT × streepdikte (loodrecht), voor telbaarheid.
+STACK_STROKE_FACTOR = 0.12
+
+STACK_WIT = 1.5
+
+# ELM-punt (halve lengte): doorsnede in streepdiktes (hoog en breed); een stapel
+# punten houdt dezelfde witruimte als twee ELM-strepen.
+ELM_DOT_SIZE = 3.0
+
+STAFF_STRIP_GAP = 0.40 * SP
+
+STRIP_TEXT_PAD = 2.0
+
+
+
+# Balklijn (S7): 0,11 spatium, zwart.
+STAFF_LINE_WIDTH_SP = 0.11
+
+MEASURE_NUMBER_SIZE_SP = 1.64
