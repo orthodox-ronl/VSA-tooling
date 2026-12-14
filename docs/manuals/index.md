@@ -32,7 +32,7 @@ Taakgerichte documentatie voor werken met de [VSA-tooling](@bron). Dit is het
 | [Parochie-lokaal VSA](../guides/parochie-lokaal-vsa.md)             | Catalogus-includes (tool-kant).                      |
 | [Testen en regressie](../guides/testing-and-regression.md)          | [Fixture](@)-mappen en pytest.                       |
 | [Liturgikon-notatie](../guides/liturgikon-notatie.md)               | Historische neumenschrift-uitleg.                    |
-| [Consumer-site — waar hoort wat](consumer-site.md)                  | Ownership + keten; presentatie = VSA-demo.           |
+| [Consumer-site — waar hoort wat](consumer-site.md)                  | Ownership + keten; presentatie = bibliotheek.           |
 | [Releases: taggen en pinnen](releases.md)                           | Tag/Release in VSA-tooling; pin in bibliotheek e.d.  |
 | [TEv2 in tool-docs](../guides/tev2-docs.md)                         | Glossary-pipeline en TermRefs.                       |
 | [Navigatie-placeholders](../guides/hugo-navigation-placeholders.md) | `VSA-NAV`-markers (toolgedrag).                      |

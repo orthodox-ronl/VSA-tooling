@@ -5,7 +5,7 @@
 Terminologie: [bron/docs/specs/terminologie.md](https://github.com/orthodox-ronl/bron/blob/main/docs/specs/terminologie.md).
 
 Dit document beschrijft alleen wat **specifiek voor [VSA-tooling](@bron)** geldt (CLI,
-includes, catalogus). Voor een browsable Hugo-voorbeeld: [VSA-demo](https://github.com/orthodox-ronl/VSA-demo).
+includes, catalogus). Voor een browsable Hugo-voorbeeld: [bibliotheek](https://github.com/orthodox-ronl/bibliotheek).
 
 ---
 
@@ -16,7 +16,7 @@ examples/consumer-minimal/content-source/
 ```
 
 [Parochie-lokale representaties](@bron) / [zangstukken](@bron) in een consumer-site:
-zie VSA-demo en
+zie bibliotheek en
 [bron — parochie-lokaal](https://github.com/orthodox-ronl/bron/blob/main/docs/manuals/parochie-lokaal-zangstukken.md).
 
 ---
@@ -88,11 +88,11 @@ vsa validate examples\consumer-minimal\content-source
 serve
 ```
 
-Hugo-voorbeeldconsumer: [VSA-demo](https://github.com/orthodox-ronl/VSA-demo).
+Hugo-voorbeeldconsumer: [bibliotheek](https://github.com/orthodox-ronl/bibliotheek).
 
 ---
 
 ## Consumer-site structuur
 
 Zie [consumer-site.md](../manuals/consumer-site.md) en
-[hugo-site-structure.md](hugo-site-structure.md) (doorverwijzing naar VSA-demo).
+[hugo-site-structure.md](hugo-site-structure.md) (doorverwijzing naar bibliotheek).

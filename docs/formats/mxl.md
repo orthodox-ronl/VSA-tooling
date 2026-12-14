@@ -89,7 +89,7 @@ checklist als **C4** na `vsa`/`mvsa`/`mscz mxl` en `products` (profiel
 | M10 | **Geen** print-recite-collapse / breve: elke lettergreep een klinkende noot    |
 | S8  | Print-collapse hoort bij partituur (`.mscz` / Score-IR), niet bij Coria-`.mxl` |
 
-Oefenhoek-Coria-transforms: `VSA-demo/scripts/mscz-product-transforms.md`.
+Oefenhoek-Coria-transforms: [MSCZ-producttransforms](mscz-product-transforms.md).
 
 ## Typische commando’s
 
