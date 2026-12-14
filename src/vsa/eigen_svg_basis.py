@@ -106,3 +106,100 @@ def _ev_by_key(voices: dict[str, list[Ev]], key: tuple[str, int]) -> Ev | None:
         if ev.index == index:
             return ev
     return None
+
+
+ALT_TENOR_STEM_MIN = 2.0 * SP
+
+# Unisono met verschillende kopvorm: centra ≈ één kopbreedte uit elkaar
+# («vrijwel volledig naast elkaar»); extra ruimte als de linker stippen heeft.
+UNISON_DOT_PAD = 7.0
+
+# O9: mol/kruis dicht op eigen kop; wel wit tussen vorige noot en het teken.
+ACCIDENTAL_HEAD_GAP = 3.0
+
+LEDGER_WIDTH_SP = 0.16
+
+LEDGER_OVERHANG_SP = 0.33
+
+BEAM_SHIFT = 9.0
+
+
+def _half_width(name: str) -> float:
+    _d, x0, _y0, x1, _y1 = GLYPHS[name]
+    return (x1 - x0) * GLYPH_SCALE / 2.0
+
+
+def _paint_glyph(
+    name: str,
+    x: float,
+    y: float,
+    css: str,
+    *,
+    center: bool = False,
+) -> str:
+    """Zet een Leland-contour op (x, y). Zonder center ligt font-oorsprong (0, 0) daar."""
+    d, x0, y0, x1, y1 = GLYPHS[name]
+    if center:
+        ox = x - (x0 + x1) / 2.0 * GLYPH_SCALE
+        oy = y + (y0 + y1) / 2.0 * GLYPH_SCALE
+    else:
+        ox = x
+        oy = y
+    return (
+        f'<path class="{css}" d="{d}" fill="black" fill-rule="nonzero" '
+        f'transform="translate({ox:.2f},{oy:.2f}) scale({GLYPH_SCALE:.5f},{-GLYPH_SCALE:.5f})"/>'
+    )
+
+
+_ELM_QUARTERS: dict[str, float] = {
+    "~": 1.0,
+    "-": 1.0,
+    "-.": 1.5,
+    "~.": 1.5,
+    "~..": 1.75,
+    "_": 2.0,
+    "_.": 3.0,
+    "_..": 3.5,
+    "__": 4.0,
+    "__.": 6.0,
+    "__..": 7.0,
+    ".": 0.5,
+    "..": 0.25,
+}
+
+_STEPS = "CDEFGAB"
+
+_STAFF_OF = {"S": "treble", "A": "treble", "T": "bass", "B": "bass"}
+
+
+def _diatonic(step: str, octave: int) -> int:
+    return octave * 7 + _STEPS.index(step)
+
+
+def _elm_quarters(elm: str) -> float:
+    try:
+        return _ELM_QUARTERS[elm]
+    except KeyError as exc:
+        raise ValueError(f"Score-IR-SVG-spike: onbekende ELM {elm!r}") from exc
+
+
+def _ledger_positions(pos: int) -> list[int]:
+    lines: list[int] = []
+    if pos <= -2:
+        k = -2
+        while k >= pos:
+            lines.append(k)
+            k -= 2
+    if pos >= 10:
+        k = 10
+        while k <= pos:
+            lines.append(k)
+            k += 2
+    return lines
+
+
+def _dots(elm: str) -> int:
+    # ``.`` / ``..`` zijn achtste en zestiende, geen stip.
+    if set(elm) <= {"."}:
+        return 0
+    return elm.count(".")

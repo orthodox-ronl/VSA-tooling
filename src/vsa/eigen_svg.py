@@ -31,19 +31,34 @@ from .source_sans3_advances import (
 )
 from .svg_glyphs import SVGGlyphRenderer
 from .eigen_svg_basis import (  # noqa: F401
+    ACCIDENTAL_HEAD_GAP,
+    ALT_TENOR_STEM_MIN,
+    BEAM_SHIFT,
     BEAM_WIDTH,
     BOW_EDGE_SP,
+    _diatonic,
+    _dots,
+    _ELM_QUARTERS,
+    _elm_quarters,
     Ev,
     _ev_by_key,
     GLYPH_SCALE,
     _glyph_width,
+    _half_width,
     _head_name,
     _is_up,
+    LEDGER_OVERHANG_SP,
+    _ledger_positions,
+    LEDGER_WIDTH_SP,
     MEASURE_NUMBER_FONT,
     _note_open,
+    _paint_glyph,
     SP,
+    _STAFF_OF,
     _STEM_UP,
+    _STEPS,
     _Svg,
+    UNISON_DOT_PAD,
     _whole,
 )
 from .eigen_svg_bogen import (  # noqa: F401
@@ -86,6 +101,29 @@ from .eigen_svg_bogen import (  # noqa: F401
     TUPLET_HOOK_SP,
     TUPLET_LINE_SP,
     TUPLET_NUMBER_SP,
+)
+from .eigen_svg_koppen import (  # noqa: F401
+    _is_second,
+    _resolve_second_noteheads,
+    _resolve_unison_noteheads,
+    _second_center_separation,
+    _second_dot_column_x,
+    _second_offset_at,
+    _second_pairs_at,
+    _unison_center_separation,
+    _unison_heads_compatible,
+    _unison_spread_at,
+)
+from .eigen_svg_stokken import (  # noqa: F401
+    _beam_groups,
+    _beam_segments,
+    _draw_flag,
+    _draw_note,
+    _draw_stem_line,
+    _draw_stems_and_beams,
+    _short_level,
+    _stem_end,
+    _stem_x,
 )
 
 EIGEN_VIEWS: tuple[str, ...] = ("notes", "vsa-notes", "vsa")
@@ -137,13 +175,7 @@ STACK_WIT = 1.5
 ELM_DOT_SIZE = 3.0
 STAFF_STRIP_GAP = 0.40 * SP
 SYSTEM_INK_GAP_MIN = 1.5 * SP
-ALT_TENOR_STEM_MIN = 2.0 * SP
 STRIP_TEXT_PAD = 2.0
-# Unisono met verschillende kopvorm: centra ≈ één kopbreedte uit elkaar
-# («vrijwel volledig naast elkaar»); extra ruimte als de linker stippen heeft.
-UNISON_DOT_PAD = 7.0
-# O9: mol/kruis dicht op eigen kop; wel wit tussen vorige noot en het teken.
-ACCIDENTAL_HEAD_GAP = 3.0
 ACCIDENTAL_PREV_GAP = 8.0
 _ACCIDENTAL_BRAVURA = {
     "sharp": "accidentalSharp",
@@ -159,8 +191,6 @@ MIN_SIG_BAR_GAP = 10.0
 BARLINE_THIN_SP = 0.18
 BARLINE_THICK_SP = 0.50
 BARLINE_SPACE_SP = 0.37
-LEDGER_WIDTH_SP = 0.16
-LEDGER_OVERHANG_SP = 0.33
 # O17: voortekening → linkerrand eerste nootkop (MuseScore-maat).
 FIRST_NOTE_AFTER_SIG_SP = 2.5
 # Systeemhaak (S18): Leland bracketTop/Bottom; maten in spatium (sp = SP).
@@ -186,7 +216,6 @@ LELAND_BRACKET_BOTTOM = (
 # Voorkeur: ~16 px wit aan weerszijden van het setje (zichtbaar ook bij verkleining).
 PREF_SIG_SIDE_GAP = 16.0
 SIG_INNER_GAP = 2.0
-BEAM_SHIFT = 9.0
 
 
 def _font_attrs(pt: float) -> str:
@@ -220,31 +249,8 @@ def normalize_eigen_view(name: str | None) -> str:
     return key
 
 
-def _half_width(name: str) -> float:
-    _d, x0, _y0, x1, _y1 = GLYPHS[name]
-    return (x1 - x0) * GLYPH_SCALE / 2.0
 
 
-def _paint_glyph(
-    name: str,
-    x: float,
-    y: float,
-    css: str,
-    *,
-    center: bool = False,
-) -> str:
-    """Zet een Leland-contour op (x, y). Zonder center ligt font-oorsprong (0, 0) daar."""
-    d, x0, y0, x1, y1 = GLYPHS[name]
-    if center:
-        ox = x - (x0 + x1) / 2.0 * GLYPH_SCALE
-        oy = y + (y0 + y1) / 2.0 * GLYPH_SCALE
-    else:
-        ox = x
-        oy = y
-    return (
-        f'<path class="{css}" d="{d}" fill="black" fill-rule="nonzero" '
-        f'transform="translate({ox:.2f},{oy:.2f}) scale({GLYPH_SCALE:.5f},{-GLYPH_SCALE:.5f})"/>'
-    )
 
 
 
@@ -810,24 +816,7 @@ def _parse_do(raw: str) -> Pitch:
     octave = int(rest) if rest else 4
     return Pitch(step=step, octave=octave, alter=alter)
 
-_ELM_QUARTERS: dict[str, float] = {
-    "~": 1.0,
-    "-": 1.0,
-    "-.": 1.5,
-    "~.": 1.5,
-    "~..": 1.75,
-    "_": 2.0,
-    "_.": 3.0,
-    "_..": 3.5,
-    "__": 4.0,
-    "__.": 6.0,
-    "__..": 7.0,
-    ".": 0.5,
-    "..": 0.25,
-}
 
-_STEPS = "CDEFGAB"
-_STAFF_OF = {"S": "treble", "A": "treble", "T": "bass", "B": "bass"}
 
 
 
@@ -869,15 +858,8 @@ def _q(value: float) -> float:
     return round(value, 4)
 
 
-def _diatonic(step: str, octave: int) -> int:
-    return octave * 7 + _STEPS.index(step)
 
 
-def _elm_quarters(elm: str) -> float:
-    try:
-        return _ELM_QUARTERS[elm]
-    except KeyError as exc:
-        raise ValueError(f"Score-IR-SVG-spike: onbekende ELM {elm!r}") from exc
 
 
 def _lyric_text(lyric: dict[str, Any]) -> str:
@@ -999,30 +981,12 @@ def _pitch_y(staff_bottom: float, bottom_diatonic: int, step: str, octave: int) 
     return staff_bottom - pos * (SP / 2.0), pos
 
 
-def _ledger_positions(pos: int) -> list[int]:
-    lines: list[int] = []
-    if pos <= -2:
-        k = -2
-        while k >= pos:
-            lines.append(k)
-            k -= 2
-    if pos >= 10:
-        k = 10
-        while k <= pos:
-            lines.append(k)
-            k += 2
-    return lines
 
 
 
 
 
 
-def _dots(elm: str) -> int:
-    # ``.`` / ``..`` zijn achtste en zestiende, geen stip.
-    if set(elm) <= {"."}:
-        return 0
-    return elm.count(".")
 
 
 
@@ -3367,583 +3331,74 @@ def _draw_clefs_and_signature(
             ))
 
 
-def _stem_end(
-    cy: float,
-    voice: str,
-    lyric_y: float,
-    *,
-    above_lyric_clear: float = 28.0,
-    below_lyric_clear: float = 12.0,
-    up: bool | None = None,
-) -> float:
-    """Stok stopt vóór de tekst/VSA-strook, zodat slur en lettergreep vrij blijven.
-
-    ``up`` (O38) overschrijft de vaste richting van de stem.
-    """
-    reach = ALT_TENOR_STEM_MIN if voice in {"A", "T"} else 3.0 * SP
-    short = 2.0 * SP
-    if (voice in _STEM_UP) if up is None else up:
-        y2 = cy - reach
-        if _STAFF_OF[voice] == "bass":
-            # Niet door de lettergreep/ELM-strook.
-            y2 = max(y2, lyric_y + below_lyric_clear)
-            return min(y2, cy - ALT_TENOR_STEM_MIN)
-        return min(y2, cy - short)
-    y2 = cy + reach
-    if _STAFF_OF[voice] == "treble":
-        y2 = min(y2, lyric_y - above_lyric_clear)
-        return max(y2, cy + ALT_TENOR_STEM_MIN)
-    return max(y2, cy + short)
-
-
-def _draw_note(
-    svg: _Svg,
-    ev: Ev,
-    cx: float,
-    cy: float,
-    pos: int,
-    lyric_y: float,
-    *,
-    accidental: str | None = None,
-    draw_stem: bool = True,
-    draw_head: bool = True,
-    measure_number: int | None = None,
-    above_lyric_clear: float = 28.0,
-    below_lyric_clear: float = 12.0,
-    first_dot_x: float | None = None,
-) -> None:
-    kind = "spacer" if ev.spacer else "breve" if ev.breve else "whole" if _whole(ev.elm) else "note"
-    stem_dir = "up" if _is_up(ev) else "down"
-    svg.add(
-        f'<g class="note voice-{ev.voice} {kind}" data-voice="{ev.voice}" '
-        f'data-kind="{kind}" data-index="{ev.index}" '
-        + (f'data-measure="{measure_number}" ' if measure_number is not None else "")
-        + (
-            f'data-step="{ev.step}" data-octave="{ev.octave}" '
-            f'data-cx="{cx:.1f}" data-cy="{cy:.1f}" '
-            if ev.step is not None and ev.octave is not None
-            else ""
-        )
-        + (
-            f'data-lyric-index="{ev.lyric_index}" '
-            if ev.lyric_index is not None
-            else ""
-        )
-        + ("data-shared-head=\"1\" " if not draw_head else "")
-        + ">"
-    )
-    if ev.spacer or ev.rest:
-        svg.add("</g>")
-        return
-    for line_pos in _ledger_positions(pos):
-        y = cy + (pos - line_pos) * (SP / 2.0)
-        half = _half_width(_head_name(ev)) + LEDGER_OVERHANG_SP * SP
-        svg.add(
-            f'<line class="ledger" x1="{cx - half:.1f}" y1="{y:.1f}" x2="{cx + half:.1f}" y2="{y:.1f}" '
-            f'stroke="black" stroke-width="{LEDGER_WIDTH_SP * SP:.2f}"/>'
-        )
-    head = _head_name(ev)
-    rx = _half_width(head)
-    if draw_head:
-        svg.add(
-            _paint_glyph(
-                head, cx, cy, "notehead breve-head" if ev.breve else "notehead", center=True
-            )
-        )
-    if draw_stem and not ev.breve and not ev.stemless and not _whole(ev.elm):
-        y2 = _stem_end(
-            cy,
-            ev.voice,
-            lyric_y,
-            above_lyric_clear=above_lyric_clear,
-            below_lyric_clear=below_lyric_clear,
-            up=_is_up(ev),
-        )
-        if stem_dir == "up":
-            x = cx + rx - 0.8
-            svg.add(
-                f'<line class="stem stem-up voice-{ev.voice}" data-voice="{ev.voice}" '
-                f'x1="{x:.1f}" y1="{cy:.1f}" x2="{x:.1f}" y2="{y2:.1f}" stroke="black" stroke-width="1.35"/>'
-            )
-        else:
-            x = cx - rx + 0.8
-            svg.add(
-                f'<line class="stem stem-down voice-{ev.voice}" data-voice="{ev.voice}" '
-                f'x1="{x:.1f}" y1="{cy:.1f}" x2="{x:.1f}" y2="{y2:.1f}" stroke="black" stroke-width="1.35"/>'
-            )
-    if draw_head:
-        dot_y = cy - (SP / 4.0 if pos % 2 == 0 else 0.0)
-        for dot in range(_dots(ev.elm)):
-            base = (
-                first_dot_x
-                if first_dot_x is not None
-                else cx + rx + UNISON_DOT_PAD
-            )
-            dx = base + dot * 8.0
-            svg.add(_paint_glyph("augmentationDot", dx, dot_y, "dot", center=True))
-        if accidental:
-            _d, _x0, _y0, x1, _y1 = GLYPHS[accidental]
-            right = cx - rx - ACCIDENTAL_HEAD_GAP
-            svg.add(_paint_glyph(accidental, right - x1 * GLYPH_SCALE, cy, "accidental"))
-    svg.add("</g>")
-
-
-def _stem_x(ev: Ev, cx: float) -> float:
-    rx = _half_width(_head_name(ev))
-    if _is_up(ev):
-        return cx + rx - 0.8
-    return cx - rx + 0.8
-
-
-def _short_level(ev: Ev) -> int:
-    """1 = achtste, 2 = zestiende, 3 = korter. 0 = geen vlag of balk."""
-    if ev.rest or ev.spacer or ev.stemless or ev.breve or _whole(ev.elm) or _note_open(ev.elm):
-        return 0
-    quarters = _elm_quarters(ev.elm)
-    if quarters <= 0.125:
-        return 3
-    if quarters <= 0.25:
-        return 2
-    if quarters <= 0.5:
-        return 1
-    return 0
-
-
-def _beam_groups(evs: list[Ev]) -> list[list[Ev]]:
-    """Achtsten en korter, aaneengesloten, binnen dezelfde kwarttel.
-
-    O40 (``beam_syllable``): een noot met een eigen lettergreep begint een
-    nieuwe groep; een balk verbindt dan alleen noten van één lettergreep
-    (melisma). Een losse noot krijgt een vlag.
-    """
-    groups: list[list[Ev]] = []
-    current: list[Ev] = []
-    beat: int | None = None
-    for ev in evs:
-        level = _short_level(ev)
-        gap = current and abs(ev.start - current[-1].end) > 0.02
-        if level == 0 or gap:
-            if len(current) >= 2:
-                groups.append(current)
-            current = []
-            beat = None
-            if level == 0:
-                continue
-        ev_beat = math.floor(ev.start + 1e-4)
-        if current and (
-            ev_beat != beat or (ev.beam_syllable and ev.lyric_index is not None)
-        ):
-            if len(current) >= 2:
-                groups.append(current)
-            current = []
-        if not current:
-            beat = ev_beat
-        current.append(ev)
-    if len(current) >= 2:
-        groups.append(current)
-    return groups
-
-
-def _draw_stem_line(svg: _Svg, ev: Ev, x: float, y1: float, y2: float) -> None:
-    direction = "up" if _is_up(ev) else "down"
-    svg.add(
-        f'<line class="stem stem-{direction} voice-{ev.voice}" data-voice="{ev.voice}" '
-        f'data-index="{ev.index}" x1="{x:.1f}" y1="{y1:.1f}" x2="{x:.1f}" y2="{y2:.1f}" '
-        f'stroke="black" stroke-width="1.35"/>'
-    )
-
-
-def _draw_flag(svg: _Svg, ev: Ev, x: float, y: float) -> None:
-    level = _short_level(ev)
-    if level <= 0:
-        return
-    up = _is_up(ev)
-    if level >= 2:
-        name = "flag16thUp" if up else "flag16thDown"
-    else:
-        name = "flag8thUp" if up else "flag8thDown"
-    svg.add(_paint_glyph(name, x, y, "flag", center=False))
-
-
-def _draw_stems_and_beams(
-    svg: _Svg,
-    voices: dict[str, list[Ev]],
-    centers: dict[tuple[str, int], tuple[float, float]],
-    lyric_y: float,
-    *,
-    above_lyric_clear: float = 28.0,
-    below_lyric_clear: float = 12.0,
-) -> tuple[dict[tuple[str, int], tuple[float, float]], float, frozenset[tuple[str, int]]]:
-    """Stokken, balken en vlaggen.
-
-    Geeft stokuiteinde ``(x, y)`` per noot, de ink-top en de noten die aan een
-    balk hangen (``(stem, index)``; bij die noten is het uiteinde de balkmidden).
-    """
-    tips: dict[tuple[str, int], tuple[float, float]] = {}
-    balk_noten: set[tuple[str, int]] = set()
-    ink_top = 10_000.0
-    for letter, evs in voices.items():
-        drawable = [
-            ev
-            for ev in evs
-            if (letter, ev.index) in centers
-            and not ev.spacer
-            and not ev.rest
-            and not ev.breve
-            and not ev.stemless
-            and not _whole(ev.elm)
-        ]
-        groups = _beam_groups(drawable)
-        beamed = {ev.index for group in groups for ev in group}
-        balk_noten.update((letter, index) for index in beamed)
-        for ev in drawable:
-            if ev.index in beamed:
-                continue
-            cx, cy = centers[(letter, ev.index)]
-            x = _stem_x(ev, cx)
-            y2 = _stem_end(
-                cy,
-                letter,
-                lyric_y,
-                above_lyric_clear=above_lyric_clear,
-                below_lyric_clear=below_lyric_clear,
-                up=_is_up(ev),
-            )
-            _draw_stem_line(svg, ev, x, cy, y2)
-            _draw_flag(svg, ev, x, y2)
-            tips[(letter, ev.index)] = (x, y2)
-            ink_top = min(ink_top, y2, cy)
-        for group in groups:
-            up = _is_up(group[0])
-            xs: list[float] = []
-            preferred: list[float] = []
-            for ev in group:
-                cx, cy = centers[(letter, ev.index)]
-                xs.append(_stem_x(ev, cx))
-                preferred.append(
-                    _stem_end(
-                        cy,
-                        letter,
-                        lyric_y,
-                        above_lyric_clear=above_lyric_clear,
-                        below_lyric_clear=below_lyric_clear,
-                        up=up,
-                    )
-                )
-            x0 = xs[0]
-            span = xs[-1] - x0
-            cys = [centers[(letter, ev.index)][1] for ev in group]
-            slope = 0.0
-            if abs(span) > 1:
-                slope = max(-0.18, min(0.18, (cys[-1] - cys[0]) / span))
-            if up:
-                # O20/O21: bundel de balk zonder stokken langer te maken dan
-                # de per-noot voorkeurslengte (_stem_end).
-                y0 = max(tip - slope * (x - x0) for tip, x in zip(preferred, xs))
-            else:
-                y0 = min(tip - slope * (x - x0) for tip, x in zip(preferred, xs))
-
-            def beam_y(x: float, shift: float = 0.0) -> float:
-                return y0 + slope * (x - x0) + shift
-
-            for ev, x, cy in zip(group, xs, cys):
-                tip = beam_y(x)
-                _draw_stem_line(svg, ev, x, cy, tip)
-                tips[(letter, ev.index)] = (x, tip)
-                ink_top = min(ink_top, tip)
-            _beam_segments(svg, group, xs, beam_y, level=1, shift=0.0, voice=letter)
-            if any(_short_level(ev) >= 2 for ev in group):
-                shift = BEAM_SHIFT if up else -BEAM_SHIFT
-                _beam_segments(svg, group, xs, beam_y, level=2, shift=shift, voice=letter)
-                if shift < 0:
-                    ink_top = min(ink_top, beam_y(xs[0], shift), beam_y(xs[-1], shift))
-    return tips, ink_top, frozenset(balk_noten)
-
-
-def _beam_segments(
-    svg: _Svg,
-    group: list[Ev],
-    xs: list[float],
-    beam_y,
-    *,
-    level: int,
-    shift: float,
-    voice: str,
-) -> None:
-    """Eén balklaag. Een losse korte noot krijgt een stompje naar de buur."""
-    n = len(group)
-    i = 0
-    while i < n:
-        if _short_level(group[i]) < level:
-            i += 1
-            continue
-        j = i
-        while j + 1 < n and _short_level(group[j + 1]) >= level:
-            j += 1
-        if j > i:
-            x1, x2 = xs[i], xs[j]
-            svg.add(
-                f'<line class="beam" data-voice="{voice}" data-level="{level}" x1="{x1:.1f}" y1="{beam_y(x1, shift):.1f}" '
-                f'x2="{x2:.1f}" y2="{beam_y(x2, shift):.1f}" stroke="black" stroke-width="{BEAM_WIDTH:.1f}" '
-                f'stroke-linecap="butt"/>'
-            )
-        else:
-            neighbor = xs[i + 1] if i + 1 < n else xs[i - 1]
-            step = 12.0 if neighbor > xs[i] else -12.0
-            x1 = xs[i]
-            x2 = xs[i] + step
-            svg.add(
-                f'<line class="beam" data-voice="{voice}" data-level="{level}" x1="{x1:.1f}" y1="{beam_y(x1, shift):.1f}" '
-                f'x2="{x2:.1f}" y2="{beam_y(x2, shift):.1f}" stroke="black" stroke-width="{BEAM_WIDTH:.1f}" '
-                f'stroke-linecap="butt"/>'
-            )
-        i = j + 1
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-def _unison_heads_compatible(a: Ev, b: Ev) -> bool:
-    """M6: gedeelde kop alleen bij gelijke kopvorm en stippen."""
-    if a.rest or b.rest or a.spacer or b.spacer:
-        return False
-    return _head_name(a) == _head_name(b) and _dots(a.elm) == _dots(b.elm)
-
-
-def _unison_center_separation(left: Ev, right: Ev) -> float:
-    """Afstand tussen kopcentra bij offset-unisono (O11).
-
-    Koppen (vrijwel) volledig naast elkaar; als de linker stippen heeft,
-    extra wit zodat die stippen vrij blijven naast de rechter kop.
-    """
-    width = max(_glyph_width(_head_name(left)), _glyph_width(_head_name(right)))
-    sep = width
-    if _dots(left.elm) > 0:
-        sep += UNISON_DOT_PAD + _glyph_width("augmentationDot")
-    return sep
-
-
-def _is_second(a: Ev, b: Ev) -> bool:
-    """Twee gepitchte noten op diatonische afstand 1 (seconde)."""
-    if (
-        a.rest
-        or b.rest
-        or a.spacer
-        or b.spacer
-        or a.step is None
-        or b.step is None
-        or a.octave is None
-        or b.octave is None
-    ):
-        return False
-    return abs(_diatonic(a.step, a.octave) - _diatonic(b.step, b.octave)) == 1
-
-
-def _second_center_separation(upper: Ev, lower: Ev) -> float:
-    """O11 seconde: verschuiving van de onderste kop t.o.v. de kolomas.
-
-    Hangt alleen van de kopbreedtes af — nooit van punten. Punten staan in
-    één kolom rechts van de meest rechtse kop (``_second_dot_column_x``).
-    """
-    return _half_width(_head_name(upper)) + _half_width(_head_name(lower)) + 1.0
-
-
-def _second_pairs_at(voices: dict[str, list[Ev]], t: float) -> list[tuple[Ev, Ev]]:
-    """Seconde-paren (boven, onder) op dit starttijdstip."""
-    pairs: list[tuple[Ev, Ev]] = []
-    for up_v, down_v in (("S", "A"), ("T", "B")):
-        ups = [
-            ev
-            for ev in voices.get(up_v, [])
-            if abs(ev.start - t) < 1e-9
-            and not ev.rest
-            and not ev.spacer
-            and ev.step is not None
-            and ev.octave is not None
-        ]
-        downs = [
-            ev
-            for ev in voices.get(down_v, [])
-            if abs(ev.start - t) < 1e-9
-            and not ev.rest
-            and not ev.spacer
-            and ev.step is not None
-            and ev.octave is not None
-        ]
-        for upper in ups:
-            for lower in downs:
-                if _is_second(upper, lower):
-                    pairs.append((upper, lower))
-    return pairs
-
-
-def _second_offset_at(voices: dict[str, list[Ev]], t: float) -> float:
-    """Maximale rechtsverschuiving voor een seconde op dit starttijdstip."""
-    best = 0.0
-    for upper, lower in _second_pairs_at(voices, t):
-        best = max(best, _second_center_separation(upper, lower))
-    return best
-
-
-def _second_dot_column_x(
-    voices: dict[str, list[Ev]],
-    note_centers: dict[tuple[str, int], tuple[float, float]],
-) -> dict[tuple[str, int], float]:
-    """O11: eerste-punt-x voor noten in een seconde (gedeelde kolom).
-
-    Kolom = rechts van de meest rechtse kop + ``UNISON_DOT_PAD``. Elke stem
-    houdt haar eigen punt-hoogte (lijn/tussenruimte).
-    """
-    out: dict[tuple[str, int], float] = {}
-    seen_t: set[float] = set()
-    for letter, evs in voices.items():
-        for ev in evs:
-            seen_t.add(ev.start)
-    for t in sorted(seen_t):
-        for upper, lower in _second_pairs_at(voices, t):
-            uk = (upper.voice, upper.index)
-            lk = (lower.voice, lower.index)
-            if uk not in note_centers or lk not in note_centers:
-                continue
-            ux, _uy = note_centers[uk]
-            lx, _ly = note_centers[lk]
-            right = max(
-                ux + _half_width(_head_name(upper)),
-                lx + _half_width(_head_name(lower)),
-            )
-            col = right + UNISON_DOT_PAD
-            if _dots(upper.elm) > 0:
-                out[uk] = col
-            if _dots(lower.elm) > 0:
-                out[lk] = col
-    return out
-
-
-def _resolve_second_noteheads(
-    voices: dict[str, list[Ev]],
-    note_centers: dict[tuple[str, int], tuple[float, float]],
-) -> None:
-    """O11 seconde: S/T op de kolomas; A/B schuift naar rechts."""
-    seen_t = {ev.start for evs in voices.values() for ev in evs}
-    for t in sorted(seen_t):
-        for upper, lower in _second_pairs_at(voices, t):
-            key = (lower.voice, lower.index)
-            if key not in note_centers:
-                continue
-            sep = _second_center_separation(upper, lower)
-            cx, cy = note_centers[key]
-            note_centers[key] = (cx + sep, cy)
-
-
-def _unison_spread_at(voices: dict[str, list[Ev]], t: float) -> float:
-    """Maximale centrum-scheiding voor offset-unisono op dit starttijdstip."""
-    order = {"S": 0, "A": 1, "T": 0, "B": 1}
-    best = 0.0
-    for staff in ("treble", "bass"):
-        pitched = [
-            ev
-            for letter, evs in voices.items()
-            for ev in evs
-            if _STAFF_OF.get(letter) == staff
-            and abs(ev.start - t) < 1e-9
-            and not ev.rest
-            and not ev.spacer
-            and ev.step is not None
-            and ev.octave is not None
-        ]
-        by_pitch: dict[tuple[str, int, float], list[Ev]] = {}
-        for ev in pitched:
-            key = (ev.step, ev.octave, round(float(ev.alter or 0.0), 4))
-            by_pitch.setdefault(key, []).append(ev)
-        for group in by_pitch.values():
-            if len(group) < 2:
-                continue
-            group.sort(key=lambda e: (order.get(e.voice, 9), e.index))
-            left, right = group[0], group[1]
-            if _unison_heads_compatible(left, right):
-                continue
-            best = max(best, _unison_center_separation(left, right))
-    return best
-
-
-def _resolve_unison_noteheads(
-    voices: dict[str, list[Ev]],
-    note_centers: dict[tuple[str, int], tuple[float, float]],
-) -> set[tuple[str, int]]:
-    """Unisono: gedeelde kop (M6) of naast elkaar zonder overlap (O11).
-
-    Geeft de sleutels terug waarvan de kop (en stippen) onderdrukt worden
-    omdat de partner de gedeelde kop tekent.
-    """
-    suppress_head: set[tuple[str, int]] = set()
-    buckets: dict[tuple[str, float, int], list[tuple[str, int]]] = {}
-    for letter, evs in voices.items():
-        staff = _STAFF_OF[letter]
-        for ev in evs:
-            key = (letter, ev.index)
-            if key not in note_centers or ev.rest or ev.step is None or ev.octave is None:
-                continue
-            _cx0, cy = note_centers[key]
-            bucket = (staff, round(ev.start, 4), int(round(cy)))
-            buckets.setdefault(bucket, []).append(key)
-    order = {"S": 0, "A": 1, "T": 0, "B": 1}
-    for keys in buckets.values():
-        if len(keys) < 2:
-            continue
-        keys.sort(key=lambda k: (order.get(k[0], 9), k[1]))
-        evs = [_ev_by_key(voices, k) for k in keys]
-        if (
-            len(keys) == 2
-            and evs[0] is not None
-            and evs[1] is not None
-            and _unison_heads_compatible(evs[0], evs[1])
-        ):
-            # Zelfde centrum; tweede stem tekent geen kop (wel stok).
-            suppress_head.add(keys[1])
-            continue
-        n = len(keys)
-        if (
-            n == 2
-            and evs[0] is not None
-            and evs[1] is not None
-        ):
-            sep = _unison_center_separation(evs[0], evs[1])
-        else:
-            sep = _glyph_width("noteheadBlack")
-        for i, key in enumerate(keys):
-            dx = (i - (n - 1) / 2.0) * sep
-            cx, cy = note_centers[key]
-            note_centers[key] = (cx + dx, cy)
-    return suppress_head
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 def _draw_system_start_barline(
