@@ -32,10 +32,9 @@ Gebruik **semver zonder `v`-prefix**: `0.1.0`, `0.2.0`, `1.0.0`.
 - Pip-URL: `…VSA-tooling.git@0.2.0`.
 - Workflow-pin: `uses: orthodox-ronl/VSA-tooling/.github/workflows/….yml@0.2.0`.
 
-Huidige productietag: **`0.2.0`** (MVSA kuiser/export/audio). Tag `0.1.0`
-(juni 2026) is verouderd voor bibliotheek-productie. Nieuwe features ná
-`0.2.0`: float op `main` tot de volgende tag, of maak die tag (stappen
-hieronder).
+Huidige productietag: **`0.7.0`**. Tag `0.1.0` (juni 2026) is verouderd voor
+bibliotheek-productie. Nieuwe features ná de laatste tag: float op `main` tot
+de volgende tag, of maak die tag (stappen hieronder).
 
 ---
 
