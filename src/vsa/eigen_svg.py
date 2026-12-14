@@ -24,26 +24,55 @@ from .eigen_marks import MarkPainter, MeasureBox, Skyline, trailing_mark_width
 from .music import Pitch
 from .mvsa_normalize import format_ehm
 from .pitch_resolver import _SCALE_INTERVALS, key_fifths, pitch_to_degree_and_chrom
-from .source_sans3_advances import (
-    SOURCE_SANS3_ADVANCES,
-    SOURCE_SANS3_DEFAULT_ADVANCE,
-    SOURCE_SANS3_UNITS_PER_EM,
-)
 from .svg_glyphs import SVGGlyphRenderer
 from .eigen_svg_basis import (  # noqa: F401
+    ACCIDENTAL_HEAD_GAP,
+    ALT_TENOR_STEM_MIN,
+    BEAM_SHIFT,
     BEAM_WIDTH,
     BOW_EDGE_SP,
+    DEFAULT_VSA_WIDTH,
+    _diatonic,
+    _dots,
+    _elm_is_full,
+    _elm_is_half_only,
+    ELM_LONG_MAX,
+    ELM_LONG_MIN,
+    _elm_long_width,
+    _ELM_QUARTERS,
+    _elm_quarters,
+    _elm_x_width,
     Ev,
     _ev_by_key,
+    _font_attrs,
+    FONT_FAMILY,
     GLYPH_SCALE,
     _glyph_width,
+    _half_width,
     _head_name,
     _is_up,
+    _layer_text,
+    LEDGER_OVERHANG_SP,
+    _ledger_positions,
+    LEDGER_WIDTH_SP,
+    _lyric_text,
+    LYRIC_WEIGHT,
     MEASURE_NUMBER_FONT,
+    METRICS,
     _note_open,
+    _NOTEHEAD_BLACK_W,
+    _paint_glyph,
+    _PT,
+    _shows_length,
+    SIGN_GAP,
     SP,
+    _STAFF_OF,
     _STEM_UP,
+    _STEPS,
     _Svg,
+    _text_width,
+    UNISON_DOT_PAD,
+    _VsaStripLayout,
     _whole,
 )
 from .eigen_svg_bogen import (  # noqa: F401
@@ -87,6 +116,58 @@ from .eigen_svg_bogen import (  # noqa: F401
     TUPLET_LINE_SP,
     TUPLET_NUMBER_SP,
 )
+from .eigen_svg_koppen import (  # noqa: F401
+    _is_second,
+    _resolve_second_noteheads,
+    _resolve_unison_noteheads,
+    _second_center_separation,
+    _second_dot_column_x,
+    _second_offset_at,
+    _second_pairs_at,
+    _unison_center_separation,
+    _unison_heads_compatible,
+    _unison_spread_at,
+)
+from .eigen_svg_stokken import (  # noqa: F401
+    _beam_groups,
+    _beam_segments,
+    _draw_flag,
+    _draw_note,
+    _draw_stem_line,
+    _draw_stems_and_beams,
+    _short_level,
+    _stem_end,
+    _stem_x,
+)
+from .eigen_svg_tekst import (  # noqa: F401
+    _add_hyphen,
+    _carry_hyphen_over_bar,
+    _cue_bottom_baseline,
+    _cue_lines,
+    _draw_cues,
+    _draw_extenders,
+    _draw_lyrics,
+    _draw_melodie_vsa,
+    _draw_soprano_vsa,
+    _end_cue_width,
+    _extend_end_x,
+    HYPHEN_BAR_CLEAR,
+    HYPHEN_LINE_END_GAP,
+    _hyphen_x_beside_bar,
+    _is_word_final_lyric,
+    _lyric_syllabic,
+    _melisma_groups,
+    _melody_lyric_at,
+)
+
+# Beginwaarden van de lettergrootte, als vaste getallen (voor tests en andere
+# lezers). De levende waarden, die de CLI kan overschrijven, staan in METRICS.
+LYRIC_PT = METRICS.LYRIC_PT
+CUE_PT = METRICS.CUE_PT
+LYRIC_FONT = METRICS.LYRIC_FONT
+LYRIC_ASCENT = METRICS.LYRIC_ASCENT
+LYRIC_DESCENT = METRICS.LYRIC_DESCENT
+LYRIC_GAP = METRICS.LYRIC_GAP
 
 EIGEN_VIEWS: tuple[str, ...] = ("notes", "vsa-notes", "vsa")
 # Regelbreedte in tekening-eenheden (ongeveer CSS-pixels). Langere regels
@@ -95,28 +176,11 @@ EIGEN_VIEWS: tuple[str, ...] = ("notes", "vsa-notes", "vsa")
 # lettergrepen leesbaar blijven (≠ MVSA soft-wrap in de bron).
 # O24: balkhoogte (4 SP) / balklijnlengte als in het MuseScore-product (~0,0389).
 DEFAULT_SYSTEM_WIDTH = 1270.0
-FONT_FAMILY = "Source Sans 3"
-LYRIC_WEIGHT = "400"
-_PT = 96.0 / 72.0
-# L2/S7 bij MuseScore: 13 pt zangtekst bij standaard spatium ≈ letterhoogte
-# 2,6 × spatium. Eigen muziekrenderer (keuze B): die *verhouding* is leidend;
-# absolute pt volgt SP zodat nootkop en letter dezelfde optiek houden.
-LYRIC_TO_SPATIUM = 2.60
-LYRIC_PT = LYRIC_TO_SPATIUM * SP / _PT
-CUE_PT = LYRIC_PT * (12.0 / 13.0)
-LYRIC_FONT = LYRIC_PT * _PT
-# O14: tekst-bbox t.o.v. baseline (Source Sans 3, bij benadering).
-LYRIC_ASCENT = 0.80 * LYRIC_FONT
-LYRIC_DESCENT = 0.28 * LYRIC_FONT
-# Gat tussen lettergrepen schaalt met de lettergrootte (voorkomt overlap).
-LYRIC_GAP = 10.0 * (LYRIC_PT / 13.0) * 1.25
 # Historisch; O6 deelt de maatstreep — geen extra spleet tussen maten.
 MEASURE_GLUE = 0.0
 # O3: minimale zichtbare witruimte maatstreep ↔ inkt (vloer).
 # O6: bij genoeg breedte wordt het zijpad ≈ ½ nootafstand (dynamisch).
 BAR_PAD = 14.0
-# O12: zichtbaar wit tussen naburige inkt (kop/punt/voorteken/lyric/EHM/ELM).
-SIGN_GAP = 4.0
 MIN_BAR_CLEAR = SIGN_GAP
 # Balklijn (S7): 0,11 spatium, zwart.
 STAFF_LINE_WIDTH_SP = 0.11
@@ -137,13 +201,7 @@ STACK_WIT = 1.5
 ELM_DOT_SIZE = 3.0
 STAFF_STRIP_GAP = 0.40 * SP
 SYSTEM_INK_GAP_MIN = 1.5 * SP
-ALT_TENOR_STEM_MIN = 2.0 * SP
 STRIP_TEXT_PAD = 2.0
-# Unisono met verschillende kopvorm: centra ≈ één kopbreedte uit elkaar
-# («vrijwel volledig naast elkaar»); extra ruimte als de linker stippen heeft.
-UNISON_DOT_PAD = 7.0
-# O9: mol/kruis dicht op eigen kop; wel wit tussen vorige noot en het teken.
-ACCIDENTAL_HEAD_GAP = 3.0
 ACCIDENTAL_PREV_GAP = 8.0
 _ACCIDENTAL_BRAVURA = {
     "sharp": "accidentalSharp",
@@ -159,8 +217,6 @@ MIN_SIG_BAR_GAP = 10.0
 BARLINE_THIN_SP = 0.18
 BARLINE_THICK_SP = 0.50
 BARLINE_SPACE_SP = 0.37
-LEDGER_WIDTH_SP = 0.16
-LEDGER_OVERHANG_SP = 0.33
 # O17: voortekening → linkerrand eerste nootkop (MuseScore-maat).
 FIRST_NOTE_AFTER_SIG_SP = 2.5
 # Systeemhaak (S18): Leland bracketTop/Bottom; maten in spatium (sp = SP).
@@ -186,25 +242,16 @@ LELAND_BRACKET_BOTTOM = (
 # Voorkeur: ~16 px wit aan weerszijden van het setje (zichtbaar ook bij verkleining).
 PREF_SIG_SIDE_GAP = 16.0
 SIG_INNER_GAP = 2.0
-BEAM_SHIFT = 9.0
 
 
-def _font_attrs(pt: float) -> str:
-    """SVG font-attributen. Familie met spaties tussen enkele quotes (anders
-    leest de browser ``Source Sans 3`` als drie losse namen → serif-fallback)."""
-    return (
-        f"font-family=\"'{FONT_FAMILY}', sans-serif\" "
-        f'font-size="{pt:.0f}pt" font-weight="{LYRIC_WEIGHT}"'
-    )
 
 
 def _sync_lyric_metrics() -> None:
     """Houd LYRIC_FONT/GAP/ascent gelijk met LYRIC_PT (na CLI-override)."""
-    global LYRIC_FONT, LYRIC_GAP, LYRIC_ASCENT, LYRIC_DESCENT
-    LYRIC_FONT = LYRIC_PT * _PT
-    LYRIC_GAP = 10.0 * (LYRIC_PT / 13.0) * 1.25
-    LYRIC_ASCENT = 0.80 * LYRIC_FONT
-    LYRIC_DESCENT = 0.28 * LYRIC_FONT
+    METRICS.LYRIC_FONT = METRICS.LYRIC_PT * _PT
+    METRICS.LYRIC_GAP = 10.0 * (METRICS.LYRIC_PT / 13.0) * 1.25
+    METRICS.LYRIC_ASCENT = 0.80 * METRICS.LYRIC_FONT
+    METRICS.LYRIC_DESCENT = 0.28 * METRICS.LYRIC_FONT
 
 class EigenSvgError(Exception):
     """Eigen SVG-export mislukt."""
@@ -220,72 +267,20 @@ def normalize_eigen_view(name: str | None) -> str:
     return key
 
 
-def _half_width(name: str) -> float:
-    _d, x0, _y0, x1, _y1 = GLYPHS[name]
-    return (x1 - x0) * GLYPH_SCALE / 2.0
-
-
-def _paint_glyph(
-    name: str,
-    x: float,
-    y: float,
-    css: str,
-    *,
-    center: bool = False,
-) -> str:
-    """Zet een Leland-contour op (x, y). Zonder center ligt font-oorsprong (0, 0) daar."""
-    d, x0, y0, x1, y1 = GLYPHS[name]
-    if center:
-        ox = x - (x0 + x1) / 2.0 * GLYPH_SCALE
-        oy = y + (y0 + y1) / 2.0 * GLYPH_SCALE
-    else:
-        ox = x
-        oy = y
-    return (
-        f'<path class="{css}" d="{d}" fill="black" fill-rule="nonzero" '
-        f'transform="translate({ox:.2f},{oy:.2f}) scale({GLYPH_SCALE:.5f},{-GLYPH_SCALE:.5f})"/>'
-    )
 
 
 
 
-# EHM-breedte (x-projectie): 1,5× zwarte nootkop — niet een magisch getal (O15).
-# O13: volle ELM (`_` / `__` / volle deel van `_.`) volgt lettergreep,
-# geklemd 1,25×–2,4×; zonder greep 1,5×. Halve streep alleen uit `.`
-# (`-.` / `~.` / tweede streep in `_.`) = helft van die volle breedte.
-_NOTEHEAD_BLACK_W = _glyph_width("noteheadBlack")
-DEFAULT_VSA_WIDTH = 1.5 * _NOTEHEAD_BLACK_W
-ELM_LONG_MIN = 1.25 * _NOTEHEAD_BLACK_W
-ELM_LONG_MAX = 2.4 * _NOTEHEAD_BLACK_W
 
 
-def _elm_is_half_only(elm: str) -> bool:
-    """Alleen een halve lengtestreep: ``-.`` / ``~.`` (rendering.md ELMs)."""
-    return elm in {"-.", "~."}
 
 
-def _elm_is_full(elm: str) -> bool:
-    """Volle lengtestreep (één of gestapeld): ``_``, ``__``, ``_.``, …"""
-    if _elm_is_half_only(elm):
-        return False
-    return bool(elm) and ("_" in elm or elm.startswith("_"))
 
 
-def _elm_long_width(lyric: str | None, *, cramped: bool = False) -> float:
-    """O13: x-breedte van een *volle* ELM-streep."""
-    if not lyric:
-        return ELM_LONG_MIN if cramped else DEFAULT_VSA_WIDTH
-    return max(ELM_LONG_MIN, min(ELM_LONG_MAX, _text_width(lyric)))
 
 
-def _elm_x_width(elm: str, lyric: str | None, *, cramped: bool = False) -> float:
-    """O13: layout-breedte; `_`/`__`/`_.` vol, `-.`/`~.` half (zelfde situatie)."""
-    full_w = _elm_long_width(lyric, cramped=cramped)
-    if _elm_is_half_only(elm):
-        return full_w / 2.0
-    if _elm_is_full(elm) or _shows_length(elm):
-        return full_w
-    return DEFAULT_VSA_WIDTH
+
+
 
 
 def _clef_right(left: float) -> float:
@@ -414,39 +409,6 @@ def _elm_stack_count(elm: str) -> int:
     return 1
 
 
-@dataclass(frozen=True)
-class _VsaStripLayout:
-    """O14: stuk-brede EHM/ELM-strook (gelijke hoogte in elk systeem)."""
-
-    ehm_height: float
-    elm_height: float
-    pad: float
-    upper_stack_gap: float
-    half_height: float
-    upper_stroke: float
-    lower_stack_gap: float
-    lower_stroke: float
-    text_ascent: float = LYRIC_ASCENT
-    text_descent: float = LYRIC_DESCENT
-
-    @property
-    def above_lyric_clear(self) -> float:
-        """Lyric-baseline → onderkant EHM (stokclip); O20-balkwit zit daarbuiten."""
-        return self.text_ascent + self.pad + self.ehm_height
-
-    @property
-    def below_lyric_clear(self) -> float:
-        """Lyric-baseline → bovenkant ELM (stokclip); O20-balkwit zit daarbuiten."""
-        return self.text_descent + self.pad + self.elm_height
-
-    def ehm_anchor_y(self, lyric_y: float) -> float:
-        """Y van de onderste EHM-streep (dichtst bij de tekst)."""
-        # Onderkant stapel = lyric_y − ascent − pad; anker = centrum van die streep.
-        return lyric_y - self.text_ascent - self.pad - self.half_height
-
-    def elm_anchor_y(self, lyric_y: float) -> float:
-        """Y van de bovenste ELM-streep (dichtst bij de tekst)."""
-        return lyric_y + self.text_descent + self.pad + self.lower_stroke / 2.0
 
 
 def _vsa_strip_layout(
@@ -513,7 +475,7 @@ class _VertPack:
 
 def _translit_ruimte() -> float:
     """Hoogte van één extra tekstregel (translit) inclusief witruimte erboven."""
-    return LYRIC_ASCENT + LYRIC_DESCENT + 2.0 * STRIP_TEXT_PAD
+    return METRICS.LYRIC_ASCENT + METRICS.LYRIC_DESCENT + 2.0 * STRIP_TEXT_PAD
 
 
 def _heeft_translit(doc: dict[str, Any]) -> bool:
@@ -615,7 +577,7 @@ def _vert_pack_o20(
                 above_clear=strip.above_lyric_clear,
                 below_clear=strip.below_lyric_clear,
                 translit_y=(
-                    lyric_y + strip.below_lyric_clear + STRIP_TEXT_PAD + LYRIC_ASCENT
+                    lyric_y + strip.below_lyric_clear + STRIP_TEXT_PAD + METRICS.LYRIC_ASCENT
                     if translit
                     else None
                 ),
@@ -646,7 +608,7 @@ def _vert_pack_o20(
         # De onderrand van de ELM-inkt ligt een halve lijndikte onder elm_bot; zo houdt
         # de spleet naar de bas gelijke tred met de dikte (voorheen vast 1,4 bij 3,4).
         lower_ink_pad = max(0.0, 0.5 * strip.lower_stroke - 0.29)
-        translit_y = elm_bot + STRIP_TEXT_PAD * 2.0 + LYRIC_ASCENT if translit else None
+        translit_y = elm_bot + STRIP_TEXT_PAD * 2.0 + METRICS.LYRIC_ASCENT if translit else None
         bass_top = elm_bot + target + rise + lower_ink_pad + extra
         bass_bottom = bass_top + 4.0 * SP
         # O20: meet op buitenranden van inkt incl. lijndikte en stokuiteinden.
@@ -681,8 +643,8 @@ def _vert_pack_o20(
         )
     # notes: geen lege VSA-strook
     text_top = treble_bottom + drop + target
-    lyric_y = text_top + LYRIC_ASCENT
-    bass_top = lyric_y + LYRIC_DESCENT + target + rise + extra
+    lyric_y = text_top + METRICS.LYRIC_ASCENT
+    bass_top = lyric_y + METRICS.LYRIC_DESCENT + target + rise + extra
     bass_bottom = bass_top + 4.0 * SP
     height = bass_bottom + 2.0 * SP + SYSTEM_BOTTOM_PAD * scale
     return _VertPack(
@@ -690,10 +652,10 @@ def _vert_pack_o20(
         lyric_y=lyric_y,
         bass_bottom=bass_bottom,
         height=height,
-        above_clear=LYRIC_ASCENT + STRIP_TEXT_PAD,
-        below_clear=LYRIC_DESCENT + STRIP_TEXT_PAD + extra,
+        above_clear=METRICS.LYRIC_ASCENT + STRIP_TEXT_PAD,
+        below_clear=METRICS.LYRIC_DESCENT + STRIP_TEXT_PAD + extra,
         translit_y=(
-            lyric_y + LYRIC_DESCENT + STRIP_TEXT_PAD * 2.0 + LYRIC_ASCENT
+            lyric_y + METRICS.LYRIC_DESCENT + STRIP_TEXT_PAD * 2.0 + METRICS.LYRIC_ASCENT
             if translit
             else None
         ),
@@ -706,9 +668,6 @@ def _token_moves(token: str) -> bool:
     return body not in {"-", "~", ""}
 
 
-def _shows_length(elm: str) -> bool:
-    """``~`` en ``-`` zijn een gewone tel. ``_``, ``__`` en ``.`` zijn een teken."""
-    return elm not in {"", "~", "-"}
 
 
 def _eenstemmig(doc: dict[str, Any]) -> bool:
@@ -810,24 +769,7 @@ def _parse_do(raw: str) -> Pitch:
     octave = int(rest) if rest else 4
     return Pitch(step=step, octave=octave, alter=alter)
 
-_ELM_QUARTERS: dict[str, float] = {
-    "~": 1.0,
-    "-": 1.0,
-    "-.": 1.5,
-    "~.": 1.5,
-    "~..": 1.75,
-    "_": 2.0,
-    "_.": 3.0,
-    "_..": 3.5,
-    "__": 4.0,
-    "__.": 6.0,
-    "__..": 7.0,
-    ".": 0.5,
-    "..": 0.25,
-}
 
-_STEPS = "CDEFGAB"
-_STAFF_OF = {"S": "treble", "A": "treble", "T": "bass", "B": "bass"}
 
 
 
@@ -869,38 +811,14 @@ def _q(value: float) -> float:
     return round(value, 4)
 
 
-def _diatonic(step: str, octave: int) -> int:
-    return octave * 7 + _STEPS.index(step)
 
 
-def _elm_quarters(elm: str) -> float:
-    try:
-        return _ELM_QUARTERS[elm]
-    except KeyError as exc:
-        raise ValueError(f"Score-IR-SVG-spike: onbekende ELM {elm!r}") from exc
 
 
-def _lyric_text(lyric: dict[str, Any]) -> str:
-    return "".join(str(s.get("text", "")) for s in lyric.get("syllables") or [])
 
 
-def _layer_text(lyric: dict[str, Any], number: str) -> str:
-    layers = lyric.get("layers") or {}
-    parts = layers.get(number) or layers.get(int(number) if number.isdigit() else number) or []
-    return "".join(str(part) for part in parts)
 
 
-def _text_width(text: str, pt: float | None = None) -> float:
-    """Tekstbreedte uit Source Sans 3 advance-widths (weight 400)."""
-    if not text:
-        return 0.0
-    use = LYRIC_PT if pt is None else pt
-    px = use * _PT
-    units = sum(
-        SOURCE_SANS3_ADVANCES.get(ord(ch), SOURCE_SANS3_DEFAULT_ADVANCE)
-        for ch in text
-    )
-    return (units / SOURCE_SANS3_UNITS_PER_EM) * px
 
 
 def _fifths(doc: dict[str, Any]) -> int:
@@ -999,30 +917,12 @@ def _pitch_y(staff_bottom: float, bottom_diatonic: int, step: str, octave: int) 
     return staff_bottom - pos * (SP / 2.0), pos
 
 
-def _ledger_positions(pos: int) -> list[int]:
-    lines: list[int] = []
-    if pos <= -2:
-        k = -2
-        while k >= pos:
-            lines.append(k)
-            k -= 2
-    if pos >= 10:
-        k = 10
-        while k <= pos:
-            lines.append(k)
-            k += 2
-    return lines
 
 
 
 
 
 
-def _dots(elm: str) -> int:
-    # ``.`` / ``..`` zijn achtste en zestiende, geen stip.
-    if set(elm) <= {"."}:
-        return 0
-    return elm.count(".")
 
 
 
@@ -1286,7 +1186,7 @@ def _min_center_gap(
     w_prev = max((_lyric_width(ev, lyrics) for ev in prev_s), default=0.0)
     w_curr = max((_lyric_width(ev, lyrics) for ev in curr_s), default=0.0)
     lyric = (
-        w_prev / 2.0 + LYRIC_GAP + w_curr / 2.0
+        w_prev / 2.0 + METRICS.LYRIC_GAP + w_curr / 2.0
         if w_prev > 0.0 and w_curr > 0.0
         else 0.0
     )
@@ -1363,7 +1263,7 @@ def _ensure_lyric_clearance(
     out = dict(x_at)
     for i in range(1, len(lyric_times)):
         t_prev, t = lyric_times[i - 1], lyric_times[i]
-        need = out[t_prev] + widths[t_prev] / 2.0 + LYRIC_GAP + widths[t] / 2.0
+        need = out[t_prev] + widths[t_prev] / 2.0 + METRICS.LYRIC_GAP + widths[t] / 2.0
         if out[t] + 1e-6 >= need:
             continue
         shift = need - out[t]
@@ -2179,7 +2079,7 @@ def _measure_end(
     pin = side if pin_system_left else None
     right_bar = natural_right + side
     if not measure.get("_continuation"):
-        cue_w = max((_text_width(line, CUE_PT) for line in _cue_lines(measure)), default=0.0)
+        cue_w = max((_text_width(line, METRICS.CUE_PT) for line in _cue_lines(measure)), default=0.0)
         end_w = _end_cue_width(measure)
         if end_w:
             cue_w += end_w + (2.0 * SP if cue_w else 0.0)
@@ -2381,16 +2281,15 @@ def render_score_ir_svg(
     Bij VSA-beelden blijven A/T-melismabogen standaard weg (alleen S/B),
     tenzij ``slur_voices`` expliciet is gezet. ``vsa_*`` stuurt dikte/lengte.
     """
-    global LYRIC_PT, CUE_PT, LYRIC_FONT, LYRIC_GAP
     if doc.get("format") != "score-ir":
         raise EigenSvgError("verwacht format score-ir")
     chosen = normalize_eigen_view(view)
-    saved = (LYRIC_PT, CUE_PT, LYRIC_FONT, LYRIC_GAP)
+    saved = (METRICS.LYRIC_PT, METRICS.CUE_PT, METRICS.LYRIC_FONT, METRICS.LYRIC_GAP)
     if lyric_pt is not None:
-        LYRIC_PT = float(lyric_pt)
+        METRICS.LYRIC_PT = float(lyric_pt)
         _sync_lyric_metrics()
     if cue_pt is not None:
-        CUE_PT = float(cue_pt)
+        METRICS.CUE_PT = float(cue_pt)
     try:
         return _render_score_ir_svg(
             doc,
@@ -2406,7 +2305,7 @@ def render_score_ir_svg(
             balken=balken,
         )
     finally:
-        LYRIC_PT, CUE_PT, LYRIC_FONT, LYRIC_GAP = saved
+        METRICS.LYRIC_PT, METRICS.CUE_PT, METRICS.LYRIC_FONT, METRICS.LYRIC_GAP = saved
 
 
 # O39: zoekbereik voor ``systemen`` (regelbreedte in tekening-eenheden).
@@ -2544,7 +2443,7 @@ def _render_score_ir_pass(
     show_music = chosen != "vsa"
     show_vsa = chosen != "notes"
     pack_vsa = float(vsa_width) if show_vsa else 0.0
-    unit = max(6.0, LYRIC_PT * 0.40)
+    unit = max(6.0, METRICS.LYRIC_PT * 0.40)
     strip = (
         _vsa_strip_layout(
             marks,
@@ -2932,7 +2831,7 @@ def _render_system(
         slur_voices = frozenset({voice, "B"})
     fifths = _fifths(doc)
     svg = _Svg()
-    unit = max(6.0, LYRIC_PT * 0.40)
+    unit = max(6.0, METRICS.LYRIC_PT * 0.40)
     strip = vsa_strip
     if show_vsa and strip is None:
         strip = _vsa_strip_layout(
@@ -3240,7 +3139,7 @@ def _render_system(
             head_half=lambda ev: _half_width(_head_name(ev)),
             text_width=_text_width,
             text_face=_font_attrs,
-            text_pt=CUE_PT,
+            text_pt=METRICS.CUE_PT,
             pt_to_px=_PT,
         )
         if measures and not measures[0].get("_continuation"):
@@ -3262,9 +3161,9 @@ def _render_system(
     if show_vsa and strip is not None:
         ink_bottom = max(ink_bottom, lyric_y + strip.below_lyric_clear)
     else:
-        ink_bottom = max(ink_bottom, lyric_y + LYRIC_DESCENT)
+        ink_bottom = max(ink_bottom, lyric_y + METRICS.LYRIC_DESCENT)
     if vert.translit_y is not None:
-        ink_bottom = max(ink_bottom, vert.translit_y + LYRIC_DESCENT)
+        ink_bottom = max(ink_bottom, vert.translit_y + METRICS.LYRIC_DESCENT)
     if solo:
         ink_bottom += 0.6 * SP  # lijndikte van de onderste ELM onder de tekst
         height = ink_bottom + SYSTEM_BOTTOM_PAD
@@ -3367,583 +3266,74 @@ def _draw_clefs_and_signature(
             ))
 
 
-def _stem_end(
-    cy: float,
-    voice: str,
-    lyric_y: float,
-    *,
-    above_lyric_clear: float = 28.0,
-    below_lyric_clear: float = 12.0,
-    up: bool | None = None,
-) -> float:
-    """Stok stopt vóór de tekst/VSA-strook, zodat slur en lettergreep vrij blijven.
-
-    ``up`` (O38) overschrijft de vaste richting van de stem.
-    """
-    reach = ALT_TENOR_STEM_MIN if voice in {"A", "T"} else 3.0 * SP
-    short = 2.0 * SP
-    if (voice in _STEM_UP) if up is None else up:
-        y2 = cy - reach
-        if _STAFF_OF[voice] == "bass":
-            # Niet door de lettergreep/ELM-strook.
-            y2 = max(y2, lyric_y + below_lyric_clear)
-            return min(y2, cy - ALT_TENOR_STEM_MIN)
-        return min(y2, cy - short)
-    y2 = cy + reach
-    if _STAFF_OF[voice] == "treble":
-        y2 = min(y2, lyric_y - above_lyric_clear)
-        return max(y2, cy + ALT_TENOR_STEM_MIN)
-    return max(y2, cy + short)
-
-
-def _draw_note(
-    svg: _Svg,
-    ev: Ev,
-    cx: float,
-    cy: float,
-    pos: int,
-    lyric_y: float,
-    *,
-    accidental: str | None = None,
-    draw_stem: bool = True,
-    draw_head: bool = True,
-    measure_number: int | None = None,
-    above_lyric_clear: float = 28.0,
-    below_lyric_clear: float = 12.0,
-    first_dot_x: float | None = None,
-) -> None:
-    kind = "spacer" if ev.spacer else "breve" if ev.breve else "whole" if _whole(ev.elm) else "note"
-    stem_dir = "up" if _is_up(ev) else "down"
-    svg.add(
-        f'<g class="note voice-{ev.voice} {kind}" data-voice="{ev.voice}" '
-        f'data-kind="{kind}" data-index="{ev.index}" '
-        + (f'data-measure="{measure_number}" ' if measure_number is not None else "")
-        + (
-            f'data-step="{ev.step}" data-octave="{ev.octave}" '
-            f'data-cx="{cx:.1f}" data-cy="{cy:.1f}" '
-            if ev.step is not None and ev.octave is not None
-            else ""
-        )
-        + (
-            f'data-lyric-index="{ev.lyric_index}" '
-            if ev.lyric_index is not None
-            else ""
-        )
-        + ("data-shared-head=\"1\" " if not draw_head else "")
-        + ">"
-    )
-    if ev.spacer or ev.rest:
-        svg.add("</g>")
-        return
-    for line_pos in _ledger_positions(pos):
-        y = cy + (pos - line_pos) * (SP / 2.0)
-        half = _half_width(_head_name(ev)) + LEDGER_OVERHANG_SP * SP
-        svg.add(
-            f'<line class="ledger" x1="{cx - half:.1f}" y1="{y:.1f}" x2="{cx + half:.1f}" y2="{y:.1f}" '
-            f'stroke="black" stroke-width="{LEDGER_WIDTH_SP * SP:.2f}"/>'
-        )
-    head = _head_name(ev)
-    rx = _half_width(head)
-    if draw_head:
-        svg.add(
-            _paint_glyph(
-                head, cx, cy, "notehead breve-head" if ev.breve else "notehead", center=True
-            )
-        )
-    if draw_stem and not ev.breve and not ev.stemless and not _whole(ev.elm):
-        y2 = _stem_end(
-            cy,
-            ev.voice,
-            lyric_y,
-            above_lyric_clear=above_lyric_clear,
-            below_lyric_clear=below_lyric_clear,
-            up=_is_up(ev),
-        )
-        if stem_dir == "up":
-            x = cx + rx - 0.8
-            svg.add(
-                f'<line class="stem stem-up voice-{ev.voice}" data-voice="{ev.voice}" '
-                f'x1="{x:.1f}" y1="{cy:.1f}" x2="{x:.1f}" y2="{y2:.1f}" stroke="black" stroke-width="1.35"/>'
-            )
-        else:
-            x = cx - rx + 0.8
-            svg.add(
-                f'<line class="stem stem-down voice-{ev.voice}" data-voice="{ev.voice}" '
-                f'x1="{x:.1f}" y1="{cy:.1f}" x2="{x:.1f}" y2="{y2:.1f}" stroke="black" stroke-width="1.35"/>'
-            )
-    if draw_head:
-        dot_y = cy - (SP / 4.0 if pos % 2 == 0 else 0.0)
-        for dot in range(_dots(ev.elm)):
-            base = (
-                first_dot_x
-                if first_dot_x is not None
-                else cx + rx + UNISON_DOT_PAD
-            )
-            dx = base + dot * 8.0
-            svg.add(_paint_glyph("augmentationDot", dx, dot_y, "dot", center=True))
-        if accidental:
-            _d, _x0, _y0, x1, _y1 = GLYPHS[accidental]
-            right = cx - rx - ACCIDENTAL_HEAD_GAP
-            svg.add(_paint_glyph(accidental, right - x1 * GLYPH_SCALE, cy, "accidental"))
-    svg.add("</g>")
-
-
-def _stem_x(ev: Ev, cx: float) -> float:
-    rx = _half_width(_head_name(ev))
-    if _is_up(ev):
-        return cx + rx - 0.8
-    return cx - rx + 0.8
-
-
-def _short_level(ev: Ev) -> int:
-    """1 = achtste, 2 = zestiende, 3 = korter. 0 = geen vlag of balk."""
-    if ev.rest or ev.spacer or ev.stemless or ev.breve or _whole(ev.elm) or _note_open(ev.elm):
-        return 0
-    quarters = _elm_quarters(ev.elm)
-    if quarters <= 0.125:
-        return 3
-    if quarters <= 0.25:
-        return 2
-    if quarters <= 0.5:
-        return 1
-    return 0
-
-
-def _beam_groups(evs: list[Ev]) -> list[list[Ev]]:
-    """Achtsten en korter, aaneengesloten, binnen dezelfde kwarttel.
-
-    O40 (``beam_syllable``): een noot met een eigen lettergreep begint een
-    nieuwe groep; een balk verbindt dan alleen noten van één lettergreep
-    (melisma). Een losse noot krijgt een vlag.
-    """
-    groups: list[list[Ev]] = []
-    current: list[Ev] = []
-    beat: int | None = None
-    for ev in evs:
-        level = _short_level(ev)
-        gap = current and abs(ev.start - current[-1].end) > 0.02
-        if level == 0 or gap:
-            if len(current) >= 2:
-                groups.append(current)
-            current = []
-            beat = None
-            if level == 0:
-                continue
-        ev_beat = math.floor(ev.start + 1e-4)
-        if current and (
-            ev_beat != beat or (ev.beam_syllable and ev.lyric_index is not None)
-        ):
-            if len(current) >= 2:
-                groups.append(current)
-            current = []
-        if not current:
-            beat = ev_beat
-        current.append(ev)
-    if len(current) >= 2:
-        groups.append(current)
-    return groups
-
-
-def _draw_stem_line(svg: _Svg, ev: Ev, x: float, y1: float, y2: float) -> None:
-    direction = "up" if _is_up(ev) else "down"
-    svg.add(
-        f'<line class="stem stem-{direction} voice-{ev.voice}" data-voice="{ev.voice}" '
-        f'data-index="{ev.index}" x1="{x:.1f}" y1="{y1:.1f}" x2="{x:.1f}" y2="{y2:.1f}" '
-        f'stroke="black" stroke-width="1.35"/>'
-    )
-
-
-def _draw_flag(svg: _Svg, ev: Ev, x: float, y: float) -> None:
-    level = _short_level(ev)
-    if level <= 0:
-        return
-    up = _is_up(ev)
-    if level >= 2:
-        name = "flag16thUp" if up else "flag16thDown"
-    else:
-        name = "flag8thUp" if up else "flag8thDown"
-    svg.add(_paint_glyph(name, x, y, "flag", center=False))
-
-
-def _draw_stems_and_beams(
-    svg: _Svg,
-    voices: dict[str, list[Ev]],
-    centers: dict[tuple[str, int], tuple[float, float]],
-    lyric_y: float,
-    *,
-    above_lyric_clear: float = 28.0,
-    below_lyric_clear: float = 12.0,
-) -> tuple[dict[tuple[str, int], tuple[float, float]], float, frozenset[tuple[str, int]]]:
-    """Stokken, balken en vlaggen.
-
-    Geeft stokuiteinde ``(x, y)`` per noot, de ink-top en de noten die aan een
-    balk hangen (``(stem, index)``; bij die noten is het uiteinde de balkmidden).
-    """
-    tips: dict[tuple[str, int], tuple[float, float]] = {}
-    balk_noten: set[tuple[str, int]] = set()
-    ink_top = 10_000.0
-    for letter, evs in voices.items():
-        drawable = [
-            ev
-            for ev in evs
-            if (letter, ev.index) in centers
-            and not ev.spacer
-            and not ev.rest
-            and not ev.breve
-            and not ev.stemless
-            and not _whole(ev.elm)
-        ]
-        groups = _beam_groups(drawable)
-        beamed = {ev.index for group in groups for ev in group}
-        balk_noten.update((letter, index) for index in beamed)
-        for ev in drawable:
-            if ev.index in beamed:
-                continue
-            cx, cy = centers[(letter, ev.index)]
-            x = _stem_x(ev, cx)
-            y2 = _stem_end(
-                cy,
-                letter,
-                lyric_y,
-                above_lyric_clear=above_lyric_clear,
-                below_lyric_clear=below_lyric_clear,
-                up=_is_up(ev),
-            )
-            _draw_stem_line(svg, ev, x, cy, y2)
-            _draw_flag(svg, ev, x, y2)
-            tips[(letter, ev.index)] = (x, y2)
-            ink_top = min(ink_top, y2, cy)
-        for group in groups:
-            up = _is_up(group[0])
-            xs: list[float] = []
-            preferred: list[float] = []
-            for ev in group:
-                cx, cy = centers[(letter, ev.index)]
-                xs.append(_stem_x(ev, cx))
-                preferred.append(
-                    _stem_end(
-                        cy,
-                        letter,
-                        lyric_y,
-                        above_lyric_clear=above_lyric_clear,
-                        below_lyric_clear=below_lyric_clear,
-                        up=up,
-                    )
-                )
-            x0 = xs[0]
-            span = xs[-1] - x0
-            cys = [centers[(letter, ev.index)][1] for ev in group]
-            slope = 0.0
-            if abs(span) > 1:
-                slope = max(-0.18, min(0.18, (cys[-1] - cys[0]) / span))
-            if up:
-                # O20/O21: bundel de balk zonder stokken langer te maken dan
-                # de per-noot voorkeurslengte (_stem_end).
-                y0 = max(tip - slope * (x - x0) for tip, x in zip(preferred, xs))
-            else:
-                y0 = min(tip - slope * (x - x0) for tip, x in zip(preferred, xs))
-
-            def beam_y(x: float, shift: float = 0.0) -> float:
-                return y0 + slope * (x - x0) + shift
-
-            for ev, x, cy in zip(group, xs, cys):
-                tip = beam_y(x)
-                _draw_stem_line(svg, ev, x, cy, tip)
-                tips[(letter, ev.index)] = (x, tip)
-                ink_top = min(ink_top, tip)
-            _beam_segments(svg, group, xs, beam_y, level=1, shift=0.0, voice=letter)
-            if any(_short_level(ev) >= 2 for ev in group):
-                shift = BEAM_SHIFT if up else -BEAM_SHIFT
-                _beam_segments(svg, group, xs, beam_y, level=2, shift=shift, voice=letter)
-                if shift < 0:
-                    ink_top = min(ink_top, beam_y(xs[0], shift), beam_y(xs[-1], shift))
-    return tips, ink_top, frozenset(balk_noten)
-
-
-def _beam_segments(
-    svg: _Svg,
-    group: list[Ev],
-    xs: list[float],
-    beam_y,
-    *,
-    level: int,
-    shift: float,
-    voice: str,
-) -> None:
-    """Eén balklaag. Een losse korte noot krijgt een stompje naar de buur."""
-    n = len(group)
-    i = 0
-    while i < n:
-        if _short_level(group[i]) < level:
-            i += 1
-            continue
-        j = i
-        while j + 1 < n and _short_level(group[j + 1]) >= level:
-            j += 1
-        if j > i:
-            x1, x2 = xs[i], xs[j]
-            svg.add(
-                f'<line class="beam" data-voice="{voice}" data-level="{level}" x1="{x1:.1f}" y1="{beam_y(x1, shift):.1f}" '
-                f'x2="{x2:.1f}" y2="{beam_y(x2, shift):.1f}" stroke="black" stroke-width="{BEAM_WIDTH:.1f}" '
-                f'stroke-linecap="butt"/>'
-            )
-        else:
-            neighbor = xs[i + 1] if i + 1 < n else xs[i - 1]
-            step = 12.0 if neighbor > xs[i] else -12.0
-            x1 = xs[i]
-            x2 = xs[i] + step
-            svg.add(
-                f'<line class="beam" data-voice="{voice}" data-level="{level}" x1="{x1:.1f}" y1="{beam_y(x1, shift):.1f}" '
-                f'x2="{x2:.1f}" y2="{beam_y(x2, shift):.1f}" stroke="black" stroke-width="{BEAM_WIDTH:.1f}" '
-                f'stroke-linecap="butt"/>'
-            )
-        i = j + 1
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-def _unison_heads_compatible(a: Ev, b: Ev) -> bool:
-    """M6: gedeelde kop alleen bij gelijke kopvorm en stippen."""
-    if a.rest or b.rest or a.spacer or b.spacer:
-        return False
-    return _head_name(a) == _head_name(b) and _dots(a.elm) == _dots(b.elm)
-
-
-def _unison_center_separation(left: Ev, right: Ev) -> float:
-    """Afstand tussen kopcentra bij offset-unisono (O11).
-
-    Koppen (vrijwel) volledig naast elkaar; als de linker stippen heeft,
-    extra wit zodat die stippen vrij blijven naast de rechter kop.
-    """
-    width = max(_glyph_width(_head_name(left)), _glyph_width(_head_name(right)))
-    sep = width
-    if _dots(left.elm) > 0:
-        sep += UNISON_DOT_PAD + _glyph_width("augmentationDot")
-    return sep
-
-
-def _is_second(a: Ev, b: Ev) -> bool:
-    """Twee gepitchte noten op diatonische afstand 1 (seconde)."""
-    if (
-        a.rest
-        or b.rest
-        or a.spacer
-        or b.spacer
-        or a.step is None
-        or b.step is None
-        or a.octave is None
-        or b.octave is None
-    ):
-        return False
-    return abs(_diatonic(a.step, a.octave) - _diatonic(b.step, b.octave)) == 1
-
-
-def _second_center_separation(upper: Ev, lower: Ev) -> float:
-    """O11 seconde: verschuiving van de onderste kop t.o.v. de kolomas.
-
-    Hangt alleen van de kopbreedtes af — nooit van punten. Punten staan in
-    één kolom rechts van de meest rechtse kop (``_second_dot_column_x``).
-    """
-    return _half_width(_head_name(upper)) + _half_width(_head_name(lower)) + 1.0
-
-
-def _second_pairs_at(voices: dict[str, list[Ev]], t: float) -> list[tuple[Ev, Ev]]:
-    """Seconde-paren (boven, onder) op dit starttijdstip."""
-    pairs: list[tuple[Ev, Ev]] = []
-    for up_v, down_v in (("S", "A"), ("T", "B")):
-        ups = [
-            ev
-            for ev in voices.get(up_v, [])
-            if abs(ev.start - t) < 1e-9
-            and not ev.rest
-            and not ev.spacer
-            and ev.step is not None
-            and ev.octave is not None
-        ]
-        downs = [
-            ev
-            for ev in voices.get(down_v, [])
-            if abs(ev.start - t) < 1e-9
-            and not ev.rest
-            and not ev.spacer
-            and ev.step is not None
-            and ev.octave is not None
-        ]
-        for upper in ups:
-            for lower in downs:
-                if _is_second(upper, lower):
-                    pairs.append((upper, lower))
-    return pairs
-
-
-def _second_offset_at(voices: dict[str, list[Ev]], t: float) -> float:
-    """Maximale rechtsverschuiving voor een seconde op dit starttijdstip."""
-    best = 0.0
-    for upper, lower in _second_pairs_at(voices, t):
-        best = max(best, _second_center_separation(upper, lower))
-    return best
-
-
-def _second_dot_column_x(
-    voices: dict[str, list[Ev]],
-    note_centers: dict[tuple[str, int], tuple[float, float]],
-) -> dict[tuple[str, int], float]:
-    """O11: eerste-punt-x voor noten in een seconde (gedeelde kolom).
-
-    Kolom = rechts van de meest rechtse kop + ``UNISON_DOT_PAD``. Elke stem
-    houdt haar eigen punt-hoogte (lijn/tussenruimte).
-    """
-    out: dict[tuple[str, int], float] = {}
-    seen_t: set[float] = set()
-    for letter, evs in voices.items():
-        for ev in evs:
-            seen_t.add(ev.start)
-    for t in sorted(seen_t):
-        for upper, lower in _second_pairs_at(voices, t):
-            uk = (upper.voice, upper.index)
-            lk = (lower.voice, lower.index)
-            if uk not in note_centers or lk not in note_centers:
-                continue
-            ux, _uy = note_centers[uk]
-            lx, _ly = note_centers[lk]
-            right = max(
-                ux + _half_width(_head_name(upper)),
-                lx + _half_width(_head_name(lower)),
-            )
-            col = right + UNISON_DOT_PAD
-            if _dots(upper.elm) > 0:
-                out[uk] = col
-            if _dots(lower.elm) > 0:
-                out[lk] = col
-    return out
-
-
-def _resolve_second_noteheads(
-    voices: dict[str, list[Ev]],
-    note_centers: dict[tuple[str, int], tuple[float, float]],
-) -> None:
-    """O11 seconde: S/T op de kolomas; A/B schuift naar rechts."""
-    seen_t = {ev.start for evs in voices.values() for ev in evs}
-    for t in sorted(seen_t):
-        for upper, lower in _second_pairs_at(voices, t):
-            key = (lower.voice, lower.index)
-            if key not in note_centers:
-                continue
-            sep = _second_center_separation(upper, lower)
-            cx, cy = note_centers[key]
-            note_centers[key] = (cx + sep, cy)
-
-
-def _unison_spread_at(voices: dict[str, list[Ev]], t: float) -> float:
-    """Maximale centrum-scheiding voor offset-unisono op dit starttijdstip."""
-    order = {"S": 0, "A": 1, "T": 0, "B": 1}
-    best = 0.0
-    for staff in ("treble", "bass"):
-        pitched = [
-            ev
-            for letter, evs in voices.items()
-            for ev in evs
-            if _STAFF_OF.get(letter) == staff
-            and abs(ev.start - t) < 1e-9
-            and not ev.rest
-            and not ev.spacer
-            and ev.step is not None
-            and ev.octave is not None
-        ]
-        by_pitch: dict[tuple[str, int, float], list[Ev]] = {}
-        for ev in pitched:
-            key = (ev.step, ev.octave, round(float(ev.alter or 0.0), 4))
-            by_pitch.setdefault(key, []).append(ev)
-        for group in by_pitch.values():
-            if len(group) < 2:
-                continue
-            group.sort(key=lambda e: (order.get(e.voice, 9), e.index))
-            left, right = group[0], group[1]
-            if _unison_heads_compatible(left, right):
-                continue
-            best = max(best, _unison_center_separation(left, right))
-    return best
-
-
-def _resolve_unison_noteheads(
-    voices: dict[str, list[Ev]],
-    note_centers: dict[tuple[str, int], tuple[float, float]],
-) -> set[tuple[str, int]]:
-    """Unisono: gedeelde kop (M6) of naast elkaar zonder overlap (O11).
-
-    Geeft de sleutels terug waarvan de kop (en stippen) onderdrukt worden
-    omdat de partner de gedeelde kop tekent.
-    """
-    suppress_head: set[tuple[str, int]] = set()
-    buckets: dict[tuple[str, float, int], list[tuple[str, int]]] = {}
-    for letter, evs in voices.items():
-        staff = _STAFF_OF[letter]
-        for ev in evs:
-            key = (letter, ev.index)
-            if key not in note_centers or ev.rest or ev.step is None or ev.octave is None:
-                continue
-            _cx0, cy = note_centers[key]
-            bucket = (staff, round(ev.start, 4), int(round(cy)))
-            buckets.setdefault(bucket, []).append(key)
-    order = {"S": 0, "A": 1, "T": 0, "B": 1}
-    for keys in buckets.values():
-        if len(keys) < 2:
-            continue
-        keys.sort(key=lambda k: (order.get(k[0], 9), k[1]))
-        evs = [_ev_by_key(voices, k) for k in keys]
-        if (
-            len(keys) == 2
-            and evs[0] is not None
-            and evs[1] is not None
-            and _unison_heads_compatible(evs[0], evs[1])
-        ):
-            # Zelfde centrum; tweede stem tekent geen kop (wel stok).
-            suppress_head.add(keys[1])
-            continue
-        n = len(keys)
-        if (
-            n == 2
-            and evs[0] is not None
-            and evs[1] is not None
-        ):
-            sep = _unison_center_separation(evs[0], evs[1])
-        else:
-            sep = _glyph_width("noteheadBlack")
-        for i, key in enumerate(keys):
-            dx = (i - (n - 1) / 2.0) * sep
-            cx, cy = note_centers[key]
-            note_centers[key] = (cx + dx, cy)
-    return suppress_head
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 def _draw_system_start_barline(
@@ -4044,468 +3434,38 @@ def _draw_barline(
             )
 
 
-def _cue_lines(measure: dict[str, Any]) -> list[str]:
-    lines: list[str] = []
-    for cue in measure.get("cues") or []:
-        if cue.get("anchor") == "measure-end":
-            continue
-        for line in str(cue.get("text") or "").splitlines():
-            text = line.strip()
-            if text:
-                lines.append(text)
-    return lines
 
 
-def _end_cue_width(measure: dict[str, Any]) -> float:
-    """O36: breedte van de aanwijzing aan het eind van de maat."""
-    return max(
-        (
-            _text_width(str(cue.get("text") or "").strip(), CUE_PT)
-            for cue in measure.get("cues") or []
-            if cue.get("anchor") == "measure-end"
-        ),
-        default=0.0,
-    )
 
 
-def _cue_bottom_baseline(treble_bottom: float) -> float:
-    """O7: baseline van de onderste @tekst-regel = denkbeeldige 6e balklijn."""
-    return treble_bottom - 5 * SP
 
 
-def _draw_cues(
-    svg: _Svg, measure: dict[str, Any], x: float, treble_bottom: float, right: float
-) -> None:
-    """O7: onderste regel op de denkbeeldige lijn één spatium boven de balk."""
-    lines = _cue_lines(measure)
-    step = CUE_PT * _PT + 2.0
-    y = _cue_bottom_baseline(treble_bottom) - step * (len(lines) - 1)
-    face = _font_attrs(CUE_PT)
-    for text in lines:
-        svg.add(
-            f'<text class="cue" x="{x:.1f}" y="{y:.1f}" {face}>{html.escape(text)}</text>'
-        )
-        y += step
-    for cue in measure.get("cues") or []:
-        if cue.get("anchor") == "measure-end" and str(cue.get("text") or "").strip():
-            svg.add(
-                f'<text class="cue" x="{right:.1f}" y="{_cue_bottom_baseline(treble_bottom):.1f}" '
-                f'text-anchor="end" {face}>{html.escape(str(cue["text"]).strip())}</text>'
-            )
 
 
-def _draw_lyrics(
-    svg: _Svg,
-    lyrics: list[dict[str, Any]],
-    centers: dict[int, float],
-    voices: dict[str, list[Ev]],
-    note_centers: dict[tuple[str, int], tuple[float, float]],
-    lyric_y: float,
-    glyphs: SVGGlyphRenderer,
-    vsa_marks: list[tuple[int, int, str, str]],
-    vsa_underlines: list[tuple[int, int, str]],
-    measure_i: int,
-    *,
-    melodie: str = "S",
-    show_vsa: bool,
-    show_extend: bool,
-    vsa_width: float = DEFAULT_VSA_WIDTH,
-    vsa_em_mul: float = 1.0,
-    vsa_strip: _VsaStripLayout | None = None,
-    vsa_centers: dict[tuple[str, int], tuple[float, float]] | None = None,
-    translit_y: float | None = None,
-    hyphen_carry: dict[str, float] | None = None,
-    bar_x: float | None = None,
-) -> None:
-    face = _font_attrs(LYRIC_PT)
-    melody = voices.get(melodie) or []
-    mark_centers = vsa_centers if vsa_centers is not None else note_centers
-    for index, lyric in enumerate(lyrics):
-        if index not in centers:
-            continue
-        text = _lyric_text(lyric)
-        cx = centers[index]
-        ev = next((e for e in melody if e.lyric_index == index), None)
-        kind = "lyric spacer-lyric" if ev is not None and ev.spacer else "lyric"
-        svg.add(
-            f'<text class="{kind}" data-lyric-index="{index}" x="{cx:.1f}" y="{lyric_y:.1f}" '
-            f'text-anchor="middle" {face}>{html.escape(text)}</text>'
-        )
-        second = _layer_text(lyric, "2")
-        if second:
-            svg.add(
-                f'<text class="lyric-translit" data-lyric-index="{index}" x="{cx:.1f}" '
-                f'y="{(translit_y if translit_y is not None else lyric_y + 18):.1f}" '
-                f'text-anchor="middle" {face}>{html.escape(second)}</text>'
-            )
-    for index, lyric in enumerate(lyrics[:-1]):
-        syll = str((lyric.get("syllables") or [{}])[0].get("syllabic") or "")
-        nxt = str((lyrics[index + 1].get("syllables") or [{}])[0].get("syllabic") or "")
-        if syll not in {"begin", "middle"} or nxt not in {"middle", "end"}:
-            continue
-        if index not in centers:
-            continue
-        # O1: midden tussen glyph-randen, niet tussen ankerpunten.
-        # Met S13-extender: midden tussen einde van de streep en de volgende greep.
-        left_text = _lyric_text(lyric)
-        left_right = centers[index] + _text_width(left_text) / 2.0
-        if index + 1 in centers:
-            right_text = _lyric_text(lyrics[index + 1])
-            right_left = centers[index + 1] - _text_width(right_text) / 2.0
-            ext_end = _extend_end_x(melody, lyrics, note_centers, index, melodie=melodie)
-            left_edge = ext_end if ext_end is not None else left_right
-            hx = (left_edge + right_left) / 2.0
-        else:
-            hx = left_right + 8.0
-        _add_hyphen(svg, hx, lyric_y)
-    if hyphen_carry is not None:
-        _carry_hyphen_over_bar(
-            svg,
-            lyrics,
-            centers,
-            melody,
-            note_centers,
-            lyric_y,
-            melodie,
-            hyphen_carry,
-            bar_x=bar_x,
-        )
-    if show_extend:
-        _draw_extenders(svg, melody, lyrics, note_centers, lyric_y, melodie=melodie)
-    if show_vsa:
-        _draw_melodie_vsa(
-            svg,
-            glyphs,
-            mark_centers,
-            lyric_y,
-            vsa_marks,
-            vsa_underlines,
-            measure_i,
-            melodie=melodie,
-            voices=voices,
-            lyrics=lyrics,
-            vsa_width=vsa_width,
-            vsa_em_mul=vsa_em_mul,
-            vsa_strip=vsa_strip,
-        )
 
 
-HYPHEN_LINE_END_GAP = 8.0
-# Halve breedte van een streepje plus wat lucht tot de maatstreep.
-HYPHEN_BAR_CLEAR = 7.0
 
 
-def _add_hyphen(svg: _Svg, x: float, lyric_y: float) -> None:
-    face = _font_attrs(LYRIC_PT)
-    svg.add(
-        f'<text class="hyphen" x="{x:.1f}" y="{lyric_y:.1f}" text-anchor="middle" {face}>-</text>'
-    )
 
 
-def _carry_hyphen_over_bar(
-    svg: _Svg,
-    lyrics: list[dict[str, Any]],
-    centers: dict[int, float],
-    melody: list[Ev],
-    note_centers: dict[tuple[str, int], tuple[float, float]],
-    lyric_y: float,
-    melodie: str,
-    carry: dict[str, float],
-    *,
-    bar_x: float | None = None,
-) -> None:
-    """Streepje tussen de laatste greep van de vorige maat en de eerste van deze.
-
-    ``carry["left"]`` = rechterrand (of einde verlengstreep) van een greep die
-    aan het eind van een maat midden in een woord staat. Een maat zonder
-    tekst (melisma loopt door) laat het streepje doorschuiven.
-    """
-    if not lyrics:
-        return
-    if "left" in carry and 0 in centers:
-        if _lyric_syllabic(lyrics[0]) in {"middle", "end"}:
-            right_left = centers[0] - _text_width(_lyric_text(lyrics[0])) / 2.0
-            _add_hyphen(
-                svg,
-                _hyphen_x_beside_bar(carry["left"], right_left, carry.get("bar")),
-                lyric_y,
-            )
-        carry.pop("left")
-        carry.pop("bar", None)
-    last = len(lyrics) - 1
-    if last in centers and _lyric_syllabic(lyrics[last]) in {"begin", "middle"}:
-        ext_end = _extend_end_x(melody, lyrics, note_centers, last, melodie=melodie)
-        text_right = centers[last] + _text_width(_lyric_text(lyrics[last])) / 2.0
-        carry["left"] = ext_end if ext_end is not None else text_right
-        if bar_x is not None:
-            carry["bar"] = bar_x
 
 
-def _hyphen_x_beside_bar(left: float, right: float, bar: float | None) -> float:
-    """Midden tussen de grepen; valt dat op de maatstreep, dan midden in de
-    ruimste kant ervan (als het streepje daar past)."""
-    mid = (left + right) / 2.0
-    if bar is None or abs(mid - bar) >= HYPHEN_BAR_CLEAR:
-        return mid
-    gap_left = bar - left
-    gap_right = right - bar
-    if max(gap_left, gap_right) < 2 * HYPHEN_BAR_CLEAR:
-        return mid
-    if gap_left >= gap_right:
-        return (left + bar) / 2.0
-    return (bar + right) / 2.0
 
 
-def _melisma_groups(sop: list[Ev]) -> list[list[Ev]]:
-    """Groepen: lettergreep-noot plus volgende noten zonder eigen lettergreep."""
-    groups: list[list[Ev]] = []
-    index = 0
-    while index < len(sop):
-        start = sop[index]
-        if start.lyric_index is None:
-            index += 1
-            continue
-        group = [start]
-        nxt = index + 1
-        while nxt < len(sop) and sop[nxt].lyric_index is None:
-            group.append(sop[nxt])
-            nxt += 1
-        groups.append(group)
-        index = nxt
-    return groups
 
 
-def _lyric_syllabic(lyric: dict[str, Any]) -> str:
-    return str((lyric.get("syllables") or [{}])[0].get("syllabic") or "")
 
 
-def _is_word_final_lyric(lyrics: list[dict[str, Any]], index: int) -> bool:
-    """O19: verlengstreep alleen ná de laatste lettergreep van het woord."""
-    if index < 0 or index >= len(lyrics):
-        return False
-    syll = _lyric_syllabic(lyrics[index])
-    if syll in {"end", "single"}:
-        return True
-    if syll in {"begin", "middle"}:
-        if index + 1 >= len(lyrics):
-            return True
-        nxt = _lyric_syllabic(lyrics[index + 1])
-        return nxt not in {"middle", "end"}
-    # Onbekend/leeg: wel extender toestaan (S13).
-    return True
 
 
-def _extend_end_x(
-    melody: list[Ev],
-    lyrics: list[dict[str, Any]],
-    note_centers: dict[tuple[str, int], tuple[float, float]],
-    lyric_index: int,
-    *,
-    melodie: str = "S",
-) -> float | None:
-    """Rechteruiteinde van de S13-extender bij deze lettergreep, of ``None``."""
-    if not _is_word_final_lyric(lyrics, lyric_index):
-        return None
-    for group in _melisma_groups(melody):
-        start = group[0]
-        if start.lyric_index != lyric_index:
-            continue
-        if not any(event.extend for event in group) or len(group) < 2:
-            return None
-        first = note_centers.get((melodie, group[0].index))
-        last = note_centers.get((melodie, group[-1].index))
-        if first is None or last is None or last[0] <= first[0] + 8:
-            return None
-        lyric = lyrics[lyric_index] if lyric_index < len(lyrics) else {}
-        x1 = first[0] + _text_width(_lyric_text(lyric)) / 2.0 + 4.0
-        x2 = last[0] + 6.0
-        if x2 <= x1:
-            return None
-        return x2
-    return None
 
 
-def _draw_extenders(
-    svg: _Svg,
-    melody: list[Ev],
-    lyrics: list[dict[str, Any]],
-    note_centers: dict[tuple[str, int], tuple[float, float]],
-    lyric_y: float,
-    *,
-    melodie: str = "S",
-) -> None:
-    """S13 + O19: verlengstreep alleen op de laatste lettergreep van het woord."""
-    y = lyric_y - 5.0
-    for group in _melisma_groups(melody):
-        start = group[0]
-        if start.lyric_index is None:
-            continue
-        if not _is_word_final_lyric(lyrics, start.lyric_index):
-            continue
-        if not any(event.extend for event in group) or len(group) < 2:
-            continue
-        first = note_centers.get((melodie, group[0].index))
-        last = note_centers.get((melodie, group[-1].index))
-        if first is None or last is None or last[0] <= first[0] + 8:
-            continue
-        lyric = lyrics[start.lyric_index] if start.lyric_index < len(lyrics) else {}
-        x1 = first[0] + _text_width(_lyric_text(lyric)) / 2.0 + 4.0
-        x2 = last[0] + 6.0
-        if x2 <= x1:
-            continue
-        svg.add(
-            f'<line class="melisma-extend" data-index="{group[0].index}" '
-            f'x1="{x1:.1f}" y1="{y:.1f}" x2="{x2:.1f}" y2="{y:.1f}" '
-            f'stroke="black" stroke-width="1"/>'
-        )
 
 
-def _melody_lyric_at(
-    voices: dict[str, list[Ev]],
-    lyrics: list[dict[str, Any]],
-    melodie: str,
-    note_index: int,
-) -> str | None:
-    """Lettergreeptekst bij een melodiestem-noot, of ``None`` (melisma/geen greep)."""
-    for ev in voices.get(melodie) or []:
-        if ev.index != note_index:
-            continue
-        if ev.lyric_index is None or ev.lyric_index >= len(lyrics):
-            return None
-        text = _lyric_text(lyrics[ev.lyric_index]).strip()
-        return text or None
-    return None
 
 
-def _draw_melodie_vsa(
-    svg: _Svg,
-    glyphs: SVGGlyphRenderer,
-    note_centers: dict[tuple[str, int], tuple[float, float]],
-    lyric_y: float,
-    vsa_marks: list[tuple[int, int, str, str]],
-    vsa_underlines: list[tuple[int, int, str]],
-    measure_i: int,
-    *,
-    melodie: str = "S",
-    voices: dict[str, list[Ev]] | None = None,
-    lyrics: list[dict[str, Any]] | None = None,
-    vsa_width: float = DEFAULT_VSA_WIDTH,
-    vsa_em_mul: float = 1.0,
-    vsa_strip: _VsaStripLayout | None = None,
-) -> None:
-    """EHM boven de lettergreep, ELM eronder — via ``svg_glyphs`` (kale VSA).
-
-    O14: EHM/ELM in vaste stroken (pad vanaf lyric); stacks groeien van de
-    lyric af binnen de stuk-brede strookhoogte.
-    O13: ELM-x-breedte variabel (lettergreep); EHM blijft ``vsa_width`` (O15).
-    """
-    ehm_width = vsa_width
-    em = LYRIC_PT * _PT * vsa_em_mul
-    if vsa_strip is not None:
-        # O14: hele EHM-stapel boven de tekst-bbox; ELM eronder.
-        ehm_y = vsa_strip.ehm_anchor_y(lyric_y)
-        elm_y = vsa_strip.elm_anchor_y(lyric_y)
-    else:
-        ehm_y = lyric_y - em
-        elm_y = lyric_y + em * 0.25
-    for mark_measure, index, token, glyph in vsa_marks:
-        if mark_measure != measure_i:
-            continue
-        center = note_centers.get((melodie, index))
-        if center is None:
-            continue
-        x = center[0] - ehm_width / 2.0
-        svg.add(
-            f'<g class="vsa-mark" data-voice="{melodie}" data-index="{index}" '
-            f'data-ehm="{html.escape(token, quote=True)}">'
-        )
-        for fragment in glyphs.render_height_modifier([glyph], x, ehm_y, ehm_width):
-            svg.add(fragment)
-        svg.add("</g>")
-
-    voice_map = voices or {}
-    lyric_rows = lyrics or []
-    elm_jobs: list[tuple[int, str, float, str | None]] = []
-    for mark_measure, index, elm in vsa_underlines:
-        if mark_measure != measure_i:
-            continue
-        center = note_centers.get((melodie, index))
-        if center is None:
-            continue
-        lyric = _melody_lyric_at(voice_map, lyric_rows, melodie, index)
-        elm_jobs.append((index, elm, center[0], lyric))
-    elm_jobs.sort(key=lambda row: row[2])
-    widths = [_elm_x_width(elm, lyric) for _i, elm, _x, lyric in elm_jobs]
-
-    # O13: naburige ELM houden SIGN_GAP; melisma zonder greep mag krimpen tot min.
-    for _pass in range(8):
-        changed = False
-        for i in range(len(elm_jobs) - 1):
-            _i0, elm0, x0, lyric0 = elm_jobs[i]
-            _i1, elm1, x1, lyric1 = elm_jobs[i + 1]
-            w0, w1 = widths[i], widths[i + 1]
-            gap = (x1 - w1 / 2.0) - (x0 + w0 / 2.0)
-            if gap + 1e-6 >= SIGN_GAP:
-                continue
-            need = SIGN_GAP - gap
-            for idx, elm, lyric in ((i, elm0, lyric0), (i + 1, elm1, lyric1)):
-                if lyric is not None or need <= 1e-6:
-                    continue
-                floor = (
-                    ELM_LONG_MIN / 2.0
-                    if _elm_is_half_only(elm)
-                    else ELM_LONG_MIN
-                )
-                shrink = min(need, widths[idx] - floor)
-                if shrink > 1e-6:
-                    widths[idx] -= shrink
-                    need -= shrink
-                    changed = True
-        if not changed:
-            break
-
-    for (index, elm, cx, _lyric), width in zip(elm_jobs, widths):
-        x = cx - width / 2.0
-        svg.add(
-            f'<g class="vsa-underline" data-voice="{melodie}" data-index="{index}" '
-            f'data-elm="{html.escape(elm, quote=True)}">'
-        )
-        for fragment in glyphs.render_length_modifier([elm], x, elm_y, width):
-            svg.add(fragment)
-        svg.add("</g>")
 
 
-def _draw_soprano_vsa(
-    svg: _Svg,
-    glyphs: SVGGlyphRenderer,
-    note_centers: dict[tuple[str, int], tuple[float, float]],
-    lyric_y: float,
-    vsa_marks: list[tuple[int, int, str, str]],
-    vsa_underlines: list[tuple[int, int, str]],
-    measure_i: int,
-    *,
-    voices: dict[str, list[Ev]] | None = None,
-    lyrics: list[dict[str, Any]] | None = None,
-    vsa_width: float = DEFAULT_VSA_WIDTH,
-    vsa_em_mul: float = 1.0,
-    vsa_strip: _VsaStripLayout | None = None,
-) -> None:
-    """Alias: VSA van de melodiestem (historische naam)."""
-    _draw_melodie_vsa(
-        svg,
-        glyphs,
-        note_centers,
-        lyric_y,
-        vsa_marks,
-        vsa_underlines,
-        measure_i,
-        melodie="S",
-        voices=voices,
-        lyrics=lyrics,
-        vsa_width=vsa_width,
-        vsa_em_mul=vsa_em_mul,
-        vsa_strip=vsa_strip,
-    )
 
 
 def eigen_svg_suffix(
