@@ -1,10 +1,10 @@
 """Basis van de eigen partituur-SVG: gedeelde maten, notenwaarden en tekenhulp.
 
 Verplaatst uit ``eigen_svg.py`` (letterlijk, niet gewijzigd) zodat andere
-onderdelen (bogen, tuplets) hierop kunnen bouwen zonder kringverwijzing.
+onderdelen (bogen, tuplets, tekst) hierop kunnen bouwen zonder kringverwijzing.
 ``eigen_svg`` importeert deze namen opnieuw, dus ``vsa.eigen_svg.Ev`` enzovoort
-blijft werken. Hier staat niets dat tijdens een render verandert (geen
-``LYRIC_PT`` en dergelijke)."""
+blijft werken. Het enige dat tijdens een render verandert, is de lettergrootte;
+die staat in ``METRICS`` (onderaan het eerste deel van dit bestand)."""
 
 from __future__ import annotations
 
@@ -12,6 +12,11 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from .bravura_glyphs import GLYPHS, STAFF_UNITS
+from .source_sans3_advances import (
+    SOURCE_SANS3_ADVANCES,
+    SOURCE_SANS3_DEFAULT_ADVANCE,
+    SOURCE_SANS3_UNITS_PER_EM,
+)
 
 
 SP = 12.0
@@ -203,3 +208,155 @@ def _dots(elm: str) -> int:
     if set(elm) <= {"."}:
         return 0
     return elm.count(".")
+
+
+_PT = 96.0 / 72.0
+
+# L2/S7 bij MuseScore: 13 pt zangtekst bij standaard spatium ≈ letterhoogte
+# 2,6 × spatium. Eigen muziekrenderer (keuze B): die *verhouding* is leidend;
+# absolute pt volgt SP zodat nootkop en letter dezelfde optiek houden.
+LYRIC_TO_SPATIUM = 2.60
+
+
+class _LetterMaten:
+    """Lettergrootte en afgeleide maten van de zangtekst.
+
+    Dit zijn de enige waarden die tijdens een render kunnen veranderen
+    (``lyric_pt``/``cue_pt`` van de CLI). Daarom staan ze in één object:
+    elk bestand dat ze leest, ziet zo steeds de actuele waarde.
+    """
+
+    def __init__(self) -> None:
+        self.LYRIC_PT = LYRIC_TO_SPATIUM * SP / _PT
+        self.CUE_PT = self.LYRIC_PT * (12.0 / 13.0)
+        self.LYRIC_FONT = self.LYRIC_PT * _PT
+        # O14: tekst-bbox t.o.v. baseline (Source Sans 3, bij benadering).
+        self.LYRIC_ASCENT = 0.80 * self.LYRIC_FONT
+        self.LYRIC_DESCENT = 0.28 * self.LYRIC_FONT
+        # Gat tussen lettergrepen schaalt met de lettergrootte (voorkomt overlap).
+        self.LYRIC_GAP = 10.0 * (self.LYRIC_PT / 13.0) * 1.25
+
+
+METRICS = _LetterMaten()
+
+
+FONT_FAMILY = "Source Sans 3"
+
+LYRIC_WEIGHT = "400"
+
+# O12: zichtbaar wit tussen naburige inkt (kop/punt/voorteken/lyric/EHM/ELM).
+SIGN_GAP = 4.0
+
+
+def _font_attrs(pt: float) -> str:
+    """SVG font-attributen. Familie met spaties tussen enkele quotes (anders
+    leest de browser ``Source Sans 3`` als drie losse namen → serif-fallback)."""
+    return (
+        f"font-family=\"'{FONT_FAMILY}', sans-serif\" "
+        f'font-size="{pt:.0f}pt" font-weight="{LYRIC_WEIGHT}"'
+    )
+
+
+# EHM-breedte (x-projectie): 1,5× zwarte nootkop — niet een magisch getal (O15).
+# O13: volle ELM (`_` / `__` / volle deel van `_.`) volgt lettergreep,
+# geklemd 1,25×–2,4×; zonder greep 1,5×. Halve streep alleen uit `.`
+# (`-.` / `~.` / tweede streep in `_.`) = helft van die volle breedte.
+_NOTEHEAD_BLACK_W = _glyph_width("noteheadBlack")
+
+DEFAULT_VSA_WIDTH = 1.5 * _NOTEHEAD_BLACK_W
+
+ELM_LONG_MIN = 1.25 * _NOTEHEAD_BLACK_W
+
+ELM_LONG_MAX = 2.4 * _NOTEHEAD_BLACK_W
+
+
+def _elm_is_half_only(elm: str) -> bool:
+    """Alleen een halve lengtestreep: ``-.`` / ``~.`` (rendering.md ELMs)."""
+    return elm in {"-.", "~."}
+
+
+def _elm_is_full(elm: str) -> bool:
+    """Volle lengtestreep (één of gestapeld): ``_``, ``__``, ``_.``, …"""
+    if _elm_is_half_only(elm):
+        return False
+    return bool(elm) and ("_" in elm or elm.startswith("_"))
+
+
+def _elm_long_width(lyric: str | None, *, cramped: bool = False) -> float:
+    """O13: x-breedte van een *volle* ELM-streep."""
+    if not lyric:
+        return ELM_LONG_MIN if cramped else DEFAULT_VSA_WIDTH
+    return max(ELM_LONG_MIN, min(ELM_LONG_MAX, _text_width(lyric)))
+
+
+def _elm_x_width(elm: str, lyric: str | None, *, cramped: bool = False) -> float:
+    """O13: layout-breedte; `_`/`__`/`_.` vol, `-.`/`~.` half (zelfde situatie)."""
+    full_w = _elm_long_width(lyric, cramped=cramped)
+    if _elm_is_half_only(elm):
+        return full_w / 2.0
+    if _elm_is_full(elm) or _shows_length(elm):
+        return full_w
+    return DEFAULT_VSA_WIDTH
+
+
+@dataclass(frozen=True)
+class _VsaStripLayout:
+    """O14: stuk-brede EHM/ELM-strook (gelijke hoogte in elk systeem)."""
+
+    ehm_height: float
+    elm_height: float
+    pad: float
+    upper_stack_gap: float
+    half_height: float
+    upper_stroke: float
+    lower_stack_gap: float
+    lower_stroke: float
+    text_ascent: float = METRICS.LYRIC_ASCENT
+    text_descent: float = METRICS.LYRIC_DESCENT
+
+    @property
+    def above_lyric_clear(self) -> float:
+        """Lyric-baseline → onderkant EHM (stokclip); O20-balkwit zit daarbuiten."""
+        return self.text_ascent + self.pad + self.ehm_height
+
+    @property
+    def below_lyric_clear(self) -> float:
+        """Lyric-baseline → bovenkant ELM (stokclip); O20-balkwit zit daarbuiten."""
+        return self.text_descent + self.pad + self.elm_height
+
+    def ehm_anchor_y(self, lyric_y: float) -> float:
+        """Y van de onderste EHM-streep (dichtst bij de tekst)."""
+        # Onderkant stapel = lyric_y − ascent − pad; anker = centrum van die streep.
+        return lyric_y - self.text_ascent - self.pad - self.half_height
+
+    def elm_anchor_y(self, lyric_y: float) -> float:
+        """Y van de bovenste ELM-streep (dichtst bij de tekst)."""
+        return lyric_y + self.text_descent + self.pad + self.lower_stroke / 2.0
+
+
+def _shows_length(elm: str) -> bool:
+    """``~`` en ``-`` zijn een gewone tel. ``_``, ``__`` en ``.`` zijn een teken."""
+    return elm not in {"", "~", "-"}
+
+
+def _lyric_text(lyric: dict[str, Any]) -> str:
+    return "".join(str(s.get("text", "")) for s in lyric.get("syllables") or [])
+
+
+def _layer_text(lyric: dict[str, Any], number: str) -> str:
+    layers = lyric.get("layers") or {}
+    parts = layers.get(number) or layers.get(int(number) if number.isdigit() else number) or []
+    return "".join(str(part) for part in parts)
+
+
+def _text_width(text: str, pt: float | None = None) -> float:
+    """Tekstbreedte uit Source Sans 3 advance-widths (weight 400)."""
+    if not text:
+        return 0.0
+    use = METRICS.LYRIC_PT if pt is None else pt
+    px = use * _PT
+    units = sum(
+        SOURCE_SANS3_ADVANCES.get(ord(ch), SOURCE_SANS3_DEFAULT_ADVANCE)
+        for ch in text
+    )
+    return (units / SOURCE_SANS3_UNITS_PER_EM) * px
