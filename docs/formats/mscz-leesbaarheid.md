@@ -19,7 +19,7 @@ Gerelateerd:
 - [Canonieke checklists — MSCZ](canonical-checklists.md#checklist-mscz-partituur-musescore)
 - [Template rendering-pitfalls](../specification-vsa-templates/rendering-pitfalls.md)
 - Oefenhoek (bron van A4/typografie):
-  `VSA-demo/scripts/mscz-partituur-contract.md`
+  [MSCZ-partituurcontract](mscz-partituur-contract.md)
 
 ---
 

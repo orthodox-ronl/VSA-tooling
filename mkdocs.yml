@@ -112,6 +112,8 @@ nav:
     - Taal en schrift: formats/taal-en-schrift.md
     - Canonieke checklists (mxl/mscz): formats/canonical-checklists.md
     - MSCZ-leesbaarheid: formats/mscz-leesbaarheid.md
+    - MSCZ-partituurcontract: formats/mscz-partituur-contract.md
+    - MSCZ-producttransforms: formats/mscz-product-transforms.md
     - Commando's:
       - CLI-overzicht: reference/cli/index.md
       - mvsa: reference/cli/mvsa.md
