@@ -2918,3 +2918,14 @@ def test_ehm_en_elm_even_dik_met_telbaar_wit() -> None:
     )
     assert strip.upper_stroke == pytest.approx(strip.lower_stroke)
     assert strip.lower_stack_gap - strip.lower_stroke == pytest.approx(1.5 * strip.lower_stroke)
+
+
+def test_lyric_pt_lekt_niet_naar_volgende_render() -> None:
+    """Een render met lyric_pt/cue_pt laat geen lettermaten achter."""
+    doc = _doc(HEMELUM)
+    before = render_score_ir_svg(doc, view="notes", system_width=None)
+    render_score_ir_svg(
+        doc, view="notes", system_width=None, lyric_pt=20.0, cue_pt=18.0
+    )
+    after = render_score_ir_svg(doc, view="notes", system_width=None)
+    assert after == before

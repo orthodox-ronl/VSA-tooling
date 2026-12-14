@@ -713,7 +713,7 @@ def render_score_ir_svg(
     if doc.get("format") != "score-ir":
         raise EigenSvgError("verwacht format score-ir")
     chosen = normalize_eigen_view(view)
-    saved = (METRICS.LYRIC_PT, METRICS.CUE_PT, METRICS.LYRIC_FONT, METRICS.LYRIC_GAP)
+    saved = dict(vars(METRICS))
     if lyric_pt is not None:
         METRICS.LYRIC_PT = float(lyric_pt)
         _sync_lyric_metrics()
@@ -734,7 +734,7 @@ def render_score_ir_svg(
             balken=balken,
         )
     finally:
-        METRICS.LYRIC_PT, METRICS.CUE_PT, METRICS.LYRIC_FONT, METRICS.LYRIC_GAP = saved
+        vars(METRICS).update(saved)
 
 
 # O39: zoekbereik voor ``systemen`` (regelbreedte in tekening-eenheden).
