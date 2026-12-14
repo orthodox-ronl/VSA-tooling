@@ -545,7 +545,7 @@ def _draw_tuplets(
             svg.add(
                 f'<text class="tuplet-number" data-voice="{letter}" '
                 f'x="{mid:.2f}" y="{base:.2f}" text-anchor="middle" '
-                f"font-family=\"'{MEASURE_NUMBER_FONT}', serif\" "
+                f"font-family=\"'{MEASURE_NUMBER_FONT}', 'Edwin', serif\" "
                 f'font-style="italic" font-size="{size:.2f}" fill="#000">'
                 f"{number}</text>"
             )

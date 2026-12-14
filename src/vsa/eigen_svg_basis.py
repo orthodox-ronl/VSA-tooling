@@ -18,7 +18,7 @@ SP = 12.0
 
 BOW_EDGE_SP = 0.05  # omtrek van de gevulde boog: de spitsen blijven zichtbaar
 
-MEASURE_NUMBER_FONT = "Edwin"
+MEASURE_NUMBER_FONT = "VSA Maatcijfers"  # cijfers uit Edwin, zie assets/fonts
 
 # MuseScore beamWidth is 0,5 spatium. De balk was 2,4 px; dit zit daar tegenaan.
 BEAM_WIDTH = 6.0

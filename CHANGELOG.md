@@ -1,5 +1,9 @@
 # Changelog
 
+## Nog niet uitgebracht
+
+- **Wijziging (eigen muziekrenderer):** een partituur-SVG sluit voor de maat- en triool-cijfers niet meer het hele lettertype Edwin in, maar alleen de cijfers 0-9 (`VSA Maatcijfers`). Elk plaatje is daardoor ca. 160 kB kleiner; het beeld is gelijk.
+
 ## 0.6.0 - 2026-12-14 - syllabify voor Markdown
 
 - **Nieuw (`vsa syllabify <bestand.md>`):** zet lettergreepstreepjes in de `::: vsa`-blokken van een Markdown-bestand (de rest blijft staan) en draait daarna `validate`.
