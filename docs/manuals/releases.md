@@ -1,8 +1,7 @@
 # Releases: taggen, publiceren en pinnen
 
 !!! note "Voor wie / wanneer"
-    **Voor:** beheerders van VSA-tooling en van consumer-repo’s (bibliotheek,
-    VSA-demo, …).
+    **Voor:** beheerders van VSA-tooling en van consumer-repo’s (bibliotheek, …).
     **Wanneer:** je wilt een vaste tooling-versie uitgeven, of een consumer
     vastzetten op die versie i.p.v. `main`.
     **Niet:** productpipelines of Hugo-site-CI van de bibliotheek — die horen
@@ -124,7 +123,7 @@ bestaande tag verplaatsen.
 
 ## Deel B — Pinnen in een consumer (voorbeeld: bibliotheek)
 
-De bibliotheek (en VSA-demo) **kiezen** welke tooling-versie ze gebruiken.
+De bibliotheek **kiest** welke tooling-versie ze gebruiken.
 VSA-tooling dwingt die pin niet af.
 
 ### B1. Wanneer `@main` en wanneer een tag?

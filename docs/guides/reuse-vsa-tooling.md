@@ -2,16 +2,15 @@
 
 Deze pagina is de **integratiehandleiding**: hoe je `vsa-tool` in een andere repo
 installeert en in CI gebruikt. Volledig werkend voorbeeld:
-[VSA-demo](https://github.com/orthodox-ronl/VSA-demo).
+[bibliotheek](https://github.com/orthodox-ronl/bibliotheek).
 
 ## Ownership: tooling vs consumer
 
 **Vuistregel:** als twee verschillende sites dezelfde conversie of validatie
 nodig hebben → **VSA-tooling**. Als alleen déze site beslist “dit telt als
-product” of “zo zetten we de Hugo-CI in” → **consumer-repo** (bibliotheek,
-VSA-demo, …).
+product” of “zo zetten we de Hugo-CI in” → **consumer-repo** (bibliotheek, …).
 
-| VSA-tooling                                                               | Consumer (bibliotheek, demo, …)                                      |
+| VSA-tooling                                                               | Consumer (bibliotheek, …)                                           |
 | ------------------------------------------------------------------------- | -------------------------------------------------------------------- |
 | Geldigheid van `.vsa` / `.mvsa` / `.mxl` / `.mscz`                        | Welke bestanden horen bij welke representatie / publicatiespoor      |
 | Omzetten naar een **canonieke** of **gekozen** exportvorm / layoutprofiel | Batch: wat wel/niet regenereren, sibling-namen, freshness-gates      |
@@ -168,11 +167,11 @@ branch-previews die niet in de nieuwe site-build zitten blijven behouden):
 
 ## Referentie-implementaties
 
-| Repo                                                                         | Wat je ziet                       |
-| ---------------------------------------------------------------------------- | --------------------------------- |
-| [VSA-demo](https://github.com/orthodox-ronl/VSA-demo)                        | Volledige Hugo-consumer + Pages   |
-| Deze repo `docs-pages.yml`                                                   | MkDocs tool-docs op Pages         |
-| [bron docs-pages](https://github.com/orthodox-ronl/bron)                     | MkDocs + dezelfde deploy-reusable |
+| Repo                                                        | Wat je ziet                       |
+| ----------------------------------------------------------- | --------------------------------- |
+| [bibliotheek](https://github.com/orthodox-ronl/bibliotheek) | Volledige Hugo-consumer + Pages   |
+| Deze repo `docs-pages.yml`                                  | MkDocs tool-docs op Pages         |
+| [bron docs-pages](https://github.com/orthodox-ronl/bron)    | MkDocs + dezelfde deploy-reusable |
 
 ## Org-grenzen (D1)
 

@@ -4,10 +4,10 @@
     **Voor:** consumer-site builder die wil weten wat in welke repo hoort.
     **Wanneer:** je hangt Hugo + `vsa-tool` aan elkaar.
     **Niet:** een volledige Hugo-cursus — die hoort bij
-    [VSA-demo](https://github.com/orthodox-ronl/VSA-demo).
+    [bibliotheek](https://github.com/orthodox-ronl/bibliotheek).
 
 **Antwoord in het kort:** tooling = package/CLI (validate, conversies,
-layoutprofielen); presentatievoorbeeld = VSA-demo; bibliotheek/productbeleid
+layoutprofielen); presentatievoorbeeld = bibliotheek; bibliotheek/productbeleid
 = consumer-repo’s; [zangstukken](@bron)/org-specs = [bron-repository](@bron).
 
 Ownership (wat hoort waar, bibliotheek-id, layoutprofielen):
@@ -15,11 +15,11 @@ Ownership (wat hoort waar, bibliotheek-id, layoutprofielen):
 
 ## Waar hoort wat
 
-| Repo                                                           | Rol                                          |
-| -------------------------------------------------------------- | -------------------------------------------- |
-| **[VSA-tooling](@bron)** (deze docs)                           | Package, CLI, specs, [fixtures](@)           |
-| **[VSA-demo](https://github.com/orthodox-ronl/VSA-demo)**      | Voorbeeld-Hugo-site + Pages                  |
-| **[bron](https://github.com/orthodox-ronl/bron)**              | [Zangstukken](@bron) en org-specs            |
+| Repo                                                            | Rol                                |
+| --------------------------------------------------------------- | ---------------------------------- |
+| **[VSA-tooling](@bron)** (deze docs)                            | Package, CLI, specs, [fixtures](@) |
+| **[bibliotheek](https://github.com/orthodox-ronl/bibliotheek)** | Voorbeeld-Hugo-site + Pages        |
+| **[bron](https://github.com/orthodox-ronl/bron)**               | [Zangstukken](@bron) en org-specs  |
 
 ## Minimale keten (tooling)
 
@@ -50,12 +50,12 @@ Zie [MusicXML-export — Coria-walkthrough](../guides/musicxml-export.md#walkthr
 ## Lokaal (voorbeeldconsumer)
 
 ```cmd
-cd /d C:\Git\orthodox-ronl\VSA-demo
-test
-scripts\serve-hugo.cmd
+cd /d C:\Git\orthodox-ronl\bibliotheek
+check
+serve
 ```
 
-Documentatie: [VSA-demo README](https://github.com/orthodox-ronl/VSA-demo/blob/main/README.md).
+Documentatie: [bibliotheek README](https://github.com/orthodox-ronl/bibliotheek/blob/main/README.md).
 
 ## Zie ook
 

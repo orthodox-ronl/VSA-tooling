@@ -107,5 +107,5 @@ python scripts\align_markdown_tables.py docs/
 
 ## Hugo / presentatie
 
-TEv2 in de demosite hoort bij [VSA-demo](https://github.com/orthodox-ronl/VSA-demo)
+TEv2 in de demosite hoort bij [bibliotheek](https://github.com/orthodox-ronl/bibliotheek)
 (daar desgewenst deferred). Deze handleiding gaat alleen over **MkDocs tool-docs**.
