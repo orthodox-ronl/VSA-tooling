@@ -15,6 +15,7 @@ from .cli_messages import (
     path_label,
 )
 from .config import load_config
+from .markdown_syllabify import MARKDOWN_SUFFIXES, syllabify_markdown
 from .parser import Parser
 from .syllabify import (
     normalize_output_extension,
@@ -104,6 +105,21 @@ def _cmd_syllabify(args) -> int:
     # Uniform met kuiser/zoektekst: default schrijven; --dry-run = preview.
     dry_run = bool(args.dry_run)
     verbose = bool(getattr(args, "verbose", False))
+
+    if source_path.suffix.lower() in MARKDOWN_SUFFIXES and source_path.is_file():
+        if extension is not None:
+            emit_cli_error(
+                "--extension werkt niet bij een Markdown-bestand.",
+                path=source_path,
+                hint="Zonder --extension worden de ::: vsa-blokken aangepast.",
+            )
+            return 1
+        return syllabify_markdown(
+            source_path,
+            unsyllabify=args.unsyllabify,
+            dry_run=dry_run,
+            config=load_config(_resolve_config_arg(getattr(args, "config", None))),
+        )
 
     files = _cli_collect_sources(args.path, (".vsa",))
     if files is None:
