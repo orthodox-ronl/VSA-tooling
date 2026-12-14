@@ -1370,7 +1370,7 @@ def _font_face_css(
 def _font_css(
     *, italic: bool = False, semibold: bool = False, cyrillic: bool = False
 ) -> str:
-    """Embed Source Sans 3 (lyrics) en Edwin Italic (maatnummers) in het SVG.
+    """Embed Source Sans 3 (lyrics) en de maatcijfers (uit Edwin Italic) in het SVG.
 
     ``italic`` / ``semibold``: alleen als het blad zulke tekst bevat (O31/O32).
     ``cyrillic``: alleen als er Cyrillische tekst op het blad staat.
@@ -1421,14 +1421,14 @@ def _font_css(
                 # Na de latijnse letters, alleen voor het Cyrillische blok.
                 faces.append(css[:-1] + "unicode-range:U+0400-052F;}")
     for candidate in (
-        root / "assets" / "fonts" / "edwin" / "Edwin-Italic.otf",
-        Path.cwd() / "assets" / "fonts" / "edwin" / "Edwin-Italic.otf",
+        root / "assets" / "fonts" / "edwin" / "VsaMaatcijfers-Italic.woff2",
+        Path.cwd() / "assets" / "fonts" / "edwin" / "VsaMaatcijfers-Italic.woff2",
     ):
         css = _font_face_css(
             family=MEASURE_NUMBER_FONT,
             path=candidate,
             style="italic",
-            fmt="opentype",
+            fmt="woff2",
         )
         if css:
             faces.append(css)
@@ -2977,7 +2977,7 @@ def _render_system(
             svg.add(
                 f'<text class="measure-number" data-number="{number}" '
                 f'x="{num_x:.4f}" y="{num_y:.4f}" text-anchor="start" '
-                f"font-family=\"'{MEASURE_NUMBER_FONT}', serif\" font-style=\"italic\" "
+                f"font-family=\"'{MEASURE_NUMBER_FONT}', 'Edwin', serif\" font-style=\"italic\" "
                 f'font-size="{size:.4f}" fill="#000">{number}</text>'
             )
 

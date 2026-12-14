@@ -96,7 +96,7 @@ echte Source Sans 3 advance-widths voor tekstbreedtes. (Kale `.vsa`-SVG
 ongewijzigd.)
 Systeembegin (S18/S10): rechte **haak** (Leland `bracketTop`/`bracketBottom`,
 geen accolade-brace), beginmaatstreep 0,18 sp over beide balken, maatnummer
-in Edwin Italic links op die streep (baseline `yTop - 1,90 sp`).
+in Edwin Italic (alleen de cijfers zijn ingesloten) links op die streep (baseline `yTop - 1,90 sp`).
 Muziektekens: alle Leland-contouren (K2: koppen, sleutels, vlaggen,
 punten, herhaalpunten, voortekens, haak).
 Slotstreep dun+dik aan het eind (S9). Overbindingen volgen Score-IR
