@@ -8,6 +8,7 @@ die staat in ``METRICS`` (onderaan het eerste deel van dit bestand)."""
 
 from __future__ import annotations
 
+from .music import Pitch
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -360,3 +361,156 @@ def _text_width(text: str, pt: float | None = None) -> float:
         for ch in text
     )
     return (units / SOURCE_SANS3_UNITS_PER_EM) * px
+
+
+# O5: sleutel → voortekening → (fictieve) eerste maatstreep.
+# Ruimte beginstreep → sleutel (screenshot MuseScore: zichtbare spleet).
+CLEF_INSET = 10.0
+
+# O23: lijndiktes en bogen als in het MuseScore-product (in spatium).
+BARLINE_THIN_SP = 0.18
+
+BARLINE_THICK_SP = 0.50
+
+BARLINE_SPACE_SP = 0.37
+
+# Systeemhaak (S18): Leland bracketTop/Bottom; maten in spatium (sp = SP).
+# x=0 = linkerkant beginmaatstreep. Zie docs/plans/eigen-partituur-svg.md.
+SYSTEM_BAR_WIDTH_SP = 0.18
+
+BRACKET_X0_SP = -0.90
+
+BRACKET_X1_SP = -0.45
+
+BRACKET_Y_OVERSHOOT_SP = 0.50
+
+BRACKET_GLYPH_SCALE_PER_SP = 0.004  # 1 font-unit = 0.004 sp
+
+MEASURE_NUMBER_BASELINE_SP = 1.90  # baseline op yTop - dit * sp
+
+# Leland U+E003 / U+E004 (font units, y omhoog).
+LELAND_BRACKET_TOP = (
+    "M484 277C482 278 479 279 477 279C473 279 468 278 466 274C464 271 364 117 "
+    "173 117H14C6 117 0 112 0 104V0H122C430 0 489 257 490 260C490 261 491 263 "
+    "491 265C491 270 488 274 484 277Z"
+)
+
+LELAND_BRACKET_BOTTOM = (
+    "M484 -277C488 -274 491 -270 491 -265C491 -263 490 -261 490 -260C489 -257 "
+    "430 0 122 0H0V-104C0 -112 6 -117 14 -117H173C364 -117 464 -271 466 -274"
+    "C468 -278 473 -279 477 -279C479 -279 482 -278 484 -277Z"
+)
+
+SIG_INNER_GAP = 2.0
+
+
+def _pitch_y(staff_bottom: float, bottom_diatonic: int, step: str, octave: int) -> tuple[float, int]:
+    pos = _diatonic(step, octave) - bottom_diatonic
+    return staff_bottom - pos * (SP / 2.0), pos
+
+
+# Voortekening: (G-sleutel, F-sleutel) per kruis/mol, in schrijfvolgorde.
+_SHARP_PLACES = (("F5", "F3"), ("C5", "C3"), ("G5", "G3"), ("D5", "D3"),
+                 ("A4", "A2"), ("E5", "E3"), ("B4", "B2"))
+
+_FLAT_PLACES = (("B4", "B2"), ("E5", "E3"), ("A4", "A2"), ("D5", "D3"),
+                ("G4", "G2"), ("C5", "C3"), ("F4", "F2"))
+
+
+# O3: minimale zichtbare witruimte maatstreep ↔ inkt (vloer).
+# O6: bij genoeg breedte wordt het zijpad ≈ ½ nootafstand (dynamisch).
+BAR_PAD = 14.0
+
+NOTE_HALF = 6.0
+
+ACCIDENTAL_PREV_GAP = 8.0
+
+_ACCIDENTAL_BRAVURA = {
+    "sharp": "accidentalSharp",
+    "flat": "accidentalFlat",
+    "natural": "accidentalNatural",
+}
+
+# O17: voortekening → linkerrand eerste nootkop (MuseScore-maat).
+FIRST_NOTE_AFTER_SIG_SP = 2.5
+
+
+def _parse_do(raw: str) -> Pitch:
+    text = raw.strip()
+    step = text[0].upper()
+    rest = text[1:]
+    alter = 0.0
+    if rest.startswith("#"):
+        alter = 1.0
+        rest = rest[1:]
+    elif rest.startswith("b"):
+        alter = -1.0
+        rest = rest[1:]
+    octave = int(rest) if rest else 4
+    return Pitch(step=step, octave=octave, alter=alter)
+
+
+# O38: middelste lijn van de vioolsleutel (B4).
+_TREBLE_MIDDLE_DIATONIC = 4 * 7 + 6
+
+
+# Historisch; O6 deelt de maatstreep — geen extra spleet tussen maten.
+MEASURE_GLUE = 0.0
+
+MIN_BAR_CLEAR = SIGN_GAP
+
+MIN_CLEF_SIG_GAP = 10.0
+
+MIN_SIG_BAR_GAP = 10.0
+
+# Voorkeur: ~16 px wit aan weerszijden van het setje (zichtbaar ook bij verkleining).
+PREF_SIG_SIDE_GAP = 16.0
+
+
+def _clef_right(left: float) -> float:
+    """Rechterrand van de breedste sleutel (G/F) op dit systeem."""
+    ox = left + CLEF_INSET
+    rights: list[float] = []
+    for name in ("gClef", "fClef"):
+        _d, _x0, _y0, x1, _y1 = GLYPHS[name]
+        rights.append(ox + x1 * GLYPH_SCALE)
+    return max(rights)
+
+
+def _key_sig_width(*, fifths: int = 0) -> float:
+    """Breedte van het voortekening-setje (kruisen bij +, mollen bij -)."""
+    count = abs(fifths)
+    if count == 0:
+        return 0.0
+    unit = _glyph_width("accidentalSharp" if fifths > 0 else "accidentalFlat")
+    return count * unit + (count - 1) * SIG_INNER_GAP
+
+
+def _system_preamble(left: float, *, fifths: int = 0) -> tuple[float, float | None]:
+    """O5: x van de (fictieve) eerste maatstreep, en linker x van de voortekening.
+
+    De voortekening staat **gecentreerd** tussen sleutelrand en die maatstreep,
+    met minstens ``MIN_CLEF_SIG_GAP`` / ``MIN_SIG_BAR_GAP`` witruimte.
+    """
+    clef_r = _clef_right(left)
+    sig_w = _key_sig_width(fifths=fifths)
+    if sig_w <= 0:
+        return clef_r + MIN_CLEF_SIG_GAP + MIN_SIG_BAR_GAP, None
+    span = max(
+        sig_w + MIN_CLEF_SIG_GAP + MIN_SIG_BAR_GAP,
+        sig_w + 2.0 * PREF_SIG_SIDE_GAP,
+    )
+    bar_x = clef_r + span
+    sig_left = clef_r + (span - sig_w) / 2.0
+    sig_left = max(sig_left, clef_r + MIN_CLEF_SIG_GAP)
+    sig_left = min(sig_left, bar_x - MIN_SIG_BAR_GAP - sig_w)
+    return bar_x, sig_left
+
+
+def _system_key_ref(left: float, *, fifths: int = 0) -> tuple[float, float]:
+    """O17: (rechterrand, linkerrand) van de voortekening; zonder: de sleutel."""
+    _bar_x, sig_left = _system_preamble(left, fifths=fifths)
+    if sig_left is None:
+        clef_r = _clef_right(left)
+        return clef_r, clef_r
+    return sig_left + _key_sig_width(fifths=fifths), sig_left
