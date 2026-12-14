@@ -165,7 +165,7 @@ def load_resolved(path: Path, library: Path) -> dict:
         raise ValueError(f"not a mapping: {path}")
     if "same_as" in doc:
         target_id = doc["same_as"]
-        matches = list(library.glob(f"*/template.yaml"))
+        matches = list(library.glob("*/template.yaml"))
         for cand in matches:
             other = yaml.safe_load(cand.read_text(encoding="utf-8"))
             if isinstance(other, dict) and other.get("id") == target_id:

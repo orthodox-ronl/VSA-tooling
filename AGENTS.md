@@ -15,8 +15,8 @@ VSA-tooling is de **Python-toolchain** voor Vereenvoudigde Slavische Accentnotat
 - parser en semantische validator;
 - CLI (`vsa`): validate, parse, blocks, build-markdown, pdf, svg, musicxml,
   text, …;
-- MkDocs-documentatie op GitHub Pages; presentatievoorbeeld in
-  [VSA-demo](https://github.com/orthodox-ronl/VSA-demo);
+- MkDocs-documentatie op GitHub Pages; de site die dit gebruikt is de
+  [bibliotheek](https://github.com/orthodox-ronl/bibliotheek);
 - regressietests en GitHub Actions CI (inclusief herbruikbare render-workflow).
 
 **Normatieve org-specs staan in `bron`** — link ernaar, dupliceer niet. Tool-specifieke
@@ -160,7 +160,7 @@ cd /d C:\Git\orthodox-ronl\VSA-tooling
 check
 ```
 
-Stappen: pytest → `vsa validate` + `build-markdown` op
+Stappen: ruff (`src`, `tests`) → pytest → `vsa validate` + `build-markdown` op
 `examples\consumer-minimal\content-source` → output in `generated\ci\`.
 
 ### VSA CLI (typisch)
@@ -171,15 +171,11 @@ vsa validate examples\consumer-minimal\content-source
 vsa build-markdown examples\consumer-minimal\content-source generated\ci\content generated\ci\static\vsa
 ```
 
-### Voorbeeldconsumer (VSA-demo)
+### Voorbeeldconsumer
 
-Presentatiesite: [VSA-demo](https://github.com/orthodox-ronl/VSA-demo).
-
-```cmd
-cd /d C:\Git\orthodox-ronl\VSA-demo
-check --strict
-serve
-```
+Kleinste voorbeeld in deze repo: `examples\consumer-minimal` (wordt door `check`
+gevalideerd en gebouwd). De echte consumer is de
+[bibliotheek](https://github.com/orthodox-ronl/bibliotheek).
 
 Opruimen in deze repo: `clean`. Overzicht: `scripts/README.md`.
 
@@ -293,7 +289,7 @@ Overzicht **wanneer welke workflow** draait: [.github/workflows/README.md](.gith
 
 | Workflow                    | Doel                                                      |
 | --------------------------- | --------------------------------------------------------- |
-| `vsa-ci.yml`                | Windows: `scripts\ci.cmd` (pytest, consumer-minimal)      |
+| `vsa-ci.yml`                | Windows: `scripts\ci.cmd`; Linux: ruff, pytest, consumer-minimal |
 | `docs-build.yml`            | Linux: `mkdocs build --strict`                            |
 | `docs-pages.yml`            | MkDocs docs → `/` of `/preview/` (elke push)              |
 | `release-artifacts.yml`     | Release-package + consumer-minimal artifact (handmatig)   |

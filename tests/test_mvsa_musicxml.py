@@ -857,9 +857,9 @@ def test_same_pitch_split_follows_mvsa_slots_not_largest_first(layout):
 @sectie x
 L: uw.&.&.&.&_ ||
 S: c5&/&/&-&- ||
-A: a4&\&\&\&\ ||
-T: a3&/&/&\&- ||
-B: e3&-&\&/&\ ||
+A: a4&\\&\\&\\&\\ ||
+T: a3&/&/&\\&- ||
+B: e3&-&\\&/&\\ ||
 """
     xml = export_mvsa_to_musicxml(text, layout=layout)
     # Playback: T = P3; partituur: T = voice 1 op de onderste balk (P2).

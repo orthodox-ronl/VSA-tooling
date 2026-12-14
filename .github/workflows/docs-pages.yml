@@ -1,6 +1,6 @@
 # Deploy documentation — MkDocs Material → GitHub Pages.
 # main → site-root / ; andere branches → /preview/ (zelfde patroon als bron).
-# TEv2 glossary-pipeline vóór mkdocs (spiegel bron). Presentatiesite: VSA-demo.
+# TEv2 glossary-pipeline vóór mkdocs (spiegel bron).
 #
 # Root (main): reusable workflow wist gh-pages en zet bestaande /preview/
 # terug. Preview-deploys: keep_files=false (map /preview/ volledig vervangen).

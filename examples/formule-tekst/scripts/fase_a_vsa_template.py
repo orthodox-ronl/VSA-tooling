@@ -13,7 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "src"))
 
-from vsa.vsa_mvsa import *  # noqa: F403
+from vsa.vsa_mvsa import *  # noqa: E402,F403
 from vsa.vsa_mvsa import (  # noqa: E402,F401
     DEFAULT_OCT_LINE,
     DEFAULT_TEMPO_TROPAAR_KONDAK,

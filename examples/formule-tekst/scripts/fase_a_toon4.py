@@ -120,15 +120,10 @@ def split_phrase_texts(body: str) -> list[str]:
 def parse_phrase_vsa(fragment: str, resolver: PitchResolver, started: list[bool]) -> list[Syl]:
     """Parse one phrase fragment as mini-document continuation."""
     # Wrap with pitch marker if needed
-    text = fragment
     if not started[0]:
         # keep existing markers in fragment; if none, assume already started globally
         pass
-    wrap = text if text.startswith("[") else text
     # Use parser on a fake doc with metadata already applied via resolver state
-    mini = "---\ndo: F4\nmode: major\n---\n\n" + (
-        "[//:] " + wrap + " [//:]" if "[//:]" not in wrap else wrap
-    )
     # Better: reuse nodes from full doc — handled in extract_all instead
     raise NotImplementedError
 

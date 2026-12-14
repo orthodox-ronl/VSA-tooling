@@ -1,10 +1,8 @@
 from __future__ import annotations
 
 import hashlib
-import os
 import re
 from collections import defaultdict
-from difflib import SequenceMatcher
 from pathlib import Path
 from urllib.parse import unquote
 
