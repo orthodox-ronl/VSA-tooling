@@ -2,6 +2,9 @@
 
 ## Nog niet uitgebracht
 
+- **Nieuw (`.mvsa`):** `:|3x`, `:|4x`, ... (ook `:||3x`) laat een herhaald stuk zo vaak klinken; het aantal staat op alle regels van het systeem. Zie `specification-mvsa/syntax.md`.
+- **Fix (`mvsa transpose` en `normalize`):** een leidende `|:` op de stemregels ging verloren.
+- **Nieuw (eigen muziekrenderer):** bij een herhaling van meer dan twee keer staat boven de herhaalstreep groot en vet het aantal (bijv. 3×).
 - **Wijziging (eigen muziekrenderer):** een partituur-SVG sluit voor de maat- en triool-cijfers niet meer het hele lettertype Edwin in, maar alleen de cijfers 0-9 (`VSA Maatcijfers`). Elk plaatje is daardoor ca. 160 kB kleiner; het beeld is gelijk.
 
 ## 0.6.0 - 2026-12-14 - syllabify voor Markdown

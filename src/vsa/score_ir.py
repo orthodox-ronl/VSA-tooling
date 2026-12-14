@@ -311,6 +311,7 @@ def export_mvsa_to_score_ir(
         p["voice"]: [] for p in PARTS
     }
     bar_styles: list[str] = []
+    bar_times: list[int | None] = []
     measure_left_styles: list[str | None] = []
     measure_staff_texts: list[list[str]] = []
     measure_new_system: list[bool] = []
@@ -345,6 +346,7 @@ def export_mvsa_to_score_ir(
                 voice_measures[voice].extend(collapsed)
             for mi, bundle in enumerate(system.measures):
                 bar_styles.append(_mvsa_bar_to_style(bundle.final_bar))
+                bar_times.append(bundle.repeat_times)
                 left = None
                 if mi == 0 and bundle.start_bar:
                     left = _mvsa_bar_to_style(bundle.start_bar)
@@ -376,7 +378,7 @@ def export_mvsa_to_score_ir(
     # Zelfde speelplan-bladvorm als partituur-MusicXML (volta / herhaal / D.S.).
     ending_start: list[str | None] = [None] * len(bar_styles)
     ending_stop: list[str | None] = [None] * len(bar_styles)
-    repeat_times: list[int | None] = [None] * len(bar_styles)
+    repeat_times: list[int | None] = list(bar_times)
     nav_marks: list[list[str]] = [[] for _ in bar_styles]
     if section_id is None:
         nav = plan_partituur_navigation(doc)

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from xml.etree import ElementTree as ET
 
 import pytest
 
@@ -193,3 +194,22 @@ def test_o7a_cue_may_run_into_following_measures_without_cue() -> None:
     doc["measures"][2]["cues"] = [{"text": "Koor"}]
     bezet = re.findall(r'class="cue"[^>]*>([^<]*)<', render_score_ir_svg(doc, view="notes"))
     assert len(bezet) == 3  # volgende maat heeft eigen cue: twee regels + Koor
+
+
+def test_herhaalaantal_staat_groot_boven_de_herhaalstreep() -> None:
+    blok = "@blok {n}\nL: a_ |\nS: do |\nA: do |\nT: do |\nB: do |\n"
+    bron = "@do F4\n@mode major\n@speelplan 1, 1, 1\n" + blok.format(n=1)
+    svg = render_score_ir_svg(export_mvsa_to_score_ir(bron, title="drie"), view="notes")
+    assert re.search(r'class="repeat-count"[^>]*font-weight:bold[^>]*>3×<', svg)
+    assert 'data-style="repeat-end"' in svg
+    ET.fromstring(svg)  # geldige SVG: geen dubbele attributen
+    assert _count(svg, "repeat-count") == 1
+
+
+def test_gewone_herhaling_krijgt_geen_aantal() -> None:
+    bron = (
+        "@do F4\n@mode major\n@speelplan 1, 1\n"
+        "@blok 1\nL: a_ |\nS: do |\nA: do |\nT: do |\nB: do |\n"
+    )
+    svg = render_score_ir_svg(export_mvsa_to_score_ir(bron, title="twee"), view="notes")
+    assert _count(svg, "repeat-count") == 0

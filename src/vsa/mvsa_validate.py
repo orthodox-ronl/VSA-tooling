@@ -9,6 +9,8 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from .mvsa_barlines import split_repeat_count
+
 # Legacy: single-letter SATB+digits only. Prefer :func:`parse_regelidentifier`.
 MARKER_RE = re.compile(r"^([LSATB])(\d*):")
 SECTIE_ID_RE = re.compile(r"^[a-z][a-z0-9_-]*$")
@@ -189,6 +191,8 @@ def is_noop_separator_directive(name: str, rest: str) -> bool:
 _ELMS = ("__", "_.", "-.", "~.", "..", "_", ".", "-", "~")
 
 _BAR_TOKENS = (":||", "||", "|:", ":|", "|")
+# Aantal direct achter een herhaalstreep (``:|3x``); hoort bij de streep zelf.
+_HERHAAL_AANTAL_RE = re.compile(r"[0-9]+x")
 
 
 @dataclass
@@ -976,7 +980,7 @@ def _system_ends_with_double_bar(
                 system_lines[0].line_no,
             )
         )
-    final = endings[0]
+    final = split_repeat_count(endings[0])[0]
     return final in ("||", ":||")
 
 
@@ -994,6 +998,10 @@ class _BarSplit:
 def _bar_starts_at(content: str, index: int) -> str | None:
     for tok in _BAR_TOKENS:
         if content.startswith(tok, index):
+            if tok in (":|", ":||"):
+                aantal = _HERHAAL_AANTAL_RE.match(content, index + len(tok))
+                if aantal:
+                    return tok + aantal.group()
             return tok
     return None
 
@@ -1089,10 +1097,12 @@ def _validate_system_sync(system: _System, diagnostics: list[MvsaDiagnostic]) ->
     # Split each line into measures; compare position slot-count sequences.
     per_marker: dict[str, list[list[int]]] = {}
     bar_counts: dict[str, int] = {}
+    strepen: dict[str, list[str]] = {}
 
     for marker, rl in system.lines.items():
         split = _split_bars(rl.content)
         bar_counts[marker] = len(split.bar_tokens)
+        strepen[marker] = split.bar_tokens
         measures: list[list[int]] = []
         is_lyrics = rl.is_lyrics or is_lyrics_stem(marker)
         for seg in split.segments:
@@ -1112,6 +1122,27 @@ def _validate_system_sync(system: _System, diagnostics: list[MvsaDiagnostic]) ->
             )
         )
         return
+
+    for mi in range(next(iter(bar_counts.values()))):
+        hier = {m: tokens[mi] for m, tokens in strepen.items()}
+        aantallen = {split_repeat_count(t)[1] for t in hier.values()}
+        if len(aantallen) > 1:
+            diagnostics.append(
+                MvsaDiagnostic(
+                    "MVSA-HERHAAL",
+                    f"maat {mi + 1} van dit systeem: niet op alle regels hetzelfde "
+                    f"aantal herhalingen: {hier}",
+                    system.start_line,
+                )
+            )
+        elif any(n is not None and n < 2 for n in aantallen):
+            diagnostics.append(
+                MvsaDiagnostic(
+                    "MVSA-HERHAAL",
+                    f"maat {mi + 1} van dit systeem: een herhaling is minstens 2x",
+                    system.start_line,
+                )
+            )
 
     n_measures = next(iter(per_marker.values()))
     n = len(n_measures)
