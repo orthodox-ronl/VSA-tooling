@@ -678,6 +678,10 @@ def _measure_end(
     right_bar = natural_right + side
     if not measure.get("_continuation"):
         cue_w = max((_text_width(line, METRICS.CUE_PT) for line in _cue_lines(measure)), default=0.0)
+        if "_cue_min" in measure:
+            # O7b: wat deze maat zelf aan breedte moet leveren; de rest mag in de
+            # volgende maten zonder eigen @tekst (zie ``_met_cue_ruimte``).
+            cue_w = float(measure["_cue_min"])
         end_w = _end_cue_width(measure)
         if end_w:
             cue_w += end_w + (2.0 * SP if cue_w else 0.0)
@@ -780,6 +784,46 @@ def _pack_segment_balanced(
     return groups
 
 
+def _zonder_cue_ruimte(measure: dict[str, Any]) -> dict[str, Any]:
+    """Dezelfde maat zonder breedte voor de @tekst (O7b: dat volgt na de verdeling)."""
+    return {**measure, "_cue_min": 0.0}
+
+
+def _met_cue_ruimte(
+    indexed: list[tuple[int, dict[str, Any]]],
+    *,
+    fifths: int,
+    vsa_width: float,
+) -> list[tuple[int, dict[str, Any]]]:
+    """O7b: de breedte voor een @tekst bepalen als de maten over de systemen verdeeld zijn.
+
+    De tekst begint bij zijn maat en mag doorlopen in de volgende maten van het
+    systeem zonder eigen @tekst (O7a). Een maat hoeft dus alleen zo breed te zijn
+    dat de langste regel past tot aan het einde van die maten; wat die maten al
+    aan ruimte hebben, hoeft niet nog eens in de eigen maat gereserveerd.
+    """
+    if not any(_cue_lines(m) and not m.get("_continuation") for _i, m in indexed):
+        return indexed
+    natuurlijk = [
+        _measure_end(_zonder_cue_ruimte(m), 0.0, fifths=fifths, vsa_width=vsa_width)[3] + MEASURE_GLUE
+        for _i, m in indexed
+    ]
+    uit: list[tuple[int, dict[str, Any]]] = []
+    for n, (i, m) in enumerate(indexed):
+        regels = _cue_lines(m)
+        if not regels or m.get("_continuation"):
+            uit.append((i, _zonder_cue_ruimte(m)))
+            continue
+        nodig = max(_text_width(regel, METRICS.CUE_PT) for regel in regels)
+        vervolg = 0.0
+        for k in range(n + 1, len(indexed)):
+            if _cue_lines(indexed[k][1]) and not indexed[k][1].get("_continuation"):
+                break
+            vervolg += natuurlijk[k]
+        uit.append((i, {**m, "_cue_min": max(0.0, nodig - vervolg)}))
+    return uit
+
+
 def _systems(
     measures: list[dict[str, Any]],
     *,
@@ -818,28 +862,111 @@ def _systems(
 
     groups: list[list[tuple[int, dict[str, Any]]]] = []
     for segment in segments:
-        spans = [
-            _measure_end(m, 0.0, fifths=fifths, vsa_width=vsa_width)[3]
+        groups.extend(_verdeel_met_cue_ruimte(segment, capacity, prefix, key_ref, fifths, vsa_width))
+    return groups or [[]]
+
+
+def _verdeel_met_cue_ruimte(
+    segment: list[tuple[int, dict[str, Any]]],
+    capacity: float,
+    prefix: float,
+    key_ref: tuple[float, float] | None,
+    fifths: int,
+    vsa_width: float,
+) -> list[list[tuple[int, dict[str, Any]]]]:
+    """O8 + O16 voor één segment, met O7b: vrijgekomen @tekst-ruimte wordt gebruikt.
+
+    Eerst de gewone verdeling (de @tekst volledig in de eigen maat gerekend). Een
+    systeem waarvan een maat met @tekst na O7b smaller wordt, krijgt er maten
+    van het volgende systeem bij zolang die passen. Zo wordt het nooit slechter
+    dan voorheen: er komen geen systemen bij en andere systemen blijven zoals ze zijn.
+    """
+    groepen = [list(g) for g in _verdeel_segment(segment, capacity, prefix, key_ref, fifths, vsa_width)]
+    k = 0
+    while k < len(groepen) - 1:
+        groep = groepen[k]
+        if _cue_ruimte_vrij(groep, fifths, vsa_width):
+            while groepen[k + 1]:
+                kandidaat = [*groep, groepen[k + 1][0]]
+                if not _cue_ruimte_past([kandidaat], capacity, prefix, key_ref, fifths, vsa_width):
+                    break
+                groep.append(groepen[k + 1].pop(0))
+        if not groepen[k + 1]:
+            del groepen[k + 1]
+            continue
+        k += 1
+    return groepen
+
+
+def _cue_ruimte_vrij(groep: list[tuple[int, dict[str, Any]]], fifths: int, vsa_width: float) -> bool:
+    """Wordt een maat met @tekst in dit systeem smaller dan de oude regel gaf (O7b)?"""
+    if not any(_cue_lines(m) and not m.get("_continuation") for _i, m in groep):
+        return False
+    nieuw = _met_cue_ruimte(groep, fifths=fifths, vsa_width=vsa_width)
+    for (_i, oud), (_j, nw) in zip(groep, nieuw):
+        if _measure_end(oud, 0.0, fifths=fifths, vsa_width=vsa_width)[3] > (
+            _measure_end(nw, 0.0, fifths=fifths, vsa_width=vsa_width)[3] + 1.0
+        ):
+            return True
+    return False
+
+
+def _verdeel_segment(
+    segment: list[tuple[int, dict[str, Any]]],
+    capacity: float,
+    prefix: float,
+    key_ref: tuple[float, float] | None,
+    fifths: int,
+    vsa_width: float,
+) -> list[list[tuple[int, dict[str, Any]]]]:
+    """O8 + O16 voor één segment: de @tekst volledig in de eigen maat gerekend."""
+    spans = [_measure_end(m, 0.0, fifths=fifths, vsa_width=vsa_width)[3] + MEASURE_GLUE for _i, m in segment]
+    first_extra = None
+    if key_ref is not None:
+        # O17: als eerste maat van een systeem is een maat smaller.
+        first_extra = [
+            _measure_end(
+                m,
+                prefix,
+                fifths=fifths,
+                vsa_width=vsa_width,
+                pin_system_left=True,
+                key_ref=key_ref,
+            )[3]
+            - prefix
             + MEASURE_GLUE
-            for _i, m in segment
+            - span
+            for (_i, m), span in zip(segment, spans)
         ]
-        first_extra = None
+    return [[segment[k] for k in lokaal] for lokaal in _pack_segment_balanced(spans, capacity, first_extra)]
+
+
+def _cue_ruimte_past(
+    verdeling: list[list[tuple[int, dict[str, Any]]]],
+    capacity: float,
+    prefix: float,
+    key_ref: tuple[float, float] | None,
+    fifths: int,
+    vsa_width: float,
+) -> bool:
+    """Passen de systemen nog als de @tekst-ruimte (O7b) erbij komt? Eén maat alleen mag te breed zijn (O8)."""
+    for groep in verdeling:
+        if len(groep) < 2:
+            continue
+        maten = _met_cue_ruimte(groep, fifths=fifths, vsa_width=vsa_width)
+        totaal = sum(
+            _measure_end(m, 0.0, fifths=fifths, vsa_width=vsa_width)[3] + MEASURE_GLUE for _i, m in maten
+        )
         if key_ref is not None:
-            # O17: als eerste maat van een systeem is een maat smaller.
-            first_extra = [
+            eerste = maten[0][1]
+            totaal += (
                 _measure_end(
-                    m,
-                    prefix,
-                    fifths=fifths,
-                    vsa_width=vsa_width,
-                    pin_system_left=True,
-                    key_ref=key_ref,
+                    eerste, prefix, fifths=fifths, vsa_width=vsa_width, pin_system_left=True, key_ref=key_ref
                 )[3]
                 - prefix
                 + MEASURE_GLUE
-                - span
-                for (_i, m), span in zip(segment, spans)
-            ]
-        for local_group in _pack_segment_balanced(spans, capacity, first_extra):
-            groups.append([segment[k] for k in local_group])
-    return groups or [[]]
+                - (_measure_end(eerste, 0.0, fifths=fifths, vsa_width=vsa_width)[3] + MEASURE_GLUE)
+            )
+        if totaal > capacity + 1e-6:
+            return False
+    return True
