@@ -12,7 +12,7 @@ De site waarin dit gereedschap gebruikt wordt, is de
 | Workflow                   | Doel                                                                                                                        |
 | -------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | VSA-notatie                | VSA-bronnen valideren, parsen en renderen naar SVG of MusicXML/MXL.                                                         |
-| Markdown-build             | Markdown met `::: vsa-notatie`, `:::include`, en print/web-directives omzetten naar publiceerbare content.       |
+| Markdown-build             | Markdown met `::: vsa-notatie`, `:::include` en print/web-directives omzetten naar publiceerbare content.       |
 | Parochie- en bronmateriaal | Lokale en bron-zangstukken via logische verwijzingen opnemen in samenstellingen, via `id:`- en `lokaal:`-verwijzingen.      |
 
 ## Huidige status
