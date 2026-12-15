@@ -10,7 +10,7 @@ bibliotheek-specs) **linken** — niet herformuleren.
 1. Wijzig een afspraak alleen in de canonieke hub; elders alleen een link.
 2. Elke CLI, test of consumer-doc die gedrag raakt noemt het **contract-id**
    (checklistregel of layoutprofiel), niet alleen een vrije samenvatting.
-3. Kanalen (Coria-`.mxl`, MuseScore-`.mscz`, Score-IR, from-ir, eigen muziekrenderer) delen
+3. Kanalen (afspeelbestand (`.mxl`, vervallen), MuseScore-`.mscz`, Score-IR, from-ir, eigen muziekrenderer) delen
    dezelfde **bedoelde** print-/recite-/melisma-vorm; alleen de *emit* mag
    per kanaal verschillen als de hub dat zo scheidt (bijv. M10 vs R5).
 4. `normalize` / `products` / `import` **implementeren** deze hubs; ze
@@ -144,7 +144,7 @@ id + link). Gat = migratieschuld. Diepte-hubs blijven normtekst.
 
 | Id / onderwerp                                                                                              | Canonieke hub                                                                                                                                                                                                                     | Typische CLI / keten                                                                                   |
 | ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| Kern + M-reeks (Coria / playback-`.mxl`)                                                                    | [canonical-checklists.md](canonical-checklists.md) §MXL                                                                                                                                                                           | `vsa mxl` / `mvsa mxl` / `mscz mxl` / `mxl normalize`                                                  |
+| Kern + M-reeks (Coria / playback-`.mxl`)                                                                    | [canonical-checklists.md](canonical-checklists.md) §MXL                                                                                                                                                                           | `vsa score-ir --musicxml` / `mvsa score-ir --musicxml` / `mscz score-ir --musicxml` / `mxl normalize`                                                  |
 | S-reeks (partituur-`.mscz`)                                                                                 | [canonical-checklists.md](canonical-checklists.md) §MSCZ                                                                                                                                                                          | `mvsa mscz` / layout `partituur`                                                                       |
 | P-reeks (PDF A4 e.d.)                                                                                       | [canonical-checklists.md](canonical-checklists.md) §PDF                                                                                                                                                                           | los: `vsa`/`mvsa`/`mscz pdf`; site: `markdown pdf` → `index.md.pdf`                                    |
 | Bestandsnaamgeving `{stam}.{bron}.{doel}`                                                                   | [canonical-checklists.md](canonical-checklists.md)#bestandsnaamgeving-conventie                                                                                                                                                   | alle exports zonder `-o`                                                                               |
@@ -161,7 +161,7 @@ id + link). Gat = migratieschuld. Diepte-hubs blijven normtekst.
 | Eenstemmig `.vsa`                                                                                           | [vsa.md](vsa.md) · [specification](../specification/README.md) · frontmatter (`soort`/`toon`): [bibliotheek](https://github.com/orthodox-ronl/bibliotheek/blob/main/docs/specs/vsa-frontmatter.md)                                | `vsa …`                                                                                                |
 | **VSA + template → MVSA** (T1–T7: template-id, melodiestem, emit, corpus)                                   | [vsa-mvsa-contract.md](../specification-vsa-templates/vsa-mvsa-contract.md) · [conversion-lessons.md](../specification-vsa-templates/conversion-lessons.md) · [mapping-vsa.md](../specification-vsa-templates/mapping-vsa.md)     | `vsa mvsa` / `vsa.vsa_mvsa` / template-instance                                                        |
 | **MVSA → VSA** (E1–E7: stem-extractie, maat=strofe, herkomst-FM)                                            | [mvsa-vsa-contract.md](mvsa-vsa-contract.md)                                                                                                                                                                                      | `mvsa vsa` / `mvsa products` key `vsa`                                                                 |
-| MusicXML-exportprofielen (playback e.d.)                                                                    | [rendering — MusicXML](../specification/rendering.md#musicxml-exportprofielen)                                                                                                                                                    | `vsa mxl` / `mvsa mxl` / `mscz mxl`                                                                    |
+| MusicXML-exportprofielen (playback e.d.)                                                                    | [rendering — MusicXML](../specification/rendering.md#musicxml-exportprofielen)                                                                                                                                                    | `vsa score-ir --musicxml` / `mvsa score-ir --musicxml` / `mscz score-ir --musicxml`                                                                    |
 | Zoektekst (YAML in bron) / lyrics-product (sibling)                                                         | [zoektekst.md](zoektekst.md) · [lyrics.txt.md](lyrics.txt.md) · [`vsa text`](../reference/cli/text.md)                                                                                                                            | `{straat} text` → `*.lyrics.txt`                                                                       |
 | **Syllabificatie** (zing-deling; soft `-` / hard `=`; dictionary; uitzonderingslijst)                       | [syllabificatie.md](syllabificatie.md) · [`vsa syllabify`](../reference/cli/syllabify.md) · [`mvsa syllabify`](../reference/cli/mvsa.md#mvsa-syllabify)                                                                           | `.vsa`: `vsa validate`/`syllabify`; `.mvsa`: `mvsa validate`/`syllabify` (L-lyrics); strip in text/SVG |
 | **Taal en schrift** (begrippen, namen, regels)                                                              | [taal-en-schrift.md](taal-en-schrift.md)                                                                                                                                                                                          | alle straten met gezongen tekst                                                                        |
@@ -226,11 +226,11 @@ uit `.vsa`: [`vsa pdf`](../reference/cli/pdf.md).
 
 | Actie (niet-product) | Straat / CLI                                                                                                     |
 | -------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| normalize            | `mvsa normalize` · `mscz normalize` · `mxl normalize` (geen `vsa normalize`)                                     |
+| normalize            | `mvsa normalize` · `mscz normalize` (geen `vsa normalize`)                                     |
 | kuiser               | `mvsa kuiser` · `vsa kuiser` — [kuiser.md](kuiser.md) · [vsa man](../reference/cli/kuiser.md)                    |
 | format               | `vsa format` — [vsa-format.md](vsa-format.md) · [man](../reference/cli/format.md); geen `vsa normalize`          |
 | import               | `mvsa import` · `mscz import`                                                                                    |
-| validate             | `mvsa validate` · `vsa validate` · `mxl validate`                                                                |
+| validate             | `mvsa validate` · `vsa validate`                                                                |
 | `manual`             | geen auto-`products`                                                                                             |
 
 ## Sidecar-meta (herkomst / versheid)
@@ -248,7 +248,7 @@ street-`products` of individuele product-subs (merge).
 Flags: `--force`, `--dry-run`. Geen tweede inhoudsnorm in meta.
 
 **`vsa products` MXL / `vsa audio` uit `.vsa`:** playback-export **zonder**
-stille syllabify (+ Coria-finalize); zing-deling in de bron — zie
+stille syllabify (+ opschonen (finalize)); zing-deling in de bron — zie
 [syllabificatie.md](syllabificatie.md). Man-pagina’s:
 [`vsa products`](../reference/cli/products.md),
 [`vsa audio`](../reference/cli/audio.md).

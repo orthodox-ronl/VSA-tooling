@@ -8,10 +8,8 @@ from __future__ import annotations
 import argparse
 
 
-def _add_translit_args(
-    parser: argparse.ArgumentParser, *, with_as_parts: bool = False
-) -> None:
-    """``--translit`` + ``--translit-modus``; optioneel ``--translit-as-parts``."""
+def _add_translit_args(parser: argparse.ArgumentParser) -> None:
+    """``--translit`` + ``--translit-modus``."""
     parser.add_argument(
         "--translit",
         action="store_true",
@@ -32,17 +30,6 @@ def _add_translit_args(
             "Alleen --translit-modus impliceert --translit."
         ),
     )
-    if with_as_parts:
-        parser.add_argument(
-            "--translit-as-parts",
-            action="store_true",
-            dest="translit_as_parts",
-            help=(
-                "Alleen bij .mvsa: Coria-extra parts (volume 0). "
-                "Auto-translit: Soprano (nl, cyrl) of (ksl, latn); "
-                "parallelle L/L1: labels via @taal. Impliceert --translit. Alleen playback."
-            ),
-        )
 
 
 def _cli_translit_kwargs(args) -> dict:
@@ -53,8 +40,6 @@ def _cli_translit_kwargs(args) -> dict:
         "translit": translit,
         "translit_modus": modus if modus is not None else "both",
     }
-    if hasattr(args, "translit_as_parts"):
-        kwargs["translit_as_parts"] = bool(args.translit_as_parts)
     return kwargs
 
 

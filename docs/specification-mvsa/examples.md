@@ -6,7 +6,7 @@ onder [`examples/mvsa/`](https://github.com/orthodox-ronl/VSA-tooling/tree/main/
 ```cmd
 cd /d C:\Git\orthodox-ronl\VSA-tooling
 mvsa validate examples\mvsa
-mvsa mxl examples\mvsa\kleine-intocht-zondag-hemelum.mvsa --section schets-a-bladcijfer -o generated\intocht-a.mxl
+mvsa score-ir examples\mvsa\kleine-intocht-zondag-hemelum.mvsa --musicxml
 ```
 
 | Bestand                                                                                                                                         | Wat het illustreert                                                           |

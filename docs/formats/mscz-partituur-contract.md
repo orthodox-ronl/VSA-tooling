@@ -1,5 +1,9 @@
 # Contract: basispartituur-`.mscz` (canonieke partituur)
 
+> **Let op:** Coria en het aparte afspeelbestand (`*.mxl`) bestaan niet meer. Waar deze pagina
+> Coria of de playback-variant noemt, is dat historische context; spelen en mp3 gebruiken
+> [`*.from-ir.musicxml`](from-ir.md).
+
 !!! note "Herkomst en scripts"
     Overgenomen uit VSA-demo (`scripts/mscz-partituur-contract.md`), waar dit contract
     als proef ontstond. `apply_mscz_layout.py` en `score_filenames.py` staan in
@@ -9,7 +13,7 @@
 
 Normatieve representatie per bladermap **in de basispartituur-spoor**: één MuseScore 4-`.mscz`
 die je mag editen, daarna **normaliseren** met `apply_mscz_layout.py`, en waaruit
-PDF en Coria-`.mxl` worden afgeleid.
+PDF en afspeelbestand (`.mxl`, vervallen) worden afgeleid.
 
 **Drie publicatiesporen** (Oefenhoek) — afgeleiden per **representatie-id**:
 zie `oefenhoek-product-contract.md` in VSA-demo (`scripts/`).
@@ -47,12 +51,12 @@ Contractversie-meta: `vsaPartituurContract` = `partituur-1`.
 | basispartituur-`.mscz` | Canonieke bron (edit + normaliseer); **niet** `*.print.mscz` |
 | `.print.mscz` | Print-/koormap-vel; scripts laten met rust |
 | `.pdf` | Afgeleide A4-afdruk (`partituur` / `print` / later `vsa`); zie product-contract |
-| Coria-`.mxl` | Afgeleide oefen-playback (`partituur` / `vsa`); zie product-contract |
+| afspeelbestand (`.mxl`, vervallen) | Afgeleide oefen-playback (`partituur` / `vsa`); zie product-contract |
 | `index.md` | Hugo-bladermap; banner bij stale basispartituur-afgeleiden; `artefacten_handmatig` |
 
 ## Bestandsnamen
 
-Publicatie (map, basispartituur-`.mscz`, Coria-`.mxl`, PDF): **geen spaties**; stam
+Publicatie (map, basispartituur-`.mscz`, afspeelbestand (`.mxl`, vervallen), PDF): **geen spaties**; stam
 `[a-z0-9_-]+`. Print-vel: zelfde stamregels, bestandsnaam eindigt op
 `.print.mscz`. Helper: `scripts/score_filenames.py`.
 Ruwe input in `oefenhoek/input/` mag spaties houden.
@@ -129,7 +133,7 @@ Hyphen (`Va-der`) ≠ melisma. Default bij normalisatie: **geen** lyric-underlin
 
 | Regel | Waarde | Nodig voor |
 | ----- | ------ | ---------- |
-| Verplicht | BPM in de basispartituur (onzichtbare metronoom mag) | Coria-playback |
+| Verplicht | BPM in de basispartituur (onzichtbare metronoom mag) | afspelen |
 | Default bij ontbreken | 120 BPM | Coria |
 
 ## Copyright
@@ -219,4 +223,4 @@ lettergreep. Nodig voor consistente basispartituur vóór Coria-expansie.
 ## Wat dit script niet doet
 
 - Capella-opkuis (lagen 1–3): `cleanup_capella_mxl.py`
-- PDF/Coria-export: `mscz-products` / transforms-doc
+- PDF/export: `mscz-products` / transforms-doc

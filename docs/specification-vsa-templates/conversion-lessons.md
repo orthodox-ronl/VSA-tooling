@@ -43,7 +43,7 @@ Geen toon-specifieke if-takken in de motor tenzij YAML tekortschiet (T7).
    (toon 2: geen `{\Gij}` na mi-cadens) in README van die template.
 9. **Corpus / afgeleiden** — na YAML-wijziging:
    `python scripts\sync_library_templates.py <id>` (schrijft `template.mxl`/
-   `.mscz` naast de YAML), daarna `vsa mvsa` steekproef + optioneel `mvsa mxl`.
+   `.mscz` naast de YAML), daarna `vsa mvsa` steekproef + optioneel `mvsa score-ir --musicxml`.
    Check: `python scripts\sync_library_templates.py --check <id>`.
 10. **Notes** — korte les in `library/<id>/notes/` of een rij in de tabel
     hieronder.

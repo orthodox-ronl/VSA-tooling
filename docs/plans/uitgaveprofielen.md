@@ -1,5 +1,9 @@
 # Plan: Samenstelling, uitgaveprofielen en export-includes
 
+> **Let op:** Coria en het aparte afspeelbestand (`*.mxl`) bestaan niet meer. Waar deze pagina
+> Coria of de playback-variant noemt, is dat historische context; spelen en mp3 gebruiken
+> [`*.from-ir.musicxml`](../formats/from-ir.md).
+
 Status: **Spoor B geïmplementeerd** (juni 2026): `:::include svg|coria|mxl` + demo-pagina; expliciete conversiestap in CI nog open.
 
 Normatieve contracten:
@@ -94,7 +98,7 @@ Vervang werknaam “samengestelde uitgaven” door **samenstelling** (het auteur
 | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
 | **Bron**                | Authoritative bestand zonder geautomatiseerd generatiepad in de repo                                                                      | `sources/vsa/groningen.vsa`, scan-PDF                  |
 | **Afgeleide**           | Bestand dat door een **conversiemechanisme** uit een bron is voortgekomen; niet in git (bron-spec §3.1.1)                                 | `melodie.svg`, `melodie.mxl` na build                  |
-| **Conversiemechanisme** | Gedefinieerde tool met vaste input(s) en output(s); geautomatiseerd in build-workflows                                                    | `vsa svg`, `vsa musicxml`; later evt. pdf→vsa          |
+| **Conversiemechanisme** | Gedefinieerde tool met vaste input(s) en output(s); geautomatiseerd in build-workflows                                                    | `vsa svg`, `vsa score-ir --musicxml`; later evt. pdf→vsa          |
 | **Exportmechanisme**    | Manier waarop bron + afgeleide in een **samenstelling** worden ontsloten voor een lezer (embedden, link, download)                        | SVG in HTML, Coria-link, MXL-download                  |
 | **Exporttype**          | Naam van een exportmechanisme in authoring-syntax (`:::include <type> …`)                                                                 | `svg`, `coria`, `mxl`                                  |
 | **Zangstuk**            | Canonieke eenheid in bron-repo (`zangstuk.yaml` + sources)                                                                                | `troparion-zondag-toon-1`                              |
@@ -118,7 +122,7 @@ flowchart TB
 
   subgraph conversie [Conversiemechanismen build]
     VsaSvg["vsa svg"]
-    VsaMxl["vsa musicxml"]
+    VsaMxl["vsa score-ir --musicxml"]
     FutureConv["toekomst: scan naar vsa"]
   end
 
@@ -158,7 +162,7 @@ flowchart TB
 | Tool            | Input          | Output               | Status                                  |
 | --------------- | -------------- | -------------------- | --------------------------------------- |
 | `vsa svg`       | `.vsa`         | `.svg`               | Geïmplementeerd                         |
-| `vsa musicxml`  | `.vsa`         | `.mxl` / `.musicxml` | Geïmplementeerd                         |
+| `vsa score-ir --musicxml`  | `.vsa`         | `.mxl` / `.musicxml` | Geïmplementeerd                         |
 | *(toekomst)*    | `.pdf`, `.png` | `.vsa`               | Nog niet; handmatig of semi-automatisch |
 
 Geautomatiseerde conversies hebben **strak gedefinieerde I/O** (zoals de CLI-commando's
@@ -181,8 +185,8 @@ welke afgeleide nodig is en of conversie on-demand of vooraf moet zijn uitgevoer
 | Profiel               | Doel                          | Conversie nodig                | Export / layout in samenstelling                          |
 | --------------------- | ----------------------------- | ------------------------------ | --------------------------------------------------------- |
 | **Afdruk / download** | Koormap, liturgisch boekje    | `vsa svg`                      | embed svg, `keep-together`, `pagebreak`, `@media print`   |
-| **Online**            | Responsive website + oefenen  | `vsa svg`, evt. `vsa musicxml` | embed svg, `web-only`, Coria-export (`coria`)             |
-| **Bewerking**         | Verder uitwerken in MuseScore | `vsa musicxml`                 | mxl-download export                                       |
+| **Online**            | Responsive website + oefenen  | `vsa svg`, evt. `vsa score-ir --musicxml` | embed svg, `web-only`, export (`coria`)             |
+| **Bewerking**         | Verder uitwerken in MuseScore | `vsa score-ir --musicxml`                 | mxl-download export                                       |
 
 Profielen zijn **niet** aparte pipelines: één HTML-samenstelling; uitgaveprofiel bepaalt
 welke exportmechanismen en layout-directives actief zijn.
@@ -323,7 +327,7 @@ zangstukken/
 
 | Locatie            | Wanneer                                                                                     |
 | ------------------ | ------------------------------------------------------------------------------------------- |
-| `derived/` lokaal  | ontwikkelaar draait `vsa svg` / `vsa musicxml` (staat in `.gitignore`)                      |
+| `derived/` lokaal  | ontwikkelaar draait `vsa svg` / `vsa score-ir --musicxml` (staat in `.gitignore`)                      |
 | CI-artefacten      | pipeline na merge; gepubliceerd naar Pages/static **buiten** bron-repo of via aparte deploy |
 | Parochie `static/` | parochie-build haalt bron op, converteert, publiceert afgeleide op eigen site               |
 
@@ -421,7 +425,7 @@ Per geregistreerde conversie een vaste **kaart**:
 | Trigger                  | na merge bron; bij `build-markdown` / CI                                                   |
 | Afhankelijk van metadata | optioneel frontmatter `scale`, rendering-config                                            |
 
-Zelfde structuur voor `vsa musicxml` → `.mxl`, en placeholders voor toekomstige conversies.
+Zelfde structuur voor `vsa score-ir --musicxml` → `.mxl`, en placeholders voor toekomstige conversies.
 Output-kenmerken zijn **bewust uitgebreid** — beheerders hebben ze nodig om exporttypes te kunnen kiezen.
 
 #### Deel 3 — Exportmechanismen (contracten)
@@ -481,12 +485,12 @@ Zonder stap 1 riskeren exporttypes in code te worden gedefinieerd zonder gedeeld
 1. **Concepten en terminologie** — bron / afgeleide / conversiemechanisme / exportmechanisme / exporttype
 2. **Uitgaveprofielen** — drie profielen, mapping naar conversie + export + layout-directives
 3. **Exportmechanismen** — syntax `:::include <exporttype> "bron.vsa" …:::`, sibling-conventie (`.coria.html` naast `.vsa`)
-4. **Conversiemechanismen** — verwijzing naar `vsa svg`, `vsa musicxml`; afgeleide niet in git
+4. **Conversiemechanismen** — verwijzing naar `vsa svg`, `vsa score-ir --musicxml`; afgeleide niet in git
 5. **Relatie bron-repo** — mapping:
 
 | Bron-repo                            | Samenstelling (VSA-tooling)                                                                 |
 | ------------------------------------ | ------------------------------------------------------------------------------------------- |
-| `zangstukken/<id>/sources/vsa/*.vsa` | bron; conversie via `vsa svg` / `vsa musicxml`; export via `:::include svg\|coria\|mxl`     |
+| `zangstukken/<id>/sources/vsa/*.vsa` | bron; conversie via `vsa svg` / `vsa score-ir --musicxml`; export via `:::include svg\|coria\|mxl`     |
 | `zangstuk.yaml` metadata             | Frontmatter / pagina-titel (handmatig tot resolver bestaat)                                 |
 | `composities/*.yaml`                 | Toekomst: generator naar `.md` of include-index                                             |
 
@@ -555,7 +559,7 @@ Gedrag:
 | *(geen)* + `.vsa`              | bestaand       | Wrapt als `::: vsa-notatie` → SVG via bestaande conversie in `_rewrite_markdown_file` (transitional)                                |
 | `svg` + `.vsa`                 | expliciet      | Zelfde als `.vsa`-include; naam maakt exporttype expliciet voor auteurs                                                             |
 | `coria` + `.vsa`               | expliciet      | Hugo `coria-html` / `coria` shortcode; resolveert naar afgeleide URL via [content_assets.py](../src/vsa/content_assets.py)          |
-| `mxl` + `.vsa`                 | expliciet      | Download-link naar afgeleide `.mxl` (conversie via `vsa musicxml` moet in build/CI draaien)                                         |
+| `mxl` + `.vsa`                 | expliciet      | Download-link naar afgeleide `.mxl` (conversie via `vsa score-ir --musicxml` moet in build/CI draaien)                                         |
 | *(geen)* + `.md`/`.svg`/raster | bestaand       | Ongewijzigd                                                                                                                         |
 
 Implementatiedetails:
@@ -590,7 +594,7 @@ title: "Demo: exporttypes"
 # Exporttypes (svg · coria · mxl)
 
 Demonstratie van exportmechanismen op één `.vsa`-bron.
-Conversie (`vsa svg`, `vsa musicxml`) gebeurt in de build; deze pagina toont export.
+Conversie (`vsa svg`, `vsa score-ir --musicxml`) gebeurt in de build; deze pagina toont export.
 :::end-web-only:::
 
 :::keep-together scale="100%":::
@@ -618,7 +622,7 @@ Optioneel: link vanuit het praktijk-overzicht in de consumer-site ([VSA-demo](ht
 - Expliciete **conversiestap** in build (alle `.svg`/`.mxl` vooraf genereren i.p.v. inline in `_rewrite_markdown_file`)
 - Bron-repo `zangstuk.yaml`-resolver / compositie-generator
 - Registratie van conversiemechanismen als configureerbaar build-contract (input/output-schema per tool)
-- MXL kopiëren naar static bij build (MXL-link kan 404 geven tot CI `vsa musicxml` draait — vermelden in demo)
+- MXL kopiëren naar static bij build (MXL-link kan 404 geven tot CI `vsa score-ir --musicxml` draait — vermelden in demo)
 - Hernoemen spec-bestand, publieke JSON-index, copyright-filter
 - `<details>`/tabs voor online-profiel
 - Toekomstige conversies (pdf/png → vsa)
@@ -637,7 +641,7 @@ flowchart TB
 
   subgraph conversie [Conversiemechanismen]
     VsaSvg["vsa svg"]
-    VsaMxl["vsa musicxml"]
+    VsaMxl["vsa score-ir --musicxml"]
   end
 
   subgraph afgeleide [Afgeleide]

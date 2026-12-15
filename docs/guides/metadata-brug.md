@@ -61,7 +61,7 @@ Niet forceren naar het andere formaat:
 | --------------------------------------------------- | -------------------------------------------------- |
 | `@oct`, `@start`, `@sectie`, `@blok`, `@speelplan`  | `validate-ending`, `duration-model`, `meter`       |
 | `@tekst`, `@nieuw-systeem`, `@---`                  | `reciting-mode`, `musicxml-profile`                |
-| `@taal` (hulptekst / Coria-labels)                  | `part-name`, `midi-*`, `typografie.*`              |
+| `@taal` (hulptekst / labels)                  | `part-name`, `midi-*`, `typografie.*`              |
 | `@genre`, `@opmerkingen` (gereserveerd)             | `@include-vsa`                                     |
 
 ## Bestaande `.mvsa` bijwerken

@@ -25,7 +25,7 @@ Mappingcontract: [mapping-vsa.md](mapping-vsa.md).
 - [x] Recite-print (MSCZ): ≥3 ongemarkeerd recite → `||O||`; eerste
       lettergreep **gecentreerd** op de nootkop; rest op spacer-noten naar
       rechts; laatste als kwart; **geen** melisma-extender onder recite;
-      VSA-scopes eigen noten; Coria-MXL zonder collapse.
+      VSA-scopes eigen noten; afspeelbestand zonder collapse.
 - [x] Instance-layout: één maat per strofe; MS4-maatstrepen via voice-
       `<BarLine visible=0>`; geen dots op `||O||`; lyric-dichtheid via
       `lyricsMinDistance` / `minNoteDistance` / maat-eind-spacer.

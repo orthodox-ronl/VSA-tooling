@@ -66,7 +66,7 @@ python scripts\sync_library_templates.py kondak-toon-1-groningen
 
 Formuleblad: ankers, frase-ids, cycle-frames, `||O||` zonder VSA-lyrics.
 Instance: VSA-lyrics, recite-collapse, geen formulelabels; titel =
-frontmatter-`title` (anders bestandsstem). Coria-MXL = instance zonder
+frontmatter-`title` (anders bestandsstem). afspeelbestand = instance zonder
 collapse. Details: [rendering-pitfalls.md](../rendering-pitfalls.md).
 
 **Geen** `template-from-yaml.mscx`/`.mscz` meer (één formule-MSCZ volstaat).

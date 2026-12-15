@@ -1,5 +1,9 @@
 # Speelplan en speelblokken (draft)
 
+> **Let op:** Coria en het aparte afspeelbestand (`*.mxl`) bestaan niet meer. Waar deze pagina
+> Coria of de playback-variant noemt, is dat historische context; spelen en mp3 gebruiken
+> [`*.from-ir.musicxml`](../formats/from-ir.md).
+
 **Status:** draft v0 — fase 1 (syntax, validatie, MXL-expansie) + fase 2a
 (volta voor patroon `(a,b)×n+(a,c)`) + fase 2b (D.S./D.C. al Fine) +
 fase 2c (D.S./D.C. al Coda) en fase 2d (volta gevolgd door D.S. al Fine)

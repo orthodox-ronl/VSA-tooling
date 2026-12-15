@@ -82,7 +82,7 @@ fout. De hint kan dan (T4):
 Het `.vsa`-bestand wordt niet stil herschreven.
 
 Na een geslaagde schets: controle in MuseScore / oor; optioneel
-`mvsa mxl` voor Coria-playback.
+`mvsa score-ir --musicxml` voor afspelen.
 
 ## Template-ids
 
@@ -107,12 +107,12 @@ Nieuwe formules: nieuwe map + YAML; de CLI vindt ze via
 
 Emit zet `@oct` uit de template-`voice_oct` (vaak `S=0 A=0 T=-1 B=-1`,
 Groningen-kondak vaak `A=-1`). De alt op do=F4 met `A=0` wordt als `f`
-geschreven (niet `f+`), zodat Coria-`.mxl` F4 speelt, niet F5.
+geschreven (niet `f+`), zodat afspeelbestand (`.mxl`, vervallen) F4 speelt, niet F5.
 
 ## Zie ook
 
 - Playbook (repo, niet op Pages):
   `examples/formule-tekst/PLAYBOOK.md`
   ([GitHub](https://github.com/orthodox-ronl/VSA-tooling/blob/main/examples/formule-tekst/PLAYBOOK.md))
-- `mvsa mxl` (playback): [mvsa.md](mvsa.md#mvsa-mxl)
+- `mvsa score-ir --musicxml` (playback): [mvsa.md](mvsa.md#mvsa-mxl)
 - `vsa template validate`

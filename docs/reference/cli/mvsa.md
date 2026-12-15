@@ -278,7 +278,7 @@ de id **expliciet** te geven. Zie
 [ownership](../../guides/reuse-vsa-tooling.md#ownership-tooling-vs-consumer).
 
 Dit voldoet bij `partituur` aan de [MSCZ-checklist](../../formats/canonical-checklists.md#checklist-mscz-partituur-musescore)
-(twee balken, geen S/Soprano-labels). Voor Coria-playback (vier parts)
+(twee balken, geen S/Soprano-labels). Voor afspelen (vier parts)
 is `mvsa score-ir --musicxml` het pad naar MusicXML.
 
 Vereist MuseScore 4 (of 3): op `PATH` als `MuseScore4` / `mscore`, of het

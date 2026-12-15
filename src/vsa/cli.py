@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from .markdown_newline_policy import preserve_vsa_source_newlines
-from .include_vsa import IncludeVsaError, prepare_markdown_block_body, prepare_vsa_body
+from .include_vsa import IncludeVsaError, prepare_vsa_body
 import json
 import sys
 from importlib.metadata import PackageNotFoundError, version
@@ -12,11 +12,6 @@ from .config import load_config
 from .markdown_builder import build_markdown_site
 from .markdown_pdf import PdfError
 from .markdown_processor import ProcessValidationError, process_path
-from .musicxml_package import (
-    _MUSICXML_SUFFIX,
-    write_musicxml_output,
-)
-from .musicxml_renderer import MusicXMLExportError, MusicXMLRenderer
 from .parser import Parser
 from .svg_renderer import SVGRenderer
 from .validation_display import format_validation_message
@@ -729,85 +724,6 @@ def _cmd_text(args) -> int:
 
 
 
-def _export_md_to_musicxml(
-    input_path: Path,
-    output_dir: Path,
-    cli_overrides: dict[str, str],
-    *,
-    output_suffix: str = _MUSICXML_SUFFIX,
-) -> tuple[int, int]:
-    text = input_path.read_text(encoding="utf-8")
-    blocks = parse_markdown_blocks(text)
-
-    if not blocks:
-        return 0, 0
-
-    output_dir.mkdir(parents=True, exist_ok=True)
-    stem = input_path.stem
-    written = 0
-
-    for i, block in enumerate(blocks):
-        suffix = f"-{i + 1}" if len(blocks) > 1 else ""
-        out_file = output_dir / f"{stem}{suffix}{output_suffix}"
-
-        if block.kind == "mvsa":
-            from .mvsa_musicxml import MvsaExportError, export_mvsa_to_musicxml
-            from .mvsa_validate import MvsaValidationError
-
-            try:
-                xml_str = export_mvsa_to_musicxml(
-                    block.body,
-                    title=out_file.stem,
-                    layout="playback",
-                )
-            except (MvsaValidationError, MvsaExportError) as exc:
-                emit_cli_exception(
-                    exc,
-                    path=input_path,
-                    prefix=f"(blok {i + 1}) ",
-                    hint="Controleer het mvsa-blok in dit Markdown-bestand.",
-                )
-                return 1, written
-            write_musicxml_output(out_file, xml_str)
-            written += 1
-            continue
-
-        metadata = block.effective_metadata()
-        metadata.update(cli_overrides)
-        try:
-            expanded_body, _ = prepare_markdown_block_body(
-                block.body,
-                markdown_path=input_path,
-                markdown_text=text,
-            )
-        except IncludeVsaError as exc:
-            emit_cli_exception(
-                exc,
-                path=input_path,
-                prefix=f"(blok {i + 1}) ",
-                hint="Controleer @include-vsa in dit blok.",
-            )
-            return 1, written
-        document = block.parse_body(expanded_body)
-
-        explicit_keys = set(block.metadata.keys()) | set(cli_overrides.keys())
-
-        try:
-            renderer = MusicXMLRenderer(metadata=metadata, explicit_keys=explicit_keys)
-            xml_str = renderer.render(document)
-        except MusicXMLExportError as exc:
-            emit_cli_exception(
-                exc,
-                path=input_path,
-                prefix=f"(blok {i + 1}) MusicXML-export mislukt: ",
-                hint="Controleer de VSA in dit blok met vsa validate.",
-            )
-            return 1, written
-
-        write_musicxml_output(out_file, xml_str)
-        written += 1
-
-    return 0, written
 
 
 def run_standalone_mvsa(argv: list[str] | None = None) -> int:

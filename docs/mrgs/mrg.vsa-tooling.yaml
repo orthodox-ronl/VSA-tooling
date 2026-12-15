@@ -29,7 +29,7 @@ entries:
     glossaryTerm: "Afgeleide"
     glossaryText: "Een bestand dat volledig en herhaalbaar door een [conversiemechanisme](@) uit een [bronbestand](@) wordt gegenereerd, en dat (dus) niet als [bronbestand](@) in de [bron-repository](@) staat."
     glossaryNotes:
-      - "Voorbeelden: `.svg` via `vsa svg`; `.mxl` via `vsa musicxml`."
+      - "Voorbeelden: `.svg` via `vsa svg`; `.mxl` via `vsa score-ir --musicxml`."
       - "Afgeleiden worden niet getrackt in de [bron-repository](@); ze worden gegenereerd tijdens de build."
     scopetag: "bron"
     locator: "afgeleide.md"
@@ -225,7 +225,7 @@ entries:
     glossaryTerm: "Conversiemechanisme"
     glossaryText: "Een gedefinieerde, geautomatiseerde en herhaalbare tool CM die een [bronbestand](@) B omzet naar een [afgeleide](@) AB = CM(B)."
     glossaryNotes:
-      - "Voorbeelden: `vsa svg` (VSA → SVG), `vsa musicxml` (VSA → MXL)."
+      - "Voorbeelden: `vsa svg` (VSA → SVG), `vsa score-ir --musicxml` (VSA → MXL)."
       - "Het bestaan van een conversiemechanisme is het criterium waarmee onderscheid wordt gemaakt tussen [bronbestand](@) en [afgeleide](@)."
     scopetag: "bron"
     locator: "conversiemechanisme.md"

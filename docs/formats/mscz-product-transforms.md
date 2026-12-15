@@ -1,4 +1,8 @@
-# Basispartituur-producten: transforms PDF en Coria-`.mxl`
+# Basispartituur-producten: transforms PDF en afspeelbestand (`.mxl`, vervallen)
+
+> **Let op:** Coria en het aparte afspeelbestand (`*.mxl`) bestaan niet meer. Waar deze pagina
+> Coria of de playback-variant noemt, is dat historische context; spelen en mp3 gebruiken
+> [`*.from-ir.musicxml`](from-ir.md).
 
 !!! note "Herkomst en scripts"
     Overgenomen uit VSA-demo (`scripts/mscz-product-transforms.md`). De genoemde scripts
@@ -36,9 +40,9 @@ Preview: rode banner; productie (`main`): build faalt.
 | Titel / composer / footer / colofon | zoals in de basispartituur |
 | SATB-akkolade | ongewijzigd |
 
-Geen lettergreep-explosie, geen vier aparte Coria-parts.
+Geen lettergreep-explosie, geen vier aparte parts.
 
-## Basispartituur → Coria-`.mxl`
+## Basispartituur → afspeelbestand (`.mxl`, vervallen)
 
 | Basispartituur | Coria |
 | --- | --- |
@@ -61,7 +65,7 @@ Script: `export_mscz_coria_mxl.py` (aanroep via `sync_mscz_products.py`).
    klinkergroepen (`melse` → `mel` + `se`) krijgen extra noten; reciteerreeksen
    van meer dan vijf gelijke lettergrepen collapsen tot **eerste gewone noot +
    één `||O||` (midden) + laatste gewone noot** (MCI).
-2. **Bij Coria-export**: tekst onder de feathered middennoot wordt opnieuw
+2. **Bij export**: tekst onder de feathered middennoot wordt opnieuw
    gesplitst tot één kwart per lettergreep (hyphens in de basispartituur-tekst winnen;
    anders `nl_hyphen`). Eerste en laatste noot blijven al gewone noten.
 

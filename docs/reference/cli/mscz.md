@@ -84,7 +84,7 @@ Rapport:
 `mvsa`. Optioneel `--musescore` (bij `.mscz`), `--pitch` (referentie-import;
 default zoals `mscz mvsa`), `--strict-duration`.
 
-Coria-playback-`.mxl` met `[PAUZE]`: waarschuwing; pauzematen worden voor
+afspeelbestand (`.mxl`, vervallen) met `[PAUZE]`: waarschuwing; pauzematen worden voor
 de vergelijking weggelaten. Liever `.mscz` als score.
 
 **Exitcode:** `0` als lyrics-inhoud én toonhoogte kloppen; `1` bij verschil
