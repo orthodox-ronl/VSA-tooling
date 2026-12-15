@@ -373,11 +373,7 @@ def _cmd_mvsa_mscz(args) -> int:
                 keep_mxl=keep_mxl,
                 layout=getattr(args, "layout", None),
                 bibliotheek_id=getattr(args, "bibliotheek_id", None),
-                **{
-                    k: v
-                    for k, v in _cli_translit_kwargs(args).items()
-                    if k != "translit_as_parts"
-                },
+                **_cli_translit_kwargs(args),
                 **_partituur_style_kwargs(args),
             )
         except MvsaValidationError as exc:

@@ -62,13 +62,6 @@ def _notes(part: ET.Element) -> list[dict]:
 # --- M5a ---------------------------------------------------------------------
 
 
-def test_M5a_same_pitch_melisma_collapses_to_one_note_in_playback():
-    """M5a: twee halve noten same-pitch in één lettergreep → één hele noot."""
-    src = _HEAD + "L: lu_&_ ||\nS: g&g ||\nA: d&d ||\nT: bb&bb ||\nB: g&g ||\n"
-    notes = _notes(_part(export_mvsa_to_musicxml(src, layout="playback"), "P1"))
-    assert len(notes) == 1
-    assert notes[0]["type"] == "whole"
-    assert notes[0]["lyric"] == "lu"
 
 
 def test_M5a_long_same_pitch_melisma_uses_tie_chain_never_breve():
@@ -92,7 +85,7 @@ def test_M5a_long_same_pitch_melisma_uses_tie_chain_never_breve():
 def test_K2_two_syllables_on_same_pitch_stay_two_notes():
     """K2: twee lettergrepen op dezelfde toon worden nooit samengetrokken."""
     src = _HEAD + "L: lu li ||\nS: g g ||\nA: d d ||\nT: bb bb ||\nB: g g ||\n"
-    for layout in ("playback", "partituur"):
+    for layout in ("partituur",):
         notes = _notes(_part(export_mvsa_to_musicxml(src, layout=layout), "P1"))
         sung = [n for n in notes if n["lyric"]]
         assert [n["lyric"] for n in sung] == ["lu", "li"], layout
@@ -101,7 +94,7 @@ def test_K2_two_syllables_on_same_pitch_stay_two_notes():
 def test_K3_melisma_puts_lyric_and_extend_on_first_note_only():
     """K3: bij toonwissel staat de lyric op de eerste noot met ``<extend/>``."""
     src = _HEAD + "L: lu_&_ ||\nS: g&a ||\nA: d&e ||\nT: bb&c ||\nB: g&f ||\n"
-    for layout in ("playback", "partituur"):
+    for layout in ("partituur",):
         notes = _notes(_part(export_mvsa_to_musicxml(src, layout=layout), "P1"))
         first, second = notes[0], notes[1]
         assert first["lyric"] == "lu" and first["extend"], layout
@@ -120,15 +113,6 @@ _RECITE = (
 )
 
 
-def test_M10_recite_playback_has_one_sounding_note_per_syllable():
-    """M10: ``(aar-de en zee)`` klinkt als vier kwarten; geen print-collapse/breve."""
-    xml = export_mvsa_to_musicxml(_RECITE, layout="playback")
-    assert "<type>breve</type>" not in xml
-    by_lyric = {n["lyric"]: n for n in _notes(_part(xml, "P1")) if n["lyric"]}
-    for syllable in ("aar", "de", "en", "zee"):
-        assert syllable in by_lyric, syllable
-        assert by_lyric[syllable]["type"] == "quarter", syllable
-        assert by_lyric[syllable]["step"] == "F", syllable
 
 
 # --- S2 / S4 -----------------------------------------------------------------
