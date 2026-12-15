@@ -135,7 +135,7 @@ def test_build_markdown_rewrites_mvsa_to_shortcodes(tmp_path: Path):
     assert "::: mvsa" not in rewritten
     assert "{{< coria " not in rewritten
     assert "{{< mxl-download " in rewritten
-    mxl_files = list(assets_dir.glob("*.mxl"))
+    mxl_files = list(assets_dir.glob("*.musicxml"))
     assert len(mxl_files) == 1
     assert str(mxl_files[0]) in result.svg_files
 

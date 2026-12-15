@@ -77,7 +77,7 @@ horen **vóór** of **tussen** LSATB-systemen — niet tussen `L:` en `S:`.
 | `@start`         | Beginanker (EHM) per stem; liever vaak `S-:` / `T\6:` op de stemregel    | —                    |
 | `@tekst`         | Cue / systeembrontekst (priesterregel, …) boven het volgende systeem     | —                    |
 | `@title`         | Titel van het zangstuk (MusicXML `<work-title>`, MuseScore-titel)        | bestandsnaam         |
-| `@bron`          | Bron van de partituur (boek/koormap); MusicXML `<source>`, Coria-info    | —                    |
+| `@bron`          | Bron van de partituur (boek/koormap); MusicXML `<source>`, extra info    | —                    |
 | `@composer` e.d. | Metadata (componist, copyright, ondertitel, …)                           | zie keywords-lijst   |
 
 Sticky: `@do` / `@mode` / `@oct` gelden vanaf het **eerstvolgende** LSATB-systeem
@@ -119,7 +119,7 @@ Stemregels moeten daar **slot voor slot** op aansluiten.
 | `( … )`                      | recite-groep (meerdere lettergrepen, één toonhoogte)                                                                                       |
 | `&`                          | melisma: extra toon op dezelfde lettergreep                                                                                                |
 | `\|` / `\|\|` / `\|:` …      | maatstreep (zelfde vorm op alle stemregels)                                                                                                |
-| `[//]` / `[//_]` / `[//.]` … | cesuur ná lettergreep; optionele ELM = Coria-pauze (default kwart)                                                                         |
+| `[//]` / `[//_]` / `[//.]` … | cesuur ná lettergreep; optionele ELM = pauze (default kwart)                                                                         |
 | `[adem]` / `[ferm]`          | ademteken / fermata ná lettergreep                                                                                                         |
 | `[p]` / `[mf]` / …           | dynamiek vóór lettergreep (`ppp`–`fff`)                                                                                                    |
 | `[cresc]…[/cresc]`           | crescendo-traject (start vóór, stop ná lettergreep)                                                                                        |
@@ -421,7 +421,7 @@ Voorbeeld met meerdere equivalente schetsen:
 | Stap                 | Commando (voorbeeld)                                      |
 | -------------------- | --------------------------------------------------------- |
 | Valideren            | `mvsa validate lied.mvsa`                                 |
-| MusicXML             | `mvsa mxl lied.mvsa -o generated\lied.mxl`                |
+| MusicXML             | `mvsa score-ir --musicxml lied.mvsa -o generated\lied.mxl`                |
 | MuseScore            | `mvsa mscz lied.mvsa -o generated\lied.mscz`              |
 | Eén sectie           | voeg `--section sectie-id` toe                            |
 | Uitlijnen / kuisen   | `mvsa kuiser lied.mvsa`                                   |
@@ -430,7 +430,7 @@ Voorbeeld met meerdere equivalente schetsen:
 ```cmd
 cd /d C:\Git\orthodox-ronl\VSA-tooling
 mvsa validate examples\mvsa\alleluia-toon-8.mvsa
-mvsa mxl examples\mvsa\alleluia-toon-8.mvsa --section schets3-oct-ag -o generated\alleluia-ag.mxl
+mvsa score-ir examples\mvsa\alleluia-toon-8.mvsa --musicxml
 ```
 
 CLI-detail: [mvsa-referentie](../reference/cli/mvsa.md). Formaten-hub:

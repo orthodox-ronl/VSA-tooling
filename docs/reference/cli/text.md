@@ -52,7 +52,7 @@ die keuze. `vsa text lied.mscz` weigert het bestand.
 4. Lettergrepen (`single` / `begin` / `middle` / `end`) worden tot woorden
    samengevoegd; zachte streepjes verdwijnen, hard `=` wordt `-` (zelfde
    als bij `.vsa` / `.mvsa`).
-5. Coria-oefenlyric `[PAUZE]` wordt genegeerd (geen zoek-/lyrics-woord).
+5. oefenlyric `[PAUZE]` wordt genegeerd (geen zoek-/lyrics-woord).
 
 Lege of lyric-loze scores geven een **lege string** (exitcode 0), net als
 `vsa text` op een bron zonder gezongen tekst.

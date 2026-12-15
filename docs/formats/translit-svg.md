@@ -61,13 +61,13 @@ Volgt het onderliggende partituur-/SVG-pad (S13 e.d.).
 ## Transliteratie
 
 Dit product **is** de translit-laag. CLI-vlaggen: `--translit`,
-`--translit-modus` op o.a. `mvsa mxl` / `mvsa mscz` / SVG-keten — zie
+`--translit-modus` op o.a. `mvsa score-ir --musicxml` / `mvsa mscz` / SVG-keten — zie
 [`mvsa`](../reference/cli/mvsa.md).
 
 ## Stemmen en partijen
 
-Zoals bron; optioneel Coria `--translit-as-parts` (hulp-parts, volume 0)
-op `.mxl` — niet per se in deze SVG.
+Zoals bron; de transliteratie staat als tweede tekstlaag (`<lyric number="2">`) in
+`*.from-ir.musicxml` (`--translit`) — niet per se in deze SVG.
 
 ## Leesbaarheid
 

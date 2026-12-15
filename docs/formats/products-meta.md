@@ -223,7 +223,7 @@ van bron of product is meta niet meer `ok` tot opnieuw `products`.
 | `stale`    | Bron, invoer of product-hash wijkt af, of meta ongeldig/incompleet                   |
 | `no_meta`  | Sidecar ontbreekt                                                                    |
 
-Diepere inhoudscontrole (bijv. `mxl validate`) blijft een **aparte**
+Diepere inhoudscontrole blijft een **aparte**
 check (`--only-invalid`); die vervangt deze herkomst-sidecar niet.
 
 ## Wie schrijft / wie leest

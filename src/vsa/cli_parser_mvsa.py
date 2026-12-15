@@ -119,60 +119,6 @@ def _build_mvsa_parser() -> argparse.ArgumentParser:
         ),
     )
     _add_lyrics_lang_arg(m_validate)
-    m_musicxml = mvsa_sub.add_parser(
-        "mxl",
-        aliases=["musicxml"],
-        help="Exporteer .mvsa naar Coria-playback MusicXML.",
-        description=(
-            "Schrijf een Coria-playback-.mxl uit .mvsa (straat-puur). "
-            "Zelfde vorm als vsa mxl / mscz mxl: PATH [-o OUTPUT]. "
-            "Voor .mscz: mscz mxl. Voor bestaande .mxl: mxl normalize. "
-            "Alias: musicxml (verouderd)."
-        ),
-        formatter_class=argparse.RawDescriptionHelpFormatter,
-        epilog=(
-            "voorbeelden:\n"
-            "  mvsa mxl examples\\mvsa\\kleine-intocht-zondag-hemelum.mvsa\n"
-            "  mvsa mxl lied.mvsa -o generated\\lied.mxl\n"
-            "  mvsa mxl lied.mvsa --section schets-a-bladcijfer -o out.mxl"
-        ),
-    )
-    m_musicxml.add_argument(
-        "path",
-        help=".mvsa-bestand of map met .mvsa-bestanden (recursief).",
-    )
-    m_musicxml.add_argument(
-        "-o",
-        "--output",
-        metavar="OUTPUT",
-        default=None,
-        help=(
-            "Uitvoer-.mxl (default: sibling per bron). "
-            "Alleen bij precies één bronbestand."
-        ),
-    )
-    m_musicxml.add_argument(
-        "--section",
-        metavar="SECTION",
-        default=None,
-        help=(
-            "Deze @sectie-id (niet @blok; default: hele bestand)."
-        ),
-    )
-    m_musicxml.add_argument(
-        "--bibliotheek-id",
-        metavar="ID",
-        default=None,
-        dest="bibliotheek_id",
-        help=(
-            "Bibliotheek-id in MusicXML identification/rights "
-            "(default: pad-sniff onder content-source/bibliotheek)."
-        ),
-    )
-    _add_translit_args(m_musicxml, with_as_parts=True)
-    from .canonicity_gate import add_allow_noncanonical_arg as _add_c3_mmxl
-
-    _add_c3_mmxl(m_musicxml)
     m_mscz = mvsa_sub.add_parser(
         "mscz",
         help="Exporteer .mvsa naar MuseScore (.mscz) via MusicXML.",

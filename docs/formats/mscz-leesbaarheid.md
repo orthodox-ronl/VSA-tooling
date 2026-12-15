@@ -76,7 +76,7 @@ Voor een recite-groep met **zes of meer** lettergrepen (`n ≥ 6`):
 | Midden (`n − 2` lettergrepen) | **Eén** stokloze `\|\|O\|\|`: MuseScore `headType` breve op een noot met **randduur** (quarter/half naar ELM); daarna spacers (`visible=0` + `play=0`) voor de overige midden-lettergrepen |
 | Laatste lettergreep           | Zichtbare **randnoot** — zelfde duur als de eerste                                                                                                                                         |
 
-Totale speelduur van de collapse = `n ×` randduur — gelijk aan Coria-playback
+Totale speelduur van de collapse = `n ×` randduur — gelijk aan het afspeelbestand
 (één noot per lettergreep).
 
 **Playback / Coria (``.mxl``):** **geen** recite-collapse (M10) — elke

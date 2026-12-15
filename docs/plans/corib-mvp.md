@@ -1,5 +1,9 @@
 # CoriB MVP — oefenspeler op Score-IR + eigen muziekrenderer (plan)
 
+> **Let op:** Coria en het aparte afspeelbestand (`*.mxl`) bestaan niet meer. Waar deze pagina
+> Coria of de playback-variant noemt, is dat historische context; spelen en mp3 gebruiken
+> [`*.from-ir.musicxml`](../formats/from-ir.md).
+
 | Veld            | Waarde                                                                                                                                                                                        |
 | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Status**      | **achterhaald** (2026-12-15): de oefenspeler staat in bibliotheek (`static/oefenspeler/`); Coria wordt uitgefaseerd. Alleen nog historisch; werkplan, **niet normatief**; stap 0 klaar, M1–M4 niet hier uitgevoerd                                                                                                        |
@@ -12,7 +16,7 @@
 ## 0. Antwoord eerst
 
 **CoriB** is de oefenspeler die Coria moet vervangen. CoriB tekent niet met
-MuseScore en niet met catalogus-Coria-`.mxl`. CoriB gebruikt het afgesproken
+MuseScore en niet met catalogus-afspeelbestand (`.mxl`, vervallen). CoriB gebruikt het afgesproken
 schermpad:
 
 ```text
@@ -42,11 +46,11 @@ Deze run (stap 0) is alleen inventaris + plan. Geen productcode of UI.
 **Les uit Coria (M-reeks):** Coria mute/solo werkt op **vier aparte parts**
 (checklist M2). Partituur-IR tekent **twee balken × twee voices** (S-reeks).
 CoriB moet mute/solo dus mappen op de stemmen (`data-voice` in de eigen SVG,
-of Score-IR) — niet op Coria-playback-parts.
+of Score-IR) — niet op afspeel-parts.
 
 **Les uit S8:** print-collapse blijft in Score-IR/from-ir; de muziekrenderer tekent bij
 spacers alleen tekst. Afspelen mag later een andere timingkeuze vragen
-(open vraag Q3) — dat is géén reden om terug te vallen op Coria-`.mxl`.
+(open vraag Q3) — dat is géén reden om terug te vallen op afspeelbestand (`.mxl`, vervallen).
 
 ---
 
@@ -73,7 +77,7 @@ Coria-app.
 | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
 | MuseScore als scherm- of afspeelmotor                          | Print/blad blijft MuseScore; scherm = eigen muziekrenderer ([kale-muziek §4](kale-muziek-svg-en-uitgaven.md)) |
 | Tweede tekenmodel of apart `profile: "oefen"`-JSON als eis     | Zelfde partituurbeeld; oefenen = view op voices (§3 partituur-ir)                             |
-| Coria-playback-`.mxl` als broncontract                         | Legacy oefenpad; CoriB voedt zich uit Score-IR (§7)                                           |
+| afspeelbestand (`.mxl`, vervallen) als broncontract                         | Legacy oefenpad; CoriB voedt zich uit Score-IR (§7)                                           |
 | Product-UI in bibliotheek/koormap in dezelfde run als M1       | Eerst spike in tooling; host later (M4)                                                       |
 | Pixel-pariteit eigen muziekrenderer ↔ MuseScore-SVG                  | Geen eis                                                                                      |
 | Style-CLI (afstand/fonts/measure-spacing) op de muziekrenderer       | MuseScore-printpad; de muziekrenderer heeft eigen layout                                            |
@@ -154,7 +158,7 @@ seek naar maat 1 en een latere maat werkt op het voorbeeldstuk.
 bibliotheek of aparte oefenpagina); S8 A1-adapter meenemen waar recite speelt;
 docs/cross-links; eventueel eerste embed-contract.
 
-**Niet in M4:** catalogus-brede rollout; Coria-export afschaffen; printketen
+**Niet in M4:** catalogus-brede rollout; export afschaffen; printketen
 wijzigen.
 
 **Acceptatie:** één zin “waar draait CoriB in productie?” + werkende koppeling
@@ -170,7 +174,7 @@ op één catalogusstuk of demo-host; plan-status bijgewerkt.
 | Q2  | Hoe mappen S/A/T/B op `data-voice` in de eigen SVG? (regressietest vastleggen)                | M1 (mute) / M2 (solo)   |
 | Q3  | Afspelen van S8-recite: print-collapse-timing of lettergreep-per-noot zoals Coria M10?        | vóór M3 op S8-stukken   |
 | Q4  | Host van product-CoriB: bibliotheek-oefenmodus, aparte URL, of npm-achtige embed?             | M4                      |
-| Q5  | Blijft Coria-`.mxl`-export (M-reeks) tijdens transitie, of alleen Score-IR-pad documenteren?  | M4 / org-besluit        |
+| Q5  | Blijft afspeelbestand (`.mxl`, vervallen)-export (M-reeks) tijdens transitie, of alleen Score-IR-pad documenteren?  | M4 / org-besluit        |
 | Q6  | Is `profile: "oefen"` ooit een apart Score-IR-document, of blijft het een view-flag?          | later (partituur-ir §9) |
 | Q7  | Instrumentklank: piano-default (M8-gewoonte) of neutrale toon?                                | M1 defaults             |
 

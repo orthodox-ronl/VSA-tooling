@@ -94,7 +94,7 @@ Nog geen aparte S8/S13-checklistgate op het JSON-bestand.
 | Id  | Regel                                                |
 | --  | -----                                                |
 | S8  | Spacers/breve in IR; from-ir emit markers            |
-| M10 | n.v.t. — geen Coria-playback-collapse in dit product |
+| M10 | n.v.t. — geen afspeel-collapse in dit product |
 
 **S8:** `print.spacer` → from-ir `<stem>none</stem>` +
 `<notehead>none</notehead>`; de eigen muziekrenderer tekent op die plek alleen

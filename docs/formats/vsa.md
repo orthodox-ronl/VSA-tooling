@@ -72,7 +72,7 @@ n.v.t. voor het brontype zelf. Afgeleiden: `{naam}.vsa.products-meta.json`
 | Doel                                      | CLI                                                               | Opmerking                                         |
 | ----------------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------- |
 | Products-set                              | [`vsa products`](../reference/cli/products.md)                    | Geen partituur-PDF in products                    |
-| `.mxl`                                    | [`vsa mxl`](../reference/cli/musicxml.md)                         | Zing-deling in bron; `--syllabify` = uitzondering |
+| `.mxl`                                    | [`vsa score-ir --musicxml`](../reference/cli/products.md)                         | Zing-deling in bron; `--syllabify` = uitzondering |
 | `.mscz` / SVG / audio / lyrics / score-ir | via products of losse straat-subs                                 | C3/C4                                             |
 | → `.mvsa`                                 | [`vsa mvsa`](../specification-vsa-templates/vsa-mvsa-contract.md) | T1–T7                                             |
 
@@ -91,7 +91,7 @@ vsa validate examples\minimal\050_svg_demo.vsa
 vsa svg examples\docs-walkthroughs\svg-phrase-kort.vsa
 vsa products examples\minimal\valid-demo.vsa
 vsa pdf examples\minimal\valid-demo.vsa -o generated\demo.pdf
-vsa mxl examples\docs-walkthroughs\oefenmelodie\oefenmelodie.vsa -o generated\mxl\oefenmelodie.mxl --syllabify
+vsa score-ir examples\docs-walkthroughs\oefenmelodie\oefenmelodie.vsa --musicxml
 vsa text examples\minimal\001_plain_text.vsa
 ```
 

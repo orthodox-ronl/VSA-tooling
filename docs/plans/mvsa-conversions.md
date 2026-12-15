@@ -21,10 +21,10 @@ canonieke vorm brengen (zelfde formaat).
 
 | Bron ↓ \ Doel →          | `.vsa`                                      | `.mvsa`                                               | `.mxl` / `.musicxml`                                                                                   | `.mscz`                                                                                                        | `.mp3` / audio         | `.midi` / `.mid`   |
 | ------------------------ | ------------------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- | ---------------------- | ------------------ |
-| **`.vsa`**               | validate (geen `vsa normalize`)             | — (niet v0)                                           | `vsa mxl`                                                                                              | via MXL / templates                                                                                            | `vsa audio`            | — (niet gepland)   |
-| **`.mvsa`**              | **`mvsa vsa`** (E1–E6; product `.mvsa.vsa`) | **`mvsa normalize`** / **`kuiser`** / **`transpose`** | `mvsa mxl` · `score-ir` · `mvsa svg`                                                                   | **`mvsa mscz`**                                                                                                | `mvsa mp3`             | — (niet gepland)   |
-| **`.mxl` / `.musicxml`** | —                                           | **`mxl mvsa`**                                        | **`mxl normalize`** → [checklist MXL](../formats/canonical-checklists.md#checklist-mxl-coria-playback) | `mxl mscz`                                                                                                     | `vsa audio`            | — (niet gepland)   |
-| **`.mscz`**              | —                                           | **`mscz mvsa`** (via mxl)                             | `mscz mxl`                                                                                             | **`mscz normalize`** → [checklist MSCZ](../formats/canonical-checklists.md#checklist-mscz-partituur-musescore) | `vsa audio` (fallback) | — (niet gepland)   |
+| **`.vsa`**               | validate (geen `vsa normalize`)             | — (niet v0)                                           | `vsa score-ir --musicxml`                                                                                              | via MXL / templates                                                                                            | `vsa audio`            | — (niet gepland)   |
+| **`.mvsa`**              | **`mvsa vsa`** (E1–E6; product `.mvsa.vsa`) | **`mvsa normalize`** / **`kuiser`** / **`transpose`** | `mvsa score-ir --musicxml` · `score-ir` · `mvsa svg`                                                                   | **`mvsa mscz`**                                                                                                | `mvsa mp3`             | — (niet gepland)   |
+| **`.mxl` / `.musicxml`** | —                                           | **`mxl mvsa`**                                        | — (vervallen) | `mxl mscz`                                                                                                     | `vsa audio`            | — (niet gepland)   |
+| **`.mscz`**              | —                                           | **`mscz mvsa`** (via mxl)                             | `mscz score-ir --musicxml`                                                                                             | **`mscz normalize`** → [checklist MSCZ](../formats/canonical-checklists.md#checklist-mscz-partituur-musescore) | `vsa audio` (fallback) | — (niet gepland)   |
 | **`.midi` / `.mid`**     | —                                           | —                                                     | —                                                                                                      | —                                                                                                              | —                      | — (niet gepland)   |
 
 **Audio (``.mp3``):** preview-luisteren via MuseScore — zie
@@ -134,7 +134,7 @@ Windows: `scripts\mvsa.cmd`, `scripts\mxl.cmd`, `scripts\mscz.cmd`.
 | Onderwerp        | Keuze in dit plan                                                                                                                                                                                                                                                |
 | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | MSCZ uit mvsa    | **Keten** `mvsa → partituur-mxl (SA/TB) → mscz` + strip labels — checklist-conform                                                                                                                                                                               |
-| MXL ↔ MSCZ CLI   | `mxl mscz` → partituur; `mscz mxl` → vier Coria-parts                                                                                                                                                                                                            |
+| MXL ↔ MSCZ CLI   | `mxl mscz` → partituur; `mscz score-ir --musicxml` → vier parts                                                                                                                                                                                                            |
 | Octaaf in output | Altijd `@oct` in gegenereerde canonieke mvsa                                                                                                                                                                                                                     |
 | Import           | **Werkbank-bewerkvorm** (niet catalogus-klaar): lossy; woordstreepjes/lyrics nakijken; succes = pitch/duur/lyrics-equivalentie. `.mxl` → SATB P1–P4; `.mscz` → MuseScore → SATB-explode; soft-wrap; holds; recite; default `ag-vsa` → ankers + eindankers        |
 | Scope            | Geen `@voices` / blokhergebruik tenzij export het eist                                                                                                                                                                                                           |
@@ -202,7 +202,7 @@ mvsa mscz PATH [-o OUT] [--section ID] [--musescore PATH] [--keep-mxl PATH]
 - MuseScore-CLI via `musescore_cli`: **één conversie tegelijk** (lockbestand
   in de temp-map), zodat Windows geen Access Denied geeft wanneer twee
   exports elkaars `.mscz`/SVG’s vasthouden.
-- Playback/Coria blijft `mvsa mxl` (vier parts).
+- Playback/Coria blijft `mvsa score-ir --musicxml` (vier parts).
 
 **Criterium (gehaald):** met MuseScore 4 lokaal: twee Parts, geen Soprano-labels
 (`tests/test_mvsa_mscz.py`; skip als MuseScore ontbreekt).
@@ -215,7 +215,7 @@ mscz mvsa PATH [-o OUT] …
 ```
 
 - Bron: `.mxl` / `.musicxml` direct (SATB P1–P4); `.mscz` via MuseScore →
-  temp-`.mxl` → **SATB-explode** (zelfde als `mscz mxl`) → parser.
+  temp-`.mxl` → **SATB-explode** (zelfde als `mscz score-ir --musicxml`) → parser.
 - Soft-wrap ~80 tekens per LSATB-systeem; één te lange maat blijft één systeem.
 - Same-pitch holds (ook over maat- en **systeem**grenzen) → `-` op stemregels;
   export/validatie dragen de lopende toon over (beginanker reset) — zie

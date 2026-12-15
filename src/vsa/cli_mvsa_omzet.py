@@ -17,7 +17,6 @@ from .cli_gedeeld import (
 from .cli_messages import emit_cli_error, emit_cli_exception, path_label
 from .cli_opties import _cli_translit_kwargs, _partituur_style_kwargs
 from .derived_path import derived_output_path
-from .musicxml_package import musicxml_output_suffix
 
 
 def _cmd_mvsa_normalize(args) -> int:
@@ -340,82 +339,6 @@ def _cmd_mvsa_score_ir(args) -> int:
     return exit_code
 
 
-def _cmd_mvsa_musicxml(args) -> int:
-    from .canonicity_gate import cli_gate_source
-    from .mvsa_musicxml import MvsaExportError, export_mvsa_path
-    from .mvsa_validate import MvsaValidationError, format_diagnostic
-    from .street_products import merge_street_product_meta
-
-    if _reject_wrong_street_source("mvsa", "mxl", args.path, wrong_suffix=".mscz"):
-        return 1
-    if _reject_non_street_file("mvsa", "mxl", args.path, allowed=(".mvsa",)):
-        return 1
-    files = _cli_collect_sources(args.path, (".mvsa",))
-    if files is None:
-        return 1
-    if _cli_reject_multi_single_opts(files, args):
-        return 1
-    exit_code = 0
-    for path in files:
-        if cli_gate_source(path, args):
-            exit_code = 1
-            continue
-        out = (
-            Path(args.output)
-            if args.output
-            else derived_output_path(path, ".mxl")
-        )
-        if out.suffix.lower() not in {".mxl", ".musicxml", ".xml"}:
-            out = out.with_suffix(musicxml_output_suffix(path=out))
-        tkw = _cli_translit_kwargs(args)
-        try:
-            export_mvsa_path(
-                path,
-                out,
-                section_id=args.section,
-                bibliotheek_id=getattr(args, "bibliotheek_id", None),
-                **tkw,
-            )
-        except MvsaValidationError as exc:
-            for d in exc.diagnostics:
-                print(format_diagnostic(d, path), file=sys.stderr)
-            exit_code = 1
-            continue
-        except MvsaExportError as exc:
-            emit_cli_exception(exc, path=path)
-            exit_code = 1
-            continue
-        # Translit-Coria (``--translit-as-parts`` / ``*.translit.mxl``) is een
-        # apart product; niet de canonieke key ``mxl`` overschrijven.
-        # C4 geldt alleen voor de standaard playback-key ``mxl``.
-        out_name = out.name.lower()
-        if tkw.get("translit_as_parts") or out_name.endswith(".translit.mxl"):
-            meta_key = "mxl-translit"
-        else:
-            meta_key = "mxl"
-            from .canonicity_gate import (
-                NonCanonicalTargetError,
-                emit_noncanonical_error,
-                require_canonical_mxl_target,
-            )
-
-            try:
-                require_canonical_mxl_target(
-                    out,
-                    bron=path,
-                    allow_noncanonical=bool(
-                        getattr(args, "allow_noncanonical", False)
-                    ),
-                )
-            except NonCanonicalTargetError as exc:
-                emit_noncanonical_error(exc)
-                exit_code = 1
-                continue
-        print(f"Geschreven: {path_label(out)}")
-        meta = merge_street_product_meta(path, {meta_key: out})
-        if meta is not None:
-            print(f"Meta: {meta.name}", flush=True)
-    return exit_code
 
 
 def _cmd_mvsa_mscz(args) -> int:

@@ -1,5 +1,9 @@
 # `@`-keywords (draft)
 
+> **Let op:** Coria en het aparte afspeelbestand (`*.mxl`) bestaan niet meer. Waar deze pagina
+> Coria of de playback-variant noemt, is dat historische context; spelen en mp3 gebruiken
+> [`*.from-ir.musicxml`](../formats/from-ir.md).
+
 **Status:** draft v0.
 
 **Voor wie:** wie een `.mvsa` typt in VSCode (koorpartituur, litanieën,
@@ -196,7 +200,7 @@ markering binnen de sectie (meerdere antwoorden in één litanie-sectie).
 Zie [Syntax — sectiegrenzen](syntax.md#einde).
 
 **Wel gebruiken** om delen te benoemen die je apart wilt exporteren
-(`mvsa mxl … --section id`), om schetsen in één experiment-bestand uit elkaar
+(`mvsa score-ir --musicxml … --section id`), om schetsen in één experiment-bestand uit elkaar
 te houden, of (in de bibliotheek) als fragment achter `…@sectie-id` in een
 `bieb`-verwijzing. Alleen `@sectie`-ids horen daar; **niet** `@blok`-ids.
 
@@ -528,7 +532,7 @@ zodra tooling die gaat tonen.
 ## `@taal`
 
 **Wat het is.** Sticky **passage-taal / laag-label** voor hulptekst-export en
-Coria-partnamen: vanaf het eerstvolgende LSATB-systeem tot je `@taal` opnieuw
+partnamen: vanaf het eerstvolgende LSATB-systeem tot je `@taal` opnieuw
 zet. De keys zijn dezelfde **lyrics-identifiers** als op de lyrics-regels
 (alles wat met `L`/`l` begint).
 
@@ -549,7 +553,7 @@ zet. De keys zijn dezelfde **lyrics-identifiers** als op de lyrics-regels
 | andere taalcode (`ro`, `el`, …) | **Geen** transliteratie voor deze passage (er zijn geen regels voor) |
 | vrij label op een eigen lyrics-id (`Lap=aap`) | Alleen Coria-naam; richting blijft auto/detect |
 
-**Coria-partnamen** (`--translit-as-parts`): één MusicXML-part per
+**Partnamen** (voorheen `--translit-as-parts`, vervallen): één MusicXML-part per
 **stem × lyrics-laag**, genaamd `{stemidentifier} ({label})` — bijvoorbeeld
 `Sop (aap)`, `Zeep (noot)`. Stemidentifiers die precies `S`/`A`/`T`/`B` zijn
 (eventueel met cijfer) krijgen de bekende namen Soprano/Alto/Tenor/Bass. Ontbreekt
@@ -562,7 +566,7 @@ Coria-keuzes. Matching is hoofdletterongevoelig; `Lus2` deelt het label van
 **Niet gebruiken** als vervanging van aparte uitvoeringsvormen (`-nl` / `-ksl`)
 wanneer de **melodie of lettergreepdeling** verschilt. Part-namen in MusicXML
 zijn globaal: bij wisselende `@taal` midden in één bestand volgen de
-Coria-labels de **eerste** sticky toekenning in de export.
+labels de **eerste** sticky toekenning in de export.
 
 ```text
 @taal Lap=aap, Lus=noot

@@ -77,7 +77,7 @@ n.v.t. voor het brontype. Afgeleiden: `{naam}.mvsa.products-meta.json` —
 | Doel                                                     | CLI                                                               |
 | -------------------------------------------------------- | ----------------------------------------------------------------- |
 | Products                                                 | [`mvsa`](../reference/cli/mvsa.md) products / losse keys          |
-| `.mxl` / `.mscz` / SVG / PDF / audio / lyrics / score-ir | `mvsa mxl` / `mscz` / `svg` / `pdf` / `mp3` / `text` / `score-ir` |
+| `.mxl` / `.mscz` / SVG / PDF / audio / lyrics / score-ir | `mvsa score-ir --musicxml` / `mscz` / `svg` / `pdf` / `mp3` / `text` / `score-ir` |
 | → `.vsa`                                                 | `mvsa vsa` / products key `vsa` (E\*)                             |
 | Score → `.mvsa`                                          | `mxl mvsa` / `mscz mvsa` — **werkbank** (zie hieronder)           |
 

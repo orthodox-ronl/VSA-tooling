@@ -326,13 +326,11 @@ def import_score_to_mvsa(
                 raise MvsaImportError(str(exc)) from exc
             xml = read_musicxml_file(tmp_mxl)
             # MuseScore partituur is often SA/TB; explode to P1–P4 like mscz mxl.
-            # Geen apply_timing: Coria-``[PAUZE]``-maten horen niet in de
-            # authoring-``.mvsa`` (die verschuiven maatnummers). Wél recite
-            # uitvouwen (veervormige ``||O||`` uit de partituur).
+            # Recite uitvouwen (veervormige ``||O||`` uit de partituur).
             from .musicxml_playback_normalize import normalize_playback_musicxml
 
             xml = normalize_playback_musicxml(
-                xml, apply_timing=False, expand_recite=True
+                xml, expand_recite=True
             )
         elif suffix in {".mxl", ".musicxml", ".xml"}:
             xml = read_musicxml_file(path)

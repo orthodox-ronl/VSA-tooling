@@ -274,7 +274,7 @@ editorzoeken).
 
 `vsa products` (MXL, score-ir-brug, mscz-via-mxl) en `vsa audio` uit `.vsa`
 gebruiken **geen** stille Pyphen meer: dezelfde playback-export met
-`syllabify=False` + Coria-finalize waar van toepassing. Los `vsa mxl`
+`syllabify=False` + opschonen (finalize) waar van toepassing. Los `vsa score-ir --musicxml`
 syllabificeert alleen met expliciete `--syllabify`. Ongesplitste bronnen
 geven dan te weinig recite-noten — gebruik validate-waarschuwing
 `VSA-SYLLABIFY-MISSING-HYPHENS` en `vsa syllabify` als schrijfhulp.

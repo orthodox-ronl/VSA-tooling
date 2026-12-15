@@ -1,5 +1,9 @@
 # Rendering en export
 
+> **Let op:** Coria en het aparte afspeelbestand (`*.mxl`) bestaan niet meer. Waar deze pagina
+> Coria of de playback-variant noemt, is dat historische context; spelen en mp3 gebruiken
+> [`*.from-ir.musicxml`](../formats/from-ir.md).
+
 Dit document consolideert het rendering- en exportcontract voor [VSA](@).
 
 Het omvat de algemene renderingregels uit de hoofdspecificatie en de latere SVG-, glyph-, layout- en configuratiespecificaties.
@@ -143,7 +147,7 @@ Meerdere punten worden verticaal gestapeld.
 
 ### MusicXML-export
 
-> **Implementatiestatus:** geïmplementeerd in `vsa-tool` als [`vsa mxl`](../reference/cli/musicxml.md).
+> **Implementatiestatus:** geïmplementeerd in `vsa-tool` als [`vsa score-ir --musicxml`](../reference/cli/products.md).
 > Zie `src/vsa/musicxml_renderer.py`, `src/vsa/pitch_resolver.py` en
 > `src/vsa/duration_model.py`.
 
@@ -479,7 +483,7 @@ Coria of MuseScore voor volledige garantie.
 
 ##### Uitvoerformaat: `.mxl` (default) en `.musicxml`
 
-[`vsa mxl`](../reference/cli/musicxml.md) schrijft standaard **Compressed MusicXML** (`.mxl`). Met
+[`vsa score-ir --musicxml`](../reference/cli/products.md) schrijft standaard **Compressed MusicXML** (`.mxl`). Met
 `--format musicxml` of een uitvoerpad dat op `.musicxml` eindigt, wordt
 ongekomprimeerde MusicXML geschreven.
 
@@ -505,7 +509,7 @@ Padregels zijn identiek aan `:::include`. Implementatie:
 
 [Coria](https://coria.nl) publicatiewijzen:
 
-**1. Coria-export-HTML (aanbevolen voor koorleden)**
+**1. export-HTML (aanbevolen voor koorleden)**
 
 Sibling `{stem}.coria.html` naast de bron (`.vsa` of native MusicXML) in
 content-source. Build kopieert naar `static/coria/…/{stem}.html`. Directive
@@ -516,14 +520,14 @@ emitteert `{{< coria-html >}}`.
 Fallback wanneer geen `.coria.html` aanwezig is.
 
 - Uit een vsa-bestand: afgeleide MXL onder `static/vsa/mxl/…` (apart
-  gegenereerd via [`vsa mxl`](../reference/cli/musicxml.md)).
+  gegenereerd via [`vsa score-ir --musicxml`](../reference/cli/products.md)).
 - Native `.mxl` / `.musicxml`: het bronbestand zelf, gekopieerd naar
   `static/mxl/…` (andere URL-prefix, zodat beide naast elkaar kunnen).
 
 Directive emitteert `{{< coria >}}`.
 
 Site-build: `build-markdown` (directive + `.coria.html`-kopie) vóór
-[`vsa mxl`](../reference/cli/musicxml.md) (MXL-generatie). Lokaal (`baseURL /`) werkt `play_from_url`
+[`vsa score-ir --musicxml`](../reference/cli/products.md) (MXL-generatie). Lokaal (`baseURL /`) werkt `play_from_url`
 niet: Coria haalt het bestand server-side op.
 
 ### Geïntegreerde partituur-export (HTML/PDF) — voorziene uitbreiding
@@ -544,7 +548,7 @@ behoefte hebben aan de volledige VSA-visuele taal in de lyric-regel:
 
 ```text
 .vsa + frontmatter
-       ├── vsa mxl        →  MusicXML / MuseScore (bewerken, afspelen)
+       ├── vsa score-ir --musicxml        →  MusicXML / MuseScore (bewerken, afspelen)
        ├── vsa svg        →  tekst + VSA-glyphs (web, Hugo)
        └── vsa score      →  HTML/PDF: notenbalk + VSA-lyrics   [gepland]
 ```

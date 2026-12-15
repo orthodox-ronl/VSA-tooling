@@ -78,7 +78,7 @@ sidecar (merge per product-key; zie products-meta).
 | Straat | CLI                     | Status                                                                    |
 | ------ | ----------------------- | ------------------------------------------------------------------------- |
 | mvsa   | `mvsa normalize`        | aanwezig (spelling / uitlijning)                                          |
-| mxl    | `mxl normalize`         | aanwezig (Coria/playback-profiel)                                         |
+| mxl    | — (`mxl normalize` vervallen) | geen normalize meer; import normaliseert zelf                  |
 | mscz   | `mscz normalize`        | aanwezig (layout `partituur`/`muziek`/`plain`)                            |
 | vsa    | —                       | **geen** `vsa normalize`; canonieke `.vsa` via authoring + `vsa validate` |
 | manual | —                       | uitgesteld (geen contract-hub)                                            |
@@ -96,7 +96,7 @@ Regressie: `tests/test_street_normalize.py`.
 | **alle** | product-`generated_at`                                    | schema 2 in `write_meta`          |
 
 `mscz products` blijft als bundel; intern dezelfde paden als
-`mscz mxl` / `mscz svg` / ….
+`mscz score-ir --musicxml` / `mscz svg` / ….
 
 Kale SVG uit `.mscz`: chrome-strip op tijdelijke kopie (layout `muziek`),
 bronbestand ongewijzigd — zie [mvsa-svg](../formats/mvsa-svg.md) /

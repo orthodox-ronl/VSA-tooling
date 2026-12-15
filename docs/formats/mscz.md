@@ -96,7 +96,7 @@ brontype; products naast de bron wel.
 | --------------------------------------------- | ------------------------------------------------ | ----------------------------------------------------------- |
 | `.mvsa` / `.vsa` → `.mscz`                    | `mvsa mscz` / `vsa products` (key `mscz`)        | C3/C4: canonieke bron → canonieke partituur                 |
 | `.mscz` → product `mscz`                      | `mscz mscz` / `mscz normalize`                   | Zelfde-type = partituur-conform maken                       |
-| `.mscz` → `.mxl`                              | `mscz mxl`                                       | Doel: M\* / playback                                        |
+| `.mscz` → `.mxl`                              | `mscz score-ir --musicxml`                                       | Doel: M\* / playback                                        |
 | `.mscz` → `.mvsa`                             | `mscz mvsa`                                      | **Uitzondering:** werkbank-bewerkvorm, niet catalogus-klaar |
 | `.mscz` → SVG / PDF / text / audio / score-ir | `mscz svg` / `pdf` / `text` / `mp3` / `score-ir` | Doel per productcontract                                    |
 
@@ -118,7 +118,7 @@ brontype; products naast de bron wel.
 | Id  | Regel                                                | Hub                                             |
 | --  | -----                                                | ---                                             |
 | S8  | Recite-print spacers / breve bij `n ≥ 6` (partituur) | [canonical-checklists](canonical-checklists.md) |
-| M10 | **Geen** print-collapse in Coria-playback-`.mxl`     | zelfde hub §MXL                                 |
+| M10 | **Geen** print-collapse in afspeelbestand (`.mxl`, vervallen)     | zelfde hub §MXL                                 |
 | R5  | Maatlengte = som noten + spacers; spacers `play=0`   | [mscz-leesbaarheid](mscz-leesbaarheid.md)       |
 | R8  | Alle hyphen-glyphs in recite-underlay (partituur) | zelfde                                          |
 

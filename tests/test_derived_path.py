@@ -77,41 +77,8 @@ def test_mvsa_mscz_default_out_appends_brontype(
     assert captured["out"].is_file()
 
 
-def test_mvsa_mxl_default_out_appends_brontype(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    src = tmp_path / "lied.mvsa"
-    src.write_text(MINIMAL_CANONICAL_MVSA, encoding="utf-8")
-    captured: dict[str, Path] = {}
-
-    def fake_export(path, out, **kwargs):  # noqa: ANN001
-        captured["out"] = out
-        out.write_text("<score-partwise/>", encoding="utf-8")
-
-    monkeypatch.setattr("vsa.mvsa_musicxml.export_mvsa_path", fake_export)
-    assert mvsa_main(["mxl", str(src), "--allow-noncanonical"]) == 0
-    assert captured["out"] == tmp_path / "lied.mvsa.mxl"
 
 
-def test_mscz_mxl_default_out_appends_brontype(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    from vsa.cli_mscz import main as mscz_main
-
-    src = tmp_path / "lied.mscz"
-    src.write_bytes(b"PK")
-    captured: dict[str, Path] = {}
-
-    def fake_export(path, out, **kwargs):  # noqa: ANN001
-        captured["out"] = out
-        out.write_text("<score-partwise/>", encoding="utf-8")
-
-    monkeypatch.setattr(
-        "vsa.musicxml_playback_normalize.export_mscz_to_playback_mxl",
-        fake_export,
-    )
-    assert mscz_main(["mxl", str(src), "--allow-noncanonical"]) == 0
-    assert captured["out"] == tmp_path / "lied.mscz.mxl"
 
 
 def test_mxl_mvsa_default_out_appends_brontype(

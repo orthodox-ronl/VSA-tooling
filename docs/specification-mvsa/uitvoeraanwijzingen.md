@@ -1,5 +1,9 @@
 # Uitvoeraanwijzingen op de lyrics-regel
 
+> **Let op:** Coria en het aparte afspeelbestand (`*.mxl`) bestaan niet meer. Waar deze pagina
+> Coria of de playback-variant noemt, is dat historische context; spelen en mp3 gebruiken
+> [`*.from-ir.musicxml`](../formats/from-ir.md).
+
 **Status:** **fase 1–5 en 7 actief** in code en export: cesuur `[//]`; dynamiek
 `ppp`–`fff`; `[adem]` / `[ferm]`; `[cresc]`/`[/cresc]` en `[dim]`/`[/dim]`;
 `[rit]` / `[atempo]`; plus `@tempo`; sprongtekens `[segno]` / `[fine]` /
@@ -39,7 +43,7 @@ lettergreeptekst zelf.
 | ------------------------- | -------------------------------------------------------------------------------- |
 | Abstracte betekenis       | Bijv. `caesura`, `dyn_mf`, `breath`, `cresc`, …                                  |
 | Schrijfwijze op `L:`      | Gesloten `[token]` dat **vóór** of **na** een L-positie plakt (zie §1.2)         |
-| Export (glyph / MusicXML) | Per kind vastgelegd; MuseScore-partituur vs Coria-playback kunnen verschillen    |
+| Export (glyph / MusicXML) | Per kind vastgelegd; MuseScore-partituur vs afspelen kunnen verschillen    |
 | Catalogus-metadata        | **Niet** hier — hoort niet in `zangstuk.yaml` / variant-metadata                 |
 
 De markering is **geen** lettergreep en neemt **geen** lengte-positie in.
@@ -102,7 +106,7 @@ Geëxporteerde lyric-`<text>` bevat **geen** `[token]`-tekst.
 
 - **Partituur (MSCZ / print-MXL):** altijd de juiste MusicXML-vorm voor
   MuseScore (articulatie, dynamiek, wedge, woorden).
-- **Coria-playback:** `sanitize_coria_importer` **stript `<notations>`** van
+- **import-normalisatie:** `sanitize_coria_importer` **stript `<notations>`** van
   noten. Articulaties (cesuur, adem, fermata) verdwijnen daar tenzij een
   **timing-transform** ze eerder omzet (zoals bij cesuur → kwart-rust).
   Directions (`<dynamics>`, `<wedge>`, `<words>`, `<sound tempo>`) blijven
@@ -166,7 +170,7 @@ tokens pas geaccepteerd vanaf hun **fase** (onbekend tot die tijd).
 
 ### 3.1 Puntmarkeringen — `attach=after`
 
-| Token                  | kind       | Betekenis                                                 | MusicXML (partituur)                                        | MuseScore                 | Coria-playback                                                                      | Fase |
+| Token                  | kind       | Betekenis                                                 | MusicXML (partituur)                                        | MuseScore                 | afspelen                                                                      | Fase |
 | ---------------------- | ---------- | --------------------------------------------------------- | ----------------------------------------------------------- | ------------------------- | ----------------------------------------------------------------------------------- | ---- |
 | `[//]` of `[//`+ELM`]` | `caesura`  | Liturgische cesuur; optionele **pauze-duur** in ELM-stijl | `<caesura/>` of `<caesura elm="…"/>` op laatste noot        | Standaard caesura (glyph) | **ja (transform):** rust alle parts, duur uit ELM (default `~` = kwart), geen lyric | 1    |
 | `[adem]`               | `breath`   | Ademteken (korter dan cesuur)                             | `<articulations><breath-mark/></articulations>`             | Breath mark (komma)       | **nee** in v1; latere korte-rust-transform optioneel                                | 3    |
@@ -234,7 +238,7 @@ aliassen (`[Segno]` → `[segno]`, `[DSalFine]` → `[dsalfine]`, …).
 
 #### Begin van een speelstuk / maat — `attach=before`
 
-| Token     | kind    | Bladtekst / teken     | MusicXML (partituur)                                      | MuseScore              | Coria-playback                                          | Fase |
+| Token     | kind    | Bladtekst / teken     | MusicXML (partituur)                                      | MuseScore              | afspelen                                          | Fase |
 | --------- | ------- | --------------------- | --------------------------------------------------------- | ---------------------- | ------------------------------------------------------- | ---- |
 | `[segno]` | `segno` | Segno-teken           | `<direction>…<segno/>…` + `<sound segno="segno"/>`        | Marker Segno (links)   | **nee** in v1 (geen sprong; speel door in bronvolgorde) | 7    |
 | `[coda]`  | `coda`  | Coda-teken            | `<direction>…<coda/>…` + `<sound coda="coda"/>`           | Marker Coda (links)    | **nee** in v1                                           | 7    |
@@ -245,7 +249,7 @@ van die maat (zoals speelplan-Segno/Coda).
 
 #### Einde van een speelstuk / maat — `attach=after`
 
-| Token         | kind         | Bladtekst        | MusicXML (partituur)                                                         | MuseScore                 | Coria-playback                                      | Fase |
+| Token         | kind         | Bladtekst        | MusicXML (partituur)                                                         | MuseScore                 | afspelen                                      | Fase |
 | ------------- | ------------ | ---------------- | ---------------------------------------------------------------------------- | ------------------------- | --------------------------------------------------- | ---- |
 | `[fine]`      | `fine`       | Fine             | `<words>Fine</words>` + `<sound fine="yes"/>`                                | Marker Fine (rechts)      | **nee** in v1                                       | 7    |
 | `[tocoda]`    | `tocoda`     | To Coda          | `<words>To Coda</words>` + `<sound tocoda="coda"/>`                          | Marker To Coda (rechts)   | **nee** in v1                                       | 7    |
@@ -272,7 +276,7 @@ handmatige herhaling in de bron, gebruikt `@speelplan` (expansie).
 | ---------------------------- | --------------------------------------------------- |
 | `[varsegno]` / `[varcoda]`   | Zeldzaam; geen corpus-nut                           |
 | `[dacoda]` / genummerde coda | MuseScore-varianten; pas bij eenduidige behoefte    |
-| Sprongen in Coria-playback   | Zelfde keuze als speelplan-MXL: geen jump-engine    |
+| Sprongen in afspelen   | Zelfde keuze als speelplan-MXL: geen jump-engine    |
 
 ### 3.6 Bewust níet in deze registry
 

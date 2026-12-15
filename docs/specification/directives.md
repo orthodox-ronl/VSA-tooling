@@ -1,5 +1,9 @@
 # Directives en document-samenstelling
 
+> **Let op:** Coria en het aparte afspeelbestand (`*.mxl`) bestaan niet meer. Waar deze pagina
+> Coria of de playback-variant noemt, is dat historische context; spelen en mp3 gebruiken
+> [`*.from-ir.musicxml`](../formats/from-ir.md).
+
 Dit document consolideert de specificaties voor [control tokens](@), [renderer directives](@), comments, includes en samengestelde VSA-documenten.
 
 Deze onderdelen zijn syntactische of structurele uitbreidingen rond de VSA-kernnotatie.
@@ -281,7 +285,7 @@ Ondersteunde bestandstypen:
 | `.svg`                                   | Wordt ingevoegd als `<img src="...">`                                         |
 | `.jpg`, `.jpeg`, `.png`, `.webp`, `.gif` | Wordt ingevoegd als `<img src="...">`                                         |
 
-### Coria-oefenlink
+### oefenlink
 
     :::coria "pad/naar/melodie.vsa" [label="…"] [mode="auto|html|mxl"]:::
     :::include coria "pad/naar/score.mxl" [label="…"] [mode="auto|html|mxl"]:::
@@ -467,7 +471,7 @@ Authoring-syntax voor **export** (niet conversie) is contractueel vastgelegd in 
 - Per type: [svg](https://orthodox-ronl.github.io/bron/reference/exporttype-svg/),
   [mxl](https://orthodox-ronl.github.io/bron/reference/exporttype-mxl/)
 
-Conversie ([`vsa svg`](../reference/cli/svg.md), [`vsa mxl`](../reference/cli/musicxml.md)):
+Conversie ([`vsa svg`](../reference/cli/svg.md), [`vsa score-ir --musicxml`](../reference/cli/products.md)):
 [Conversiemechanismen](https://orthodox-ronl.github.io/bron/reference/conversiemechanismen/)
 ([conversiemechanisme](@bron)).
 

@@ -52,8 +52,6 @@ def _main_binnen(argv: list[str] | None = None) -> int:
                 getattr(ns, "allow_noncanonical", False)
             ),
         )
-    if ns.mscz_command == "mxl":
-        return _cmd_mscz_to_mxl(ns)
     if ns.mscz_command == "svg":
         return _cmd_mscz_svg(ns)
     if ns.mscz_command == "pdf":
@@ -175,31 +173,6 @@ def _build_parser() -> argparse.ArgumentParser:
 
     add_mscz_import_parser(sub, add_style_args=_add_partituur_style_args)
     add_products_parser(sub, street="mscz", with_skip_svg=True)
-
-    mxl = sub.add_parser(
-        "mxl",
-        help="Exporteer .mscz naar .mxl via MuseScore.",
-        formatter_class=argparse.RawDescriptionHelpFormatter,
-    )
-    mxl.add_argument(
-        "path",
-        help=".mscz-bestand of map met .mscz-bestanden (recursief).",
-    )
-    mxl.add_argument(
-        "-o",
-        "--output",
-        default=None,
-        help=(
-            "Uitvoer-.mxl (default: sibling <bronnaam>.mxl). "
-            "Alleen bij precies één bronbestand."
-        ),
-    )
-    mxl.add_argument(
-        "--musescore",
-        default=None,
-        help="Pad naar MuseScore-executable (default: auto).",
-    )
-    _add_allow_noncanonical(mxl)
 
     svg = sub.add_parser(
         "svg",
@@ -534,53 +507,6 @@ def _cmd_mscz_compare(ns: argparse.Namespace) -> int:
         return 1
     sys.stdout.write(format_report(report))
     return 0 if report.musical_ok else 1
-
-
-def _cmd_mscz_to_mxl(ns: argparse.Namespace) -> int:
-    from .canonicity_gate import (
-        NonCanonicalTargetError,
-        emit_noncanonical_error,
-        require_canonical_mxl_target,
-    )
-    from .musescore_cli import MuseScoreConvertError, MuseScoreNotFoundError
-    from .musicxml_playback_normalize import export_mscz_to_playback_mxl
-    from .street_products import MSCZ_CORE_KEYS, merge_street_product_meta
-
-    files = _collect(ns.path)
-    if files is None:
-        return 1
-    if _reject_multi_output(files, ns.output):
-        return 1
-    musescore = Path(ns.musescore) if ns.musescore else None
-    allow = bool(getattr(ns, "allow_noncanonical", False))
-    exit_code = 0
-    for path in files:
-        if _gate_mscz_source(ns, path):
-            exit_code = 1
-            continue
-        out = Path(ns.output) if ns.output else derived_output_path(path, ".mxl")
-        try:
-            export_mscz_to_playback_mxl(path, out, musescore=musescore)
-            require_canonical_mxl_target(
-                out, bron=path, allow_noncanonical=allow
-            )
-        except NonCanonicalTargetError as exc:
-            emit_noncanonical_error(exc)
-            exit_code = 1
-            continue
-        except (MuseScoreNotFoundError, MuseScoreConvertError) as exc:
-            emit_cli_exception(exc, path=path)
-            exit_code = 1
-            continue
-        except Exception as exc:
-            emit_cli_exception(exc, path=path)
-            exit_code = 1
-            continue
-        print(f"Geschreven: {path_label(out)}")
-        meta = merge_street_product_meta(path, {MSCZ_CORE_KEYS[0]: out})
-        if meta is not None:
-            print(f"Meta: {meta.name}", flush=True)
-    return exit_code
 
 
 def _cmd_mscz_svg(ns: argparse.Namespace) -> int:

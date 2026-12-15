@@ -10,7 +10,6 @@ mid-flow ``@tekst``). Deze module blijft de MSCZ→MXL-transform (light-light).
 
 from __future__ import annotations
 
-import copy
 import re
 from xml.etree import ElementTree as ET
 from .musicxml_xml import child as _child, children as _children, local, text as _text
@@ -19,40 +18,8 @@ CUE_RE = re.compile(r"^\s*[PDK]\s*[:;]", re.I)
 PAUSE_LYRIC = "[PAUZE]"
 
 
-def apply_coria_timing(xml: str) -> str:
-    """Insert ``[PAUZE]`` after double bars and caesura quarter rests."""
-    root = ET.fromstring(xml)
-    parts = _music_parts(root)
-    if not parts:
-        return xml
-    div = _divisions_of(root)
-    insert_pause_measures(parts, whole_dur=4 * div)
-    insert_caesura_quarter_rests(parts, quarter=div)
-    # Geen hernummering: koormaten houden MuseScore/MusicXML-@number;
-    # pauzematen blijven ``Np`` (zie ``insert_pause_measures``).
-    return _serialize(root)
 
 
-def insert_pause_measures(parts: list[ET.Element], whole_dur: int) -> int:
-    """Na elke dubbele streep: whole-rest + ``[PAUZE]``; cue van de volgende maat."""
-    if not parts:
-        return 0
-    soprano = _children(parts[0], "measure")
-    insert_after = [
-        i for i in range(len(soprano) - 1) if _has_double_bar(soprano[i])
-    ]
-    n = 0
-    for i in reversed(insert_after):
-        next_measures = [_children(p, "measure")[i + 1] for p in parts]
-        cues = _steal_cue_directions(next_measures[0])
-        for extra in next_measures[1:]:
-            _steal_cue_directions(extra)
-        number = f"{next_measures[0].get('number', i + 2)}p"
-        for part, nxt in zip(parts, next_measures):
-            pause = _make_pause_measure(number, rest_dur=whole_dur, cues=cues)
-            part.insert(list(part).index(nxt), pause)
-        n += 1
-    return n
 
 
 def insert_caesura_quarter_rests(parts: list[ET.Element], quarter: int) -> int:
@@ -124,8 +91,6 @@ def _note_duration(note: ET.Element) -> int:
     return 0
 
 
-def _note_has_caesura(note: ET.Element) -> bool:
-    return _note_caesura_elm(note) is not False
 
 
 def _note_caesura_elm(note: ET.Element) -> str | None | bool:
@@ -137,27 +102,10 @@ def _note_caesura_elm(note: ET.Element) -> str | None | bool:
     return False
 
 
-def _has_double_bar(measure: ET.Element) -> bool:
-    for bar in _children(measure, "barline"):
-        if _text(_child(bar, "bar-style")) == "light-light":
-            return True
-    return False
 
 
-def _direction_is_cue(direction: ET.Element) -> bool:
-    words = " ".join(
-        (el.text or "") for el in direction.iter() if local(el.tag) == "words"
-    )
-    return bool(CUE_RE.search(words.strip()))
 
 
-def _steal_cue_directions(measure: ET.Element) -> list[ET.Element]:
-    stolen: list[ET.Element] = []
-    for el in list(measure):
-        if local(el.tag) == "direction" and _direction_is_cue(el):
-            measure.remove(el)
-            stolen.append(el)
-    return stolen
 
 
 def _divisions_of(root: ET.Element) -> int:
@@ -193,16 +141,6 @@ def _make_rest_note(
     return note
 
 
-def _make_pause_measure(
-    number: str, *, rest_dur: int, cues: list[ET.Element]
-) -> ET.Element:
-    measure = ET.Element("measure", number=number)
-    for cue in cues:
-        measure.append(copy.deepcopy(cue))
-    measure.append(_make_rest_note(rest_dur, type_name="whole", lyric=PAUSE_LYRIC))
-    bar = ET.SubElement(measure, "barline", location="right")
-    ET.SubElement(bar, "bar-style").text = "light-light"
-    return measure
 
 
 def _insert_rest_after_time(
@@ -227,15 +165,6 @@ def _insert_rest_after_time(
     return False
 
 
-def _renumber_measures(root: ET.Element) -> None:
-    """Deprecated no-op: sequential 1..n brak maatnummer-consistentie.
-
-    Koormaten behouden hun MusicXML/MuseScore-``@number``; ingevoegde
-    ``[PAUZE]``-maten gebruiken al ``Np`` (bijv. ``6p``) en mogen de
-    nummering van volgende koormaten niet verschuiven. Zie contract
-    *Canonieke maatnummers* in ``docs/formats/mvsa.md``.
-    """
-    _ = root  # API-compat; bewust geen hernummering.
 
 
 def _serialize(root: ET.Element) -> str:
@@ -584,12 +513,10 @@ def apply_playback_accidentals(root: ET.Element) -> int:
     return n
 
 
-def finalize_coria_musicxml(xml: str, *, apply_timing: bool = True) -> str:
-    """Coria-klare MusicXML: geen DOCTYPE, timing optioneel, sanitize, accidentals.
+def finalize_coria_musicxml(xml: str) -> str:
+    """Opgeschoonde MusicXML: geen DOCTYPE, cesuurrusten, sanitize, accidentals.
 
-    Cesuur-kwart-rusten draaien **altijd** vóór sanitize (die ``<notations>``
-    stript). ``[PAUZE]``-maten alleen bij ``apply_timing=True`` (MVSA-export
-    zet die al zelf).
+    Cesuur-kwart-rusten draaien vóór sanitize (die ``<notations>`` stript).
     """
     cleaned = strip_doctype(xml)
     # ET wil geen XML-declaratie-problemen; strip eventuele losse declaratie ok.
@@ -597,8 +524,6 @@ def finalize_coria_musicxml(xml: str, *, apply_timing: bool = True) -> str:
     parts = _music_parts(root)
     if parts:
         div = _divisions_of(root)
-        if apply_timing:
-            insert_pause_measures(parts, whole_dur=4 * div)
         insert_caesura_quarter_rests(parts, quarter=div)
         # Geen sequential hernummering na pauzes (canonieke maatnummers).
     sanitize_coria_importer(root)

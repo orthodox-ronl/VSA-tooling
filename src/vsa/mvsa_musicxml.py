@@ -799,7 +799,7 @@ def export_mvsa_to_musicxml(
     from .musicxml_coria_timing import finalize_coria_musicxml
 
     # Timing al in emit ([PAUZE]); hier alleen sanitize + accidentals + geen DOCTYPE.
-    return _finish_divisions(finalize_coria_musicxml(xml, apply_timing=False))
+    return _finish_divisions(finalize_coria_musicxml(xml))
 
 
 def export_mvsa_path(

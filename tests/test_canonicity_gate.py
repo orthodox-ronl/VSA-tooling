@@ -3,17 +3,13 @@
 from __future__ import annotations
 
 from pathlib import Path
-from types import SimpleNamespace
 
 import pytest
 
 from vsa.canonicity_gate import (
     NonCanonicalSourceError,
     NonCanonicalTargetError,
-    check_canonical_mxl_target,
     check_canonical_source,
-    playback_profile_for_bron,
-    require_canonical_mxl_target,
     require_canonical_source,
 )
 from vsa.street_products import products_vsa_one
@@ -245,10 +241,6 @@ def test_products_vsa_allow_noncanonical_dry_run(tmp_path: Path) -> None:
     )
 
 
-def test_playback_profile_for_bron() -> None:
-    assert playback_profile_for_bron(Path("lied.vsa")) == "mono"
-    assert playback_profile_for_bron(Path("lied.mvsa")) == "satb"
-    assert playback_profile_for_bron(Path("lied.mscz")) == "satb"
 
 
 def test_c4_audio_ok_and_bad(tmp_path: Path) -> None:
@@ -332,25 +324,3 @@ def test_c4_score_ir_ok_and_bad(tmp_path: Path) -> None:
     require_canonical_score_ir_target(bad, allow_noncanonical=True)
 
 
-def test_c4_require_raises(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    out = tmp_path / "x.mxl"
-    out.write_bytes(b"PK")
-    bron = tmp_path / "x.vsa"
-    bron.write_text("do\n", encoding="utf-8")
-
-    def _fake_validate(path, *, profile="satb"):  # noqa: ARG001
-        assert profile == "mono"
-        return [SimpleNamespace(code="M2", message="geen vier parts")]
-
-    monkeypatch.setattr(
-        "vsa.musicxml_playback_checklist.validate_playback_mxl_path",
-        _fake_validate,
-    )
-    issues = check_canonical_mxl_target(out, bron=bron)
-    assert issues and issues[0].code == "M2"
-    with pytest.raises(NonCanonicalTargetError) as excinfo:
-        require_canonical_mxl_target(out, bron=bron)
-    assert excinfo.value.path == out
-    require_canonical_mxl_target(out, bron=bron, allow_noncanonical=True)

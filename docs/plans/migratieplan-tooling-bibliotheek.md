@@ -363,7 +363,7 @@ Eén vingerafdruk per product, berekend door `vsa.products_meta`:
   (ca. 170 regels). Doel: `src/vsa/mvsa_recite.py`.
 - `score_ir.py` importeert `_collapse_same_pitch_melisma` uit `mvsa_musicxml`; die naam
   blijft daar importeerbaar. `musicxml_recite_expand.py` (XML-niveau, port uit VSA-demo,
-  voor `mscz mxl`) is een andere laag; samenvoegen met de recite-logica hoort bij het
+  voor `mscz score-ir --musicxml`) is een andere laag; samenvoegen met de recite-logica hoort bij het
   "klaar als"-criterium en is een ontwerpvraag voor na de verplaatsing, niet erbij.
 - Volgorde: Cursor wijzigt in `feat/eigen-partituur-svg` (PR #136) alleen
   `_finalize_same_pitch_run` (L3/K4: `begin` niet naar `single`). Dus eerst #136 naar
