@@ -34,7 +34,7 @@ def test_mxl_help_lists_matrix_actions(capsys):
     assert exc.value.code == 0
     out = capsys.readouterr().out
     assert "mvsa" in out
-    assert "{mvsa,mscz,validate,normalize,kuiser}" in out
+    assert "{mvsa,mscz,kuiser}" in out
     assert "mscz" in out
 
 

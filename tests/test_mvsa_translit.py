@@ -119,10 +119,8 @@ def test_cli_translit_flags_on_mxl_mscz_pdf_svg() -> None:
     from vsa.cli import _build_mvsa_parser
 
     p = _build_mvsa_parser()
-    mxl = p.parse_args(["mxl", "x.mvsa", "--translit-as-parts"])
-    assert mxl.translit_as_parts is True
     for sub in ("mscz", "pdf", "svg"):
         ns = p.parse_args([sub, "x.mvsa", "--translit"])
         assert ns.translit is True
     with pytest.raises(SystemExit):
-        p.parse_args(["mxl", "x.mvsa", "--hulptekst"])
+        p.parse_args(["mscz", "x.mvsa", "--hulptekst"])

@@ -14,9 +14,6 @@ from .markdown_pdf import PdfError
 from .markdown_processor import ProcessValidationError, process_path
 from .musicxml_package import (
     _MUSICXML_SUFFIX,
-    _MXL_SUFFIX,
-    _KNOWN_SUFFIXES,
-    musicxml_output_suffix,
     write_musicxml_output,
 )
 from .musicxml_renderer import MusicXMLExportError, MusicXMLRenderer
@@ -40,7 +37,6 @@ from .cli_mvsa_druk import (  # noqa: F401  (stap 10: namen blijven hier importe
 from .cli_mvsa_omzet import (  # noqa: F401  (stap 10: namen blijven hier importeerbaar)
     _cmd_mvsa_kuiser,
     _cmd_mvsa_mscz,
-    _cmd_mvsa_musicxml,
     _cmd_mvsa_normalize,
     _cmd_mvsa_score_ir,
     _cmd_mvsa_text,
@@ -192,9 +188,6 @@ def _run(args):
 
     if args.command == "zoektekst":
         return _cmd_zoektekst(args)
-
-    if args.command in ("mxl", "musicxml"):
-        return _cmd_musicxml(args, config)
 
     if args.command in ("mp3", "ogg", "wav", "audio"):
         return _cmd_audio(args, config)
@@ -728,133 +721,12 @@ def _cmd_text(args) -> int:
     return exit_code
 
 
-def _cmd_musicxml(args, config):
-    """``vsa mxl`` / alias ``musicxml``: straat-puur ``path [-o]`` → playback-MXL."""
-    from .street_products import merge_street_product_meta
-
-    cmd = "mxl"
-    if _reject_wrong_street_source("vsa", cmd, args.path, wrong_suffix=".mscz"):
-        return 1
-    if _reject_wrong_street_source("vsa", cmd, args.path, wrong_suffix=".mvsa"):
-        return 1
-    if _reject_non_street_file("vsa", cmd, args.path, allowed=(".vsa",)):
-        return 1
-    files = _cli_collect_sources(args.path, (".vsa",))
-    if files is None:
-        return 1
-    if _cli_reject_multi_single_opts(files, args):
-        return 1
-
-    cli_overrides: dict[str, str] = {}
-    if args.do:
-        cli_overrides["do"] = args.do
-    if args.mode:
-        cli_overrides["mode"] = args.mode
-    if args.tempo:
-        cli_overrides["tempo"] = args.tempo
-    if args.musicxml_profile:
-        cli_overrides["musicxml-profile"] = args.musicxml_profile
-
-    from .canonicity_gate import cli_gate_source
-
-    default_suffix = _musicxml_batch_suffix(args)
-    syllabify = bool(getattr(args, "syllabify", False))
-    exit_code = 0
-    written = 0
-    for path in files:
-        if cli_gate_source(path, args, config=config):
-            exit_code = 1
-            continue
-        if args.output:
-            out = Path(args.output)
-            if out.suffix.lower() not in _KNOWN_SUFFIXES:
-                out = out.with_suffix(default_suffix)
-        else:
-            out = derived_output_path(path, default_suffix)
-        rc = _export_vsa_to_musicxml(
-            path, out, cli_overrides, syllabify=syllabify
-        )
-        if rc != 0:
-            exit_code = 1
-            continue
-        # C4: Coria/playback-checklist (niet bij engraving-profiel).
-        profile = (args.musicxml_profile or "playback").lower()
-        if profile != "engraving":
-            from .canonicity_gate import (
-                NonCanonicalTargetError,
-                emit_noncanonical_error,
-                require_canonical_mxl_target,
-            )
-
-            try:
-                require_canonical_mxl_target(
-                    out,
-                    bron=path,
-                    allow_noncanonical=bool(
-                        getattr(args, "allow_noncanonical", False)
-                    ),
-                )
-            except NonCanonicalTargetError as exc:
-                emit_noncanonical_error(exc)
-                exit_code = 1
-                continue
-        written += 1
-        print(f"Geschreven: {path_label(out)}")
-        meta = merge_street_product_meta(path, {"mxl": out})
-        if meta is not None:
-            print(f"Meta: {meta.name}", flush=True)
-    if len(files) > 1 and written:
-        label = "MXL" if default_suffix == _MXL_SUFFIX else "MusicXML"
-        print(f"{written} {label}-bestand(en) geschreven")
-    return exit_code
 
 
-def _musicxml_batch_suffix(args) -> str:
-    return musicxml_output_suffix(format_name=args.format)
 
 
-def _resolve_musicxml_output_path(output_path: Path, args) -> Path:
-    if output_path.suffix.lower() in _KNOWN_SUFFIXES:
-        return output_path
-    return output_path.with_suffix(_musicxml_batch_suffix(args))
 
 
-def _export_vsa_to_musicxml(
-    input_path: Path,
-    output_path: Path,
-    cli_overrides: dict[str, str],
-    *,
-    syllabify: bool = False,
-) -> int:
-    from .vsa_musicxml_export import (
-        IncludeVsaError as ExportIncludeError,
-        MusicXMLExportError as ExportMusicXMLError,
-        export_vsa_to_musicxml,
-    )
-
-    try:
-        export_vsa_to_musicxml(
-            input_path,
-            output_path,
-            cli_overrides=cli_overrides,
-            syllabify=syllabify,
-        )
-    except ExportIncludeError as exc:
-        emit_cli_exception(
-            exc,
-            path=input_path,
-            hint="Controleer @include-vsa in dit .vsa-bestand.",
-        )
-        return 1
-    except ExportMusicXMLError as exc:
-        emit_cli_exception(
-            exc,
-            path=input_path,
-            prefix="MusicXML-export mislukt: ",
-            hint="Controleer de notatie met: vsa validate <pad>",
-        )
-        return 1
-    return 0
 
 
 def _export_md_to_musicxml(
@@ -950,8 +822,6 @@ def _cmd_mvsa(args) -> int:
 
     if getattr(args, "mvsa_command", None) == "validate":
         return _cmd_mvsa_validate(args)
-    if getattr(args, "mvsa_command", None) in ("mxl", "musicxml"):
-        return _cmd_mvsa_musicxml(args)
     if getattr(args, "mvsa_command", None) == "mscz":
         return _cmd_mvsa_mscz(args)
     if getattr(args, "mvsa_command", None) == "pdf":

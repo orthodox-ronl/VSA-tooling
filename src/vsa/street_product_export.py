@@ -208,37 +208,6 @@ def export_bron_to_partituur_pdf(
     )
 
 
-def export_bron_to_mxl(
-    bron: Path,
-    out: Path,
-    *,
-    musescore: Path | None = None,
-    allow_noncanonical: bool = False,
-) -> Path:
-    """Coria/playback-``.mxl`` uit notatiebron (daarna C4-steekproef)."""
-    from .canonicity_gate import require_canonical_mxl_target
-    from .musicxml_playback_normalize import export_mscz_to_playback_mxl
-    from .mvsa_musicxml import export_mvsa_path
-    from .vsa_musicxml_export import export_vsa_to_musicxml
-
-    bron = Path(bron)
-    out = Path(out)
-    suffix = bron.suffix.lower()
-    if suffix == ".mvsa":
-        export_mvsa_path(bron, out, layout="playback")
-    elif suffix == ".mscz":
-        export_mscz_to_playback_mxl(bron, out, musescore=musescore)
-    elif suffix == ".vsa":
-        # Zing-deling in de bron; zie docs/formats/syllabificatie.md.
-        export_vsa_to_musicxml(bron, out, syllabify=False)
-    else:
-        raise StreetProductExportError(
-            f"mxl-product verwacht .vsa/.mvsa/.mscz, kreeg {bron.name}"
-        )
-    require_canonical_mxl_target(
-        out, bron=bron, allow_noncanonical=allow_noncanonical
-    )
-    return out
 
 
 def export_bron_to_from_ir(

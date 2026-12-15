@@ -57,10 +57,6 @@ def _fake_svg(_bron: Path, dest: Path, **_kw: object) -> list[Path]:
 def _universal_patches(*, with_svg: bool = True):
     patches = [
         patch(
-            "vsa.street_product_export.export_bron_to_mxl",
-            side_effect=_fake_mxl,
-        ),
-        patch(
             "vsa.street_product_export.export_bron_to_score_ir",
             side_effect=_fake_score_ir,
         ),
@@ -89,10 +85,6 @@ def test_mscz_products_writes_universal_keys(tmp_path: Path) -> None:
     bron = tmp_path / "lied.mscz"
     bron.write_bytes(b"PK\x03\x04fake")
     with (
-        patch(
-            "vsa.street_product_export.export_bron_to_mxl",
-            side_effect=_fake_mxl,
-        ),
         patch(
             "vsa.street_product_export.export_bron_to_score_ir",
             side_effect=_fake_score_ir,
@@ -139,13 +131,6 @@ def test_mvsa_mp3_rejects_mscz(tmp_path: Path, capsys) -> None:
     assert "mscz mp3" in err
 
 
-def test_mvsa_mxl_rejects_mscz(tmp_path: Path, capsys) -> None:
-    bron = tmp_path / "lied.mscz"
-    bron.write_bytes(b"PK\x03\x04fake")
-    assert mvsa_main(["mxl", str(bron)]) == 1
-    err = capsys.readouterr().err
-    assert "weigert .mscz" in err
-    assert "mscz mxl" in err
 
 
 def test_vsa_audio_rejects_mscz(tmp_path: Path, capsys) -> None:

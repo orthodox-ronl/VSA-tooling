@@ -4,8 +4,6 @@ from pathlib import Path
 
 from vsa.cli import main
 from vsa.cli_mvsa import main as mvsa_main
-from vsa.cli_mscz import main as mscz_main
-from vsa.cli_mxl import main as mxl_main
 
 _MINIMAL_MUSICXML = """\
 <?xml version="1.0" encoding="UTF-8"?>
@@ -86,45 +84,12 @@ def test_mvsa_svg_dir_rejected_wrong_empty(tmp_path: Path, monkeypatch, capsys):
     assert "Geen passende" in capsys.readouterr().err
 
 
-def test_mxl_validate_empty_dir(tmp_path: Path, monkeypatch, capsys):
-    monkeypatch.chdir(tmp_path)
-    d = tmp_path / "empty"
-    d.mkdir()
-    rc = mxl_main(["validate", str(d)])
-    assert rc == 1
-    assert "Geen passende" in capsys.readouterr().err
 
 
-def test_mxl_normalize_directory(tmp_path: Path, monkeypatch, capsys):
-    monkeypatch.chdir(tmp_path)
-    d = tmp_path / "batch"
-    d.mkdir()
-    _minimal_musicxml(d / "one.musicxml")
-    _minimal_musicxml(d / "two.musicxml")
-    rc = mxl_main(["normalize", str(d)])
-    assert rc == 0
-    out = capsys.readouterr().out
-    assert out.count("Geschreven:") == 2
 
 
-def test_mxl_normalize_dir_rejects_output_flag(tmp_path: Path, monkeypatch, capsys):
-    monkeypatch.chdir(tmp_path)
-    d = tmp_path / "batch"
-    d.mkdir()
-    _minimal_musicxml(d / "one.musicxml")
-    _minimal_musicxml(d / "two.musicxml")
-    rc = mxl_main(["normalize", str(d), "-o", str(tmp_path / "out.mxl")])
-    assert rc == 1
-    assert "-o/--output" in capsys.readouterr().err
 
 
-def test_mscz_mxl_empty_dir(tmp_path: Path, monkeypatch, capsys):
-    monkeypatch.chdir(tmp_path)
-    d = tmp_path / "empty"
-    d.mkdir()
-    rc = mscz_main(["mxl", str(d)])
-    assert rc == 1
-    assert "Geen passende" in capsys.readouterr().err
 
 
 def _minimal_vsa(path: Path, words: str) -> None:

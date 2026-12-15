@@ -243,7 +243,6 @@ def test_mvsa_products_skip_svg_writes_meta(tmp_path: Path) -> None:
         return dest_ly
 
     with (
-        patch("vsa.street_product_export.export_bron_to_mxl", side_effect=_mxl),
         patch("vsa.street_product_export.export_bron_to_score_ir", side_effect=_ir),
         patch(
             "vsa.score_ir_musicxml.export_score_ir_path_to_musicxml",
@@ -322,7 +321,6 @@ def test_vsa_products_minimal(tmp_path: Path) -> None:
         return p
 
     with (
-        patch("vsa.street_product_export.export_bron_to_mxl", side_effect=_mxl),
         patch("vsa.street_product_export.export_bron_to_score_ir", side_effect=_ir),
         patch(
             "vsa.score_ir_musicxml.export_score_ir_path_to_musicxml",
@@ -469,10 +467,6 @@ def _fake_universal_rest():
 
     return (
         patch(
-            "vsa.street_product_export.export_bron_to_mxl",
-            side_effect=_fake_write_mxl,
-        ),
-        patch(
             "vsa.street_product_export.export_bron_to_score_ir",
             side_effect=_ir,
         ),
@@ -504,7 +498,7 @@ def test_mscz_products_tall_svg_meta_drops_bladreeks(tmp_path: Path) -> None:
     ctx = list(_fake_universal_rest()) + [
         patch("vsa.mvsa_mscz.export_mscz_to_svg", side_effect=_fake_single_svg),
     ]
-    with ctx[0], ctx[1], ctx[2], ctx[3], ctx[4], ctx[5], ctx[6]:
+    with ctx[0], ctx[1], ctx[2], ctx[3], ctx[4], ctx[5]:
         assert products_mscz_one(bron, force=True, allow_noncanonical=True) == 0
     data = json.loads(meta_path_for(bron).read_text(encoding="utf-8"))
     assert data["schema"] == SCHEMA_VERSION
@@ -525,7 +519,7 @@ def test_mscz_products_single_svg_meta_key(tmp_path: Path) -> None:
     ctx = list(_fake_universal_rest()) + [
         patch("vsa.mvsa_mscz.export_mscz_to_svg", side_effect=_fake_single_svg),
     ]
-    with ctx[0], ctx[1], ctx[2], ctx[3], ctx[4], ctx[5], ctx[6]:
+    with ctx[0], ctx[1], ctx[2], ctx[3], ctx[4], ctx[5]:
         assert products_mscz_one(bron, force=True, allow_noncanonical=True) == 0
     data = json.loads(meta_path_for(bron).read_text(encoding="utf-8"))
     assert "svg" in data["products"]
@@ -545,7 +539,7 @@ def test_mvsa_products_tall_svg_meta_key(tmp_path: Path) -> None:
         patch("vsa.mvsa_mscz.export_mvsa_to_svg", side_effect=_fake_single_svg),
         patch("vsa.mvsa_vsa.convert_mvsa_to_vsa", side_effect=_vsa),
     ]
-    with ctx[0], ctx[1], ctx[2], ctx[3], ctx[4], ctx[5], ctx[6], ctx[7]:
+    with ctx[0], ctx[1], ctx[2], ctx[3], ctx[4], ctx[5], ctx[6]:
         assert products_mvsa_one(
             bron, force=True, allow_noncanonical=True
         ) == 0
