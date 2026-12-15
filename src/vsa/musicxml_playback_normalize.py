@@ -1,7 +1,7 @@
-"""Gedeelde Coria/playback-normalisatie voor MXL.
+"""Normalisatie van MusicXML bij import (mscz/MusicXML naar mvsa en vergelijken).
 
-Keten: SATB-explode (M2) + piano (M8) → optioneel recite-explosie (M10) →
-``finalize_coria_musicxml`` (timing/sanitize/accidentals).
+Keten: SATB-explode (M2) + piano (M8) → optioneel recite-uitvouwen →
+opschonen (``finalize_coria_musicxml``).
 """
 
 from __future__ import annotations
@@ -12,22 +12,11 @@ from .musicxml_recite_expand import expand_recite_notes
 from .musicxml_satb_layout import ensure_playback_musicxml
 
 
-def normalize_playback_musicxml(
-    xml: str,
-    *,
-    apply_timing: bool = False,
-    expand_recite: bool | None = None,
-) -> str:
-    """Normalize MusicXML to Coria playback profile.
+def normalize_playback_musicxml(xml: str, *, expand_recite: bool = False) -> str:
+    """Normaliseer MusicXML voor import: vier stemmen, opgeschoond, canoniek.
 
-    *apply_timing*: ``True`` for MuseScore/MSCZ-derived XML (pause/caesura
-    inserts). MVSA playback export already emits pauses → ``False``.
-
-    *expand_recite*: defaults to *apply_timing* (feathered ``||O||`` from
-    partituur MSCZ). Set explicitly when needed.
+    *expand_recite*: veervormige ``||O||`` uit een partituur uitvouwen.
     """
-    if expand_recite is None:
-        expand_recite = apply_timing
     playback = ensure_playback_musicxml(xml)
     if expand_recite:
         from xml.etree import ElementTree as ET
@@ -40,8 +29,4 @@ def normalize_playback_musicxml(
         if not body.startswith("<?xml"):
             body = '<?xml version="1.0" encoding="UTF-8"?>\n' + body
         playback = body
-    return finalize_coria_musicxml(playback, apply_timing=apply_timing)
-
-
-
-
+    return finalize_coria_musicxml(playback)

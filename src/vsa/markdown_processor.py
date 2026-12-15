@@ -58,14 +58,13 @@ def process_markdown_file(
 
     for index, block in enumerate(blocks, start=1):
         if block.kind == "mvsa":
-            from .mvsa_musicxml import export_mvsa_to_musicxml
             from .musicxml_package import write_musicxml_output
+            from .score_ir import export_mvsa_to_score_ir
+            from .score_ir_musicxml import score_ir_to_musicxml
 
-            output_file = output_dir / f"{relative_stem}-block-{index}.mxl"
-            xml = export_mvsa_to_musicxml(
-                block.body,
-                title=output_file.stem,
-                layout="playback",
+            output_file = output_dir / f"{relative_stem}-block-{index}.musicxml"
+            xml = score_ir_to_musicxml(
+                export_mvsa_to_score_ir(block.body, title=output_file.stem)
             )
             write_musicxml_output(output_file, xml)
             processed.append(

@@ -149,7 +149,7 @@ def load_score_musicxml_for_import(
             from .musicxml_playback_normalize import normalize_playback_musicxml
 
             return normalize_playback_musicxml(
-                xml, apply_timing=False, expand_recite=True
+                xml, expand_recite=True
             )
         finally:
             tmp_mxl.unlink(missing_ok=True)

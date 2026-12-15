@@ -393,7 +393,7 @@ def test_include_svg_export_equivalent_to_plain_vsa(tmp_path):
     assert plain == explicit
 
 
-def test_include_mxl_download(tmp_path):
+def test_include_mxl_vsa_bron_wordt_geweigerd(tmp_path):
     content = tmp_path / "content"
     md_dir = content / "praktijk"
     md_dir.mkdir(parents=True)
@@ -402,14 +402,13 @@ def test_include_mxl_download(tmp_path):
     md = md_dir / "page.md"
     md.write_text(':::include mxl "melodie.vsa" label="MXL":::\n', encoding="utf-8")
 
-    result = resolve_includes(
-        md.read_text(encoding="utf-8"),
-        md,
-        content_root=content,
-    )
-
-    assert 'mxl-download src="/vsa/mxl/praktijk/melodie.mxl"' in result
-    assert 'label="MXL"' in result
+    # Een afgeleid afspeelbestand uit een .vsa bestaat niet meer.
+    with pytest.raises(IncludeError, match="verwacht een .mxl"):
+        resolve_includes(
+            md.read_text(encoding="utf-8"),
+            md,
+            content_root=content,
+        )
 
 
 def test_include_mxl_native_musicxml_download(tmp_path):

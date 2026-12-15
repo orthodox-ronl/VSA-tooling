@@ -388,20 +388,17 @@ def _rewrite_mvsa_block(
     assets_dir,
     assets_url_prefix,
 ) -> tuple[list[str], list[Path]]:
-    """Playback-MXL + download-shortcode (mvsa heeft geen SVG-renderer)."""
-    from .mvsa_musicxml import export_mvsa_to_musicxml
+    """Partituurversie (MusicXML uit Score-IR) + download-shortcode."""
     from .musicxml_package import write_musicxml_output
+    from .score_ir import export_mvsa_to_score_ir
+    from .score_ir_musicxml import score_ir_to_musicxml
 
     mxl_name = _mxl_name(source_relative, block_index)
     mxl_path = assets_dir / mxl_name
     mxl_path.parent.mkdir(parents=True, exist_ok=True)
 
     title = block.metadata.get("alt") or Path(mxl_name).stem
-    xml = export_mvsa_to_musicxml(
-        block.body,
-        title=title,
-        layout="playback",
-    )
+    xml = score_ir_to_musicxml(export_mvsa_to_score_ir(block.body, title=title))
     write_musicxml_output(mxl_path, xml)
 
     public = f"{assets_url_prefix.rstrip('/')}/{mxl_name.replace(chr(92), '/')}"
@@ -423,7 +420,7 @@ def _mxl_name(source_relative, block_index):
     without_suffix = source_relative.with_suffix("")
     stem = "-".join(without_suffix.parts)
     stem = _safe_name(stem)
-    return f"{stem}-block-{block_index}.mxl"
+    return f"{stem}-block-{block_index}.musicxml"
 
 
 def _safe_name(value):

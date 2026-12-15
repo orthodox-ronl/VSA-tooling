@@ -170,7 +170,7 @@ def test_sa_tb_normalize_then_import_keeps_lyric_slots():
   </part>
 </score-partwise>
 """
-    cleaned = normalize_playback_musicxml(xml, apply_timing=False)
+    cleaned = normalize_playback_musicxml(xml)
     score = parse_musicxml_satb(cleaned)
     text = score_to_mvsa(score, pitch_form="abc", system_soft_width=80)
     l_line = next(line for line in text.splitlines() if line.startswith("L:"))

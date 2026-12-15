@@ -60,7 +60,7 @@ def export_vsa_to_musicxml(
     if profile == MUSICXML_PROFILE_PLAYBACK:
         # Zelfde nabewerking als bibliotheek ``process_existing_mxl``:
         # sanitize + accidentals; timing niet (VSA-renderer heeft geen MVSA-[PAUZE]).
-        xml_str = finalize_coria_musicxml(xml_str, apply_timing=False)
+        xml_str = finalize_coria_musicxml(xml_str)
 
     write_musicxml_output(output_path, xml_str)
 
