@@ -115,22 +115,23 @@ def test_export_rejects_unknown_suffix(tmp_path: Path):
         export_to_audio(src, tmp_path / "out.mp3")
 
 
-def test_vsa_playback_mxl_uses_products_export_without_auto_syllabify(
-    tmp_path: Path,
-):
-    """Audio uit .vsa deelt export met products-MXL; deling staat in de bron."""
+def test_vsa_audio_bron_is_partituurversie(tmp_path: Path):
+    """Audio uit .vsa gebruikt dezelfde partituurversie (from-ir) als speler en blad."""
     from vsa.audio_export import _write_playback_mxl
 
     src = tmp_path / "lied.vsa"
     src.write_text("eeu-wig\n", encoding="utf-8")
-    out = tmp_path / "lied.mxl"
-    with patch("vsa.vsa_musicxml_export.export_vsa_to_musicxml") as export:
+    out = tmp_path / "lied.musicxml"
+    with patch(
+        "vsa.street_product_export.export_bron_to_score_ir"
+    ) as ir, patch(
+        "vsa.score_ir_musicxml.score_ir_to_musicxml", return_value="<score/>"
+    ) as xml:
+        ir.side_effect = lambda _b, o, **_k: o.write_text("{}", encoding="utf-8")
         _write_playback_mxl(src, out)
-    export.assert_called_once()
-    _args, kwargs = export.call_args
-    assert _args[0] == src
-    assert _args[1] == out
-    assert kwargs.get("syllabify") is False
+    ir.assert_called_once()
+    xml.assert_called_once()
+    assert out.read_text(encoding="utf-8") == "<score/>"
 
 
 def test_last_audible_end_ignores_trailing_silence(tmp_path: Path):

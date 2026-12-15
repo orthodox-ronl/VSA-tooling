@@ -54,7 +54,7 @@ def test_export_syllabify_adds_junction_lyric(tmp_path: Path) -> None:
 
 
 @pytest.mark.skipif(not _VALID.is_file(), reason="valid-demo.vsa ontbreekt")
-def test_vsa_products_mxl_is_coria_finalized(tmp_path: Path) -> None:
+def test_vsa_products_schrijft_geen_mxl_meer(tmp_path: Path) -> None:
     """Coria-finalize op mxl-product; overige universele exports gemockt."""
     from unittest.mock import patch
 
@@ -100,11 +100,4 @@ def test_vsa_products_mxl_is_coria_finalized(tmp_path: Path) -> None:
         ),
     ):
         assert products_vsa_one(dest) == 0
-    mxl = tmp_path / f"{dest.name}.mxl"
-    assert mxl.is_file()
-    xml = _score_xml_from_mxl(mxl)
-    assert "<!DOCTYPE" not in xml
-    texts = re.findall(r"<text[^>]*>([^<]*)</text>", xml)
-    # Geen stille products-syllabify: bron-deling blijft (geen auto ``Hei-``).
-    assert "Hei-" not in texts
-    assert texts  # lyrics aanwezig
+    assert not (tmp_path / f"{dest.name}.mxl").exists()

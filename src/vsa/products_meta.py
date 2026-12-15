@@ -25,7 +25,7 @@ META_SUFFIX = ".products-meta.json"
 # Geen standaardproduct meer. ``{straat} products`` haalt deze keys uit de
 # sidecar. Een losse ``mvsa pdf`` / ``mscz pdf`` mag ``pdf`` daarna weer mergen.
 # ``score-ir``: tussenbestand van ``from-ir``, niemand leest de inhoud.
-RETIRED_FROM_PRODUCTS = frozenset({"pdf", "score-ir"})
+RETIRED_FROM_PRODUCTS = frozenset({"pdf", "score-ir", "mxl"})
 
 _LEESBARE_SCHEMAS = (SCHEMA_VERSION, SCHEMA_VERSION_LEGACY)
 

@@ -22,7 +22,6 @@ from .syllable_dict_check import DICT_PROMPT_ABORT_RC
 # ``pdf`` hoort hier niet: los gereedschap (``mvsa pdf`` / ``mscz pdf`` /
 # ``markdown pdf``). Contract: docs/formats/contract-index.md.
 UNIVERSAL_PRODUCT_KEYS = (
-    "mxl",
     "from-ir",
     "mscz",
     "mp3",
@@ -171,7 +170,6 @@ def _plan_universal_paths(
     bron: Path, *, skip_svg: bool, street: str | None = None
 ) -> dict[str, Path]:
     products: dict[str, Path] = {
-        "mxl": derived_output_path(bron, ".mxl"),
         "from-ir": derived_output_path(bron, ".from-ir.musicxml"),
         "mscz": derived_output_path(bron, ".mscz"),
         "mp3": derived_output_path(bron, ".mp3"),
@@ -192,7 +190,6 @@ def _log_universal_plan(
     quiet: bool = False,
 ) -> None:
     order = (
-        "mxl",
         "from-ir",
         "mscz",
         "mp3",
@@ -235,7 +232,6 @@ def products_mvsa_one(
     from .score_ir_musicxml import ScoreIrMusicxmlError
     from .street_product_export import (
         StreetProductExportError,
-        export_bron_to_mxl,
         export_bron_to_mscz_product,
         export_bron_to_from_ir,
         write_lyrics_product,
@@ -264,12 +260,6 @@ def products_mvsa_one(
 
     try:
         convert_mvsa_to_vsa(bron, products[MVSA_VSA_KEY])
-        export_bron_to_mxl(
-            bron,
-            products["mxl"],
-            musescore=musescore,
-            allow_noncanonical=allow_noncanonical,
-        )
         export_bron_to_from_ir(
             bron,
             products["from-ir"],
@@ -345,7 +335,6 @@ def products_mscz_one(
     from .score_ir_musicxml import ScoreIrMusicxmlError
     from .street_product_export import (
         StreetProductExportError,
-        export_bron_to_mxl,
         export_bron_to_mscz_product,
         export_bron_to_from_ir,
         write_lyrics_product,
@@ -371,12 +360,6 @@ def products_mscz_one(
         return 0
 
     try:
-        export_bron_to_mxl(
-            bron,
-            products["mxl"],
-            musescore=musescore,
-            allow_noncanonical=allow_noncanonical,
-        )
         export_bron_to_from_ir(
             bron,
             products["from-ir"],
@@ -446,7 +429,6 @@ def products_vsa_one(
     from .score_ir_musicxml import ScoreIrMusicxmlError
     from .street_product_export import (
         StreetProductExportError,
-        export_bron_to_mxl,
         export_bron_to_mscz_product,
         export_bron_to_from_ir,
         write_lyrics_product,
@@ -476,12 +458,6 @@ def products_vsa_one(
         return 0
 
     try:
-        export_bron_to_mxl(
-            bron,
-            products["mxl"],
-            musescore=musescore,
-            allow_noncanonical=allow_noncanonical,
-        )
         export_bron_to_from_ir(
             bron,
             products["from-ir"],
