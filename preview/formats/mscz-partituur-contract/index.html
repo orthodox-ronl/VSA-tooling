@@ -97,8 +97,8 @@
             
   
   <strong>Preview</strong>
-   — branch <code>playback-weg</code>
-  , gebouwd 2026-12-16 00:12 CET.
+   — branch <code>feat/cue-breedte-na-verdeling</code>
+  , gebouwd 2026-12-16 00:14 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -5944,11 +5944,6 @@
 
 
 <h1 id="contract-basispartituur-mscz-canonieke-partituur">Contract: basispartituur-<code>.mscz</code> (canonieke partituur)<a class="headerlink" href="#contract-basispartituur-mscz-canonieke-partituur" title="Permanent link">&para;</a></h1>
-<blockquote>
-<p><strong>Let op:</strong> Coria en het aparte afspeelbestand (<code>*.mxl</code>) bestaan niet meer. Waar deze pagina
-Coria of de playback-variant noemt, is dat historische context; spelen en mp3 gebruiken
-<a href="../from-ir/"><code>*.from-ir.musicxml</code></a>.</p>
-</blockquote>
 <div class="admonition note">
 <p class="admonition-title">Herkomst en scripts</p>
 <p>Overgenomen uit VSA-demo (<code>scripts/mscz-partituur-contract.md</code>), waar dit contract
@@ -5959,7 +5954,7 @@ VSA-tooling (<code>scripts/</code>). De scripts <code>mscz-products.cmd</code>,
 </div>
 <p>Normatieve representatie per bladermap <strong>in de basispartituur-spoor</strong>: één MuseScore 4-<code>.mscz</code>
 die je mag editen, daarna <strong>normaliseren</strong> met <code>apply_mscz_layout.py</code>, en waaruit
-PDF en afspeelbestand (<code>.mxl</code>, vervallen) worden afgeleid.</p>
+PDF en Coria-<code>.mxl</code> worden afgeleid.</p>
 <p><strong>Drie publicatiesporen</strong> (Oefenhoek) — afgeleiden per <strong>representatie-id</strong>:
 zie <code>oefenhoek-product-contract.md</code> in VSA-demo (<code>scripts/</code>).</p>
 <table>
@@ -6024,7 +6019,7 @@ Freshness: embedded <code>partituur-sha256</code> in PDF/MXL; gate via <code>che
 <td>Afgeleide A4-afdruk (<code>partituur</code> / <code>print</code> / later <code>vsa</code>); zie product-contract</td>
 </tr>
 <tr>
-<td>afspeelbestand (<code>.mxl</code>, vervallen)</td>
+<td>Coria-<code>.mxl</code></td>
 <td>Afgeleide oefen-playback (<code>partituur</code> / <code>vsa</code>); zie product-contract</td>
 </tr>
 <tr>
@@ -6034,7 +6029,7 @@ Freshness: embedded <code>partituur-sha256</code> in PDF/MXL; gate via <code>che
 </tbody>
 </table>
 <h2 id="bestandsnamen">Bestandsnamen<a class="headerlink" href="#bestandsnamen" title="Permanent link">&para;</a></h2>
-<p>Publicatie (map, basispartituur-<code>.mscz</code>, afspeelbestand (<code>.mxl</code>, vervallen), PDF): <strong>geen spaties</strong>; stam
+<p>Publicatie (map, basispartituur-<code>.mscz</code>, Coria-<code>.mxl</code>, PDF): <strong>geen spaties</strong>; stam
 <code>[a-z0-9_-]+</code>. Print-vel: zelfde stamregels, bestandsnaam eindigt op
 <code>.print.mscz</code>. Helper: <code>scripts/score_filenames.py</code>.
 Ruwe input in <code>oefenhoek/input/</code> mag spaties houden.</p>
@@ -6167,7 +6162,7 @@ zichtbaar, zodat elk systeem een duidelijke rechter maatstreep heeft.</p>
 <tr>
 <td>Verplicht</td>
 <td>BPM in de basispartituur (onzichtbare metronoom mag)</td>
-<td>afspelen</td>
+<td>Coria-playback</td>
 </tr>
 <tr>
 <td>Default bij ontbreken</td>
@@ -6386,7 +6381,7 @@ lettergreep. Nodig voor consistente basispartituur vóór Coria-expansie.</p>
 <h2 id="wat-dit-script-niet-doet">Wat dit script niet doet<a class="headerlink" href="#wat-dit-script-niet-doet" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Capella-opkuis (lagen 1–3): <code>cleanup_capella_mxl.py</code></li>
-<li>PDF/export: <code>mscz-products</code> / transforms-doc</li>
+<li>PDF/Coria-export: <code>mscz-products</code> / transforms-doc</li>
 </ul>
 
 
@@ -6424,7 +6419,7 @@ lettergreep. Nodig voor consistente basispartituur vóór Coria-expansie.</p>
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-12-15
+        Bijgewerkt: 2026-12-14
         
       </p>
       

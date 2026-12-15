@@ -97,8 +97,8 @@
             
   
   <strong>Preview</strong>
-   — branch <code>playback-weg</code>
-  , gebouwd 2026-12-16 00:12 CET.
+   — branch <code>feat/cue-breedte-na-verdeling</code>
+  , gebouwd 2026-12-16 00:14 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -5884,11 +5884,6 @@
 
 
 <h1 id="corib-mvp-oefenspeler-op-score-ir-eigen-muziekrenderer-plan">CoriB MVP — oefenspeler op Score-IR + eigen muziekrenderer (plan)<a class="headerlink" href="#corib-mvp-oefenspeler-op-score-ir-eigen-muziekrenderer-plan" title="Permanent link">&para;</a></h1>
-<blockquote>
-<p><strong>Let op:</strong> Coria en het aparte afspeelbestand (<code>*.mxl</code>) bestaan niet meer. Waar deze pagina
-Coria of de playback-variant noemt, is dat historische context; spelen en mp3 gebruiken
-<a href="../../formats/from-ir/"><code>*.from-ir.musicxml</code></a>.</p>
-</blockquote>
 <table>
 <thead>
 <tr>
@@ -5918,7 +5913,7 @@ Coria of de playback-variant noemt, is dat historische context; spelen en mp3 ge
 <hr />
 <h2 id="0-antwoord-eerst">0. Antwoord eerst<a class="headerlink" href="#0-antwoord-eerst" title="Permanent link">&para;</a></h2>
 <p><strong>CoriB</strong> is de oefenspeler die Coria moet vervangen. CoriB tekent niet met
-MuseScore en niet met catalogus-afspeelbestand (<code>.mxl</code>, vervallen). CoriB gebruikt het afgesproken
+MuseScore en niet met catalogus-Coria-<code>.mxl</code>. CoriB gebruikt het afgesproken
 schermpad:</p>
 <div class="highlight"><pre><span></span><code>.mvsa  →  Score-IR (JSON)  →  eigen muziekrenderer (SVG tekenen + oefenen)
 </code></pre></div>
@@ -5973,10 +5968,10 @@ highlight/mute op voices, geen tweede tekenmodel (<a href="../partituur-ir/">par
 <p><strong>Les uit Coria (M-reeks):</strong> Coria mute/solo werkt op <strong>vier aparte parts</strong>
 (checklist M2). Partituur-IR tekent <strong>twee balken × twee voices</strong> (S-reeks).
 CoriB moet mute/solo dus mappen op de stemmen (<code>data-voice</code> in de eigen SVG,
-of Score-IR) — niet op afspeel-parts.</p>
+of Score-IR) — niet op Coria-playback-parts.</p>
 <p><strong>Les uit S8:</strong> print-collapse blijft in Score-IR/from-ir; de muziekrenderer tekent bij
 spacers alleen tekst. Afspelen mag later een andere timingkeuze vragen
-(open vraag Q3) — dat is géén reden om terug te vallen op afspeelbestand (<code>.mxl</code>, vervallen).</p>
+(open vraag Q3) — dat is géén reden om terug te vallen op Coria-<code>.mxl</code>.</p>
 <hr />
 <h2 id="2-doelen-mvp">2. Doelen (MVP)<a class="headerlink" href="#2-doelen-mvp" title="Permanent link">&para;</a></h2>
 <table>
@@ -6032,7 +6027,7 @@ Coria-app.</p>
 <td>Zelfde partituurbeeld; oefenen = view op voices (§3 partituur-ir)</td>
 </tr>
 <tr>
-<td>afspeelbestand (<code>.mxl</code>, vervallen) als broncontract</td>
+<td>Coria-playback-<code>.mxl</code> als broncontract</td>
 <td>Legacy oefenpad; CoriB voedt zich uit Score-IR (§7)</td>
 </tr>
 <tr>
@@ -6129,7 +6124,7 @@ seek naar maat 1 en een latere maat werkt op het voorbeeldstuk.</p>
 <p><strong>Doel:</strong> vastleggen waar CoriB woont (spike → herbruikbare module → host in
 bibliotheek of aparte oefenpagina); S8 A1-adapter meenemen waar recite speelt;
 docs/cross-links; eventueel eerste embed-contract.</p>
-<p><strong>Niet in M4:</strong> catalogus-brede rollout; export afschaffen; printketen
+<p><strong>Niet in M4:</strong> catalogus-brede rollout; Coria-export afschaffen; printketen
 wijzigen.</p>
 <p><strong>Acceptatie:</strong> één zin “waar draait CoriB in productie?” + werkende koppeling
 op één catalogusstuk of demo-host; plan-status bijgewerkt.</p>
@@ -6166,7 +6161,7 @@ op één catalogusstuk of demo-host; plan-status bijgewerkt.</p>
 </tr>
 <tr>
 <td>Q5</td>
-<td>Blijft afspeelbestand (<code>.mxl</code>, vervallen)-export (M-reeks) tijdens transitie, of alleen Score-IR-pad documenteren?</td>
+<td>Blijft Coria-<code>.mxl</code>-export (M-reeks) tijdens transitie, of alleen Score-IR-pad documenteren?</td>
 <td>M4 / org-besluit</td>
 </tr>
 <tr>
