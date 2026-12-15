@@ -300,10 +300,14 @@ CI (`vsa-ci.yml`) checkt `bibliotheek` (`development`) uit naar `vendor/biblioth
 
 ---
 
-## Branches (CoriB / parallel werk)
+## Branches (parallel werk)
 
-- **Coria-vervanger (CoriB):** productwerk op branch **`corib`** — niet stil
-  op `development`/`main` mixen.
+- **Coria wordt uitgefaseerd.** De eigen oefenspeler (repo bibliotheek,
+  `static/oefenspeler/`) vervangt Coria. In de volgende major release gaan de
+  Coria-code (`coria.py`, `markdown_coria.py`, `:::coria`, Coria-timing) en het
+  aparte afspeelbestand `*.mvsa.mxl` weg; oefenen en beluisteren gebruiken dan
+  dezelfde bron (de partituurversie). Tot dan blijft de bestaande
+  Coria-/playback-code werken. De branch `corib` bestaat niet meer.
 - **Branch-afstemming** met lokale chats: zie
   `.cursor/rules/branch-afstemming.mdc` (expliciete branch in het bericht;
   anders alleen current checkout; named ≠ current → stop + vraag OK).

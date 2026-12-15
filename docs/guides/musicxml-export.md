@@ -4,6 +4,10 @@ Met [`vsa mxl`](../reference/cli/musicxml.md) zet je [VSA-notatie](@bron) om naa
 of naar platte **`.musicxml`**. Open het in MuseScore of speel af op
 [Coria](https://coria.nl).
 
+> **Let op:** Coria wordt uitgefaseerd. De eigen oefenspeler van de bibliotheek
+> vervangt het, en het aparte playback-profiel gaat in de volgende major release
+> weg. De uitleg hieronder geldt tot die tijd.
+
 Deze pagina is de workflow-uitleg (profielen, Coria, mappen, opties). Voor de
 volledige CLI-syntax, alle argumenten en foutgevallen: zie de man-pagina
 [`vsa mxl`](../reference/cli/musicxml.md). Voor siblings + meta in één

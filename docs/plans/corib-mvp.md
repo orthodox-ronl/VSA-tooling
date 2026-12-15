@@ -2,9 +2,9 @@
 
 | Veld            | Waarde                                                                                                                                                                                        |
 | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Status**      | werkplan; **niet normatief**; stap 0 (inventaris + dit document) klaar; M1–M4 nog open                                                                                                        |
+| **Status**      | **achterhaald** (2026-12-15): de oefenspeler staat in bibliotheek (`static/oefenspeler/`); Coria wordt uitgefaseerd. Alleen nog historisch; werkplan, **niet normatief**; stap 0 klaar, M1–M4 niet hier uitgevoerd                                                                                                        |
 | **Doel**        | Coria-vervanger / oefenspeler (**CoriB**): partij mute/solo, cursor, tempo — op dezelfde schermbrug als koormap                                                                               |
-| **Branch**      | Productwerk op **`corib`** (Cursor-regel `.cursor/rules/branch-afstemming.mdc`); PR-richting → `development`                                                                                  |
+| **Branch**      | Branch `corib` bestaat niet meer; het werk is in bibliotheek gedaan                                                                                                                           |
 | **Gerelateerd** | [partituur-ir](partituur-ir.md) §7–§8, [kale-muziek §4](kale-muziek-svg-en-uitgaven.md), [eigen-partituur-svg](eigen-partituur-svg.md), [gebruikseisen-dragers](gebruikseisen-dragers.md) §5 |
 
 ---
