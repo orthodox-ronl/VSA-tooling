@@ -1,12 +1,21 @@
 # Status en roadmap
 
-Dit document is het actuele kompas voor VSA-tooling. Historische stapdocumenten blijven in `docs/architecture/`, maar dit bestand vat samen wat nu werkt, wat beperkt werkt en wat de nuttigste volgende stappen zijn.
+Dit document is het actuele kompas voor VSA-tooling. Historische stapdocumenten blijven in `docs/architecture/` (en afgeronde plannen in `docs/plans/`), maar dit bestand vat samen wat nu werkt, wat beperkt werkt en wat de nuttigste volgende stappen zijn.
 
 ## Korte samenvatting
 
 VSA-tooling is in de fase van werkende engine naar bruikbaar authoring- en publicatiegereedschap.
 
 De parser, validator, SVG-renderer, MusicXML-export en Hugo-buildketen zijn aanwezig. De belangrijkste resterende waarde zit in workflow-afwerking: duidelijker documenteren, document-directives beslissen, randgevallen expliciet specificeren en de parochie-/bronpublicatie gladder maken.
+
+## Stand 2026-12-15
+
+De onderstaande tabellen en stappen komen uit een eerdere fase. Sindsdien is er veel veranderd; dit is de korte actuele stand:
+
+- Versie 0.7.0 staat op `main`. De migratie tooling/bibliotheek (stappen 1-10) is klaar.
+- De eigen muziekrenderer (`eigen_svg*.py`) vervangt OSMD en MuseScore voor SVG en blad-PDF; audio komt uit de eigen generator.
+- Er is een Linux-job naast Windows in de CI, en `ruff check` draait in CI.
+- De "nuttigste volgende stappen" hieronder zijn niet bijgewerkt; een stap geldt alleen als hij hier niet als gedaan of vervallen staat. Backlog voor mvsa: [open-points](specification-mvsa/open-points.md).
 
 ## Werkt nu
 
@@ -137,7 +146,6 @@ Resultaat:
 
 - Specificatie of gebruikersdocumentatie bijwerken.
 - Regressietest toevoegen of aanwijzen voor het bekende voorbeeld met een foute laatste marker.
-- Eventueel `docs/to-do-van-mij.md` verder opschonen zodra het persoonlijke todo-bestand wordt geconsolideerd.
 
 ### Stap 5: authoring-fouten rond VSA-blokken expliciet maken
 
@@ -175,7 +183,7 @@ Resultaat:
 
 ## Relatie tot oude todo's
 
-- `docs/todo.md` blijft de geconsolideerde historische todo-lijst.
+- `docs/todo.md` bestaat niet meer; open punten staan hier en in `docs/specification-mvsa/open-points.md`.
 - `docs/to-do-van-mij.md` blijft persoonlijke input en ruwe signalen bevatten.
 - `docs/architecture/` blijft de implementatiegeschiedenis bewaren.
 - Dit document is leidend voor actuele prioriteit en projectstatus.

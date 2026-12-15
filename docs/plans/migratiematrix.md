@@ -1,6 +1,6 @@
 # Migratiematrix: tooling en bibliotheek
 
-Status: **inventaris** (2026-11-20), niet normatief. Dit is stap 2 van het
+Status: **inventaris, historisch** (2026-11-20; de migratie is sindsdien uitgevoerd, zie het migratieplan), niet normatief. Dit is stap 2 van het
 [migratieplan](migratieplan-tooling-bibliotheek.md). Het document wijzigt geen
 code; het legt vast wat waar staat en wat het voorlopige besluit per rij is.
 

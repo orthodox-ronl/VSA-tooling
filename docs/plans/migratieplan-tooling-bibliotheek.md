@@ -1,6 +1,6 @@
 # Migratieplan: één implementatie per functie (tooling ↔ bibliotheek)
 
-Status: **voorstel** (2026-11-16), niet normatief. Gebaseerd op een analyse van
+Status: **grotendeels uitgevoerd** (voorstel van 2026-11-16; stand 2026-12-15: stappen 1-10 klaar, zie "Stand" hieronder), niet normatief. Gebaseerd op een analyse van
 `VSA-tooling` (`development`, commit `e6893bf`) en `bibliotheek` (`main`).
 
 Bij tegenstrijdigheid gelden de [contract-index](../formats/contract-index.md),
