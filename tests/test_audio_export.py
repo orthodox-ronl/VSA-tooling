@@ -29,7 +29,7 @@ from vsa.musicxml_package import write_musicxml_output
 FFMPEG = find_ffmpeg()
 
 EXAMPLES = Path(__file__).resolve().parents[1] / "examples"
-OEFEN = EXAMPLES / "docs-walkthroughs" / "coria-oefenlink" / "oefenmelodie.vsa"
+OEFEN = EXAMPLES / "docs-walkthroughs" / "oefenmelodie" / "oefenmelodie.vsa"
 ALLELUIA = EXAMPLES / "mvsa" / "test-alleluia-toon-8.mvsa"
 MUSESCORE = find_musescore()
 

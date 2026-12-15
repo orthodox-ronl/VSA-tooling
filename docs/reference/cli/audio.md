@@ -88,7 +88,7 @@ andere instrumenten dan piano.
 
 ```cmd
 cd /d C:\Git\orthodox-ronl\VSA-tooling
-vsa audio examples\docs-walkthroughs\coria-oefenlink\oefenmelodie.vsa generated\oefenmelodie.mp3
+vsa audio examples\docs-walkthroughs\oefenmelodie\oefenmelodie.vsa generated\oefenmelodie.mp3
 vsa audio generated\lied.mxl generated\lied.mp3
 vsa audio generated\lied.mxl generated\lied --format ogg
 ```

@@ -14,8 +14,8 @@ output = "docs/guides/assets/walkthroughs/svg-phrase-lang.svg"
 max_line_width = 400.0
 
 [[svg]]
-source = "examples/docs-walkthroughs/coria-oefenlink/oefenmelodie.vsa"
-output = "docs/guides/assets/walkthroughs/coria-oefenmelodie.svg"
+source = "examples/docs-walkthroughs/oefenmelodie/oefenmelodie.vsa"
+output = "docs/guides/assets/walkthroughs/oefenmelodie.svg"
 max_line_width = 800.0
 
 [[svg]]

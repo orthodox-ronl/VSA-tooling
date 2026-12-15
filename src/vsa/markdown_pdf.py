@@ -27,7 +27,7 @@ _SHORTCODE_RE = re.compile(
 _ATTR_RE = re.compile(r'([a-z0-9-]+)="([^"]*)"', re.IGNORECASE)
 
 _DROP_SINGLE = frozenset(
-    {"coria", "coria-html", "mxl-download", "navbuttons"}
+    {"mxl-download", "navbuttons"}
 )
 _PAIRED_KEEP = frozenset({"print-only", "keep-together"})
 _PAIRED_DROP = frozenset({"web-only"})

@@ -91,7 +91,7 @@ vsa validate examples\minimal\050_svg_demo.vsa
 vsa svg examples\docs-walkthroughs\svg-phrase-kort.vsa
 vsa products examples\minimal\valid-demo.vsa
 vsa pdf examples\minimal\valid-demo.vsa -o generated\demo.pdf
-vsa mxl examples\docs-walkthroughs\coria-oefenlink\oefenmelodie.vsa -o generated\mxl\oefenmelodie.mxl --syllabify
+vsa mxl examples\docs-walkthroughs\oefenmelodie\oefenmelodie.vsa -o generated\mxl\oefenmelodie.mxl --syllabify
 vsa text examples\minimal\001_plain_text.vsa
 ```
 

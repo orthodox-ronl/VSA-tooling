@@ -64,7 +64,7 @@ B: do ||
 def test_mvsa_block_assignment_metadata_only():
     markdown = """::: mvsa-notatie
 alt="Proef"
-label="Coria"
+label="Titel"
 @do F4
 @mode major
 L: a_ ||
@@ -76,7 +76,7 @@ B: do ||
 """
     blocks = parse_markdown_blocks(markdown)
     assert blocks[0].metadata["alt"] == "Proef"
-    assert blocks[0].metadata["label"] == "Coria"
+    assert blocks[0].metadata["label"] == "Titel"
     assert "@do F4" in blocks[0].body
 
 
@@ -133,7 +133,7 @@ def test_build_markdown_rewrites_mvsa_to_shortcodes(tmp_path: Path):
     result = build_markdown_site(input_dir, output_dir, assets_dir)
     rewritten = (output_dir / "lied.md").read_text(encoding="utf-8")
     assert "::: mvsa" not in rewritten
-    assert "{{< coria " in rewritten
+    assert "{{< coria " not in rewritten
     assert "{{< mxl-download " in rewritten
     mxl_files = list(assets_dir.glob("*.mxl"))
     assert len(mxl_files) == 1

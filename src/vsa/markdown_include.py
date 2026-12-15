@@ -3,20 +3,17 @@ import shutil
 from pathlib import Path
 
 from .content_assets import (
-    CORIA_MXL_SOURCE_SUFFIXES,
+    MXL_SOURCE_SUFFIXES,
     ContentAssetError,
-    DEFAULT_CORIA_HTML_URL_PREFIX,
     DEFAULT_MXL_URL_PREFIX,
     DEFAULT_NATIVE_MXL_URL_PREFIX,
     resolve_asset,
 )
-from .markdown_coria import (
+from .markdown_mxl import (
+    CORIA_VERWIJDERD,
     DEFAULT_MXL_DOWNLOAD_LABEL,
-    CoriaDirectiveError,
-    emit_coria_shortcode,
     emit_mxl_download_shortcode,
-    parse_coria_label,
-    parse_coria_mode,
+    parse_label,
 )
 from .catalogus_bridge import is_logical_reference, resolve_logical_vsa_path
 from .svg_display import (
@@ -27,14 +24,14 @@ from .svg_display import (
 )
 from .yaml_frontmatter import frontmatter_to_block_metadata, parse_vsa_frontmatter
 
-EXPORT_TYPES = frozenset({"svg", "coria", "mxl"})
+EXPORT_TYPES = frozenset({"svg", "mxl"})
 
 # Optional exporttype, then path (quoted or unquoted), then optional parameters.
 INCLUDE_EXPORT_PATTERN = re.compile(
-    r'^:::include\s+(svg|coria|mxl)\s+(?:"([^"]+)"|(\S+))(?:\s+(.+?))?:::$'
+    r'^:::include\s+(svg|mxl)\s+(?:"([^"]+)"|(\S+))(?:\s+(.+?))?:::$'
 )
 INCLUDE_ZOEK_EXPORT_PATTERN = re.compile(
-    r'^:::include\s+(svg|coria|mxl)\s+zoek="([^"]*)"(?:\s+(.+?))?:::$'
+    r'^:::include\s+(svg|mxl)\s+zoek="([^"]*)"(?:\s+(.+?))?:::$'
 )
 INCLUDE_PATTERN = re.compile(
     r'^:::include\s+(?:"([^"]+)"|(\S+))(?:\s+(.+?))?:::$'
@@ -65,14 +62,13 @@ def resolve_includes(
     content_root: Path | None = None,
     mxl_url_prefix: str = DEFAULT_MXL_URL_PREFIX,
     native_mxl_url_prefix: str = DEFAULT_NATIVE_MXL_URL_PREFIX,
-    coria_html_url_prefix: str = DEFAULT_CORIA_HTML_URL_PREFIX,
     design_font_size: float = 20.0,
     relative_size: float = DEFAULT_RELATIVE_SIZE,
 ) -> str:
     """Resolve :::include [exporttype] path [params]::: directives recursively.
 
-    Exporttype ``svg`` refers to a ``.vsa`` source path. Exporttypes ``coria``
-    and ``mxl`` accept ``.vsa`` (derived MXL) or native ``.mxl`` / ``.musicxml``.
+    Exporttype ``svg`` refers to a ``.vsa`` source path. Exporttype ``mxl``
+    accepts ``.vsa`` (derived MXL) or native ``.mxl`` / ``.musicxml``.
     Extension-based includes (``.md``, ``.vsa`` / ``.mvsa`` without exporttype,
     ``.svg``, …) behave as before. Plain ``:::include bestand.mxl:::`` is not
     supported.
@@ -80,7 +76,7 @@ def resolve_includes(
     Logische referenties ``id:…``, ``lokaal:…`` en ``bron:…`` worden via
     **catalogus** opgelost naar een ``.vsa``-pad (fase 3).
 
-    ``content_root`` is required for exporttypes ``coria`` and ``mxl``.
+    ``content_root`` is required for exporttype ``mxl``.
     """
     if include_stack is None:
         include_stack = [source_path.resolve()]
@@ -131,7 +127,6 @@ def resolve_includes(
                 content_root=content_root,
                 mxl_url_prefix=mxl_url_prefix,
                 native_mxl_url_prefix=native_mxl_url_prefix,
-                coria_html_url_prefix=coria_html_url_prefix,
             )
             continue
 
@@ -174,7 +169,6 @@ def resolve_includes(
                 content_root=content_root,
                     mxl_url_prefix=mxl_url_prefix,
                 native_mxl_url_prefix=native_mxl_url_prefix,
-                coria_html_url_prefix=coria_html_url_prefix,
                 design_font_size=design_font_size,
                 relative_size=relative_size,
             )
@@ -281,10 +275,12 @@ def _parse_include_directive(stripped: str) -> tuple[str | None, str, str | None
     if match:
         keyword = match.group(1)
         rel_path = (match.group(2) or match.group(3)).strip()
+        if keyword == "coria":
+            raise IncludeError(CORIA_VERWIJDERD)
         if (
             keyword not in EXPORT_TYPES
             and "." not in keyword
-            and Path(rel_path).suffix.lower() in CORIA_MXL_SOURCE_SUFFIXES
+            and Path(rel_path).suffix.lower() in MXL_SOURCE_SUFFIXES
         ):
             raise IncludeError(f"Onbekend exporttype: {keyword!r}")
 
@@ -330,7 +326,6 @@ def _resolve_export_include(
     content_root: Path | None,
     mxl_url_prefix: str,
     native_mxl_url_prefix: str,
-    coria_html_url_prefix: str,
 ) -> None:
     suffix = included_path.suffix.lower()
     if export_type == "svg":
@@ -339,8 +334,8 @@ def _resolve_export_include(
                 f"Exporttype 'svg' verwacht een .vsa-bron, kreeg: '{rel_path}'"
                 f" (vanuit {source_path})"
             )
-    elif export_type in {"coria", "mxl"}:
-        if suffix not in CORIA_MXL_SOURCE_SUFFIXES:
+    elif export_type == "mxl":
+        if suffix not in MXL_SOURCE_SUFFIXES:
             raise IncludeError(
                 f"Exporttype '{export_type}' verwacht een .vsa-, .mxl- of "
                 f".musicxml-bron, kreeg: '{rel_path}' (vanuit {source_path})"
@@ -370,24 +365,6 @@ def _resolve_export_include(
         )
 
     try:
-        if export_type == "coria":
-            try:
-                coria_mode = parse_coria_mode(params_str)
-            except CoriaDirectiveError as exc:
-                raise IncludeError(str(exc)) from exc
-            asset = resolve_asset(
-                included_path,
-                content_root,
-                "coria",
-                mxl_url_prefix=mxl_url_prefix,
-                native_mxl_url_prefix=native_mxl_url_prefix,
-                coria_html_url_prefix=coria_html_url_prefix,
-                coria_mode=coria_mode,
-            )
-            label = parse_coria_label(params_str) or "Oefenen in Coria"
-            result_lines.append(emit_coria_shortcode(asset.public_url_path, label))
-            return
-
         if export_type == "mxl":
             asset = resolve_asset(
                 included_path,
@@ -395,9 +372,8 @@ def _resolve_export_include(
                 "mxl",
                 mxl_url_prefix=mxl_url_prefix,
                 native_mxl_url_prefix=native_mxl_url_prefix,
-                coria_html_url_prefix=coria_html_url_prefix,
             )
-            label = parse_coria_label(params_str) or DEFAULT_MXL_DOWNLOAD_LABEL
+            label = parse_label(params_str) or DEFAULT_MXL_DOWNLOAD_LABEL
             result_lines.append(emit_mxl_download_shortcode(asset.public_url_path, label))
             return
     except ContentAssetError as exc:
