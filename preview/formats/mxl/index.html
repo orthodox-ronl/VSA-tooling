@@ -98,7 +98,7 @@
   
   <strong>Preview</strong>
    — branch <code>coria-opruimen</code>
-  , gebouwd 2026-12-15 23:29 CET.
+  , gebouwd 2026-12-15 23:38 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -5967,7 +5967,7 @@ vier parts S/A/T/B; piano-MIDI per part (M8); enz. C1–C4:
 </tr>
 <tr>
 <td>Kuiser</td>
-<td>Geen spec — <code>mxl kuiser</code> weigert (<a href="../kuiser/">kuiser.md</a>); playback = <code>mxl normalize</code></td>
+<td>Geen spec — <code>mxl kuiser</code> weigert (<a href="../kuiser/">kuiser.md</a>)</td>
 </tr>
 </tbody>
 </table>
@@ -6017,7 +6017,7 @@ partituur-<code>.mscz</code> (twee balken).</p>
 <tbody>
 <tr>
 <td><code>.vsa</code>/<code>.mvsa</code>/<code>.mscz</code> → <code>.mxl</code></td>
-<td><code>vsa mxl</code> / <code>mvsa mxl</code> / <code>mscz mxl</code></td>
+<td><code>vsa score-ir --musicxml</code> / <code>mvsa score-ir --musicxml</code> / <code>mscz score-ir --musicxml</code></td>
 <td>C3/C4</td>
 </tr>
 <tr>
@@ -6030,18 +6030,12 @@ partituur-<code>.mscz</code> (twee balken).</p>
 <td><code>mxl mscz</code></td>
 <td></td>
 </tr>
-<tr>
-<td>Normalize</td>
-<td><code>mxl normalize</code></td>
-<td>Naar M*</td>
-</tr>
 </tbody>
 </table>
 <h2 id="validatie">Validatie<a class="headerlink" href="#validatie" title="Permanent link">&para;</a></h2>
-<p><a href="../../reference/cli/mxl/"><code>mxl validate</code></a> — M2/M8 e.d. Zelfde
-checklist als <strong>C4</strong> na <code>vsa</code>/<code>mvsa</code>/<code>mscz mxl</code> en <code>products</code> (profiel
-<code>mono</code> voor <code>.vsa</code>, <code>satb</code> anders); zie
-<a href="../contract-index/#canoniciteit-en-conversiegates-c">contract-index §C4</a>.</p>
+<p>Er is geen aparte validatie meer voor <code>.mxl</code>: het afspeelbestand wordt niet meer
+gemaakt (zie <a href="../from-ir/">from-ir</a>). Voor de partituurversie gelden de checks
+van <code>products</code>.</p>
 <hr />
 <h2 id="recite-en-print-collapse-type-specifiek">Recite en print-collapse (type-specifiek)<a class="headerlink" href="#recite-en-print-collapse-type-specifiek" title="Permanent link">&para;</a></h2>
 <table>

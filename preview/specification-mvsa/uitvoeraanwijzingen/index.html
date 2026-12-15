@@ -98,7 +98,7 @@
   
   <strong>Preview</strong>
    — branch <code>coria-opruimen</code>
-  , gebouwd 2026-12-15 23:29 CET.
+  , gebouwd 2026-12-15 23:38 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -6206,6 +6206,11 @@
 
 
 <h1 id="uitvoeraanwijzingen-op-de-lyrics-regel">Uitvoeraanwijzingen op de lyrics-regel<a class="headerlink" href="#uitvoeraanwijzingen-op-de-lyrics-regel" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p><strong>Let op:</strong> Coria en het aparte afspeelbestand (<code>*.mxl</code>) bestaan niet meer. Waar deze pagina
+Coria of de playback-variant noemt, is dat historische context; spelen en mp3 gebruiken
+<a href="../../formats/from-ir/"><code>*.from-ir.musicxml</code></a>.</p>
+</blockquote>
 <p><strong>Status:</strong> <strong>fase 1–5 en 7 actief</strong> in code en export: cesuur <code>[//]</code>; dynamiek
 <code>ppp</code>–<code>fff</code>; <code>[adem]</code> / <code>[ferm]</code>; <code>[cresc]</code>/<code>[/cresc]</code> en <code>[dim]</code>/<code>[/dim]</code>;
 <code>[rit]</code> / <code>[atempo]</code>; plus <code>@tempo</code>; sprongtekens <code>[segno]</code> / <code>[fine]</code> /
@@ -6252,7 +6257,7 @@ lettergreeptekst zelf.</p>
 </tr>
 <tr>
 <td>Export (glyph / MusicXML)</td>
-<td>Per kind vastgelegd; MuseScore-partituur vs Coria-playback kunnen verschillen</td>
+<td>Per kind vastgelegd; MuseScore-partituur vs afspelen kunnen verschillen</td>
 </tr>
 <tr>
 <td>Catalogus-metadata</td>
@@ -6349,7 +6354,7 @@ Mark
 <ul>
 <li><strong>Partituur (MSCZ / print-MXL):</strong> altijd de juiste MusicXML-vorm voor
   MuseScore (articulatie, dynamiek, wedge, woorden).</li>
-<li><strong>Coria-playback:</strong> <code>sanitize_coria_importer</code> <strong>stript <code>&lt;notations&gt;</code></strong> van
+<li><strong>import-normalisatie:</strong> <code>sanitize_coria_importer</code> <strong>stript <code>&lt;notations&gt;</code></strong> van
   noten. Articulaties (cesuur, adem, fermata) verdwijnen daar tenzij een
   <strong>timing-transform</strong> ze eerder omzet (zoals bij cesuur → kwart-rust).
   Directions (<code>&lt;dynamics&gt;</code>, <code>&lt;wedge&gt;</code>, <code>&lt;words&gt;</code>, <code>&lt;sound tempo&gt;</code>) blijven
@@ -6464,7 +6469,7 @@ tokens pas geaccepteerd vanaf hun <strong>fase</strong> (onbekend tot die tijd).
 <th>Betekenis</th>
 <th>MusicXML (partituur)</th>
 <th>MuseScore</th>
-<th>Coria-playback</th>
+<th>afspelen</th>
 <th>Fase</th>
 </tr>
 </thead>
@@ -6700,7 +6705,7 @@ aliassen (<code>[Segno]</code> → <code>[segno]</code>, <code>[DSalFine]</code>
 <th>Bladtekst / teken</th>
 <th>MusicXML (partituur)</th>
 <th>MuseScore</th>
-<th>Coria-playback</th>
+<th>afspelen</th>
 <th>Fase</th>
 </tr>
 </thead>
@@ -6737,7 +6742,7 @@ van die maat (zoals speelplan-Segno/Coda).</p>
 <th>Bladtekst</th>
 <th>MusicXML (partituur)</th>
 <th>MuseScore</th>
-<th>Coria-playback</th>
+<th>afspelen</th>
 <th>Fase</th>
 </tr>
 </thead>
@@ -6825,7 +6830,7 @@ handmatige herhaling in de bron, gebruikt <code>@speelplan</code> (expansie).</p
 <td>MuseScore-varianten; pas bij eenduidige behoefte</td>
 </tr>
 <tr>
-<td>Sprongen in Coria-playback</td>
+<td>Sprongen in afspelen</td>
 <td>Zelfde keuze als speelplan-MXL: geen jump-engine</td>
 </tr>
 </tbody>
@@ -7158,7 +7163,7 @@ L: [segno] a_ |    # L-sprong + speelplan → fout
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-11-06
+        Bijgewerkt: 2026-12-15
         
       </p>
       

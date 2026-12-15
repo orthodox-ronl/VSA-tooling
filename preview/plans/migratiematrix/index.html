@@ -98,7 +98,7 @@
   
   <strong>Preview</strong>
    — branch <code>coria-opruimen</code>
-  , gebouwd 2026-12-15 23:29 CET.
+  , gebouwd 2026-12-15 23:38 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -6060,7 +6060,7 @@ functies zijn niet in bibliotheek gekopieerd; het probleem zit binnen tooling.</
 <td><code>apply_mscz_layout</code>: geen actie. <code>mscz_content_cleanup</code> en <code>staff_clefs</code>: bibliotheek-eigen opschoning van .mscz-inhoud; alleen de lettergreep-logica (<code>nl_hyphen</code>) gaat naar tooling in stap 7. Rest later beoordelen in stap 9</td>
 </tr>
 <tr>
-<td>Coria-MXL en Capella-opschoning</td>
+<td>afspeelbestand en Capella-opschoning</td>
 <td><code>musicxml_coria_timing.py</code> 629 r., <code>coria.py</code> 28 r.</td>
 <td><code>coria_mxl.py</code> 335 r., <code>fingerprint_coria_mxl.py</code> 256 r., <code>cleanup_capella_mxl.py</code> 705 r. (geen van drie importeert <code>vsa</code>)</td>
 <td><strong><code>coria_mxl.py</code> is een afgesplitste kopie</strong> van <code>musicxml_coria_timing.py</code>: 7 functies (<code>local</code>, <code>strip_identification_source</code>, <code>canonicalize_note_children</code>, <code>canonicalize_all_notes</code>, <code>sanitize_coria_importer</code>, <code>_insert_accidental</code>, <code>apply_playback_accidentals</code>) komen in beide voor. Bij <code>canonicalize_all_notes</code> is de code identiek; bij de rest verschilt vooral de naamgeving. Echte inhoudelijke afwijkingen zitten in <code>strip_identification_source</code> en <code>sanitize_coria_importer</code>: de tooling-versie heeft extra stappen (<code>_ensure_bron_misc_when_rights_is_license</code>, <code>reorder_identification_encoding_before_misc</code>). Besluit: <code>coria_mxl.py</code> wordt wrapper om <code>vsa.musicxml_coria_timing</code> (stap 8/9), nadat die twee afwijkingen zijn beoordeeld. <code>cleanup_capella_mxl.py</code> en <code>fingerprint_coria_mxl.py</code> zijn niet functie-voor-functie vergeleken</td>

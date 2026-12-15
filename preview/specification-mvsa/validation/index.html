@@ -98,7 +98,7 @@
   
   <strong>Preview</strong>
    — branch <code>coria-opruimen</code>
-  , gebouwd 2026-12-15 23:29 CET.
+  , gebouwd 2026-12-15 23:38 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -5745,7 +5745,7 @@
 <div class="highlight"><pre><span></span><code>cd /d C:\Git\orthodox-ronl\VSA-tooling
 mvsa validate examples\mvsa
 mvsa validate examples\mvsa\alleluia-toon-8.mvsa
-mvsa mxl examples\mvsa\kleine-intocht-zondag-hemelum.mvsa --section schets-a-bladcijfer -o generated\intocht-a.mxl
+mvsa score-ir examples\mvsa\kleine-intocht-zondag-hemelum.mvsa --musicxml
 </code></pre></div>
 <p><code>validate</code>: exitcode <code>0</code> = geen errors (warnings mogen). Exitcode <code>1</code> = minstens één error.</p>
 <p><code>musicxml</code>: exporteert SATB MusicXML (<code>.mxl</code> of <code>.musicxml</code>). Faalt als validate
@@ -5792,7 +5792,7 @@ errors heeft. Alleen primaire <code>L</code> als lyric-laag; geen blokhergebruik
 <li>Een <strong>adresseerbare sectie</strong> (<code>@sectie</code> of de impliciete sectie) eindigt
    door: (a) een nieuwe <code>@sectie</code>; of (b) EOF; of (c) sluiten van een
    <code>::: mvsa-notatie</code> / <code>::: mvsa</code>-fence. <strong><code>||</code> / <code>:||</code> sluit geen sectie</strong>
-   (wel dubbele maatstreep / Coria-pauze). Geen warning
+   (wel dubbele maatstreep / pauze). Geen warning
    <code>MVSA-SECTIE-IMPLICIT</code>. Speelblokken (<code>@blok</code>): idem tot volgend <code>@blok</code>
    of EOF (zie <a href="../speelplan/">Speelplan</a>).</li>
 <li><code>@sectie</code> <em>id</em> voldoet aan <code>[a-z][a-z0-9_-]*</code>.
@@ -5895,7 +5895,7 @@ errors heeft. Alleen primaire <code>L</code> als lyric-laag; geen blokhergebruik
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-12-04
+        Bijgewerkt: 2026-12-15
         
       </p>
       
