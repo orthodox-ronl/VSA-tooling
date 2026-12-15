@@ -1217,25 +1217,30 @@ def export_mvsa_to_eigen_svg(
     cue_pt: float | None = None,
     system_width: float | None = DEFAULT_SYSTEM_WIDTH,
     systemen: int | None = None,
+    recite_per_lettergreep: bool = False,
 ) -> Path:
     """``.mvsa`` → Score-IR → eigen SVG. Schrijft ``out`` en geeft dat pad terug.
 
     ``systemen`` (O39): zoek de regelbreedte voor zoveel systemen.
+    ``recite_per_lettergreep`` (alleen oefenspeler): geen S8-samenvouwing, elke
+    lettergreep van een recite krijgt een eigen noot.
     """
     from .atomic_io import write_text
+    from .mvsa_recite import recite_per_lettergreep as _per_lettergreep
     from .score_ir import export_mvsa_to_score_ir
 
     path = Path(path)
     text = path.read_text(encoding="utf-8")
-    doc = export_mvsa_to_score_ir(
-        text,
-        title=path.stem,
-        section_id=section_id,
-        source_path=path,
-        bibliotheek_id=bibliotheek_id,
-        translit=translit,
-        translit_modus=translit_modus,
-    )
+    with _per_lettergreep(recite_per_lettergreep):
+        doc = export_mvsa_to_score_ir(
+            text,
+            title=path.stem,
+            section_id=section_id,
+            source_path=path,
+            bibliotheek_id=bibliotheek_id,
+            translit=translit,
+            translit_modus=translit_modus,
+        )
     kw: dict[str, Any] = dict(view=view, lyric_pt=lyric_pt, cue_pt=cue_pt)
     if systemen is not None:
         svg = render_score_ir_svg_systemen(doc, systemen, **kw)

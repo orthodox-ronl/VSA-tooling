@@ -122,6 +122,11 @@ Bij `n ≥ 6` lettergrepen op één recite-toon geldt **1–(n−2)–1**
   op de spacer-positie (`data-kind="spacer"`, leeg element);
 - laatste noot en cadens als gewone noten.
 
+**Uitzondering oefenspeler:** de oefenspeler gebruikt S8 niet. Hij speelt en toont
+per lettergreep één noot, dus de bibliotheek vraagt voor hem een beeld met
+`recite_per_lettergreep=True` (Python-API; context `vsa.mvsa_recite.recite_per_lettergreep`).
+Alle andere opmaakregels (O1–O40) gelden onverkort.
+
 De lyrics blijven leesbaar (Source Sans 3). Pixel-pariteit met MuseScore is
 geen eis. Test: `tests/test_eigen_svg.py::test_s8_recite_spacers_are_text_only_and_breve_is_stemless`
 op het corpus in `examples/bug-cases/corib/`.
