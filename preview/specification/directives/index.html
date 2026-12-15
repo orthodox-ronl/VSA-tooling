@@ -97,8 +97,8 @@
             
   
   <strong>Preview</strong>
-   — branch <code>feat/cue-breedte-na-verdeling</code>
-  , gebouwd 2026-12-16 00:14 CET.
+   — branch <code>development</code>
+  , gebouwd 2026-12-16 00:16 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -5608,6 +5608,11 @@
 
 
 <h1 id="directives-en-document-samenstelling">Directives en document-samenstelling<a class="headerlink" href="#directives-en-document-samenstelling" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p><strong>Let op:</strong> Coria en het aparte afspeelbestand (<code>*.mxl</code>) bestaan niet meer. Waar deze pagina
+Coria of de playback-variant noemt, is dat historische context; spelen en mp3 gebruiken
+<a href="../../formats/from-ir/"><code>*.from-ir.musicxml</code></a>.</p>
+</blockquote>
 <p>Dit document consolideert de specificaties voor <a class="og-termref" href="/VSA-tooling/preview/terminologie/control-token" title="Control-token: een Bracket-directive / Bracket-token waarvan de tokenwaarde een ondersteunde control-tokenvorm is, zoals <code>[*]</code>, <code>[/]</code>, <code>[*?]</code> of <code>[/?]</code>, en die niet als Pitch-marker / Hoogte-markering wordt geparseerd.">control tokens</a>, <a class="og-termref" href="/VSA-tooling/preview/terminologie/control-token" title="Control-token: een Bracket-directive / Bracket-token waarvan de tokenwaarde een ondersteunde control-tokenvorm is, zoals <code>[*]</code>, <code>[/]</code>, <code>[*?]</code> of <code>[/?]</code>, en die niet als Pitch-marker / Hoogte-markering wordt geparseerd.">renderer directives</a>, comments, includes en samengestelde VSA-documenten.</p>
 <p>Deze onderdelen zijn syntactische of structurele uitbreidingen rond de VSA-kernnotatie.</p>
 <hr />
@@ -5895,7 +5900,7 @@ verwijs met een pad of met <code>id:…</code> / <code>lokaal:…</code>. Zie <a
 </tr>
 </tbody>
 </table>
-<h3 id="coria-oefenlink">Coria-oefenlink<a class="headerlink" href="#coria-oefenlink" title="Permanent link">&para;</a></h3>
+<h3 id="oefenlink">oefenlink<a class="headerlink" href="#oefenlink" title="Permanent link">&para;</a></h3>
 <pre><code>:::coria "pad/naar/melodie.vsa" [label="…"] [mode="auto|html|mxl"]:::
 :::include coria "pad/naar/score.mxl" [label="…"] [mode="auto|html|mxl"]:::
 </code></pre>
@@ -6073,7 +6078,7 @@ hoofdstuk-1.md (in submap hoofdstuk-1/) :::pagebreak::: :::include "melodie.vsa"
 <li>Per type: <a href="https://orthodox-ronl.github.io/bron/reference/exporttype-svg/">svg</a>,
   <a href="https://orthodox-ronl.github.io/bron/reference/exporttype-mxl/">mxl</a></li>
 </ul>
-<p>Conversie (<a href="../../reference/cli/svg/"><code>vsa svg</code></a>, <a href="../../reference/cli/musicxml/"><code>vsa mxl</code></a>):
+<p>Conversie (<a href="../../reference/cli/svg/"><code>vsa svg</code></a>, <a href="../../reference/cli/products/"><code>vsa score-ir --musicxml</code></a>):
 <a href="https://orthodox-ronl.github.io/bron/reference/conversiemechanismen/">Conversiemechanismen</a>
 (<a class="og-termref" href="/bron/terms/conversiemechanisme" title="Conversiemechanisme: Een gedefinieerde, geautomatiseerde en herhaalbare tool CM die een Bronbestand B omzet naar een Afgeleide AB = CM(B).">conversiemechanisme</a>).</p>
 <h3 id="implementatiestatus-vsa-tooling">Implementatiestatus (VSA-tooling)<a class="headerlink" href="#implementatiestatus-vsa-tooling" title="Permanent link">&para;</a></h3>

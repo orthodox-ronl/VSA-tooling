@@ -97,8 +97,8 @@
             
   
   <strong>Preview</strong>
-   — branch <code>feat/cue-breedte-na-verdeling</code>
-  , gebouwd 2026-12-16 00:14 CET.
+   — branch <code>development</code>
+  , gebouwd 2026-12-16 00:16 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -6282,6 +6282,11 @@
 
 
 <h1 id="rendering-en-export">Rendering en export<a class="headerlink" href="#rendering-en-export" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p><strong>Let op:</strong> Coria en het aparte afspeelbestand (<code>*.mxl</code>) bestaan niet meer. Waar deze pagina
+Coria of de playback-variant noemt, is dat historische context; spelen en mp3 gebruiken
+<a href="../../formats/from-ir/"><code>*.from-ir.musicxml</code></a>.</p>
+</blockquote>
 <p>Dit document consolideert het rendering- en exportcontract voor <a class="og-termref" href="/VSA-tooling/preview/terminologie/vsa" title="Vereenvoudigde Slavische Accentnotatie: wordt gebruikt om te verwijzen naar een Formele Notatie voor het vastleggen van Zangstukken en ook naar de Toolset waarmee zulke vastleggingen kunnen worden gevalideerd en naar publiceerbare vormen worden omgezet.">VSA</a>.</p>
 <p>Het omvat de algemene renderingregels uit de hoofdspecificatie en de latere SVG-, glyph-, layout- en configuratiespecificaties.
 Onder renderen verstaan we het omzetten van gevalideerde <a class="og-termref" href="/bron/terms/vsa-notatie" title="VSA-notatie: Het tekstgebaseerde notatieformaat waarmee liturgische zangteksten worden vastgelegd: een formeel gespecificeerde taal met scopes, modifiers en bracket-directives, parseeerbaar en valideerbaar door Vsa-tooling.">VSA-notatie</a> naar een ander weergave- of uitwisselingsformaat.</p>
@@ -6450,7 +6455,7 @@ t/m <code>/////</code>.</p>
 <p><code>-.</code> en <code>~.</code> worden gerenderd als één horizontale lijn over de <strong>linkerhelft</strong> van de kolom (zelfde y als <code>_</code>, tot het kolommidden). Beide tokens hebben dezelfde glyph.</p>
 <h3 id="musicxml-export">MusicXML-export<a class="headerlink" href="#musicxml-export" title="Permanent link">&para;</a></h3>
 <blockquote>
-<p><strong>Implementatiestatus:</strong> geïmplementeerd in <code>vsa-tool</code> als <a href="../../reference/cli/musicxml/"><code>vsa mxl</code></a>.
+<p><strong>Implementatiestatus:</strong> geïmplementeerd in <code>vsa-tool</code> als <a href="../../reference/cli/products/"><code>vsa score-ir --musicxml</code></a>.
 Zie <code>src/vsa/musicxml_renderer.py</code>, <code>src/vsa/pitch_resolver.py</code> en
 <code>src/vsa/duration_model.py</code>.</p>
 </blockquote>
@@ -7013,7 +7018,7 @@ compatibiliteit van het <strong><code>playback</code>-profiel</strong> wordt str
 voice/stem, beaming, melisma-encoding) maar vereist handmatige verificatie in
 Coria of MuseScore voor volledige garantie.</p>
 <h5 id="uitvoerformaat-mxl-default-en-musicxml">Uitvoerformaat: <code>.mxl</code> (default) en <code>.musicxml</code><a class="headerlink" href="#uitvoerformaat-mxl-default-en-musicxml" title="Permanent link">&para;</a></h5>
-<p><a href="../../reference/cli/musicxml/"><code>vsa mxl</code></a> schrijft standaard <strong>Compressed MusicXML</strong> (<code>.mxl</code>). Met
+<p><a href="../../reference/cli/products/"><code>vsa score-ir --musicxml</code></a> schrijft standaard <strong>Compressed MusicXML</strong> (<code>.mxl</code>). Met
 <code>--format musicxml</code> of een uitvoerpad dat op <code>.musicxml</code> eindigt, wordt
 ongekomprimeerde MusicXML geschreven.</p>
 <table>
@@ -7044,7 +7049,7 @@ ongekomprimeerde MusicXML geschreven.</p>
 <p>Padregels zijn identiek aan <code>:::include</code>. Implementatie:
 <code>src/vsa/markdown_coria.py</code>, <code>src/vsa/content_assets.py</code>.</p>
 <p><a href="https://coria.nl">Coria</a> publicatiewijzen:</p>
-<p><strong>1. Coria-export-HTML (aanbevolen voor koorleden)</strong></p>
+<p><strong>1. export-HTML (aanbevolen voor koorleden)</strong></p>
 <p>Sibling <code>{stem}.coria.html</code> naast de bron (<code>.vsa</code> of native MusicXML) in
 content-source. Build kopieert naar <code>static/coria/…/{stem}.html</code>. Directive
 emitteert <code>{{&lt; coria-html &gt;}}</code>.</p>
@@ -7052,13 +7057,13 @@ emitteert <code>{{&lt; coria-html &gt;}}</code>.</p>
 <p>Fallback wanneer geen <code>.coria.html</code> aanwezig is.</p>
 <ul>
 <li>Uit een vsa-bestand: afgeleide MXL onder <code>static/vsa/mxl/…</code> (apart
-  gegenereerd via <a href="../../reference/cli/musicxml/"><code>vsa mxl</code></a>).</li>
+  gegenereerd via <a href="../../reference/cli/products/"><code>vsa score-ir --musicxml</code></a>).</li>
 <li>Native <code>.mxl</code> / <code>.musicxml</code>: het bronbestand zelf, gekopieerd naar
   <code>static/mxl/…</code> (andere URL-prefix, zodat beide naast elkaar kunnen).</li>
 </ul>
 <p>Directive emitteert <code>{{&lt; coria &gt;}}</code>.</p>
 <p>Site-build: <code>build-markdown</code> (directive + <code>.coria.html</code>-kopie) vóór
-<a href="../../reference/cli/musicxml/"><code>vsa mxl</code></a> (MXL-generatie). Lokaal (<code>baseURL /</code>) werkt <code>play_from_url</code>
+<a href="../../reference/cli/products/"><code>vsa score-ir --musicxml</code></a> (MXL-generatie). Lokaal (<code>baseURL /</code>) werkt <code>play_from_url</code>
 niet: Coria haalt het bestand server-side op.</p>
 <h3 id="geintegreerde-partituur-export-htmlpdf-voorziene-uitbreiding">Geïntegreerde partituur-export (HTML/PDF) — voorziene uitbreiding<a class="headerlink" href="#geintegreerde-partituur-export-htmlpdf-voorziene-uitbreiding" title="Permanent link">&para;</a></h3>
 <blockquote>
@@ -7076,7 +7081,7 @@ behoefte hebben aan de volledige VSA-visuele taal in de lyric-regel:</p>
 <li>configureerbare typografie via dezelfde <code>typografie</code>-frontmatter.</li>
 </ul>
 <div class="highlight"><pre><span></span><code>.vsa + frontmatter
-       ├── vsa mxl        →  MusicXML / MuseScore (bewerken, afspelen)
+       ├── vsa score-ir --musicxml        →  MusicXML / MuseScore (bewerken, afspelen)
        ├── vsa svg        →  tekst + VSA-glyphs (web, Hugo)
        └── vsa score      →  HTML/PDF: notenbalk + VSA-lyrics   [gepland]
 </code></pre></div>
@@ -9601,7 +9606,7 @@ local_heights = height_markers[1:]
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-12-01
+        Bijgewerkt: 2026-12-15
         
       </p>
       

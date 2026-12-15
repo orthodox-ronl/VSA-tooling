@@ -97,8 +97,8 @@
             
   
   <strong>Preview</strong>
-   — branch <code>feat/cue-breedte-na-verdeling</code>
-  , gebouwd 2026-12-16 00:14 CET.
+   — branch <code>development</code>
+  , gebouwd 2026-12-16 00:16 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -5774,9 +5774,7 @@
 <p>Top-level CLI voor bronbestanden <code>.mxl</code> / <code>.musicxml</code> / <code>.xml</code>.
 Conventie: <strong><code>mxl {doeltype}</code></strong> (bronextensie → doelextensie).
 Zie het conversieplan:
-<a href="../../../plans/mvsa-conversions/">mvsa-conversions</a>.
-Playback-checklist:
-<a href="../../../formats/canonical-checklists/#checklist-mxl-coria--playback">canonical-checklists — MXL</a>.</p>
+<a href="../../../plans/mvsa-conversions/">mvsa-conversions</a>.</p>
 <p><strong><code>mxl mvsa</code></strong> maakt een <strong>werkbank-bewerkvorm</strong> — niet ongewijzigd als
 catalogusbron gebruiken. De output begint met een ASCII-waarschuwingsbanner.
 Details: <a href="../../../formats/mvsa/#score-naar-mvsa"><code>.mvsa</code> — score naar mvsa</a>.</p>
@@ -5784,12 +5782,10 @@ Details: <a href="../../../formats/mvsa/#score-naar-mvsa"><code>.mvsa</code> —
 meerdere bronnen: sibling- of in-place-output per bestand; <code>-o</code> alleen bij
 precies één bron. Zie <a href="../input-pad/">Invoer bestand of map</a>.</p>
 <h2 id="synopsis">Synopsis<a class="headerlink" href="#synopsis" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code>mxl [-h] {mvsa,mscz,validate,normalize,kuiser} …
+<div class="highlight"><pre><span></span><code>mxl [-h] {mvsa,mscz,kuiser} …
 mxl mvsa [-h] [-o OUTPUT] [--pitch {doremi,a-g,vsa,ag-vsa}] [--do PITCH]
          [--octave-style {@oct,none,marker}] [--section SECTION] [--no-align] path
 mxl mscz [-h] [-o OUTPUT] [--musescore PATH] path
-mxl validate [-h] [--profile {satb,mono}] path
-mxl normalize [-h] [-o OUTPUT] [--apply-timing] path
 mxl kuiser [-h] path…
 </code></pre></div>
 <h2 id="subcommandos">Subcommando's<a class="headerlink" href="#subcommandos" title="Permanent link">&para;</a></h2>
@@ -5808,14 +5804,6 @@ mxl kuiser [-h] path…
 <tr>
 <td><code>mscz</code></td>
 <td>Naar checklist-<code>.mscz</code>: eerst partituur-layout (SA/TB), dan MuseScore. Default: <code>&lt;bronnaam&gt;.mscz</code> (bijv. <code>lied.mxl.mscz</code>).</td>
-</tr>
-<tr>
-<td><code>validate</code></td>
-<td>Lees-gate: M2/M8/M18 (monofone parts), M20 (note-kindvolgorde), Coria-importer-tags, meta (source ≠ licentie). Profiel <code>satb</code> of <code>mono</code>.</td>
-</tr>
-<tr>
-<td><code>normalize</code></td>
-<td>Schrijf playback-MXL: explode + piano + sanitize (incl. canonieke note-volgorde M20); met <code>--apply-timing</code> ook recite/pauzes.</td>
 </tr>
 <tr>
 <td><code>kuiser</code></td>
@@ -5838,8 +5826,6 @@ mxl mvsa generated\alleluia-schets2.mxl --pitch doremi -o generated\from-mxl.mvs
 mxl mvsa generated\alleluia-schets2.mxl --pitch vsa -o generated\from-mxl.vsa.mvsa
 mvsa validate generated\from-mxl.mvsa
 mxl mscz generated\alleluia-schets2.mxl -o generated\from-mxl.mscz
-mxl validate content-source\bibliotheek\…\lied.mscz.mxl --profile satb
-mxl normalize raw.mxl -o out.mxl --apply-timing
 </code></pre></div>
 <p>Via repo-script (zonder globale install):</p>
 <div class="highlight"><pre><span></span><code>scripts\mxl.cmd -h
@@ -5848,10 +5834,10 @@ mxl normalize raw.mxl -o out.mxl --apply-timing
 <ul>
 <li><a href="../input-pad/">Invoer bestand of map</a></li>
 <li><a href="../mvsa/"><code>mvsa</code></a> — bron <code>.mvsa</code></li>
-<li><a href="../mscz/"><code>mscz</code></a> — bron <code>.mscz</code> (<code>mscz mvsa</code> / <code>mscz mxl</code>)</li>
-<li><a href="../musicxml/"><code>vsa mxl</code></a> — eenstemmig <code>.vsa</code> → MusicXML</li>
+<li><a href="../mscz/"><code>mscz</code></a> — bron <code>.mscz</code> (<code>mscz mvsa</code>)</li>
+<li><a href="../musicxml/"><code>vsa mxl</code></a> — vervallen; zie <code>score-ir --musicxml</code></li>
 <li><a href="../text/"><code>vsa text</code></a> — platte gezongen tekst uit <code>.mxl</code> / <code>.musicxml</code> (zoekindex)</li>
-<li><a href="../audio/"><code>vsa audio</code></a> — <code>.mscz</code> → mp3 via genormaliseerde playback-MXL</li>
+<li><a href="../audio/"><code>vsa audio</code></a> — mp3 uit de partituurversie</li>
 </ul>
 
 
@@ -5889,7 +5875,7 @@ mxl normalize raw.mxl -o out.mxl --apply-timing
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-12-10
+        Bijgewerkt: 2026-12-15
         
       </p>
       

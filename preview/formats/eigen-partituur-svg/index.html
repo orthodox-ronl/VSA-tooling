@@ -97,8 +97,8 @@
             
   
   <strong>Preview</strong>
-   — branch <code>feat/cue-breedte-na-verdeling</code>
-  , gebouwd 2026-12-16 00:14 CET.
+   — branch <code>development</code>
+  , gebouwd 2026-12-16 00:16 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -6130,10 +6130,6 @@ streepje); O* regelt plaatsing en maatvulling.</p>
 <td><strong>Cue inklappen:</strong> een <code>@tekst</code> van meer regels (bijv. na <code>...</code>) wordt <strong>één regel</strong> — de regels met één spatie aaneen — als die ene regel past: vanaf de linkerrand van de maat tot de rechterstreep van de laatste maat van dat systeem waar hij nog over mag, namelijk de volgende maten zonder eigen <code>@tekst</code> (met 14 px marge). Past hij niet, dan blijven het twee regels. Tekens boven de balk in die maten duwen de regel omhoog (O26). De onderste regel staat in beide gevallen op de baseline van O7. Dit is de eis die het scherm vroeger van OSMD kreeg («inklappen naar één regel»).</td>
 </tr>
 <tr>
-<td><strong>O7b</strong></td>
-<td><strong>Cue-breedte na de verdeling:</strong> de breedte die een <code>@tekst</code> nodig heeft, wordt pas bepaald als bekend is welke maten in hetzelfde systeem staan. Een maat met <code>@tekst</code> hoeft zelf alleen de breedte te hebben van de langste regel <strong>min</strong> de breedte van de direct volgende maten zonder eigen <code>@tekst</code> in dat systeem (O7a laat de regel daar overheen hangen). Staat de maat laatst in het systeem, dan krijgt hij de volle breedte. De verdeling over systemen (O8, O16) rekent eerst met de volle breedte in de eigen maat; een systeem dat daardoor smaller wordt, krijgt er maten van het volgende systeem bij zolang die passen. Het aantal systemen wordt hierdoor nooit groter.</td>
-</tr>
-<tr>
 <td><strong>O8</strong></td>
 <td>Systeemafbreuk alleen <strong>tussen complete maten</strong>. Geen knip midden in een maat. Past een maat niet meer op de regel, dan begint die maat op het volgende systeem; is die ene maat breder dan <code>--system-width</code>, dan is dat systeem zo breed als die maat.</td>
 </tr>
@@ -6317,7 +6313,7 @@ streepje); O* regelt plaatsing en maatvulling.</p>
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-12-16
+        Bijgewerkt: 2026-12-15
         
       </p>
       

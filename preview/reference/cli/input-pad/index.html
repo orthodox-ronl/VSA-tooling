@@ -97,8 +97,8 @@
             
   
   <strong>Preview</strong>
-   — branch <code>feat/cue-breedte-na-verdeling</code>
-  , gebouwd 2026-12-16 00:14 CET.
+   — branch <code>development</code>
+  , gebouwd 2026-12-16 00:16 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -6218,7 +6218,7 @@ Straatmodel: <a href="../../../plans/straat-clis/">straat-CLIs</a>.</p>
 <h2 id="g1-straat-puur-invoer-extensie">G1 — Straat-puur (invoer-extensie)<a class="headerlink" href="#g1-straat-puur-invoer-extensie" title="Permanent link">&para;</a></h2>
 <p><code>{straat} {actie}</code> accepteert <strong>alleen</strong> de bronextensie(s) van die straat
 (<code>.vsa</code> / <code>.mvsa</code> / <code>.mscz</code> / MusicXML / …). Vreemde extensie → weigeren
-met hint naar de juiste straat (bijv. <code>.mscz</code> bij <code>mvsa mxl</code> → <code>mscz mxl</code>).</p>
+met hint naar de juiste straat (bijv. <code>.mscz</code> bij <code>mvsa score-ir --musicxml</code> → <code>mscz score-ir --musicxml</code>).</p>
 <p><strong>Uitzonderingen</strong> (man-page noemt ze):</p>
 <table>
 <thead>
@@ -6437,7 +6437,7 @@ zonder uitzonderingsregel hier of in de man-pagina.</p>
 <tbody>
 <tr>
 <td><strong>Normalize</strong> (diagonaal)</td>
-<td><code>mvsa normalize</code>, <code>mxl normalize</code>, <code>mscz normalize</code></td>
+<td><code>mvsa normalize</code>, <code>mscz normalize</code></td>
 <td>Zelfde formaat → canonieke vorm; C4 na schrijven</td>
 </tr>
 <tr>
@@ -6447,7 +6447,7 @@ zonder uitzonderingsregel hier of in de man-pagina.</p>
 </tr>
 <tr>
 <td><strong>Conversie</strong></td>
-<td><code>mvsa mxl</code>, <code>vsa products</code></td>
+<td><code>mvsa score-ir --musicxml</code>, <code>vsa products</code></td>
 <td>C3 bron + C4 doel</td>
 </tr>
 </tbody>
@@ -6851,7 +6851,7 @@ mscz-S*, svg/lyrics-C4 — geen stille «klaar»; zie audit §Samenvatting.</p>
 <td>straat-puur; C3/C4 zie audit</td>
 </tr>
 <tr>
-<td><code>mxl normalize</code> / <code>mscz normalize</code></td>
+<td><code>mscz normalize</code></td>
 <td>Ja</td>
 <td>diagonaal → canoniek</td>
 </tr>
@@ -7016,7 +7016,7 @@ mscz-S*, svg/lyrics-C4 — geen stille «klaar»; zie audit §Samenvatting.</p>
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-11-20
+        Bijgewerkt: 2026-12-15
         
       </p>
       

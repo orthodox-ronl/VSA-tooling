@@ -97,8 +97,8 @@
             
   
   <strong>Preview</strong>
-   — branch <code>feat/cue-breedte-na-verdeling</code>
-  , gebouwd 2026-12-16 00:14 CET.
+   — branch <code>development</code>
+  , gebouwd 2026-12-16 00:16 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -5814,7 +5814,7 @@ MSCZ/MXL/PDF. Geen projectgeschiedenis; alleen <strong>probleem → oorzaak → 
 </tbody>
 </table>
 <p>Regel: wijzigingen aan <code>collapse_recite_for_print</code> raken <strong>alleen</strong> MSCZ/print.
-Coria-export via <code>render_instance_musicxml</code> houdt per-syllabe-noten.</p>
+export via <code>render_instance_musicxml</code> houdt per-syllabe-noten.</p>
 <hr />
 <h2 id="recite-collapse-print">Recite-collapse (print)<a class="headerlink" href="#recite-collapse-print" title="Permanent link">&para;</a></h2>
 <table>
@@ -5990,7 +5990,7 @@ Coria-export via <code>render_instance_musicxml</code> houdt per-syllabe-noten.<
 <li><code>longa</code> / gestippelde whole als recite-duur om lyric-breedte te forceren.</li>
 <li>Alle body-lettergrepen tot één left-aligned lyric + <code>lyric_ticks</code> (extender onder de tekst; gap ná de recitaltekst).</li>
 <li>Alleen <code>&lt;align&gt;left,…&gt;</code> verwachten voor left-attach aan de nootkop in MS 4.7+.</li>
-<li>Recite-collapse in de Coria-MXL-pipeline.</li>
+<li>Recite-collapse in de afspeelbestand-pipeline.</li>
 </ol>
 <hr />
 <h2 id="formuleblad-vs-instance-wat-in-git">Formuleblad vs instance (wat in git)<a class="headerlink" href="#formuleblad-vs-instance-wat-in-git" title="Permanent link">&para;</a></h2>
@@ -6042,7 +6042,7 @@ Coria-export via <code>render_instance_musicxml</code> houdt per-syllabe-noten.<
 </table>
 <p>CI draait pytest (o.a. MSCX-strings); visuele PDF-check is lokaal. Formuleblad
 heeft ankers/frase-ids/cycle-frames; instance niet. Instance-titel =
-frontmatter-<code>title</code> (anders bestandsstem). Coria-MXL is instance zonder
+frontmatter-<code>title</code> (anders bestandsstem). afspeelbestand is instance zonder
 recite-collapse.</p>
 <p>Andere genres/tonen gebruiken dezelfde mapper (<code>map_vsa_to_template</code>) en
 renderers; de corpus-CLI is tropaar-toon-4-hemelum totdat hun <code>pitches_status</code> geen
@@ -6098,7 +6098,7 @@ en hoort niet mid-systeem.</p>
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-11-11
+        Bijgewerkt: 2026-12-15
         
       </p>
       

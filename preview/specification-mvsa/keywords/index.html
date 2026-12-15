@@ -97,8 +97,8 @@
             
   
   <strong>Preview</strong>
-   — branch <code>feat/cue-breedte-na-verdeling</code>
-  , gebouwd 2026-12-16 00:14 CET.
+   — branch <code>development</code>
+  , gebouwd 2026-12-16 00:16 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -5972,6 +5972,11 @@
 
 
 <h1 id="-keywords-draft"><code>@</code>-keywords (draft)<a class="headerlink" href="#-keywords-draft" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p><strong>Let op:</strong> Coria en het aparte afspeelbestand (<code>*.mxl</code>) bestaan niet meer. Waar deze pagina
+Coria of de playback-variant noemt, is dat historische context; spelen en mp3 gebruiken
+<a href="../../formats/from-ir/"><code>*.from-ir.musicxml</code></a>.</p>
+</blockquote>
 <p><strong>Status:</strong> draft v0.</p>
 <p><strong>Voor wie:</strong> wie een <code>.mvsa</code> typt in VSCode (koorpartituur, litanieën,
 antwoorden) en wil weten welke <code>@</code>-regels bestaan, wat ze doen, en wanneer je
@@ -6142,7 +6147,7 @@ zijn alleen die ids adresseerbaar.</p>
 markering binnen de sectie (meerdere antwoorden in één litanie-sectie).
 Zie <a href="../syntax/#einde">Syntax — sectiegrenzen</a>.</p>
 <p><strong>Wel gebruiken</strong> om delen te benoemen die je apart wilt exporteren
-(<code>mvsa mxl … --section id</code>), om schetsen in één experiment-bestand uit elkaar
+(<code>mvsa score-ir --musicxml … --section id</code>), om schetsen in één experiment-bestand uit elkaar
 te houden, of (in de bibliotheek) als fragment achter <code>…@sectie-id</code> in een
 <code>bieb</code>-verwijzing. Alleen <code>@sectie</code>-ids horen daar; <strong>niet</strong> <code>@blok</code>-ids.</p>
 <p><strong>Niet gebruiken</strong> i.p.v. <code>@blok</code> (dat is alleen voor <code>@speelplan</code>). Niet als
@@ -6462,7 +6467,7 @@ zodra tooling die gaat tonen.</p>
 <hr />
 <h2 id="taal"><code>@taal</code><a class="headerlink" href="#taal" title="Permanent link">&para;</a></h2>
 <p><strong>Wat het is.</strong> Sticky <strong>passage-taal / laag-label</strong> voor hulptekst-export en
-Coria-partnamen: vanaf het eerstvolgende LSATB-systeem tot je <code>@taal</code> opnieuw
+partnamen: vanaf het eerstvolgende LSATB-systeem tot je <code>@taal</code> opnieuw
 zet. De keys zijn dezelfde <strong>lyrics-identifiers</strong> als op de lyrics-regels
 (alles wat met <code>L</code>/<code>l</code> begint).</p>
 <p><strong>Vorm.</strong></p>
@@ -6522,7 +6527,7 @@ zet. De keys zijn dezelfde <strong>lyrics-identifiers</strong> als op de lyrics-
 </tr>
 </tbody>
 </table>
-<p><strong>Coria-partnamen</strong> (<code>--translit-as-parts</code>): één MusicXML-part per
+<p><strong>Partnamen</strong> (voorheen <code>--translit-as-parts</code>, vervallen): één MusicXML-part per
 <strong>stem × lyrics-laag</strong>, genaamd <code>{stemidentifier} ({label})</code> — bijvoorbeeld
 <code>Sop (aap)</code>, <code>Zeep (noot)</code>. Stemidentifiers die precies <code>S</code>/<code>A</code>/<code>T</code>/<code>B</code> zijn
 (eventueel met cijfer) krijgen de bekende namen Soprano/Alto/Tenor/Bass. Ontbreekt
@@ -6533,7 +6538,7 @@ Coria-keuzes. Matching is hoofdletterongevoelig; <code>Lus2</code> deelt het lab
 <p><strong>Niet gebruiken</strong> als vervanging van aparte uitvoeringsvormen (<code>-nl</code> / <code>-ksl</code>)
 wanneer de <strong>melodie of lettergreepdeling</strong> verschilt. Part-namen in MusicXML
 zijn globaal: bij wisselende <code>@taal</code> midden in één bestand volgen de
-Coria-labels de <strong>eerste</strong> sticky toekenning in de export.</p>
+labels de <strong>eerste</strong> sticky toekenning in de export.</p>
 <div class="highlight"><pre><span></span><code>@taal Lap=aap, Lus=noot
 @oct sop=0, zeep=-1
 Lap: Heer_ |
@@ -6619,7 +6624,7 @@ komt het op deze pagina met vaste argumenten en gedrag.</p>
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-12-04
+        Bijgewerkt: 2026-12-15
         
       </p>
       

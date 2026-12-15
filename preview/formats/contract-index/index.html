@@ -97,8 +97,8 @@
             
   
   <strong>Preview</strong>
-   — branch <code>feat/cue-breedte-na-verdeling</code>
-  , gebouwd 2026-12-16 00:14 CET.
+   — branch <code>development</code>
+  , gebouwd 2026-12-16 00:16 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -5821,7 +5821,7 @@ bibliotheek-specs) <strong>linken</strong> — niet herformuleren.</p>
 <li>Wijzig een afspraak alleen in de canonieke hub; elders alleen een link.</li>
 <li>Elke CLI, test of consumer-doc die gedrag raakt noemt het <strong>contract-id</strong>
    (checklistregel of layoutprofiel), niet alleen een vrije samenvatting.</li>
-<li>Kanalen (Coria-<code>.mxl</code>, MuseScore-<code>.mscz</code>, Score-IR, from-ir, eigen muziekrenderer) delen
+<li>Kanalen (afspeelbestand (<code>.mxl</code>, vervallen), MuseScore-<code>.mscz</code>, Score-IR, from-ir, eigen muziekrenderer) delen
    dezelfde <strong>bedoelde</strong> print-/recite-/melisma-vorm; alleen de <em>emit</em> mag
    per kanaal verschillen als de hub dat zo scheidt (bijv. M10 vs R5).</li>
 <li><code>normalize</code> / <code>products</code> / <code>import</code> <strong>implementeren</strong> deze hubs; ze
@@ -6109,7 +6109,7 @@ id + link). Gat = migratieschuld. Diepte-hubs blijven normtekst.</p>
 <tr>
 <td>Kern + M-reeks (Coria / playback-<code>.mxl</code>)</td>
 <td><a href="../canonical-checklists/">canonical-checklists.md</a> §MXL</td>
-<td><code>vsa mxl</code> / <code>mvsa mxl</code> / <code>mscz mxl</code> / <code>mxl normalize</code></td>
+<td><code>vsa score-ir --musicxml</code> / <code>mvsa score-ir --musicxml</code> / <code>mscz score-ir --musicxml</code> / <code>mxl normalize</code></td>
 </tr>
 <tr>
 <td>S-reeks (partituur-<code>.mscz</code>)</td>
@@ -6194,7 +6194,7 @@ id + link). Gat = migratieschuld. Diepte-hubs blijven normtekst.</p>
 <tr>
 <td>MusicXML-exportprofielen (playback e.d.)</td>
 <td><a href="../../specification/rendering/#musicxml-exportprofielen">rendering — MusicXML</a></td>
-<td><code>vsa mxl</code> / <code>mvsa mxl</code> / <code>mscz mxl</code></td>
+<td><code>vsa score-ir --musicxml</code> / <code>mvsa score-ir --musicxml</code> / <code>mscz score-ir --musicxml</code></td>
 </tr>
 <tr>
 <td>Zoektekst (YAML in bron) / lyrics-product (sibling)</td>
@@ -6337,7 +6337,7 @@ uit <code>.vsa</code>: <a href="../../reference/cli/pdf/"><code>vsa pdf</code></
 <tbody>
 <tr>
 <td>normalize</td>
-<td><code>mvsa normalize</code> · <code>mscz normalize</code> · <code>mxl normalize</code> (geen <code>vsa normalize</code>)</td>
+<td><code>mvsa normalize</code> · <code>mscz normalize</code> (geen <code>vsa normalize</code>)</td>
 </tr>
 <tr>
 <td>kuiser</td>
@@ -6353,7 +6353,7 @@ uit <code>.vsa</code>: <a href="../../reference/cli/pdf/"><code>vsa pdf</code></
 </tr>
 <tr>
 <td>validate</td>
-<td><code>mvsa validate</code> · <code>vsa validate</code> · <code>mxl validate</code></td>
+<td><code>mvsa validate</code> · <code>vsa validate</code></td>
 </tr>
 <tr>
 <td><code>manual</code></td>
@@ -6385,7 +6385,7 @@ street-<code>products</code> of individuele product-subs (merge).</p>
 </table>
 <p>Flags: <code>--force</code>, <code>--dry-run</code>. Geen tweede inhoudsnorm in meta.</p>
 <p><strong><code>vsa products</code> MXL / <code>vsa audio</code> uit <code>.vsa</code>:</strong> playback-export <strong>zonder</strong>
-stille syllabify (+ Coria-finalize); zing-deling in de bron — zie
+stille syllabify (+ opschonen (finalize)); zing-deling in de bron — zie
 <a href="../syllabificatie/">syllabificatie.md</a>. Man-pagina’s:
 <a href="../../reference/cli/products/"><code>vsa products</code></a>,
 <a href="../../reference/cli/audio/"><code>vsa audio</code></a>.</p>
@@ -6480,7 +6480,7 @@ stille syllabify (+ Coria-finalize); zing-deling in de bron — zie
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-12-11
+        Bijgewerkt: 2026-12-15
         
       </p>
       

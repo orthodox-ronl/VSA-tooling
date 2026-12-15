@@ -97,8 +97,8 @@
             
   
   <strong>Preview</strong>
-   — branch <code>feat/cue-breedte-na-verdeling</code>
-  , gebouwd 2026-12-16 00:14 CET.
+   — branch <code>development</code>
+  , gebouwd 2026-12-16 00:16 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -6248,7 +6248,7 @@ canonieke vorm brengen (zelfde formaat).</p>
 <td><strong><code>.vsa</code></strong></td>
 <td>validate (geen <code>vsa normalize</code>)</td>
 <td>— (niet v0)</td>
-<td><code>vsa mxl</code></td>
+<td><code>vsa score-ir --musicxml</code></td>
 <td>via MXL / templates</td>
 <td><code>vsa audio</code></td>
 <td>— (niet gepland)</td>
@@ -6257,7 +6257,7 @@ canonieke vorm brengen (zelfde formaat).</p>
 <td><strong><code>.mvsa</code></strong></td>
 <td><strong><code>mvsa vsa</code></strong> (E1–E6; product <code>.mvsa.vsa</code>)</td>
 <td><strong><code>mvsa normalize</code></strong> / <strong><code>kuiser</code></strong> / <strong><code>transpose</code></strong></td>
-<td><code>mvsa mxl</code> · <code>score-ir</code> · <code>mvsa svg</code></td>
+<td><code>mvsa score-ir --musicxml</code> · <code>score-ir</code> · <code>mvsa svg</code></td>
 <td><strong><code>mvsa mscz</code></strong></td>
 <td><code>mvsa mp3</code></td>
 <td>— (niet gepland)</td>
@@ -6266,7 +6266,7 @@ canonieke vorm brengen (zelfde formaat).</p>
 <td><strong><code>.mxl</code> / <code>.musicxml</code></strong></td>
 <td>—</td>
 <td><strong><code>mxl mvsa</code></strong></td>
-<td><strong><code>mxl normalize</code></strong> → <a href="../../formats/canonical-checklists/#checklist-mxl-coria-playback">checklist MXL</a></td>
+<td>— (vervallen)</td>
 <td><code>mxl mscz</code></td>
 <td><code>vsa audio</code></td>
 <td>— (niet gepland)</td>
@@ -6275,7 +6275,7 @@ canonieke vorm brengen (zelfde formaat).</p>
 <td><strong><code>.mscz</code></strong></td>
 <td>—</td>
 <td><strong><code>mscz mvsa</code></strong> (via mxl)</td>
-<td><code>mscz mxl</code></td>
+<td><code>mscz score-ir --musicxml</code></td>
 <td><strong><code>mscz normalize</code></strong> → <a href="../../formats/canonical-checklists/#checklist-mscz-partituur-musescore">checklist MSCZ</a></td>
 <td><code>vsa audio</code> (fallback)</td>
 <td>— (niet gepland)</td>
@@ -6518,7 +6518,7 @@ Windows: <code>scripts\mvsa.cmd</code>, <code>scripts\mxl.cmd</code>, <code>scri
 </tr>
 <tr>
 <td>MXL ↔ MSCZ CLI</td>
-<td><code>mxl mscz</code> → partituur; <code>mscz mxl</code> → vier Coria-parts</td>
+<td><code>mxl mscz</code> → partituur; <code>mscz score-ir --musicxml</code> → vier parts</td>
 </tr>
 <tr>
 <td>Octaaf in output</td>
@@ -6584,7 +6584,7 @@ MusicXML-MIDI overal +2 (<code>tests/test_mvsa_transpose.py</code>).</p>
 <li>MuseScore-CLI via <code>musescore_cli</code>: <strong>één conversie tegelijk</strong> (lockbestand
   in de temp-map), zodat Windows geen Access Denied geeft wanneer twee
   exports elkaars <code>.mscz</code>/SVG’s vasthouden.</li>
-<li>Playback/Coria blijft <code>mvsa mxl</code> (vier parts).</li>
+<li>Playback/Coria blijft <code>mvsa score-ir --musicxml</code> (vier parts).</li>
 </ul>
 <p><strong>Criterium (gehaald):</strong> met MuseScore 4 lokaal: twee Parts, geen Soprano-labels
 (<code>tests/test_mvsa_mscz.py</code>; skip als MuseScore ontbreekt).</p>
@@ -6594,7 +6594,7 @@ mscz mvsa PATH [-o OUT] …
 </code></pre></div>
 <ul>
 <li>Bron: <code>.mxl</code> / <code>.musicxml</code> direct (SATB P1–P4); <code>.mscz</code> via MuseScore →
-  temp-<code>.mxl</code> → <strong>SATB-explode</strong> (zelfde als <code>mscz mxl</code>) → parser.</li>
+  temp-<code>.mxl</code> → <strong>SATB-explode</strong> (zelfde als <code>mscz score-ir --musicxml</code>) → parser.</li>
 <li>Soft-wrap ~80 tekens per LSATB-systeem; één te lange maat blijft één systeem.</li>
 <li>Same-pitch holds (ook over maat- en <strong>systeem</strong>grenzen) → <code>-</code> op stemregels;
   export/validatie dragen de lopende toon over (beginanker reset) — zie
@@ -6711,7 +6711,7 @@ man-pagina’s <code>docs/reference/cli/{mvsa,mxl,mscz}.md</code>.</p>
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-11-16
+        Bijgewerkt: 2026-12-15
         
       </p>
       
