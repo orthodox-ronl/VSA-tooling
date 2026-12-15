@@ -5973,7 +5973,6 @@ foutmelding. Verwijs met een bestandspad of met een catalogus-id (<code>id:…</
 <li><strong>Bestanden</strong>:</li>
 <li>Markdown in <code>output_dir</code>, met dezelfde relatieve structuur als <code>input_dir</code>.</li>
 <li>SVG in <code>assets_dir</code>, benoemd als <code>&lt;stem&gt;-block-&lt;n&gt;.svg</code>.</li>
-<li><code>.coria.html</code>-siblings naar <code>assets_dir/../coria/</code> (site-URL <code>/coria/…</code>).</li>
 <li>Native <code>.mxl</code> / <code>.musicxml</code> naar <code>assets_dir/../mxl/</code> (site-URL <code>/mxl/…</code>).
     Afgeleide MXL uit een vsa-bestand blijft onder <code>static/vsa/mxl/</code> (via
     <a href="../musicxml/"><code>vsa mxl</code></a>).</li>
@@ -6033,7 +6032,7 @@ B: do ||
 :::
 </code></pre></div>
 <p>Na <code>build-markdown</code>: playback-<code>.mxl</code> in <code>assets_dir</code> plus Hugo-shortcodes
-<code>coria</code> en <code>mxl-download</code> (mvsa heeft geen SVG-renderer). Optionele
+<code>mxl-download</code> (mvsa heeft geen SVG-renderer). Optionele
 blok-metadata alleen als <code>key="waarde"</code> (niet <code># key:</code> — dat is mvsa-commentaar).</p>
 <p><code>:::include lied.mvsa:::</code> wrapt het bestand als <code>::: mvsa-notatie</code>.</p>
 <h2 id="exit-status">Exit status<a class="headerlink" href="#exit-status" title="Permanent link">&para;</a></h2>
@@ -6114,7 +6113,7 @@ do="F4"
 <h2 id="zie-ook">Zie ook<a class="headerlink" href="#zie-ook" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../validate/"><code>vsa validate</code></a>, <a href="../process/"><code>vsa process</code></a> — losse stappen die <code>build-markdown</code> combineert.</li>
-<li>Workflow-uitleg: <a href="../../../guides/svg-export/">svg-export.md</a>, <a href="../../../guides/musicxml-export/">musicxml-export.md</a> (voor <code>:::coria</code>/<code>:::include mxl</code> in dezelfde build)</li>
+<li>Workflow-uitleg: <a href="../../../guides/svg-export/">svg-export.md</a>, <a href="../../../guides/musicxml-export/">musicxml-export.md</a> (voor <code>:::include mxl</code> in dezelfde build)</li>
 <li><code>vsa.toml</code>-defaults: <a href="../../config/">config.md</a></li>
 </ul>
 
@@ -6153,7 +6152,7 @@ do="F4"
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-12-06
+        Bijgewerkt: 2026-12-15
         
       </p>
       

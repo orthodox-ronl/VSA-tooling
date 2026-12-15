@@ -981,6 +981,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#afspeelmarkeringen" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Afspeelmarkeringen
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#stemmen-en-partijen" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5782,6 +5793,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#afspeelmarkeringen" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Afspeelmarkeringen
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#stemmen-en-partijen" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5895,10 +5917,11 @@
 
 
 <h1 id="from-irmusicxml-musicxml-uit-score-ir"><code>*.from-ir.musicxml</code> — MusicXML uit Score-IR<a class="headerlink" href="#from-irmusicxml-musicxml-uit-score-ir" title="Permanent link">&para;</a></h1>
-<p>MusicXML geëmit uit <a href="../score-ir/">Score-IR</a>. De site gebruikt het voor de
-knop <strong>Inzet</strong> (beginnoten, zie §Beginnoten); het scherm tekent de
-<a href="../eigen-partituur-svg/">eigen muziekrenderer</a> uit Score-IR, niet uit dit bestand.
-Niet voor Coria-playback. Start: <a href="../contract-index/">contract-index</a>.</p>
+<p>MusicXML geëmit uit <a href="../score-ir/">Score-IR</a>. Dit is <strong>de</strong> partituurversie:
+de oefenspeler van de site, de mp3's en de knop <strong>Inzet</strong> (beginnoten) lezen
+allemaal dit bestand. Het scherm tekent de
+<a href="../eigen-partituur-svg/">eigen muziekrenderer</a> uit Score-IR. Een apart
+afspeelbestand (<code>*.mxl</code>) bestaat niet meer. Start: <a href="../contract-index/">contract-index</a>.</p>
 <h2 id="identiteit">Identiteit<a class="headerlink" href="#identiteit" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -5922,7 +5945,7 @@ Niet voor Coria-playback. Start: <a href="../contract-index/">contract-index</a>
 </tr>
 <tr>
 <td>Wanneer</td>
-<td>Inzet-knop / <code>--musicxml</code> bij <code>{straat} score-ir</code></td>
+<td>Oefenspeler, mp3, Inzet / <code>--musicxml</code> bij <code>{straat} score-ir</code></td>
 </tr>
 </tbody>
 </table>
@@ -5974,7 +5997,41 @@ dit XML-bestand.</p>
 </tbody>
 </table>
 <h2 id="transliteratie">Transliteratie<a class="headerlink" href="#transliteratie" title="Permanent link">&para;</a></h2>
-<p>n.v.t. tenzij de IR die laag meeneemt (standaardpad: bronlyrics).</p>
+<p>Met <code>--translit</code> (<code>mvsa score-ir</code>, en de producten) staat de omzetting als
+tweede tekstlaag in elke noot: <code>&lt;lyric number="2"&gt;</code> (IR <code>layers["2"]</code>). De
+speler kiest daarmee Latijns of Cyrillisch schrift; er is geen apart
+translit-bestand meer.</p>
+<h2 id="afspeelmarkeringen">Afspeelmarkeringen<a class="headerlink" href="#afspeelmarkeringen" title="Permanent link">&para;</a></h2>
+<p>De speler en de mp3-export lopen dezelfde route (herhalingen, voltas, D.S./D.C.,
+adempauzes). Daarvoor staat in het bestand:</p>
+<table>
+<thead>
+<tr>
+<th>Onderwerp</th>
+<th>Vorm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tempo en wijziging</td>
+<td><code>&lt;sound tempo&gt;</code> / metronoommerk per maat</td>
+</tr>
+<tr>
+<td>Herhaling, volta</td>
+<td>gewone <code>&lt;repeat&gt;</code> en <code>&lt;ending&gt;</code> (met aantal herhalingen)</td>
+</tr>
+<tr>
+<td>Pauze</td>
+<td><code>other-direction</code> <code>pauze</code> (stil na de maat) of <code>pauze-na-herhaling</code></td>
+</tr>
+<tr>
+<td>Eén stem (<code>.vsa</code>)</td>
+<td>één partij; geen meerstemmige indeling</td>
+</tr>
+</tbody>
+</table>
+<p>Het aantal tellen van een pauze is <code>PAUZE_TELLEN</code> in <code>src/vsa/score_route.py</code>
+(Python-spiegel van de route in <code>static/oefenspeler/kern.js</code> van de bibliotheek).</p>
 <h2 id="stemmen-en-partijen">Stemmen en partijen<a class="headerlink" href="#stemmen-en-partijen" title="Permanent link">&para;</a></h2>
 <p>Zoals in Score-IR (SATB-structuur van de bron).</p>
 <h2 id="leesbaarheid">Leesbaarheid<a class="headerlink" href="#leesbaarheid" title="Permanent link">&para;</a></h2>
@@ -6003,7 +6060,7 @@ dit XML-bestand.</p>
 <hr />
 <h2 id="recite-print-collapse-type-specifiek">Recite / print-collapse (type-specifiek)<a class="headerlink" href="#recite-print-collapse-type-specifiek" title="Permanent link">&para;</a></h2>
 <p>Zelfde bedoeling als partituur (S8), andere emit dan MuseScore-<code>.mscz</code>.
-<strong>Geen</strong> M10-playback-explode (dat is Coria-<code>.mxl</code>).</p>
+Er is geen aparte playback-explode meer; de route staat in de markeringen hierboven.</p>
 <h2 id="zie-ook">Zie ook<a class="headerlink" href="#zie-ook" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../score-ir/">score-ir</a> · <a href="../mvsa-svg/">mvsa-svg</a></li>
@@ -6078,7 +6135,7 @@ over mineur). Bij <code>.vsa</code> de <code>do</code> met <code>mode</code> <co
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-12-06
+        Bijgewerkt: 2026-12-15
         
       </p>
       
