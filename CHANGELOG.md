@@ -1,5 +1,10 @@
 # Changelog
 
+## Onuitgebracht
+
+- **Nieuw (eigen muziekrenderer):** elke noot in het SVG heeft `data-q` en `data-dq` (begin en duur in kwarten binnen de maat), zodat de oefenspeler er zijn tijd op kan leggen.
+- **Nieuw (eigen muziekrenderer, voor de oefenspeler):** `export_mvsa_to_eigen_svg(..., recite_per_lettergreep=True)` tekent elke lettergreep van een recite als eigen noot, zonder de S8-samenvouwing (breve + tekst). De oefenspeler speelt en toont per lettergreep een noot; elders blijft S8 gelden.
+
 ## 0.7.0 - 2026-12-15 - vaker herhalen (`:|3x`)
 
 - **Nieuw (`.mvsa`):** `:|3x`, `:|4x`, ... (ook `:||3x`) laat een herhaald stuk zo vaak klinken; het aantal staat op alle regels van het systeem. Zie `specification-mvsa/syntax.md`.

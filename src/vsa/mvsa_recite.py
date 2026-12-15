@@ -5,6 +5,10 @@ Verplaatst uit ``mvsa_musicxml`` (migratieplan stap 9, slice 3).
 
 from __future__ import annotations
 
+from collections.abc import Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
+
 from .music import Duration
 from .mvsa_note_events import NoteEvent, _carry_marks, _pitch_equal
 
@@ -12,6 +16,20 @@ from .mvsa_note_events import NoteEvent, _carry_marks, _pitch_equal
 # Midden: stokloos met breve-kop; metrisch = randduur (geen MusicXML type=breve —
 # MuseScore rekt die anders tot 8/4 en blaas maten op).
 RECITE_PRINT_COLLAPSE_MIN = 6
+
+# Uitzondering op S8 voor de oefenspeler: die speelt en toont één noot per
+# lettergreep (geen breve + spacers). Alleen binnen ``recite_per_lettergreep()``.
+_RECITE_SAMENVOUWEN: ContextVar[bool] = ContextVar("recite_samenvouwen", default=True)
+
+
+@contextmanager
+def recite_per_lettergreep(aan: bool = True) -> Iterator[None]:
+    """Binnen dit blok krijgt recite in de partituur één noot per lettergreep (geen S8)."""
+    token = _RECITE_SAMENVOUWEN.set(not aan)
+    try:
+        yield
+    finally:
+        _RECITE_SAMENVOUWEN.reset(token)
 
 
 def _collapse_recite_for_partituur(
@@ -29,7 +47,7 @@ def _collapse_recite_for_partituur(
     Geen melisma-extender onder de recite-body.
     """
     n = len(notes)
-    if n < RECITE_PRINT_COLLAPSE_MIN:
+    if n < RECITE_PRINT_COLLAPSE_MIN or not _RECITE_SAMENVOUWEN.get():
         return notes
     first = notes[0]
     last = notes[-1]
@@ -137,6 +155,8 @@ def _apply_recite_print_collapse_gated(
     wél ``n ≥ 6`` haalt — dan géén breve; elke stem houdt één noot per
     lettergreep (zelfde aantallen als de stemmen zonder collapse).
     """
+    if not _RECITE_SAMENVOUWEN.get():
+        return measure_by_voice
     sounding = {
         key: evs
         for key, evs in measure_by_voice.items()
