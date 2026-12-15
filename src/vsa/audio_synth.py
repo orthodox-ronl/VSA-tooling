@@ -6,8 +6,9 @@ instrument (piano uit samples, of een ingebouwde synth als er geen samples
 zijn). Het resultaat is een tijdelijke ``.wav``; knippen van sleepstilte en
 mp3/ogg-codering blijven in :mod:`vsa.audio_trim`.
 
-Bewust klein: eenvoudige herhalingstekens (2x), geen volta's of segno, geen
-dynamiek, geen ornamenten. Een ``midi-program`` per partij kiest het
+Bewust klein: de weg door het stuk (herhalingen, volta's, D.S./D.C., Fine,
+coda) en de pauzes volgen :mod:`vsa.score_route` (zelfde regels als de
+oefenspeler); geen dynamiek, geen ornamenten. Een ``midi-program`` per partij kiest het
 instrument; onbekende programma's klinken als piano.
 """
 
@@ -27,6 +28,7 @@ from xml.etree import ElementTree as ET
 import numpy as np
 
 from .audio_trim import AudioTrimError, require_ffmpeg
+from .score_route import PAUZE_TELLEN, RouteMaat, loop_route
 
 SAMPLE_RATE = 44100
 DEFAULT_TEMPO = 120.0
@@ -114,14 +116,28 @@ class _Measure:
     length_q: float = 0.0
     notes: list[tuple[float, float, int, int, bool, bool]] = field(default_factory=list)
     tempos: list[tuple[float, float]] = field(default_factory=list)
-    repeat_forward: bool = False
-    repeat_backward: bool = False
-    repeat_times: int = 2
+    route: RouteMaat = field(default_factory=RouteMaat)
+    #: Posities (kwart vanaf de maat) waar een cesuur een tel stilte geeft.
+    cesuur: list[float] = field(default_factory=list)
+    rust_op: list[float] = field(default_factory=list)
 
 
-_NIET_ONDERSTEUND = {
-    "ending", "segno", "coda", "dacapo", "dalsegno", "fine", "tocoda",
-}
+def _lees_klank(m: _Measure, sound: ET.Element, pos_q: float) -> None:
+    """``<sound>``: tempo en sprongtekens (segno, coda, Fine, D.S./D.C.)."""
+    if sound.get("tempo"):
+        m.tempos.append((pos_q, float(sound.get("tempo"))))
+    if sound.get("segno"):
+        m.route.segno = True
+    if sound.get("coda"):
+        m.route.coda = True
+    if sound.get("fine"):
+        m.route.fine = True
+    if sound.get("tocoda"):
+        m.route.naar_coda = True
+    if sound.get("dalsegno"):
+        m.route.ds = True
+    if sound.get("dacapo"):
+        m.route.dc = True
 
 
 def _read_part(part: ET.Element) -> list[_Measure]:
@@ -141,24 +157,31 @@ def _read_part(part: ET.Element) -> list[_Measure]:
                     divisions = float(_text(d))
             elif tag == "direction":
                 for sd in el.iter():
-                    if _local(sd.tag) == "sound" and sd.get("tempo"):
-                        m.tempos.append((pos / divisions, float(sd.get("tempo"))))
-            elif tag == "sound" and el.get("tempo"):
-                m.tempos.append((pos / divisions, float(el.get("tempo"))))
+                    if _local(sd.tag) == "sound":
+                        _lees_klank(m, sd, pos / divisions)
+                    elif _local(sd.tag) == "other-direction":
+                        soort = _text(sd)
+                        if soort == "pauze":
+                            m.route.pauze = "altijd"
+                            m.route.pauze_aantal += 1
+                        elif soort == "pauze-na-herhaling":
+                            m.route.pauze = "laatste"
+                            m.route.pauze_aantal += 1
+            elif tag == "sound":
+                _lees_klank(m, el, pos / divisions)
             elif tag == "barline":
                 for sub in el.iter():
                     t = _local(sub.tag)
                     if t == "repeat":
                         if sub.get("direction") == "forward":
-                            m.repeat_forward = True
+                            m.route.herhaal_begin = True
                         elif sub.get("direction") == "backward":
-                            m.repeat_backward = True
-                            m.repeat_times = int(sub.get("times") or 2)
-                    elif t in _NIET_ONDERSTEUND:
-                        raise SynthError(
-                            f"Terugspringen met <{t}> wordt door de eigen "
-                            "audio-generator nog niet ondersteund."
-                        )
+                            m.route.herhaal_eind = int(sub.get("times") or 2)
+                    elif t == "ending":
+                        if sub.get("type") == "start":
+                            m.route.slot_start = sub.get("number") or "1"
+                        else:
+                            m.route.slot_eind = True
             elif tag == "backup":
                 pos -= float(_text(_child(el, "duration"), "0"))
             elif tag == "forward":
@@ -172,6 +195,10 @@ def _read_part(part: ET.Element) -> list[_Measure]:
                     last_start = pos
                 start = last_start if is_chord else pos
                 pitch = _child(el, "pitch")
+                if _child(el, "rest") is not None and not is_grace:
+                    m.rust_op.append(start / divisions)
+                if any(_local(c.tag) == "caesura" for c in el.iter()) and not is_grace:
+                    m.cesuur.append((start + dur) / divisions)
                 if pitch is not None and not is_grace and dur > 0:
                     ties = {t.get("type") for t in _children(el, "tie")}
                     m.notes.append(
@@ -192,26 +219,15 @@ def _read_part(part: ET.Element) -> list[_Measure]:
     return out
 
 
-def _speelvolgorde(measures: list[_Measure]) -> list[int]:
-    """Maatnummers in afspeelvolgorde: herhalingstekens (2x, of ``times``)."""
-    order: list[int] = []
-    start = 0
-    done: dict[int, int] = {}  # maat -> al teruggesprongen
-    i = 0
-    guard = 0
-    while i < len(measures):
-        guard += 1
-        if guard > 100 * len(measures) + 100:
-            raise SynthError("Herhalingstekens kloppen niet (oneindige lus).")
-        if measures[i].repeat_forward:
-            start = i
-        order.append(i)
-        if measures[i].repeat_backward and done.get(i, 0) < measures[i].repeat_times - 1:
-            done[i] = done.get(i, 0) + 1
-            i = start
-            continue
-        i += 1
-    return order
+def _cesuur_stiltes(m: _Measure) -> list[float]:
+    """Cesuur: een tel stilte na de noot, tenzij er al een rust volgt."""
+    return sorted(
+        {
+            round(q, 4)
+            for q in m.cesuur
+            if not any(abs(r - q) < 1e-4 for r in m.rust_op)
+        }
+    )
 
 
 def parse_playback(path: Path) -> tuple[list[Note], list[tuple[float, float]]]:
@@ -238,7 +254,23 @@ def parse_playback(path: Path) -> tuple[list[Note], list[tuple[float, float]]]:
     read = [_read_part(p) for p in parts]
     if not read or not read[0]:
         raise SynthError("Geen noten gevonden in de playback-MusicXML")
-    order = _speelvolgorde(read[0])
+    stappen = loop_route([m.route for m in read[0]])
+    # Cesuur-stilte: per geschreven maat de unie over alle partijen.
+    stiltes: list[list[float]] = []
+    for mi in range(len(read[0])):
+        samen: set[float] = set()
+        for measures in read:
+            if mi < len(measures):
+                samen.update(_cesuur_stiltes(measures[mi]))
+        stiltes.append(sorted(samen))
+    # Tempo dat bij het begin van elke geschreven maat geldt (in schrijfvolgorde,
+    # zoals in de oefenspeler), zodat een herhaling of D.S. het juiste tempo hervat.
+    tempo_bij_begin: list[float | None] = []
+    basis: float | None = None
+    for m in read[0]:
+        tempo_bij_begin.append(basis)
+        for _off, bpm in sorted(m.tempos):
+            basis = bpm
 
     notes: list[Note] = []
     tempos: dict[float, float] = {}
@@ -247,15 +279,26 @@ def parse_playback(path: Path) -> tuple[list[Note], list[tuple[float, float]]]:
         open_ties: dict[tuple[int, int], int] = {}
         part_notes: list[Note] = []
         measure_q = 0.0
-        for mi in order:
+        for stap in stappen:
+            mi = stap.maat
             if mi >= len(measures):
                 continue
             m = measures[mi]
+            gaten = stiltes[mi]
+
+            def verschuif(off: float, eind: bool = False, gaten: list[float] = gaten) -> float:
+                if eind:
+                    return off + sum(1 for w in gaten if w < off - 1e-4)
+                return off + sum(1 for w in gaten if w <= off + 1e-4)
+
             if p_index == 0:
+                if tempo_bij_begin[mi] is not None:
+                    tempos[round(measure_q, 6)] = tempo_bij_begin[mi]
                 for off, bpm in m.tempos:
-                    tempos[round(measure_q + off, 6)] = bpm
+                    tempos[round(measure_q + verschuif(off), 6)] = bpm
             for off, dur_q, midi, voice, tie_start, tie_stop in m.notes:
-                start_q = measure_q + off
+                start_q = measure_q + verschuif(off)
+                dur_q = verschuif(off + dur_q, eind=True) - verschuif(off)
                 key = (voice, midi)
                 idx = open_ties.get(key)
                 if tie_stop and idx is not None:
@@ -274,7 +317,9 @@ def parse_playback(path: Path) -> tuple[list[Note], list[tuple[float, float]]]:
                     open_ties[key] = idx
                 else:
                     open_ties.pop(key, None)
-            measure_q += m.length_q
+            measure_q += m.length_q + len(gaten)
+            if stap.wacht:
+                measure_q += PAUZE_TELLEN * max(1, m.route.pauze_aantal)
         notes.extend(part_notes)
     if not notes:
         raise SynthError("Geen noten gevonden in de playback-MusicXML")
