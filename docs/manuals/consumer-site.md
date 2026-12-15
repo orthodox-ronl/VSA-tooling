@@ -45,7 +45,7 @@ Voor een rijkere Markdown + Coria-oefenlink (lokale kopie tropaar toon 3):
 vsa build-markdown examples\docs-walkthroughs\oefenmelodie generated\docs-walkthrough-oefenmelodie\content generated\docs-walkthrough-oefenmelodie\static\vsa
 ```
 
-Zie [MusicXML-export — Coria-walkthrough](../guides/musicxml-export.md#walkthrough-lokale-fixture).
+Zie [MusicXML-export](../guides/musicxml-export.md).
 
 ## Lokaal (voorbeeldconsumer)
 

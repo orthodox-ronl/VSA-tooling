@@ -5,7 +5,7 @@ lyrics-regels en stemregels. Normatieve draft-spec:
 [specification-mvsa](../../specification-mvsa/README.md).
 
 Dit is **niet** hetzelfde als [`vsa validate`](validate.md) /
-[`vsa mxl`](musicxml.md) voor eenstemmige `.vsa`.
+[`vsa score-ir`](products.md) voor eenstemmige `.vsa`.
 
 **Commando:** `mvsa …` (console-script of `scripts\mvsa.cmd`).
 Bron-commands voor andere formaten: [`mxl`](mxl.md), [`mscz`](mscz.md).
@@ -23,12 +23,9 @@ enkelvoudige paden (`--keep-mxl`, …) zijn alleen toegestaan bij precies
 ## Synopsis
 
 ```text
-mvsa [-h] {validate,mxl,mscz,pdf,svg,mp3,ogg,wav,score-ir,text,vsa,normalize,transpose,kuiser,syllabify,import,products} …
+mvsa [-h] {validate,mscz,pdf,svg,mp3,ogg,wav,score-ir,text,vsa,normalize,transpose,kuiser,syllabify,import,products} …
 mvsa validate [-h] [--config PAD] [--syllable-dictionary PAD]
               [--lyrics-lang {auto,nl,ksl}] path
-mvsa mxl [-h] [-o OUTPUT] [--section SECTION] [--translit]
-              [--translit-modus {latn,cyrl}] [--translit-as-parts]
-              [--bibliotheek-id ID] path
 mvsa score-ir [-h] [-o OUTPUT] [--section SECTION] [--bibliotheek-id ID]
               [--musicxml [PATH]] path
 mvsa mscz [-h] [-o OUTPUT] [--section SECTION] [--musescore PATH]
@@ -82,7 +79,6 @@ mvsa vsa [-h] [-o OUTPUT] [--allow-noncanonical] [--voice ID|all] path
 | -------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
 | [`validate`](#mvsa-validate)           | Structuur + sync-telling van `.mvsa` controleren; L-lyrics vs syllable-dictionary.                                |
 | [`vsa`](#mvsa-vsa)                     | Extraheer eenstemmige `.mvsa.vsa` (E1–E6; stem `@melodie`, anders S). Ook via `mvsa products` (key `vsa`).        |
-| [`mxl`](#mvsa-mxl)                     | Exporteer `.mvsa` naar playback-``.mxl`` (straat-puur). Merget key `mxl` in products-meta.                        |
 | [`score-ir`](#mvsa-score-ir)           | Exporteer `.mvsa` naar Score-IR JSON (partituur; scherm/CoriB). Merget `score-ir` (+ `from-ir` bij `--musicxml`). |
 | [`mscz`](#mvsa-mscz)                   | Exporteer `.mvsa` naar MuseScore (`.mscz`).                                                                       |
 | [`pdf`](#mvsa-pdf)                     | Losse print-PDF (P*). Niet via `products`. Bron `.mscz`: [`mscz pdf`](mscz.md).                                   |
@@ -101,7 +97,6 @@ Hulp op de commandoregel:
 ```cmd
 mvsa -h
 mvsa validate -h
-mvsa mxl -h
 mvsa score-ir -h
 mvsa mscz -h
 mvsa pdf -h
@@ -182,127 +177,6 @@ mvsa validate examples\mvsa\alleluia-toon-8.mvsa --require-zoektekst
 
 Voor alleen vullen/checken van `zoektekst` zonder overige validate:
 [`vsa zoektekst`](zoektekst.md).
-
----
-
-## `mvsa mxl`
-
-### Synopsis
-
-```text
-mvsa mxl [-h] [-o OUTPUT] [--section SECTION] [--translit]
-                  [--translit-modus {latn,cyrl}] [--translit-as-parts]
-                  [--bibliotheek-id ID] [--musescore PATH]
-                  [--allow-noncanonical] path
-```
-
-### Beschrijving
-
-Schrijft een **Coria-playback-``.mxl``** (of `.musicxml`/`.xml`) uit
-**alleen** `.mvsa` (straat-puur). Andere bronnen: [`mscz mxl`](mscz.md) of
-[`mxl normalize`](mxl.md). Zelfde CLI-vorm als [`vsa mxl`](musicxml.md):
-`PATH [-o OUTPUT]`.
-
-**C3/C4:** bron-validate vóór schrijven; na standaard playback-export
-draait [`mxl validate`](mxl.md) (profiel `satb`). Translit-as-parts /
-`*.translit.mxl` slaat C4 over. Uitzondering: `--allow-noncanonical`.
-Zie [contract-index §C*](../../formats/contract-index.md#canoniciteit-en-conversiegates-c).
-
-Zonder `--section` gaat het hele bestand in één partituur (alle named
-`@sectie`’s achter elkaar, of de ene impliciete sectie, of het speelplan
-volgens layout). Met `--section` alleen die **`@sectie`-id** — niet een
-`@blok`-id.
-
-Kale `-` op een stemregel aan het begin van een nieuw LSATB-systeem houdt de
-lopende toon van het vorige systeem (soft-wrap); een beginanker of expliciete
-`@start`-toewijzing reset die toon. Bij `@speelplan` volgt die keten de
-klinkende vorm. Zie
-[lopende toon over systeemovergangen](../../specification-mvsa/semantics.md#lopende-toon-over-systeemovergangen).
-Lege recite met ELM-keten (`()~&~&.…`, lyric-loos melisma uit import) wordt
-als gewoon melisma geëxporteerd (alle slots/duur), niet als één noot.
-
-Playback (Coria): standaard vier parts S/A/T/B met **piano** op elke partij
-([checklist M8](../../formats/canonical-checklists.md#checklist-mxl-coria-playback)).
-Stemidentifiers in het `.mvsa`-bestand (`Sop:`, `cantus:`, …) worden op dit
-pad als part-namen gebruikt (SATB-letters → Soprano/Alto/Tenor/Bass).
-
-**Transliteratie** (Kerkslavisch in Latijns schrift, Nederlands in Cyrillisch
-schrift; parochieschema):
-
-| Vlag                   | Wie               | Effect                                                                                                                                                                                                                                                                                          |
-| ---------------------- | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--translit`           | Blad én Coria-MXL | Lyric number 2 onder dezelfde noten (transliteratie). Handmatige `L1` wint als lyric 2 al bestaat.                                                                                                                                                                                              |
-| `--translit-modus`     | Blad én Coria-MXL | Schrift van de transliteratie: `latn` (Latijns, bij Kerkslavisch) of `cyrl` (Cyrillisch, bij Nederlands). Zonder vlag (met `--translit`): beide. Impliceert `--translit`. De oude namen `nls` en `ksl` werken voorlopig nog.                                                                    |
-| `--translit-as-parts`  | Alleen Coria-MXL  | Extra parts: zelfde pitches, lyrics van laag 2; part-namen `{stem} ({label})`; een gemaakte transliteratie heet `(nl, cyrl)` of `(ksl, latn)`. Overige labels uit `@taal` (zie [keywords — @taal](../../specification-mvsa/keywords.md#taal)). Volume 0 op hulp-parts. Impliceert `--translit`. |
-
-Richting en Coria-labels sturen met sticky `@taal` (`nl` / `ksl` / `auto`, of
-`Lap=aap Lus=noot` op lyrics-ids). Zonder `@taal`: auto per lettergreep
-(schrift). `--translit-modus` filtert daarna welke richting lyric 2 mag
-worden. Zie
-[kerkslavisch-transliteratie](../../plans/kerkslavisch-transliteratie.md).
-
-Dit is een **aparte** exporter dan [`vsa mxl`](musicxml.md) (eenstemmig
-VSA).
-
-### Argumenten en opties
-
-| Naam                   | Verplicht | Betekenis                                                      | Default                                      | Beperkingen                      |
-| ---------------------- | --------- | -------------------------------------------------------------- | -------------------------------------------- | -------------------------------- |
-| `path`                 | Ja        | `.mvsa`-bestand of map met `.mvsa`-bestanden (recursief).      | —                                            | Alleen `.mvsa` (straat-puur).    |
-| `-o`, `--output`       | Nee       | Uitvoerpad (`.mxl`, `.musicxml` of `.xml`).                    | `<bronnaam>.mvsa.mxl`                        | Alleen bij precies één bron.     |
-| `--section SECTION`    | Nee       | Deze `@sectie`-id (niet `@blok`).                              | Hele bestand                                 | Id moet als `@sectie` voorkomen. |
-| `--bibliotheek-id ID`  | Nee       | Bibliotheek-id in identification/rights.                       | pad-sniff onder `content-source/bibliotheek` | Optioneel.                       |
-| `--translit`           | Nee       | Tweede lyric-laag (number=2).                                  | uit                                          | Zie beschrijving hierboven.      |
-| `--translit-modus`     | Nee       | Schrift van lyric 2: `latn` of `cyrl`.                         | beide (met `--translit`)                     | Impliceert `--translit`.         |
-| `--translit-as-parts`  | Nee       | Coria-extra parts met translit (volume 0).                     | uit                                          | Impliceert `--translit`.         |
-| `--allow-noncanonical` | Nee       | C3/C4-uitzondering: negeer bron- of doel-MXL-fouten.           | uit                                          | Niet voor catalogus.             |
-| `-h`, `--help`         | Nee       | Toon hulp voor dit subcommando.                                | —                                            | —                                |
-
-### Output
-
-- **stdout**: `Geschreven: <pad>` bij succes.
-- **stderr**: validatie-, export- of C4-fouten.
-- **bestand**: `.mxl` (standaard) of het pad uit `-o` (blijft staan bij C4-fout).
-
-### Exit status
-
-| Exitcode | Betekenis                                              |
-| -------- | ------------------------------------------------------ |
-| `0`      | MusicXML succesvol geschreven.                         |
-| `1`      | Bestand ontbreekt, C3/C4-/validatie- of exportfout.    |
-
-### Voorbeelden — succes
-
-Standaard naast het bronbestand (`….mvsa.mxl`):
-
-```cmd
-mvsa mxl examples\mvsa\kleine-intocht-zondag-hemelum.mvsa
-```
-
-Met expliciet uitvoerpad en één sectie:
-
-```cmd
-mvsa mxl examples\mvsa\kleine-intocht-zondag-hemelum.mvsa --section schets-a-bladcijfer -o generated\intocht-a.mxl
-```
-
-Coria met keuze tussen lyrics-lagen (trisagion, kerkslavische sectie):
-
-```cmd
-mvsa mxl examples\mvsa\trisagion-8a-slav-hemelum.mvsa --section ksl --translit-as-parts -o generated\trisagion-ksl-coria.mxl
-```
-
-Vanuit MuseScore-partituur: gebruik [`mscz mxl`](mscz.md), niet `mvsa mxl`.
-
-Blad/MSCZ: lyric 2 op partituur-MXL (keten via `mvsa mscz --translit`):
-
-```cmd
-mvsa mscz examples\mvsa\translit-ksl-mini.mvsa --translit -o generated\translit-ksl.mscz
-```
-
-### Voorbeelden — falen
-
-Onbekende sectie-id of sync-fout in het `.mvsa`-bestand levert exitcode `1`
-en diagnostiek op stderr. Controleer eerst met `mvsa validate`.
 
 ---
 
@@ -405,7 +279,7 @@ de id **expliciet** te geven. Zie
 
 Dit voldoet bij `partituur` aan de [MSCZ-checklist](../../formats/canonical-checklists.md#checklist-mscz-partituur-musescore)
 (twee balken, geen S/Soprano-labels). Voor Coria-playback (vier parts)
-blijft [`mvsa mxl`](#mvsa-mxl) het primaire pad.
+is `mvsa score-ir --musicxml` het pad naar MusicXML.
 
 Vereist MuseScore 4 (of 3): op `PATH` als `MuseScore4` / `mscore`, of het
 standaard Windows-pad
@@ -1148,7 +1022,6 @@ Schrijft voor elke `.mvsa` onder `path`:
 
 | Product                   | Bestand                                                          |
 | ------------------------- | ---------------------------------------------------------------- |
-| Coria-`.mxl`              | `{stam}.mvsa.mxl`                                                |
 | Score-IR                  | `{stam}.mvsa.score-ir.json`                                      |
 | from-ir MusicXML          | `{stam}.mvsa.from-ir.musicxml`                                   |
 | Partituur-`.mscz`         | `{stam}.mvsa.mscz`                                               |
@@ -1184,5 +1057,5 @@ mvsa products examples\mvsa --dry-run --skip-svg
 - Contract-index: [contract-index](../../formats/contract-index.md)
 - Invoer bestand of map: [input-pad.md](input-pad.md)
 - Voorbeelden: [examples/mvsa](https://github.com/orthodox-ronl/VSA-tooling/tree/main/examples/mvsa)
-- Eenstemmig: [`vsa validate`](validate.md), [`vsa mxl`](musicxml.md)
+- Eenstemmig: [`vsa validate`](validate.md), [`vsa score-ir`](products.md)
 - Platte gezongen tekst: [`mvsa text`](#mvsa-text) (`.vsa`: [`vsa text`](text.md); `.mscz`: [`mscz text`](mscz.md))
