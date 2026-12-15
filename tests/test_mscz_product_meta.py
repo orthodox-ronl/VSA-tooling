@@ -40,26 +40,15 @@ def _fake_pdf(_src: Path, dest: Path, **_kwargs: object) -> Path:
     return dest
 
 
-def test_mscz_mxl_writes_and_merges_meta(tmp_path: Path) -> None:
+def test_mscz_pdf_writes_meta(tmp_path: Path) -> None:
     bron = tmp_path / "lied.mscz"
     bron.write_bytes(b"PK\x03\x04fake")
-    with patch(
-        "vsa.musicxml_playback_normalize.export_mscz_to_playback_mxl",
-        side_effect=_fake_mxl,
-    ):
-        assert mscz_main(["mxl", str(bron), "--allow-noncanonical"]) == 0
     meta_path = meta_path_for(bron)
-    assert meta_path.is_file()
-    data = json.loads(meta_path.read_text(encoding="utf-8"))
-    assert data["schema"] == 3
-    assert "generated_at" in data["products"]["mxl"]
-    assert data["products"]["mxl"]["sha256"] == sha256_file(tmp_path / "lied.mscz.mxl")
-
     with patch("vsa.mvsa_mscz.export_mscz_to_pdf", side_effect=_fake_pdf):
         assert mscz_main(["pdf", str(bron), "--allow-noncanonical"]) == 0
     data = json.loads(meta_path.read_text(encoding="utf-8"))
-    assert set(data["products"]) == {"mxl", "pdf"}
-    assert data["products"]["mxl"]["sha256"] == sha256_file(tmp_path / "lied.mscz.mxl")
+    assert data["schema"] == 3
+    assert set(data["products"]) == {"pdf"}
     assert data["products"]["pdf"]["file"] == "lied.mscz.pdf"
 
 

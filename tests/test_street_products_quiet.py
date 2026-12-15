@@ -26,5 +26,5 @@ def test_verbose_dry_run_lists_plan(tmp_path: Path, capsys) -> None:
         bron, force=True, dry_run=True, quiet=False, allow_noncanonical=True
     ) == 0
     out = capsys.readouterr().out
-    assert "mxl" in out
+    assert "from-ir" in out
     assert "lied.mscz" in out

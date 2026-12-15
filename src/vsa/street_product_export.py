@@ -53,7 +53,7 @@ def export_bron_to_score_ir(
     from .mvsa_import import MvsaImportError, import_score_path
     from .mvsa_musicxml import MvsaExportError
     from .score_ir import export_mvsa_path_to_score_ir
-    from .vsa_musicxml_export import MusicXMLExportError, export_vsa_to_musicxml
+    from .vsa_musicxml_export import MusicXMLExportError
 
     bron = Path(bron)
     out = Path(out)
@@ -68,6 +68,27 @@ def export_bron_to_score_ir(
         )
         return
 
+    if suffix == ".vsa":
+        # Eenstemmige bron: eigen melodie-IR (tempo, pauzes), geen omweg
+        # via MusicXML en MuseScore.
+        import json
+
+        from .atomic_io import write_text
+        from .vsa_melodie_ir import export_vsa_to_score_ir
+
+        try:
+            doc = export_vsa_to_score_ir(bron)
+        except (OSError, ValueError) as exc:
+            raise StreetProductExportError(f"{bron.name}: {exc}") from exc
+        out.parent.mkdir(parents=True, exist_ok=True)
+        write_text(
+            out,
+            json.dumps(doc, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+            newline="\n",
+        )
+        return
+
     fd, tmp_name = tempfile.mkstemp(suffix=".mvsa", prefix="score-ir-")
     os.close(fd)
     tmp_mvsa = Path(tmp_name)
@@ -75,13 +96,6 @@ def export_bron_to_score_ir(
     try:
         if suffix == ".mscz":
             import_score_path(bron, tmp_mvsa, musescore=musescore)
-        elif suffix == ".vsa":
-            fd2, mxl_name = tempfile.mkstemp(suffix=".mxl", prefix="score-ir-vsa-")
-            os.close(fd2)
-            tmp_mxl = Path(mxl_name)
-            # Deling staat in de bron ([syllabificatie]); geen stille Pyphen.
-            export_vsa_to_musicxml(bron, tmp_mxl, syllabify=False)
-            import_score_path(tmp_mxl, tmp_mvsa, musescore=musescore)
         else:
             raise StreetProductExportError(
                 f"score-ir verwacht .vsa/.mvsa/.mscz, kreeg {bron.name}"
