@@ -554,3 +554,14 @@ def test_from_ir_zet_pauzemarkering_na_dubbele_maatstreep() -> None:
     assert xml.count("<other-direction>pauze</other-direction>") == 1
     # Alleen bovenste partij (P1), geen zichtbare tekst op het blad.
     assert "<other-direction>pauze</other-direction>" in xml.split('<part id="P2">')[0]
+
+
+def test_translit_wordt_tweede_tekstlaag() -> None:
+    """Met translit komt de omschrijving als ``lyric number=2`` in from-ir."""
+    tekst = VREDE.read_text(encoding="utf-8")
+    xml = score_ir_to_musicxml(
+        export_mvsa_to_score_ir(tekst, translit=True)
+    )
+    assert 'lyric number="2"' in xml
+    zonder = score_ir_to_musicxml(export_mvsa_to_score_ir(tekst))
+    assert 'lyric number="2"' not in zonder

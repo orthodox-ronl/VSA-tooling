@@ -104,6 +104,19 @@ def _lyrics_for_index(
                 number=1,
             )
         )
+    # Transliteratie (``layers["2"]``): tweede tekstlaag, lettergreep voor
+    # lettergreep. Speler en Inzet lezen laag 1; de speler gebruikt laag 2
+    # voor de knoppen Latijns/Cyrillisch.
+    layer2 = (pos.get("layers") or {}).get("2") or []
+    if layer2 and len(layer2) == len(syllables):
+        for syl, tekst in zip(syllables, layer2):
+            out.append(
+                LyricSyllable(
+                    text=str(tekst),
+                    syllabic=str(syl.get("syllabic", "single")),
+                    number=2,
+                )
+            )
     return out
 
 

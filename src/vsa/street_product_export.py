@@ -65,6 +65,7 @@ def export_bron_to_score_ir(
             section_id=section_id,
             bibliotheek_id=bibliotheek_id,
             allow_noncanonical=allow_noncanonical,
+            translit=True,
         )
         return
 
@@ -77,7 +78,7 @@ def export_bron_to_score_ir(
         from .vsa_melodie_ir import export_vsa_to_score_ir
 
         try:
-            doc = export_vsa_to_score_ir(bron)
+            doc = export_vsa_to_score_ir(bron, translit=True)
         except (OSError, ValueError) as exc:
             raise StreetProductExportError(f"{bron.name}: {exc}") from exc
         out.parent.mkdir(parents=True, exist_ok=True)
@@ -108,6 +109,7 @@ def export_bron_to_score_ir(
             bibliotheek_id=bibliotheek_id,
             allow_import_sync_errors=True,
             allow_noncanonical=allow_noncanonical,
+            translit=True,
         )
     except (MvsaImportError, MvsaExportError, MusicXMLExportError) as exc:
         raise StreetProductExportError(str(exc)) from exc

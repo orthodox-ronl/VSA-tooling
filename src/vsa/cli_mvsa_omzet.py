@@ -300,6 +300,7 @@ def _cmd_mvsa_score_ir(args) -> int:
                 section_id=args.section,
                 bibliotheek_id=getattr(args, "bibliotheek_id", None),
                 allow_noncanonical=allow,
+                translit=bool(getattr(args, "translit", False)),
             )
             if mxl_path is not None:
                 export_score_ir_path_to_musicxml(out, mxl_path)
