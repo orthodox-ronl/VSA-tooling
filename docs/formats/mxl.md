@@ -4,11 +4,11 @@ Compressed MusicXML (`.mxl`) of platte XML (`.musicxml`). Gebruikt voor
 **Coria-playback** (`playback`) en partituurbewerking (`engraving`). Start:
 [contract-index](contract-index.md).
 
-> **Uitfasering:** Coria wordt vervangen door de eigen oefenspeler van de
-> bibliotheek, die dezelfde partituurversie gebruikt als de weergave en de
-> mp3's. Het aparte playback-profiel (`*.mvsa.mxl`, `[PAUZE]`-maten,
-> speelplan-expansie) gaat in de volgende major release weg. Tot dan blijft het
-> werken zoals hieronder beschreven.
+> **Vervallen als product:** het aparte afspeelbestand (`*.mvsa.mxl`,
+> `*.vsa.mxl`, `*.translit.mxl`) wordt niet meer gemaakt. Oefenspeler en mp3
+> gebruiken de partituurversie [`*.from-ir.musicxml`](from-ir.md). Oude
+> bestanden worden door `products` opgeruimd. Deze pagina beschrijft alleen nog
+> de losse MusicXML-brug (`mxl`-commando's, import).
 
 ## Identiteit
 

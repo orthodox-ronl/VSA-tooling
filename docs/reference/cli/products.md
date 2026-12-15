@@ -25,7 +25,6 @@ Voor elke `.vsa` onder `path` (bestand of map, recursief):
 
 | Product                         | Bestand                         |
 | ------------------------------- | ------------------------------- |
-| Coria-playback-`.mxl`           | `{stam}.vsa.mxl`                |
 | Score-IR                        | `{stam}.vsa.score-ir.json`      |
 | MusicXML uit Score-IR           | `{stam}.vsa.from-ir.musicxml`   |
 | Partituur-`.mscz`               | `{stam}.vsa.mscz`               |
@@ -37,13 +36,10 @@ Voor elke `.vsa` onder `path` (bestand of map, recursief):
 Geen `{stam}.vsa.pdf`. MuseScore is nodig voor `.mscz`, `.mp3` en de
 Score-IR-keten. De SVG komt uit de VSA-renderer zelf.
 
-**MXL-keten** (`.vsa`):
-
-1. Export in `playback`-profiel uit de canonieke bron (**geen** stille
-   [syllabify](syllabify.md) — zing-deling hoort in de `.vsa`; zie
-   [syllabificatie](../../formats/syllabificatie.md)).
-2. Coria-finalize (sanitize + voortekens; geen DOCTYPE) — zelfde nabewerking
-   als bij [`vsa mxl`](musicxml.md) in playback.
+**Partituurversie** (`.vsa`): `{stam}.vsa.from-ir.musicxml` komt uit
+Score-IR (één stem, met tempo, herhalingen en pauzes). Oefenspeler en mp3
+gebruiken dit bestand; een apart afspeelbestand (`.mxl`) wordt niet meer
+gemaakt. Zie [from-ir](../../formats/from-ir.md).
 
 Hulp vóór products: `vsa syllabify … --in-place` (schrijfhulp), daarna
 handmatig nalopen. Los `vsa mxl --syllabify` blijft beschikbaar voor
@@ -52,9 +48,8 @@ tijdelijke export-experimenten.
 **SVG** komt uit dezelfde bron (soft `-` worden bij weergave gestreept waar
 van toepassing), via dezelfde native renderer als [`vsa svg`](svg.md).
 
-Losse product-subs mergen dezelfde sidecar: [`vsa mxl`](musicxml.md)
-(key `mxl`) en [`vsa svg`](svg.md) (key `svg`), bij sibling-output naast
-de `.vsa`.
+Losse product-subs mergen dezelfde sidecar: [`vsa svg`](svg.md) (key `svg`),
+bij sibling-output naast de `.vsa`.
 
 Slaat over als de meta-hash van de bron nog klopt en de productbestanden
 er zijn. `--force` regenereert altijd.
@@ -63,9 +58,7 @@ er zijn. `--force` regenereert altijd.
 `vsa validate` (errors) — zie
 [contract-index §C*](../../formats/contract-index.md#canoniciteit-en-conversiegates-c).
 
-**C4 (canonieke doelen):** na schrijven van de playback-``.mxl``
-draait dezelfde steekproef als [`mxl validate`](mxl.md) (profiel `mono`
-voor `.vsa`, `satb` voor `.mvsa`/`.mscz`). Na Score-IR volgt een
+**C4 (canonieke doelen):** na Score-IR volgt een
 structurele C4 (JSON/`format`/`profile` + from-ir-emit). Na ``.mp3``
 volgt een structurele C4 (ID3/MPEG-/Ogg-/WAV-header). Bij C4-fout
 blijft het doelbestand op schijf staan; de run stopt met exit 1 en
