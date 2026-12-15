@@ -4,6 +4,10 @@ Met [`vsa mxl`](../reference/cli/musicxml.md) zet je [VSA-notatie](@bron) om naa
 of naar platte **`.musicxml`**. Open het in MuseScore of speel af op
 [Coria](https://coria.nl).
 
+> **Let op:** Coria wordt uitgefaseerd. De eigen oefenspeler van de bibliotheek
+> vervangt het, en het aparte playback-profiel gaat in de volgende major release
+> weg. De uitleg hieronder geldt tot die tijd.
+
 Deze pagina is de workflow-uitleg (profielen, Coria, mappen, opties). Voor de
 volledige CLI-syntax, alle argumenten en foutgevallen: zie de man-pagina
 [`vsa mxl`](../reference/cli/musicxml.md). Voor siblings + meta in één
@@ -22,25 +26,25 @@ Eén bestand ([docs-fixture](@): tropaar zondag toon 3), sibling of `-o`:
 
 ```cmd
 cd /d C:\Git\orthodox-ronl\VSA-tooling
-vsa mxl examples\docs-walkthroughs\coria-oefenlink\oefenmelodie.vsa -o generated\mxl\oefenmelodie.mxl
+vsa mxl examples\docs-walkthroughs\oefenmelodie\oefenmelodie.vsa -o generated\mxl\oefenmelodie.mxl
 ```
 
 Zonder extensie op `-o` krijg je ook `.mxl`:
 
 ```cmd
-vsa mxl examples\docs-walkthroughs\coria-oefenlink\oefenmelodie.vsa -o generated\mxl\oefenmelodie
+vsa mxl examples\docs-walkthroughs\oefenmelodie\oefenmelodie.vsa -o generated\mxl\oefenmelodie
 ```
 
 Platte MusicXML (bijv. voor MuseScore-bewerking):
 
 ```cmd
-vsa mxl examples\docs-walkthroughs\coria-oefenlink\oefenmelodie.vsa -o generated\mxl\oefenmelodie.musicxml
+vsa mxl examples\docs-walkthroughs\oefenmelodie\oefenmelodie.vsa -o generated\mxl\oefenmelodie.musicxml
 ```
 
 Of via `--format` bij sibling-default:
 
 ```cmd
-vsa mxl examples\docs-walkthroughs\coria-oefenlink\oefenmelodie.vsa --format musicxml
+vsa mxl examples\docs-walkthroughs\oefenmelodie\oefenmelodie.vsa --format musicxml
 ```
 
 Bij map-export (sibling `.mxl` naast elk `.vsa`):
@@ -49,27 +53,25 @@ Bij map-export (sibling `.mxl` naast elk `.vsa`):
 vsa mxl content-source\praktijk
 ```
 
-## Oefenen in Coria
+## MusicXML downloaden en oefenen
+
+Coria is uitgefaseerd: de bibliotheek heeft een eigen oefenspeler. In
+Markdown vraag je alleen nog een downloadlink naar het MusicXML-bestand aan.
 
 ### Walkthrough (lokale fixture)
 
-Bronmap: `examples\docs-walkthroughs\coria-oefenlink\`
+Bronmap: `examples\docs-walkthroughs\oefenmelodie\`
 (onderwerp: tropaar zondag toon 3 / koormap Groningen).
 
 `oefenlink.md`:
 
 ```markdown
 :::include svg "oefenmelodie.vsa" alt="Tropaar zondag toon 3 (docs-voorbeeld)" scale="85%":::
-
-:::coria "oefenmelodie.vsa" label="Oefenen in Coria":::
 ```
-
-Naast de `.vsa` ligt `oefenmelodie.coria.html` (docs-placeholder), zodat
-`mode="auto"` de HTML-variant kiest.
 
 ```cmd
 cd /d C:\Git\orthodox-ronl\VSA-tooling
-vsa build-markdown examples\docs-walkthroughs\coria-oefenlink generated\docs-walkthrough-coria\content generated\docs-walkthrough-coria\static\vsa
+vsa build-markdown examples\docs-walkthroughs\oefenmelodie generated\docs-walkthrough-oefenmelodie\content generated\docs-walkthrough-oefenmelodie\static\vsa
 ```
 
 Uitgevoerde Markdown bevat o.a.:
@@ -78,67 +80,40 @@ Uitgevoerde Markdown bevat o.a.:
 <img class="vsa-notation" src="/vsa/oefenlink-block-1.svg" alt="Tropaar zondag toon 3 (docs-voorbeeld)" …>
 ```
 
-```go-html-template
-{{< coria-html src="/coria/oefenmelodie.html" label="Oefenen in Coria" >}}
-```
+Preview van dezelfde melodie als SVG:
 
-De build kopieert `oefenmelodie.coria.html` naar
-`generated\…\static\coria\oefenmelodie.html`. Preview van dezelfde melodie
-als SVG:
+![Tropaar zondag toon 3 (docs-voorbeeld)](assets/walkthroughs/oefenmelodie.svg)
 
-![Tropaar zondag toon 3 (docs-voorbeeld)](assets/walkthroughs/coria-oefenmelodie.svg)
-
-### In content-source: `:::coria` (aanbevolen)
+### In content-source: `:::include mxl`
 
 Zelfde padregels als `:::include`. Bron is een vsa-bestand **of** een native
 `.mxl` / `.musicxml`:
 
 ```markdown
 :::include svg "oefenmelodie.vsa" alt="Tropaar" scale="85%":::
-:::coria "oefenmelodie.vsa" label="Oefenen in Coria":::
-:::include coria "corpus/T4-11-nicolaas-van-myra.mxl" label="Oefenen in Coria":::
+:::include mxl "oefenmelodie.vsa" label="Download MusicXML":::
 :::include mxl "corpus/T4-11-nicolaas-van-myra.mxl" label="Download MusicXML":::
 ```
 
 Bij [`vsa build-markdown`](../reference/cli/build-markdown.md):
 
 1. Pad oplossen t.o.v. het `.md`-bestand.
-2. Als `{stem}.coria.html` naast de bron staat → link naar Coria-HTML (partij al gekozen).
-3. Anders → MusicXML via `play_from_url`:
-   - `.vsa` → `/vsa/mxl/…/{stem}.mxl` (afgeleide)
-   - `.mxl` / `.musicxml` → `/mxl/…` (bestand zelf; build kopieert naar `static/mxl/`)
+2. `.vsa` → `/vsa/mxl/…/{stem}.mxl` (afgeleide); `.mxl` / `.musicxml` →
+   `/mxl/…` (bestand zelf; build kopieert naar `static/mxl/`).
 
-Optioneel Coria-HTML naast de bron (handmatig uit Coria):
+`label="…"` is de linktekst (default: `Download MusicXML`).
 
-```text
-coria-oefenlink/oefenmelodie.vsa
-coria-oefenlink/oefenmelodie.coria.html
-```
+`:::coria` en `:::include coria` bestaan niet meer; ze geven een foutmelding
+met deze verwijzing.
 
-Build kopieert `.coria.html` naar `static/coria/…/oefenmelodie.html`.
+### Hugo-shortcode (edge case)
 
-Parameters:
-
-| Parameter        | Betekenis                                             |
-| ---------------- | ----------------------------------------------------- |
-| `label="…"`      | Linktekst (default: `Oefenen in Coria`)               |
-| `mode="html"`    | Forceer Coria-HTML (fout als `.coria.html` ontbreekt) |
-| `mode="mxl"`     | Forceer MXL deep-link                                 |
-| `mode="auto"`    | HTML indien aanwezig, anders MXL (default)            |
-
-Volledige parameterdocumentatie:
-[exporttype coria](https://orthodox-ronl.github.io/bron/reference/exporttype-coria/)
-([exporttype](@bron) `coria`).
-
-### Hugo-shortcodes (edge cases)
-
-De build emitteert `{{< coria-html >}}` of `{{< coria >}}` met het juiste pad.
-Handmatig shortcodes schrijven is niet nodig in content-source.
+De build emitteert `{{< mxl-download >}}` met het juiste pad. Handmatig
+shortcodes schrijven is niet nodig in content-source.
 
 In Python:
 
 ```python
-from vsa.coria import coria_play_url
 from vsa.content_assets import resolve_asset
 ```
 
@@ -241,10 +216,7 @@ vsa mxl lied.vsa -o lied.mxl --musicxml-profile engraving
 
 ## Tips
 
-- **Koorleden zonder extra klikken?** Plaats `{stem}.coria.html` naast de bron
-  (`.vsa` of native MusicXML) en gebruik `:::coria "bestand.vsa":::` of
-  `:::include coria "bestand.mxl":::` in content-source.
-- **Coria laadt het `.mxl` niet?** Controleer of je niet per ongeluk
+- **Het `.mxl` laadt niet in een ander programma?** Controleer of je niet per ongeluk
   `engraving` hebt gekozen; gebruik `playback` (de default). Op een website moet
   het `.mxl`-bestand via HTTPS bereikbaar zijn.
 - **Coria: `translation failed`?** Bekende oorzaken: in `<identification>`

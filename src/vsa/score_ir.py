@@ -24,6 +24,7 @@ from .mvsa_musicxml import (
     _collapse_same_pitch_melisma,
     _collect_l_jump_nav_marks,
     _mvsa_bar_to_style,
+    _pauze_na_maten,
     _system_to_events,
     system_starts_mid_word,
     wrap_tekst_at_ellipsis,
@@ -380,6 +381,18 @@ def export_mvsa_to_score_ir(
     ending_stop: list[str | None] = [None] * len(bar_styles)
     repeat_times: list[int | None] = list(bar_times)
     nav_marks: list[list[str]] = [[] for _ in bar_styles]
+    # Pauzemarkering op de oorspronkelijke maatstrepen (``||``), voordat
+    # volta/herhaal ze overschrijft.
+    _n_voor_pauze = len(bar_styles)
+    for _pi in _pauze_na_maten(
+        bar_styles,
+        list(measure_staff_texts) + [[]] * (_n_voor_pauze - len(measure_staff_texts)),
+        _n_voor_pauze,
+    ):
+        # Staat een echt herhaalteken op de maat, dan valt de pauze pas na de
+        # laatste ronde; bij een uit @speelplan afgeleide herhaling bij elke ronde.
+        _echt_herhaald = bar_styles[_pi] in ("repeat-end", "repeat-end-section")
+        nav_marks[_pi].append("pauze-na-herhaling" if _echt_herhaald else "pauze")
     if section_id is None:
         nav = plan_partituur_navigation(doc)
         if nav is not None and nav.kind == "volta_ab_ac" and nav.volta is not None:
@@ -390,6 +403,7 @@ def export_mvsa_to_score_ir(
                 bar_styles,
                 ending_start,
                 ending_stop,
+                repeat_times,
             )
         elif nav is not None and nav.kind == "repeat" and nav.repeat is not None:
             _apply_repeat_nav(
@@ -416,6 +430,7 @@ def export_mvsa_to_score_ir(
                 bar_styles,
                 ending_start,
                 ending_stop,
+                repeat_times,
             )
             _apply_ds_al_fine(nav.ds, blok_measure_range, nav_marks)
         _collect_l_jump_nav_marks(voice_measures.get("S", []), nav_marks)

@@ -47,6 +47,7 @@ class _Regel:
     maatstreep: bool = True
     ervoor: list[str] = field(default_factory=list)
     erna: list[str] = field(default_factory=list)
+    pauzes: int = 0  # aantal stukken aanwijzingstekst dat hier een pauze geeft
 
 
 def _offsets(body: str) -> list[int]:
@@ -68,13 +69,17 @@ def _line_of(starts: list[int], offset: int) -> int:
 
 def _cues_en_streepjes(
     body: str,
-) -> tuple[list[tuple[int, int, str]], list[tuple[int, int]]]:
-    """Niet-gezongen woorden ``(regel, kolom, woord)`` en ``[*]``-posities."""
+) -> tuple[list[tuple[int, int, str, int]], list[tuple[int, int]]]:
+    """Niet-gezongen woorden ``(regel, kolom, woord, tekstblok)`` en ``[*]``-posities.
+
+    ``tekstblok`` is het nummer van het stuk niet-gezongen tekst (strofenummer,
+    ``refrein``) waar het woord bij hoort: elk blok geeft een pauze.
+    """
     nodes = Parser(body).parse().nodes
     starts = _offsets(body)
     heeft_noten = any(isinstance(n, ScopeNode) for n in nodes)
     gezongen = _sung_segment_node_indices(nodes)
-    cues: list[tuple[int, int, str]] = []
+    cues: list[tuple[int, int, str, int]] = []
     strepen: list[tuple[int, int]] = []
     for index, node in enumerate(nodes):
         if node.start is None:
@@ -90,7 +95,7 @@ def _cues_en_streepjes(
             if word:
                 pos = node.start + match.start()
                 line = _line_of(starts, pos)
-                cues.append((line, pos - starts[line - 1] + 1, word))
+                cues.append((line, pos - starts[line - 1] + 1, word, index))
     return cues, strepen
 
 
@@ -121,7 +126,7 @@ def _breek_af(noten: list[VsaNote]) -> list[list[VsaNote]]:
 
 def _regels(stanzas: list[list[VsaNote]], body: str) -> list[_Regel]:
     cues, strepen = _cues_en_streepjes(body)
-    niet_gezongen = {(line, column) for line, column, _w in cues}
+    niet_gezongen = {(line, column) for line, column, _w, _b in cues}
     # Maatgrens: nieuwe bronregel, frasescheiding (``*``) of ``[*]``.
     blokken: list[list[VsaNote]] = []
     for stanza in stanzas:
@@ -150,23 +155,39 @@ def _regels(stanzas: list[list[VsaNote]], body: str) -> list[_Regel]:
 
     # Aanwijzingen: achter de laatste noot van hun bronregel, of vóór de
     # eerstvolgende regel.
-    for line, column, word in cues:
+    gezien: set[int] = set()
+    for line, column, word, blok in cues:
         erna = [
             r
             for r in regels
             if r.noten[-1].line == line and r.noten[-1].column < column
         ]
+        # Elk stuk niet-gezongen tekst geeft een pauze (zoals de rust van een
+        # hele noot in het afspeelbestand): na deze regel, of na de regel
+        # ervoor. Vóór de allereerste regel is geen pauze nodig.
+        pauze_na: _Regel | None = None
         if erna:
             erna[-1].erna.append(word)
-            continue
-        volgende = next(
-            (r for r in regels if (r.noten[-1].line, r.noten[-1].column) > (line, column)),
-            None,
-        )
-        if volgende is not None:
-            volgende.ervoor.append(word)
-        elif regels:
-            regels[-1].erna.append(word)
+            pauze_na = erna[-1]
+        else:
+            volgende = next(
+                (
+                    r
+                    for r in regels
+                    if (r.noten[-1].line, r.noten[-1].column) > (line, column)
+                ),
+                None,
+            )
+            if volgende is not None:
+                volgende.ervoor.append(word)
+                k = regels.index(volgende)
+                pauze_na = regels[k - 1] if k > 0 else None
+            elif regels:
+                regels[-1].erna.append(word)
+                pauze_na = regels[-1]
+        if pauze_na is not None and blok not in gezien:
+            pauze_na.pauzes += 1
+        gezien.add(blok)
     return regels
 
 
@@ -210,6 +231,14 @@ def export_vsa_to_score_ir(
     regels = _regels(stanzas, voorloop + body)
 
     delen = [f"@do {do}", f"@mode {mode}", "@oct S=0 A=0 T=-1 B=-1"]
+    # Afspeeltempo: ``tempo`` uit de frontmatter, anders de standaard van het
+    # afspeelbestand (130). Het blad toont het niet; speler en mp3 gebruiken het.
+    tempo = meta.get("tempo")
+    try:
+        bpm = int(float(str(tempo))) if tempo is not None else 130
+    except ValueError:
+        bpm = 130
+    delen.append(f"@tempo {bpm}")
     if meta.get("taal"):
         delen.append(f"@taal {meta['taal']}")
     delen.append("")
@@ -238,6 +267,8 @@ def export_vsa_to_score_ir(
                 {"kind": "tekst", "text": " ".join(regel.erna), "anchor": "measure-end"}
             )
         measure["cues"] = cues
+        if regel.pauzes:
+            measure.setdefault("navigation", []).extend(["pauze"] * regel.pauzes)
     return doc
 
 

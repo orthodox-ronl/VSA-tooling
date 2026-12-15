@@ -674,6 +674,14 @@ def _build_mvsa_parser() -> argparse.ArgumentParser:
             "map). Met PATH: alleen bij precies één bron."
         ),
     )
+    m_score_ir.add_argument(
+        "--translit",
+        action="store_true",
+        help=(
+            "Neem de transliteratie (ander schrift) op als tweede tekstlaag "
+            "(lyric number=2) in Score-IR en from-ir."
+        ),
+    )
     from .canonicity_gate import add_allow_noncanonical_arg as _add_c4_msir
 
     _add_c4_msir(m_score_ir)

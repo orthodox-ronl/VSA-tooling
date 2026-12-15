@@ -38,6 +38,7 @@ Nog **geen** standaardproduct in `{straat} products`.
 ## Inhoud en metadata
 
 Geen frontmatter in de SVG. Titel uit Score-IR `meta.title` in `<title>`.
+Elke noot is een `<g class="note">` met `data-voice`, `data-measure`, `data-index` en `data-q` / `data-dq` (begin en duur in kwarten binnen de maat; de oefenspeler legt zijn tijd hierop).
 Font zangtekst: Source Sans 3 (L2); letterhoogte ≈ 2,6 × balkstap.
 
 ## Syllabificatie
@@ -121,6 +122,11 @@ Bij `n ≥ 6` lettergrepen op één recite-toon geldt **1–(n−2)–1**
 - middenlettergrepen: **alleen tekst**. Geen nootkop, stok, hulplijn of balk
   op de spacer-positie (`data-kind="spacer"`, leeg element);
 - laatste noot en cadens als gewone noten.
+
+**Uitzondering oefenspeler:** de oefenspeler gebruikt S8 niet. Hij speelt en toont
+per lettergreep één noot, dus de bibliotheek vraagt voor hem een beeld met
+`recite_per_lettergreep=True` (Python-API; context `vsa.mvsa_recite.recite_per_lettergreep`).
+Alle andere opmaakregels (O1–O40) gelden onverkort.
 
 De lyrics blijven leesbaar (Source Sans 3). Pixel-pariteit met MuseScore is
 geen eis. Test: `tests/test_eigen_svg.py::test_s8_recite_spacers_are_text_only_and_breve_is_stemless`

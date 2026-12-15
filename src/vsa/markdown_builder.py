@@ -3,15 +3,11 @@ from pathlib import Path
 import re
 import shutil
 
-from .content_assets import CORIA_HTML_SOURCE_SUFFIX, NATIVE_MUSICXML_SUFFIXES
+from .content_assets import NATIVE_MUSICXML_SUFFIXES
 
 from .block_parser import END_MARKER, notation_fence_kind, parse_markdown_blocks
 from .config import VSAConfig
-from .markdown_coria import (
-    emit_coria_shortcode,
-    emit_mxl_download_shortcode,
-    resolve_coria_directives,
-)
+from .markdown_mxl import emit_mxl_download_shortcode, reject_removed_directives
 from .markdown_directives import process_directives
 from .markdown_include import resolve_includes
 from .include_vsa import prepare_markdown_block_body
@@ -62,17 +58,11 @@ def build_markdown_site(
     max_line_width=800.0,
     output_mode="img",
     config: VSAConfig | None = None,
-    coria_assets_dir=None,
     native_mxl_assets_dir=None,
 ):
     input_dir = Path(input_dir)
     output_dir = Path(output_dir)
     assets_dir = Path(assets_dir)
-    if coria_assets_dir is None:
-        coria_assets_dir = assets_dir.parent / "coria"
-    else:
-        coria_assets_dir = Path(coria_assets_dir)
-    coria_assets_dir.mkdir(parents=True, exist_ok=True)
     if native_mxl_assets_dir is None:
         native_mxl_assets_dir = assets_dir.parent / "mxl"
     else:
@@ -125,9 +115,7 @@ def build_markdown_site(
         written_svg.extend(str(path) for path in svg_paths)
 
     written_static = _copy_content_assets(input_dir, output_dir)
-    written_coria = _copy_coria_html_assets(input_dir, coria_assets_dir)
     written_native_mxl = _copy_native_musicxml_assets(input_dir, native_mxl_assets_dir)
-    written_static.extend(written_coria)
     written_static.extend(written_native_mxl)
 
     return MarkdownBuildResult(
@@ -178,11 +166,7 @@ def prepare_markdown_document(
         design_font_size=design_font_size,
         relative_size=relative_size,
     )
-    source = resolve_coria_directives(
-        source,
-        markdown_file,
-        content_root=content_root,
-    )
+    reject_removed_directives(source, markdown_file)
     source = process_directives(source)
 
     rewritten, svg_paths = _rewrite_markdown_file(
@@ -218,26 +202,6 @@ def _copy_content_assets(input_dir: Path, output_dir: Path) -> list[str]:
         written_static.append(str(target))
 
     return written_static
-
-
-def _copy_coria_html_assets(input_dir: Path, coria_assets_dir: Path) -> list[str]:
-    """Copy ``*.coria.html`` siblings from content-source to ``static/coria/``."""
-    written: list[str] = []
-
-    for source in sorted(input_dir.rglob(f"*{CORIA_HTML_SOURCE_SUFFIX}")):
-        if not source.is_file():
-            continue
-
-        relative = source.relative_to(input_dir)
-        published = relative.with_name(
-            relative.name[: -len(CORIA_HTML_SOURCE_SUFFIX)] + ".html"
-        )
-        target = coria_assets_dir / published
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(source, target)
-        written.append(str(target))
-
-    return written
 
 
 def _copy_native_musicxml_assets(input_dir: Path, mxl_assets_dir: Path) -> list[str]:
@@ -424,7 +388,7 @@ def _rewrite_mvsa_block(
     assets_dir,
     assets_url_prefix,
 ) -> tuple[list[str], list[Path]]:
-    """Playback-MXL + Coria-/download-shortcodes (mvsa heeft geen SVG-renderer)."""
+    """Playback-MXL + download-shortcode (mvsa heeft geen SVG-renderer)."""
     from .mvsa_musicxml import export_mvsa_to_musicxml
     from .musicxml_package import write_musicxml_output
 
@@ -441,10 +405,8 @@ def _rewrite_mvsa_block(
     write_musicxml_output(mxl_path, xml)
 
     public = f"{assets_url_prefix.rstrip('/')}/{mxl_name.replace(chr(92), '/')}"
-    label = block.metadata.get("label") or "Oefenen in Coria"
     download_label = block.metadata.get("mxl-label") or "Download MusicXML"
     return [
-        emit_coria_shortcode(public, label),
         emit_mxl_download_shortcode(public, download_label),
     ], [mxl_path]
 

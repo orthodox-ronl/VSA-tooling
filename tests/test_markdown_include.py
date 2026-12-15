@@ -393,45 +393,6 @@ def test_include_svg_export_equivalent_to_plain_vsa(tmp_path):
     assert plain == explicit
 
 
-def test_include_coria_with_html_sibling(tmp_path):
-    content = tmp_path / "content"
-    md_dir = content / "praktijk"
-    md_dir.mkdir(parents=True)
-    vsa = md_dir / "melodie.vsa"
-    vsa.write_text("{/a_}", encoding="utf-8")
-    vsa.with_name("melodie.coria.html").write_text("<html></html>", encoding="utf-8")
-    md = md_dir / "page.md"
-    md.write_text(':::include coria "melodie.vsa" label="Oefenen":::\n', encoding="utf-8")
-
-    result = resolve_includes(
-        md.read_text(encoding="utf-8"),
-        md,
-        content_root=content,
-    )
-
-    assert 'coria-html src="/coria/praktijk/melodie.html"' in result
-    assert 'label="Oefenen"' in result
-
-
-def test_include_coria_falls_back_to_mxl(tmp_path):
-    content = tmp_path / "content"
-    md_dir = content / "praktijk"
-    md_dir.mkdir(parents=True)
-    vsa = md_dir / "melodie.vsa"
-    vsa.write_text("{/a_}", encoding="utf-8")
-    md = md_dir / "page.md"
-    md.write_text(':::include coria "melodie.vsa":::\n', encoding="utf-8")
-
-    result = resolve_includes(
-        md.read_text(encoding="utf-8"),
-        md,
-        content_root=content,
-    )
-
-    assert 'coria src="/vsa/mxl/praktijk/melodie.mxl"' in result
-    assert "coria-html" not in result
-
-
 def test_include_mxl_download(tmp_path):
     content = tmp_path / "content"
     md_dir = content / "praktijk"
@@ -449,31 +410,6 @@ def test_include_mxl_download(tmp_path):
 
     assert 'mxl-download src="/vsa/mxl/praktijk/melodie.mxl"' in result
     assert 'label="MXL"' in result
-
-
-def test_include_coria_native_mxl(tmp_path):
-    content = tmp_path / "content"
-    md_dir = content / "praktijk" / "corpus"
-    md_dir.mkdir(parents=True)
-    mxl = md_dir / "T4-11-nicolaas-van-myra.mxl"
-    mxl.write_bytes(b"PK\x03\x04")
-    md = md_dir / "page.md"
-    md.write_text(
-        ':::include coria "T4-11-nicolaas-van-myra.mxl" label="Oefenen":::\n',
-        encoding="utf-8",
-    )
-
-    result = resolve_includes(
-        md.read_text(encoding="utf-8"),
-        md,
-        content_root=content,
-    )
-
-    assert (
-        'coria src="/mxl/praktijk/corpus/T4-11-nicolaas-van-myra.mxl"' in result
-    )
-    assert "coria-html" not in result
-    assert "/vsa/mxl/" not in result
 
 
 def test_include_mxl_native_musicxml_download(tmp_path):
@@ -495,47 +431,6 @@ def test_include_mxl_native_musicxml_download(tmp_path):
     )
 
     assert 'mxl-download src="/mxl/praktijk/uitgebreid.musicxml"' in result
-
-
-def test_include_coria_native_mxl_html_sibling(tmp_path):
-    content = tmp_path / "content"
-    md_dir = content / "praktijk"
-    md_dir.mkdir(parents=True)
-    mxl = md_dir / "melodie.mxl"
-    mxl.write_bytes(b"PK\x03\x04")
-    mxl.with_name("melodie.coria.html").write_text("<html></html>", encoding="utf-8")
-    md = md_dir / "page.md"
-    md.write_text(':::include coria "melodie.mxl":::\n', encoding="utf-8")
-
-    result = resolve_includes(
-        md.read_text(encoding="utf-8"),
-        md,
-        content_root=content,
-    )
-
-    assert 'coria-html src="/coria/praktijk/melodie.html"' in result
-
-
-def test_include_coria_vsa_and_native_mxl_distinct_urls(tmp_path):
-    content = tmp_path / "content"
-    md_dir = content / "praktijk"
-    md_dir.mkdir(parents=True)
-    (md_dir / "melodie.vsa").write_text("{/a_}", encoding="utf-8")
-    (md_dir / "melodie.mxl").write_bytes(b"PK\x03\x04")
-    md = md_dir / "page.md"
-    md.write_text(
-        ':::include coria "melodie.vsa":::\n:::include coria "melodie.mxl":::\n',
-        encoding="utf-8",
-    )
-
-    result = resolve_includes(
-        md.read_text(encoding="utf-8"),
-        md,
-        content_root=content,
-    )
-
-    assert 'coria src="/vsa/mxl/praktijk/melodie.mxl"' in result
-    assert 'coria src="/mxl/praktijk/melodie.mxl"' in result
 
 
 def test_plain_include_mxl_raises(tmp_path):
@@ -566,14 +461,6 @@ def test_include_exporttype_with_md_raises(tmp_path):
     source = tmp_path / "doc.md"
     with pytest.raises(IncludeError, match="verwacht een .vsa-bron"):
         resolve_includes(':::include svg "fragment.md":::\n', source)
-
-
-def test_include_coria_requires_content_root(tmp_path):
-    vsa = tmp_path / "melodie.vsa"
-    vsa.write_text("{/a_}", encoding="utf-8")
-    source = tmp_path / "doc.md"
-    with pytest.raises(IncludeError, match="content_root"):
-        resolve_includes(':::include coria "melodie.vsa":::\n', source)
 
 
 def test_include_zoek_is_niet_meer_ondersteund(tmp_path: Path):
@@ -613,3 +500,11 @@ def test_relative_static_vsa_href_for_section_index(tmp_path: Path):
     source = section / "_index.md"
     href = _relative_static_vsa_href(source, content_root, "koormap-003.pdf")
     assert href == "../../vsa/koormap-003.pdf"
+
+
+def test_include_coria_is_verwijderd(tmp_path):
+    vsa = tmp_path / "melodie.vsa"
+    vsa.write_text("{/a_}", encoding="utf-8")
+    source = tmp_path / "doc.md"
+    with pytest.raises(IncludeError, match="Coria is uitgefaseerd"):
+        resolve_includes(':::include coria "melodie.vsa":::\n', source, content_root=tmp_path)

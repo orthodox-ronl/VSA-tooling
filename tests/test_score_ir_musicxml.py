@@ -371,7 +371,10 @@ def test_score_ir_speelplan_expand_fallback() -> None:
     doc = export_mvsa_to_score_ir(_three_blok_mvsa("1, 3, 2, 1"))
     assert len(doc["measures"]) == 4
     assert all("ending" not in m for m in doc["measures"])
-    assert all(not m.get("navigation") for m in doc["measures"])
+    assert all(
+        not [n for n in m.get("navigation", []) if not n.startswith("pauze")]
+        for m in doc["measures"]
+    )
     xml = score_ir_to_musicxml(doc)
     assert "<ending " not in xml
     assert "<segno/>" not in xml
@@ -468,3 +471,97 @@ def test_ir_volta_met_ds_al_fine():
     assert 'type="start"' in xml and 'number="1"' in xml  # 1e volta
     assert 'number="2"' in xml  # 2e volta
     assert "<repeat" in xml
+
+
+_PLAN_DRIE = """\
+@tempo 120
+
+@speelplan 1, 2, 1, 2, 1, 3
+
+@blok 1
+L:  a_ b_ |
+S:  c4 d4 |
+A:  c4 d4 |
+T:  c3 d3 |
+B:  c3 d3 |
+
+@blok 2
+L:  a_ b_ |
+S:  e4 f4 |
+A:  e4 f4 |
+T:  e3 f3 |
+B:  e3 f3 |
+
+@blok 3
+L:  a_ b_ ||
+S:  g4 a4 ||
+A:  g4 a4 ||
+T:  g3 a3 ||
+B:  g3 a3 ||
+"""
+
+
+def test_from_ir_volta_met_drie_doorgangen_krijgt_times() -> None:
+    xml = score_ir_to_musicxml(export_mvsa_to_score_ir(_PLAN_DRIE))
+    assert '<repeat direction="backward" times="3"/>' in xml
+    assert 'ending number="1,2" type="start"' in xml
+    assert 'ending number="3" type="start"' in xml
+
+
+_TEMPO_WISSEL = """\
+@tempo 100
+
+L: a_ b_ |
+S: c4 d4 |
+A: c4 d4 |
+T: c3 d3 |
+B: c3 d3 |
+
+@tempo 160
+L: a_ b_ |
+S: c4 d4 |
+A: c4 d4 |
+T: c3 d3 |
+B: c3 d3 |
+"""
+
+
+def test_from_ir_neemt_tempowissel_per_maat_mee() -> None:
+    xml = score_ir_to_musicxml(export_mvsa_to_score_ir(_TEMPO_WISSEL))
+    assert 'sound tempo="100"' in xml
+    assert 'sound tempo="160"' in xml
+
+
+_PAUZE = """\
+@tempo 100
+
+L: a_ b_ ||
+S: c4 d4 ||
+A: c4 d4 ||
+T: c3 d3 ||
+B: c3 d3 ||
+
+L: a_ b_ |
+S: c4 d4 |
+A: c4 d4 |
+T: c3 d3 |
+B: c3 d3 |
+"""
+
+
+def test_from_ir_zet_pauzemarkering_na_dubbele_maatstreep() -> None:
+    xml = score_ir_to_musicxml(export_mvsa_to_score_ir(_PAUZE))
+    assert xml.count("<other-direction>pauze</other-direction>") == 1
+    # Alleen bovenste partij (P1), geen zichtbare tekst op het blad.
+    assert "<other-direction>pauze</other-direction>" in xml.split('<part id="P2">')[0]
+
+
+def test_translit_wordt_tweede_tekstlaag() -> None:
+    """Met translit komt de omschrijving als ``lyric number=2`` in from-ir."""
+    tekst = VREDE.read_text(encoding="utf-8")
+    xml = score_ir_to_musicxml(
+        export_mvsa_to_score_ir(tekst, translit=True)
+    )
+    assert 'lyric number="2"' in xml
+    zonder = score_ir_to_musicxml(export_mvsa_to_score_ir(tekst))
+    assert 'lyric number="2"' not in zonder

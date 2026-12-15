@@ -1,9 +1,10 @@
 # `*.from-ir.musicxml` — MusicXML uit Score-IR
 
-MusicXML geëmit uit [Score-IR](score-ir.md). De site gebruikt het voor de
-knop **Inzet** (beginnoten, zie §Beginnoten); het scherm tekent de
-[eigen muziekrenderer](eigen-partituur-svg.md) uit Score-IR, niet uit dit bestand.
-Niet voor Coria-playback. Start: [contract-index](contract-index.md).
+MusicXML geëmit uit [Score-IR](score-ir.md). Dit is **de** partituurversie:
+de oefenspeler van de site, de mp3's en de knop **Inzet** (beginnoten) lezen
+allemaal dit bestand. Het scherm tekent de
+[eigen muziekrenderer](eigen-partituur-svg.md) uit Score-IR. Een apart
+afspeelbestand (`*.mxl`) bestaat niet meer. Start: [contract-index](contract-index.md).
 
 ## Identiteit
 
@@ -12,7 +13,7 @@ Niet voor Coria-playback. Start: [contract-index](contract-index.md).
 | Extensie | `.from-ir.musicxml`                                            |
 | Rol      | Standaardproduct (meta-key `from-ir`)                          |
 | Sibling  | `{bron}.from-ir.musicxml` (bijv. `lied.mvsa.from-ir.musicxml`) |
-| Wanneer  | Inzet-knop / `--musicxml` bij `{straat} score-ir`              |
+| Wanneer  | Oefenspeler, mp3, Inzet / `--musicxml` bij `{straat} score-ir` |
 
 ## Canoniciteit
 
@@ -43,7 +44,25 @@ dit XML-bestand.
 
 ## Transliteratie
 
-n.v.t. tenzij de IR die laag meeneemt (standaardpad: bronlyrics).
+Met `--translit` (`mvsa score-ir`, en de producten) staat de omzetting als
+tweede tekstlaag in elke noot: `<lyric number="2">` (IR `layers["2"]`). De
+speler kiest daarmee Latijns of Cyrillisch schrift; er is geen apart
+translit-bestand meer.
+
+## Afspeelmarkeringen
+
+De speler en de mp3-export lopen dezelfde route (herhalingen, voltas, D.S./D.C.,
+adempauzes). Daarvoor staat in het bestand:
+
+| Onderwerp          | Vorm                                                                 |
+| ------------------ | -------------------------------------------------------------------- |
+| Tempo en wijziging | `<sound tempo>` / metronoommerk per maat                             |
+| Herhaling, volta   | gewone `<repeat>` en `<ending>` (met aantal herhalingen)             |
+| Pauze              | `other-direction` `pauze` (stil na de maat) of `pauze-na-herhaling`  |
+| Eén stem (`.vsa`)  | één partij; geen meerstemmige indeling                               |
+
+Het aantal tellen van een pauze is `PAUZE_TELLEN` in `src/vsa/score_route.py`
+(Python-spiegel van de route in `static/oefenspeler/kern.js` van de bibliotheek).
 
 ## Stemmen en partijen
 
@@ -74,7 +93,7 @@ Checklist S8/S13 via IR-keten; bibliotheek schermpad-controles.
 ## Recite / print-collapse (type-specifiek)
 
 Zelfde bedoeling als partituur (S8), andere emit dan MuseScore-`.mscz`.
-**Geen** M10-playback-explode (dat is Coria-`.mxl`).
+Er is geen aparte playback-explode meer; de route staat in de markeringen hierboven.
 
 ## Zie ook
 

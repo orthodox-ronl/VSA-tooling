@@ -183,10 +183,10 @@ def export_to_audio(
     if keep_mxl is not None:
         mxl_path = Path(keep_mxl)
         if mxl_path.suffix.lower() not in _MUSICXML_SUFFIXES:
-            mxl_path = mxl_path.with_suffix(".mxl")
+            mxl_path = mxl_path.with_suffix(".musicxml")
         mxl_path.parent.mkdir(parents=True, exist_ok=True)
     else:
-        fd, name = tempfile.mkstemp(suffix=".mxl", prefix="vsa-audio-")
+        fd, name = tempfile.mkstemp(suffix=".musicxml", prefix="vsa-audio-")
         os.close(fd)
         tmp_mxl = Path(name)
         mxl_path = tmp_mxl
@@ -220,55 +220,39 @@ def _write_playback_mxl(
     musescore: Path | None = None,
     section_id: str | None = None,
 ) -> None:
+    """Schrijf de partituurversie (from-ir MusicXML) als geluidsbron.
+
+    Er is geen apart afspeelbestand meer: mp3, speler en blad gebruiken
+    dezelfde partituurversie (herhaling, volta, D.S./D.C. en pauzes staan
+    daar in; ``audio_synth`` loopt het stuk af).
+    """
+    from .score_ir_musicxml import score_ir_to_musicxml
+    from .street_product_export import (
+        StreetProductExportError,
+        export_bron_to_score_ir,
+    )
+
     suffix = path.suffix.lower()
-    if suffix == ".vsa":
-        if section_id is not None:
-            raise AudioExportError(
-                "Audio-export: --section geldt alleen bij .mvsa"
-            )
-        _export_vsa_to_mxl(path, mxl_path)
-        return
-    if suffix == ".mvsa":
-        from .mvsa_musicxml import MvsaExportError, export_mvsa_path
-        from .mvsa_validate import MvsaValidationError
+    if suffix != ".mvsa" and section_id is not None:
+        raise AudioExportError("Audio-export: --section geldt alleen bij .mvsa")
+    if suffix not in (".vsa", ".mvsa", ".mscz"):
+        raise AudioExportError(f"Onverwacht bronformaat: {path.name}")
+    import json
 
+    fd, name = tempfile.mkstemp(suffix=".json", prefix="vsa-audio-ir-")
+    os.close(fd)
+    tmp_ir = Path(name)
+    try:
         try:
-            export_mvsa_path(
-                path, mxl_path, section_id=section_id, layout="playback"
+            export_bron_to_score_ir(
+                path, tmp_ir, musescore=musescore, section_id=section_id
             )
-        except (MvsaValidationError, MvsaExportError):
-            raise
-        return
-    if suffix == ".mscz":
-        if section_id is not None:
-            raise AudioExportError(
-                "Audio-export: --section geldt alleen bij .mvsa"
-            )
-        from .musicxml_playback_normalize import export_mscz_to_playback_mxl
-
-        try:
-            export_mscz_to_playback_mxl(
-                path, mxl_path, musescore=musescore
-            )
+        except StreetProductExportError as exc:
+            raise AudioExportError(str(exc)) from exc
         except (MuseScoreNotFoundError, MuseScoreConvertError) as exc:
             raise AudioExportError(str(exc)) from exc
-        return
-    raise AudioExportError(f"Onverwacht bronformaat: {path.name}")
-
-
-def _export_vsa_to_mxl(path: Path, mxl_path: Path) -> None:
-    """Zelfde playback-MXL als ``vsa products`` / ``export_bron_to_mxl`` (.vsa).
-
-    Geen stille Pyphen: zing-deling staat in de bron
-    ([syllabificatie](docs/formats/syllabificatie.md)). Wel Coria-finalize.
-    """
-    from .include_vsa import IncludeVsaError
-    from .musicxml_renderer import MusicXMLExportError
-    from .vsa_musicxml_export import export_vsa_to_musicxml
-
-    try:
-        export_vsa_to_musicxml(path, mxl_path, syllabify=False)
-    except IncludeVsaError as exc:
-        raise AudioExportError(exc.message_nl) from exc
-    except MusicXMLExportError as exc:
-        raise AudioExportError(f"fout bij MusicXML-export: {exc}") from exc
+        doc = json.loads(tmp_ir.read_text(encoding="utf-8"))
+        xml = score_ir_to_musicxml(doc)
+    finally:
+        tmp_ir.unlink(missing_ok=True)
+    mxl_path.write_text(xml, encoding="utf-8")

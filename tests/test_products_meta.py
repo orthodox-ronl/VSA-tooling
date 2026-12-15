@@ -266,16 +266,16 @@ def test_mvsa_products_skip_svg_writes_meta(tmp_path: Path) -> None:
     assert meta_path.is_file()
     data = json.loads(meta_path.read_text(encoding="utf-8"))
     assert data["schema"] == SCHEMA_VERSION
-    assert set(data["products"]) >= {"mxl", "from-ir", "mp3", "lyrics"}
+    assert set(data["products"]) >= {"from-ir", "mp3", "lyrics"}
     assert "score-ir" not in data["products"]
-    for key in ("mxl", "from-ir"):
+    for key in ("from-ir",):
         entry = data["products"][key]
         path = tmp_path / entry["file"]
         assert path.is_file()
         assert entry["sha256"] == sha256_file(path)
         assert isinstance(entry.get("generated_at"), str) and entry["generated_at"]
     status, _ = freshness(
-        dest, required_keys={"mxl", "from-ir", "mp3", "lyrics"}
+        dest, required_keys={"from-ir", "mp3", "lyrics"}
     )
     assert status == "ok"
 
@@ -346,9 +346,9 @@ def test_vsa_products_minimal(tmp_path: Path) -> None:
     assert meta_path_for(dest).is_file()
     data = json.loads(meta_path_for(dest).read_text(encoding="utf-8"))
     assert data["schema"] == SCHEMA_VERSION
-    assert "sha256" in data["products"]["mxl"]
+    assert "sha256" in data["products"]["from-ir"]
     assert "mp3" in data["products"]
-    status, _ = freshness(dest, required_keys={"mxl", "svg", "mp3"})
+    status, _ = freshness(dest, required_keys={"from-ir", "svg", "mp3"})
     assert status == "ok"
 
 
@@ -511,7 +511,7 @@ def test_mscz_products_tall_svg_meta_drops_bladreeks(tmp_path: Path) -> None:
     keys = set(data["products"])
     assert "svg" in keys
     assert "svg-1" not in keys and "svg-2" not in keys
-    assert "mxl" in keys and "mp3" in keys and "lyrics" in keys
+    assert "from-ir" in keys and "mp3" in keys and "lyrics" in keys
     entry = data["products"]["svg"]
     path = tmp_path / entry["file"]
     assert path.is_file()
@@ -554,7 +554,7 @@ def test_mvsa_products_tall_svg_meta_key(tmp_path: Path) -> None:
     keys = set(data["products"])
     assert "svg" in keys
     assert "svg-1" not in keys
-    assert {"mxl", "from-ir", "mp3", "lyrics"}.issubset(keys)
+    assert {"from-ir", "mp3", "lyrics"}.issubset(keys)
     assert "score-ir" not in keys
     assert "pdf" not in keys
 
@@ -568,10 +568,12 @@ def test_strip_retired_score_ir_key_keeps_file(tmp_path: Path) -> None:
     mxl = tmp_path / "lied.mvsa.mxl"
     ir.write_text("{}", encoding="utf-8")
     mxl.write_text("<score/>", encoding="utf-8")
-    write_meta(bron, {"mxl": mxl, "score-ir": ir})
-    assert strip_retired_product_keys(bron) == ["score-ir"]
+    mp3 = tmp_path / "lied.mvsa.mp3"
+    mp3.write_bytes(b"ID3")
+    write_meta(bron, {"mxl": mxl, "score-ir": ir, "mp3": mp3})
+    assert strip_retired_product_keys(bron) == ["mxl", "score-ir"]
     data = json.loads(meta_path_for(bron).read_text(encoding="utf-8"))
-    assert set(data["products"]) == {"mxl"}
+    assert set(data["products"]) == {"mp3"}
     assert ir.is_file()
 
 
@@ -585,8 +587,10 @@ def test_strip_retired_pdf_key_keeps_file(tmp_path: Path) -> None:
     mxl = tmp_path / "lied.mvsa.mxl"
     pdf.write_bytes(b"%PDF")
     mxl.write_text("<score/>", encoding="utf-8")
-    write_meta(bron, {"mxl": mxl, "pdf": pdf})
-    assert strip_retired_product_keys(bron) == ["pdf"]
+    mp3 = tmp_path / "lied.mvsa.mp3"
+    mp3.write_bytes(b"ID3")
+    write_meta(bron, {"mxl": mxl, "pdf": pdf, "mp3": mp3})
+    assert strip_retired_product_keys(bron) == ["mxl", "pdf"]
     data = json.loads(meta_path_for(bron).read_text(encoding="utf-8"))
-    assert set(data["products"]) == {"mxl"}
+    assert set(data["products"]) == {"mp3"}
     assert pdf.is_file()

@@ -1,5 +1,7 @@
 # Ruff: eerste rapport (2026-12-06)
 
+Status: **afgerond** (de meldingen zijn opgeruimd en `ruff check` draait in CI).
+
 Migratieplan stap 10. Bijgewerkt 2026-12-06: de meldingen in tooling zijn opgeruimd en
 `scripts/check.cmd` (dus ook CI) draait nu `ruff check src tests`.
 
