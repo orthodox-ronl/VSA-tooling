@@ -185,6 +185,7 @@ def score_ir_to_musicxml(doc: dict[str, Any]) -> str:
     measure_ending_stop: list[str | None] = []
     measure_repeat_times: list[int | None] = []
     measure_nav_marks: list[list[str]] = []
+    measure_tempos: list[int | None] = []
 
     for measure in measures:
         if not isinstance(measure, dict):
@@ -206,6 +207,9 @@ def score_ir_to_musicxml(doc: dict[str, Any]) -> str:
         measure_ending_stop.append(
             str(ending["stop"]) if isinstance(ending, dict) and ending.get("stop") else None
         )
+        tempo_raw = measure.get("tempo")
+        bpm_raw = tempo_raw.get("bpm") if isinstance(tempo_raw, dict) else None
+        measure_tempos.append(int(bpm_raw) if isinstance(bpm_raw, int) else None)
         rt = measure.get("repeatTimes")
         measure_repeat_times.append(int(rt) if isinstance(rt, int) else None)
         nav_raw = measure.get("navigation") or []
@@ -267,6 +271,7 @@ def score_ir_to_musicxml(doc: dict[str, Any]) -> str:
         measure_ending_stop=measure_ending_stop,
         measure_repeat_times=measure_repeat_times,
         measure_nav_marks=measure_nav_marks,
+        measure_tempos=measure_tempos,
         meta=meta,
         staff_text_default_x=True,
         tempo_sound_only=True,

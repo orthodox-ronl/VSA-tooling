@@ -153,7 +153,12 @@ def test_example_with_all_marks() -> None:
         "ff",
         "fff",
     }
-    nav = [n for m in doc["measures"] for n in m.get("navigation", [])]
+    nav = [
+        n
+        for m in doc["measures"]
+        for n in m.get("navigation", [])
+        if not n.startswith("pauze")
+    ]
     assert sorted(nav) == ["ds_al_fine", "fine", "segno"]
     xml = score_ir_to_musicxml(doc)
     for tag in ("<dynamics>", "<wedge", "<fermata", "<breath-mark", "<segno"):

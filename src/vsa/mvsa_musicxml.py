@@ -1472,8 +1472,13 @@ def _apply_volta_ab_ac(
     bar_styles: list[str],
     ending_start: list[str | None],
     ending_stop: list[str | None],
+    repeat_times: list[int | None] | None = None,
 ) -> None:
-    """Zet forward/backward-repeat + endings voor ``VoltaAbAc`` op maat-arrays."""
+    """Zet forward/backward-repeat + endings voor ``VoltaAbAc`` op maat-arrays.
+
+    Met ``repeat_times`` krijgt de terugkeer-maat ``n + 1`` (aantal doorgangen,
+    zoals ``times`` in MusicXML) zodra er meer dan twee doorgangen zijn.
+    """
     ra = blok_measure_range.get(volta.a)
     rb = blok_measure_range.get(volta.b)
     rc = blok_measure_range.get(volta.c)
@@ -1486,6 +1491,8 @@ def _apply_volta_ab_ac(
     ending_start[b0] = volta.first_ending_numbers
     ending_stop[b1] = volta.first_ending_numbers
     bar_styles[b1] = "repeat-end"
+    if repeat_times is not None and volta.n + 1 > 2:
+        repeat_times[b1] = volta.n + 1
     ending_start[c0] = volta.second_ending_number
     ending_stop[c1] = volta.second_ending_number
 
@@ -1741,6 +1748,30 @@ def _emit_tempo_direction(
     out.append("</direction>")
 
 
+def _pauze_na_maten(
+    bar_styles: list[str],
+    measure_staff_texts: list[list[str]],
+    n: int,
+) -> set[int]:
+    """Maten waarna een pauze hoort: na ``||`` / ``:||`` en vóór mid-flow ``@tekst``.
+
+    Eén regel voor het afspeelbestand (``[PAUZE]``-maat) én de partituurversie
+    (maatmarkering ``pauze``): de speler en de mp3 bouwen de wachttijd zelf in.
+    """
+    insert_after: set[int] = {
+        i for i in range(n - 1) if _is_section_end_bar(bar_styles[i])
+    }
+    # Mid-flow @tekst: pauze vóór die koormaat (= na i-1), tenzij een dubbele
+    # maatstreep die pauze al triggert.
+    for i in range(1, n):
+        if not measure_staff_texts[i]:
+            continue
+        if _is_section_end_bar(bar_styles[i - 1]):
+            continue
+        insert_after.add(i - 1)
+    return insert_after
+
+
 def _insert_playback_pauze_measures(
     voice_measures: dict[str, list[list[NoteEvent]]],
     bar_styles: list[str],
@@ -1779,18 +1810,7 @@ def _insert_playback_pauze_measures(
         while len(measures) < n:
             measures.append([])
 
-    insert_after: set[int] = {
-        i for i in range(n - 1) if _is_section_end_bar(bar_styles[i])
-    }
-    # Mid-flow @tekst: pauze vóór die koormaat (= insert na i-1), tenzij
-    # dubbele maatstreep die pauze al triggert.
-    for i in range(1, n):
-        if not measure_staff_texts[i]:
-            continue
-        if _is_section_end_bar(bar_styles[i - 1]):
-            continue
-        insert_after.add(i - 1)
-
+    insert_after = _pauze_na_maten(bar_styles, measure_staff_texts, n)
     pauze = [False] * n
     for i in sorted(insert_after, reverse=True):
         # Cue van de volgende koormaat → op de pauzemaat.

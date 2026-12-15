@@ -18,6 +18,8 @@ _NAV_END_MARKS = frozenset(
         "dc_al_fine",
         "ds_al_coda",
         "dc_al_coda",
+        "pauze",
+        "pauze-na-herhaling",
     }
 )
 
@@ -32,7 +34,15 @@ def _split_nav_marks(marks: list[str]) -> tuple[list[str], list[str]]:
 def _emit_nav_marks(out: list[str], marks: list[str]) -> None:
     """MusicXML-directions voor segno / Fine / Coda / D.S.|D.C. jumps."""
     for mark in marks:
-        if mark == "segno":
+        if mark in ("pauze", "pauze-na-herhaling"):
+            # Geen blad-element: alleen een marker voor speler en audio
+            # (wachttijd voor gebed van priester/diaken).
+            out.append(
+                "<direction><direction-type>"
+                f"<other-direction>{mark}</other-direction>"
+                "</direction-type></direction>"
+            )
+        elif mark == "segno":
             out.append(
                 '<direction placement="above">'
                 "<direction-type><segno/></direction-type>"
