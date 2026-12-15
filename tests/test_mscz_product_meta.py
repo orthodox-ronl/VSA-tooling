@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from vsa.cli_mscz import main as mscz_main
-from vsa.products_meta import meta_path_for, sha256_file
+from vsa.products_meta import meta_path_for
 
 
 def _fake_mxl(_src: Path, dest: Path, **_kwargs: object) -> None:
