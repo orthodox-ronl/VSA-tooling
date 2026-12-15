@@ -48,7 +48,6 @@ Vóór het renderen valideert dit commando dezelfde controles als
 - **Bestanden**:
   - Markdown in `output_dir`, met dezelfde relatieve structuur als `input_dir`.
   - SVG in `assets_dir`, benoemd als `<stem>-block-<n>.svg`.
-  - `.coria.html`-siblings naar `assets_dir/../coria/` (site-URL `/coria/…`).
   - Native `.mxl` / `.musicxml` naar `assets_dir/../mxl/` (site-URL `/mxl/…`).
     Afgeleide MXL uit een vsa-bestand blijft onder `static/vsa/mxl/` (via
     [`vsa mxl`](musicxml.md)).
@@ -110,7 +109,7 @@ B: do ||
 ```
 
 Na `build-markdown`: playback-``.mxl`` in `assets_dir` plus Hugo-shortcodes
-`coria` en `mxl-download` (mvsa heeft geen SVG-renderer). Optionele
+`mxl-download` (mvsa heeft geen SVG-renderer). Optionele
 blok-metadata alleen als `key="waarde"` (niet `# key:` — dat is mvsa-commentaar).
 
 `:::include lied.mvsa:::` wrapt het bestand als `::: mvsa-notatie`.
@@ -182,5 +181,5 @@ Exitcode: `1`. Er wordt geen Markdown of SVG geschreven.
 ## Zie ook
 
 - [`vsa validate`](validate.md), [`vsa process`](process.md) — losse stappen die `build-markdown` combineert.
-- Workflow-uitleg: [svg-export.md](../../guides/svg-export.md), [musicxml-export.md](../../guides/musicxml-export.md) (voor `:::coria`/`:::include mxl` in dezelfde build)
+- Workflow-uitleg: [svg-export.md](../../guides/svg-export.md), [musicxml-export.md](../../guides/musicxml-export.md) (voor `:::include mxl` in dezelfde build)
 - `vsa.toml`-defaults: [config.md](../config.md)

@@ -192,4 +192,4 @@ Exitcode: `1`. Fix: controleer de gemelde constructie; draai eventueel eerst
 - [`vsa validate`](validate.md) — controle vóór export
 - [Invoer bestand of map](input-pad.md)
 - Outputreferentie: [outputs.md](../outputs.md)
-- Bron-contract (exporttype mxl/coria): [exporttype-coria](https://orthodox-ronl.github.io/bron/reference/exporttype-coria/)
+- Exporttype `mxl`: zie [musicxml-export.md](../../guides/musicxml-export.md)

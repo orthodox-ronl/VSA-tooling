@@ -465,7 +465,6 @@ Authoring-syntax voor **export** (niet conversie) is contractueel vastgelegd in 
 
 - [Exportcontracten](https://orthodox-ronl.github.io/bron/reference/exportcontracten/)
 - Per type: [svg](https://orthodox-ronl.github.io/bron/reference/exporttype-svg/),
-  [coria](https://orthodox-ronl.github.io/bron/reference/exporttype-coria/),
   [mxl](https://orthodox-ronl.github.io/bron/reference/exporttype-mxl/)
 
 Conversie ([`vsa svg`](../reference/cli/svg.md), [`vsa mxl`](../reference/cli/musicxml.md)):

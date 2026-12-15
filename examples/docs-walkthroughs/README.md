@@ -7,7 +7,7 @@ bron — bestanden hier mogen vrij worden aangepast.
 ## Naamconventie
 
 Bestandsnamen beschrijven **wat het voorbeeld doet** (`svg-phrase-kort`,
-`validate-unclosed-scope`, `coria-oefenlink`), niet de oorspronkelijke
+`validate-unclosed-scope`, `oefenmelodie`), niet de oorspronkelijke
 bronnaam. Herkomst staat in deze README.
 
 ## Inhoud
@@ -21,7 +21,7 @@ bronnaam. Herkomst staat in deze README.
 | `svg-glyphs-lengte.vsa`       | Compacte lengtemarkers                        | Zelfde herkomst (sectie lengtemarkers)                                |
 | `halftoon-accidens-cursor.vsa` | Liturgikon-kruis: accidens ≠ chromatische cursor; eindmarkers OK | Uitleg in `docs/guides/liturgikon-notatie.md` + `examples.md` |
 | `validate-unclosed-scope.vsa` | Bewuste syntaxfout voor `vsa validate`        | Zelfde patroon als `expected-fail/unclosed-scope.vsa`                 |
-| `coria-oefenlink/`            | Markdown + VSA + Coria-sibling voor oefenlink | Lokale kopie van tropaar zondag toon 3 (koormap Groningen / bibliotheek) |
+| `oefenmelodie/`               | Markdown + VSA voor een oefenmelodie          | Lokale kopie van tropaar zondag toon 3 (koormap Groningen / bibliotheek) |
 
 ## SVG-previews in docs
 
