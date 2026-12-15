@@ -97,8 +97,8 @@
             
   
   <strong>Preview</strong>
-   — branch <code>development</code>
-  , gebouwd 2026-12-15 21:11 CET.
+   — branch <code>docs-partituurversie</code>
+  , gebouwd 2026-12-15 21:37 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -5894,10 +5894,6 @@ Contract-matrix: <a href="../../../formats/contract-index/">contract-index</a>. 
 </thead>
 <tbody>
 <tr>
-<td>Coria-playback-<code>.mxl</code></td>
-<td><code>{stam}.vsa.mxl</code></td>
-</tr>
-<tr>
 <td>Score-IR</td>
 <td><code>{stam}.vsa.score-ir.json</code></td>
 </tr>
@@ -5929,30 +5925,23 @@ Contract-matrix: <a href="../../../formats/contract-index/">contract-index</a>. 
 </table>
 <p>Geen <code>{stam}.vsa.pdf</code>. MuseScore is nodig voor <code>.mscz</code>, <code>.mp3</code> en de
 Score-IR-keten. De SVG komt uit de VSA-renderer zelf.</p>
-<p><strong>MXL-keten</strong> (<code>.vsa</code>):</p>
-<ol>
-<li>Export in <code>playback</code>-profiel uit de canonieke bron (<strong>geen</strong> stille
-   <a href="../syllabify/">syllabify</a> — zing-deling hoort in de <code>.vsa</code>; zie
-   <a href="../../../formats/syllabificatie/">syllabificatie</a>).</li>
-<li>Coria-finalize (sanitize + voortekens; geen DOCTYPE) — zelfde nabewerking
-   als bij <a href="../musicxml/"><code>vsa mxl</code></a> in playback.</li>
-</ol>
+<p><strong>Partituurversie</strong> (<code>.vsa</code>): <code>{stam}.vsa.from-ir.musicxml</code> komt uit
+Score-IR (één stem, met tempo, herhalingen en pauzes). Oefenspeler en mp3
+gebruiken dit bestand; een apart afspeelbestand (<code>.mxl</code>) wordt niet meer
+gemaakt. Zie <a href="../../../formats/from-ir/">from-ir</a>.</p>
 <p>Hulp vóór products: <code>vsa syllabify … --in-place</code> (schrijfhulp), daarna
 handmatig nalopen. Los <code>vsa mxl --syllabify</code> blijft beschikbaar voor
 tijdelijke export-experimenten.</p>
 <p><strong>SVG</strong> komt uit dezelfde bron (soft <code>-</code> worden bij weergave gestreept waar
 van toepassing), via dezelfde native renderer als <a href="../svg/"><code>vsa svg</code></a>.</p>
-<p>Losse product-subs mergen dezelfde sidecar: <a href="../musicxml/"><code>vsa mxl</code></a>
-(key <code>mxl</code>) en <a href="../svg/"><code>vsa svg</code></a> (key <code>svg</code>), bij sibling-output naast
-de <code>.vsa</code>.</p>
+<p>Losse product-subs mergen dezelfde sidecar: <a href="../svg/"><code>vsa svg</code></a> (key <code>svg</code>),
+bij sibling-output naast de <code>.vsa</code>.</p>
 <p>Slaat over als de meta-hash van de bron nog klopt en de productbestanden
 er zijn. <code>--force</code> regenereert altijd.</p>
 <p><strong>C3 (canonieke bron):</strong> vóór regenereren moet de <code>.vsa</code> door
 <code>vsa validate</code> (errors) — zie
 <a href="../../../formats/contract-index/#canoniciteit-en-conversiegates-c">contract-index §C*</a>.</p>
-<p><strong>C4 (canonieke doelen):</strong> na schrijven van de playback-<code>.mxl</code>
-draait dezelfde steekproef als <a href="../mxl/"><code>mxl validate</code></a> (profiel <code>mono</code>
-voor <code>.vsa</code>, <code>satb</code> voor <code>.mvsa</code>/<code>.mscz</code>). Na Score-IR volgt een
+<p><strong>C4 (canonieke doelen):</strong> na Score-IR volgt een
 structurele C4 (JSON/<code>format</code>/<code>profile</code> + from-ir-emit). Na <code>.mp3</code>
 volgt een structurele C4 (ID3/MPEG-/Ogg-/WAV-header). Bij C4-fout
 blijft het doelbestand op schijf staan; de run stopt met exit 1 en
@@ -6106,7 +6095,7 @@ vsa products examples\minimal\valid-demo.vsa --force
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-11-15
+        Bijgewerkt: 2026-12-15
         
       </p>
       
