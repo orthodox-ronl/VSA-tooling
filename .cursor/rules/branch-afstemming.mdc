@@ -19,15 +19,16 @@ door elkaar lopen zonder dat je dat zo bedoelde.
    committen terwijl de gebruiker daar lokaal ook werkt, tenzij dit bericht
    dat zo zegt.
 
-## Coria-vervanger (CoriB)
+## Oefenspeler (vervangt Coria)
 
-Productwerk voor de Coria-vervanger / oefenspeler hoort op branch **`corib`**.
-Andere branches alleen na expliciete OK in dit bericht.
+De oefenspeler (de vervanger van Coria) staat in de repo **bibliotheek**
+(`static/oefenspeler/`), niet in VSA-tooling. Een branch `corib` bestaat niet
+meer. Coria zelf wordt uitgefaseerd (zie `AGENTS.md`, sectie Branches).
 
 ## Goedkoper / veiliger patroon
 
 - **Eén chat ≈ één branch** wanneer jij en de agent parallel werken.
-- Formuleer bv.: *«op corib — alleen X; niet development»*.
+- Formuleer bv.: *«op feat/xyz — alleen X; niet development»*.
 - Agent mag wél **read-only** kijken naar andere branches (`git show`,
   `git log`) zonder te wisselen.
 
