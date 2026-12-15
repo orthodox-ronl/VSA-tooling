@@ -59,11 +59,7 @@ def _cmd_mvsa_pdf(args) -> int:
                 layout=args.layout,
                 bibliotheek_id=args.bibliotheek_id,
                 allow_noncanonical=allow,
-                **{
-                    k: v
-                    for k, v in _cli_translit_kwargs(args).items()
-                    if k != "translit_as_parts"
-                },
+                **_cli_translit_kwargs(args),
                 **_partituur_style_kwargs(args),
             )
         except NonCanonicalTargetError as exc:
@@ -214,11 +210,7 @@ def _cmd_mvsa_svg(args) -> int:
     if _cli_reject_multi_single_opts(files, args, "keep_mscz", "keep_mxl"):
         return 1
     engine = getattr(args, "engine", "musescore") or "musescore"
-    tkw = {
-        k: v
-        for k, v in _cli_translit_kwargs(args).items()
-        if k != "translit_as_parts"
-    }
+    tkw = dict(_cli_translit_kwargs(args))
     if engine == "eigen":
         return _cmd_mvsa_svg_eigen(args, files, tkw)
     if (

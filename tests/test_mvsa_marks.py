@@ -213,28 +213,10 @@ def test_export_caesura_elm_attr_partituur():
     assert "<caesura" in xml
 
 
-def test_export_playback_caesura_becomes_rest():
-    text = _doc("a_[//] b_ ||", "do re ||")
-    xml = export_mvsa_to_musicxml(text, layout="playback")
-    assert "<rest" in xml
-    assert xml.count("<rest") >= 4
 
 
-def test_export_playback_caesura_half_rest():
-    """``[//_]`` → Coria-halve rust (duration 8 @ divisions=4)."""
-    text = _doc("a_[//_] b_ ||", "do re ||")
-    xml = export_mvsa_to_musicxml(text, layout="playback")
-    assert re.search(r"<rest/>\s*<duration>8</duration>", xml) or re.search(
-        r"<rest\s*/>\s*<duration>8</duration>", xml
-    )
-    assert "<type>half</type>" in xml
 
 
-def test_export_playback_caesura_eighth_rest():
-    text = _doc("a_[//.] b_ ||", "do re ||")
-    xml = export_mvsa_to_musicxml(text, layout="playback")
-    assert re.search(r"<duration>2</duration>", xml)
-    assert "<type>eighth</type>" in xml
 
 
 def _dynamics_count(xml: str, name: str) -> int:
@@ -251,10 +233,6 @@ def test_export_dynamics_partituur_soprano_only():
     assert _dynamics_count(xml, "mf") == 1
 
 
-def test_export_dynamics_playback_all_parts():
-    text = _doc("[p]a_ ||", "do ||")
-    xml = export_mvsa_to_musicxml(text, layout="playback")
-    assert _dynamics_count(xml, "p") == 4
 
 
 def test_parse_breath_and_fermata():
@@ -273,12 +251,6 @@ def test_export_breath_and_fermata_partituur():
     assert "[ferm]" not in xml
 
 
-def test_export_playback_strips_breath_fermata_notations():
-    """Coria sanitize stript <notations>; geen beloofde speelduur voor adem/ferm."""
-    text = _doc("a_[adem] b_[ferm] ||", "do re ||")
-    xml = export_mvsa_to_musicxml(text, layout="playback")
-    assert "breath-mark" not in xml
-    assert "fermata" not in xml
 
 
 def _wedge_count(xml: str, wedge_type: str) -> int:
@@ -294,11 +266,6 @@ def test_export_cresc_partituur_soprano_only():
     assert "[/cresc]" not in xml
 
 
-def test_export_dim_playback_all_parts():
-    text = _doc("[dim]a_ b_[/dim] ||", "do re ||")
-    xml = export_mvsa_to_musicxml(text, layout="playback")
-    assert _wedge_count(xml, "diminuendo") == 4
-    assert _wedge_count(xml, "stop") == 4
 
 
 def test_parse_rit_atempo():
@@ -324,10 +291,6 @@ def test_export_rit_atempo_partituur():
     assert xml.count("<words>rit.</words>") == 1
 
 
-def test_export_rit_playback_all_parts():
-    text = _doc("[rit]a_ ||", "do ||")
-    xml = export_mvsa_to_musicxml(text, layout="playback")
-    assert xml.count("<words>rit.</words>") == 4
 
 
 def test_parse_jump_marks():
@@ -398,12 +361,6 @@ def test_export_jump_marks_partituur():
     assert xml.count("<segno/>") == 1
 
 
-def test_export_jump_marks_absent_in_playback():
-    text = _doc("[segno]a_ b_[dsalfine] ||", "do re ||")
-    xml = export_mvsa_to_musicxml(text, layout="playback")
-    assert "<segno/>" not in xml
-    assert "D.S. al Fine" not in xml
-    assert 'dalsegno="' not in xml
 
 
 def test_export_ds_al_fine_l_marks():

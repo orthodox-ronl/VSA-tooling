@@ -73,9 +73,6 @@ def test_musicxml_durations_and_brackets() -> None:
     assert _durations(xml, "P1")[:5] == [12, 8, 8, 8, 12]
     assert xml.count("<actual-notes>3</actual-notes>") == 6
     assert xml.count('<tuplet type="start"') == 2
-    play = export_mvsa_to_musicxml(TRIOOL, layout="playback")
-    assert "<time-modification>" in play
-    assert "<tuplet " not in play
 
 
 def test_musicxml_without_tuplet_keeps_divisions_4() -> None:

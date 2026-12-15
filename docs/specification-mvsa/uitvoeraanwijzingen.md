@@ -266,7 +266,7 @@ navigatie (`segno` ↔ D.S., `fine` ↔ Fine, `coda` ↔ To Coda / Coda). Eén
 `[segno]` en één `[fine]` (of één coda-paar) per stuk is de normale vorm;
 meerdere segno’s / coda’s met genummerde labels zijn **bewust later**.
 
-**Coria / `layout=playback`:** schrijft de **bronvolgorde** uit; volgt geen
+**Coria / `layout=playback` (vervallen, historisch):** schrijft de **bronvolgorde** uit; volgt geen
 D.S./Fine/Coda. Wie een vaste klinkende vorm voor Coria wil zonder
 handmatige herhaling in de bron, gebruikt `@speelplan` (expansie).
 

@@ -23,24 +23,8 @@ def test_lyric_number_for_marker() -> None:
     assert _lyric_number_for_marker("L2") == 3
 
 
-def test_parallel_l_l1_export_lyric_numbers() -> None:
-    xml = export_mvsa_to_musicxml(PARALLEL, layout="playback")
-    assert 'lyric number="1"' in xml
-    assert 'lyric number="2"' in xml
-    assert "<text>Свя</text>" in xml
-    assert "<text>тый</text>" in xml
-    assert "<text>Svja</text>" in xml
-    assert "<text>tyj</text>" in xml
 
 
-def test_parallel_l1_blocks_auto_hulptekst() -> None:
-    """Handmatige L1 wint: --translit voegt geen tweede number=2 toe."""
-    xml = export_mvsa_to_musicxml(PARALLEL, layout="playback", translit=True)
-    # L1 blijft Svja; geen gegenereerde dubbele laag over L1 heen.
-    assert xml.count("Svja") >= 1
-    # Gegenereerd uit Свя zou ook Svja zijn — controleer dat number=2 Svja is,
-    # niet een derde laag.
-    assert xml.count('lyric number="3"') == 0
 
 
 def test_hulptekst_still_works_without_l1() -> None:
