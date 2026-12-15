@@ -86,6 +86,8 @@ def _draw_note(
         f'<g class="note voice-{ev.voice} {kind}" data-voice="{ev.voice}" '
         f'data-kind="{kind}" data-index="{ev.index}" '
         + (f'data-measure="{measure_number}" ' if measure_number is not None else "")
+        # Begin en duur in kwarten binnen de maat: de oefenspeler legt hier zijn tijd op.
+        + f'data-q="{ev.start:g}" data-dq="{ev.end - ev.start:g}" '
         + (
             f'data-step="{ev.step}" data-octave="{ev.octave}" '
             f'data-cx="{cx:.1f}" data-cy="{cy:.1f}" '

@@ -38,6 +38,7 @@ Nog **geen** standaardproduct in `{straat} products`.
 ## Inhoud en metadata
 
 Geen frontmatter in de SVG. Titel uit Score-IR `meta.title` in `<title>`.
+Elke noot is een `<g class="note">` met `data-voice`, `data-measure`, `data-index` en `data-q` / `data-dq` (begin en duur in kwarten binnen de maat; de oefenspeler legt zijn tijd hierop).
 Font zangtekst: Source Sans 3 (L2); letterhoogte ≈ 2,6 × balkstap.
 
 ## Syllabificatie
