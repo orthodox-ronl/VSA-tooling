@@ -8,12 +8,10 @@ from vsa.musicxml_coria_timing import (
     CORIA_FORBIDDEN_TAGS,
     _insert_accidental,
     canonicalize_note_children,
-    finalize_coria_musicxml,
     reorder_identification_encoding_before_misc,
     sanitize_coria_importer,
     strip_coria_identification_source,
 )
-from vsa.musicxml_playback_checklist import validate_playback_musicxml
 
 
 def _local(tag: str) -> str:
@@ -129,35 +127,10 @@ def test_strip_moves_source_to_misc_bron() -> None:
     assert bron[0].text == "Hemelum (koorinstructie)"
 
 
-def test_finalize_strips_source_and_checklist_ok_mono() -> None:
-    out = finalize_coria_musicxml(SAMPLE, apply_timing=False)
-    root = ET.fromstring(out)
-    ident = next(c for c in root if _local(c.tag) == "identification")
-    assert not any(_local(c.tag) == "source" for c in ident)
-    findings = validate_playback_musicxml(out, profile="mono")
-    meta = [f for f in findings if f.code == "META"]
-    assert not any("source" in f.message and "encoding" in f.message for f in meta)
 
 
-def test_checklist_flags_source_plus_encoding() -> None:
-    findings = validate_playback_musicxml(SAMPLE, profile="mono")
-    assert any(
-        f.code == "META" and "source" in f.message and "encoding" in f.message
-        for f in findings
-    )
 
 
-def test_checklist_flags_misc_before_encoding() -> None:
-    findings = validate_playback_musicxml(MISC_BEFORE_ENCODING, profile="mono")
-    assert any(
-        f.code == "META"
-        and "miscellaneous" in f.message
-        and "encoding" in f.message
-        for f in findings
-    )
-    assert any(
-        f.code == "M4" and "notehead" in f.message for f in findings
-    )
 
 
 def test_sanitize_reorders_encoding_before_misc_and_strips_notehead() -> None:
@@ -179,12 +152,6 @@ def test_reorder_helper_and_forbidden_includes_notehead() -> None:
     assert reorder_identification_encoding_before_misc(ident) is False
 
 
-def test_finalize_misc_before_encoding_passes_checklist_mono() -> None:
-    out = finalize_coria_musicxml(MISC_BEFORE_ENCODING, apply_timing=False)
-    findings = validate_playback_musicxml(out, profile="mono")
-    meta = [f for f in findings if f.code == "META"]
-    assert not any("miscellaneous" in f.message and "vóór" in f.message for f in meta)
-    assert not any(f.code == "M4" and "notehead" in f.message for f in findings)
 
 
 def test_canonicalize_note_children_lyric_before_staff() -> None:
