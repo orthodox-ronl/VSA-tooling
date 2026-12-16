@@ -5954,11 +5954,11 @@ telt, niet de stemregels, frontmatter of commentaar.</p>
 <p>Volgt het onderliggende partituur-/SVG-pad (S13 e.d.).</p>
 <h2 id="transliteratie">Transliteratie<a class="headerlink" href="#transliteratie" title="Permanent link">&para;</a></h2>
 <p>Dit product <strong>is</strong> de translit-laag. CLI-vlaggen: <code>--translit</code>,
-<code>--translit-modus</code> op o.a. <code>mvsa mxl</code> / <code>mvsa mscz</code> / SVG-keten — zie
+<code>--translit-modus</code> op o.a. <code>mvsa score-ir --musicxml</code> / <code>mvsa mscz</code> / SVG-keten — zie
 <a href="../../reference/cli/mvsa/"><code>mvsa</code></a>.</p>
 <h2 id="stemmen-en-partijen">Stemmen en partijen<a class="headerlink" href="#stemmen-en-partijen" title="Permanent link">&para;</a></h2>
-<p>Zoals bron; optioneel Coria <code>--translit-as-parts</code> (hulp-parts, volume 0)
-op <code>.mxl</code> — niet per se in deze SVG.</p>
+<p>Zoals bron; de transliteratie staat als tweede tekstlaag (<code>&lt;lyric number="2"&gt;</code>) in
+<code>*.from-ir.musicxml</code> (<code>--translit</code>) — niet per se in deze SVG.</p>
 <h2 id="leesbaarheid">Leesbaarheid<a class="headerlink" href="#leesbaarheid" title="Permanent link">&para;</a></h2>
 <p>Zelfde stacking/font-eisen als <a href="../vsa-svg/">vsa-svg</a> / <a href="../mvsa-svg/">mvsa-svg</a>;
 tweede lyric-regel mag de eerste niet onleesbaar bedekken (consumer/layout).</p>
@@ -6011,7 +6011,7 @@ Zie man-pagina <code>mvsa</code> en bibliotheek <code>scripts\products.cmd</code
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-12-03
+        Bijgewerkt: 2026-12-15
         
       </p>
       

@@ -5739,7 +5739,7 @@ man-pagina's onder <a href="../../reference/cli/">CLI-referentie</a>.</p>
 </tr>
 <tr>
 <td>MusicXML exporteren</td>
-<td><a href="../../reference/cli/musicxml/"><code>vsa mxl &lt;pad.vsa&gt; [-o …]</code></a> (Coria: <code>--syllabify</code>; alias <code>musicxml</code>)</td>
+<td><a href="../../reference/cli/musicxml/"><code>vsa score-ir --musicxml &lt;pad.vsa&gt; [-o …]</code></a> (Coria: <code>--syllabify</code>; alias <code>musicxml</code>)</td>
 </tr>
 <tr>
 <td>Standaardproducten (geen partituur-PDF)</td>
@@ -5762,12 +5762,12 @@ man-pagina's onder <a href="../../reference/cli/">CLI-referentie</a>.</p>
 <td><a href="../../reference/cli/mvsa/#mvsa-kuiser"><code>mvsa kuiser</code></a> (Q*) · <a href="../../reference/cli/kuiser/"><code>vsa kuiser</code></a> (V1–V8) — <a href="../../formats/kuiser/">kuiser</a></td>
 </tr>
 <tr>
-<td><code>.mxl</code> naar Coria/playback-profiel</td>
-<td><a href="../../reference/cli/mxl/"><code>mxl normalize</code></a></td>
+<td>MusicXML met transliteratie (oefenen)</td>
+<td><a href="../../reference/cli/mvsa/#mvsa-score-ir"><code>mvsa score-ir --musicxml --translit</code></a></td>
 </tr>
 <tr>
 <td>mvsa → SATB MusicXML (draft)</td>
-<td><a href="../../reference/cli/mvsa/#mvsa-mxl"><code>mvsa mxl &lt;pad&gt; [-o …] [--section …]</code></a></td>
+<td><a href="../../reference/cli/mvsa/#mvsa-mxl"><code>mvsa score-ir --musicxml &lt;pad&gt; [-o …] [--section …]</code></a></td>
 </tr>
 <tr>
 <td>mvsa → Score-IR JSON (partituur; scherm/CoriB)</td>
@@ -5790,8 +5790,8 @@ man-pagina's onder <a href="../../reference/cli/">CLI-referentie</a>.</p>
 <td><a href="../../reference/cli/mscz/"><code>mscz normalize</code></a> (<code>--layout partituur</code>/<code>muziek</code>/<code>plain</code>)</td>
 </tr>
 <tr>
-<td>mvsa → Coria met translit-keuze (oefenen)</td>
-<td><a href="../../reference/cli/mvsa/#mvsa-mxl"><code>mvsa mxl … --translit-as-parts</code></a> + <a href="../../specification-mvsa/keywords/#taal"><code>@taal</code></a></td>
+<td>mvsa → MusicXML met translit-laag (oefenen)</td>
+<td><a href="../../reference/cli/mvsa/#mvsa-score-ir"><code>mvsa score-ir --musicxml --translit</code></a> + <a href="../../specification-mvsa/keywords/#taal"><code>@taal</code></a></td>
 </tr>
 <tr>
 <td>mvsa → blad/SVG met tweede tekstregel</td>
@@ -5858,7 +5858,7 @@ man-pagina's onder <a href="../../reference/cli/">CLI-referentie</a>.</p>
 </code></pre></div>
 <div class="highlight"><pre><span></span><code>vsa blocks examples\minimal\031_markdown_block_metadata.md --json
 </code></pre></div>
-<div class="highlight"><pre><span></span><code>vsa mxl mijn-lied.vsa -o mijn-lied.mxl
+<div class="highlight"><pre><span></span><code>vsa score-ir mijn-lied.vsa --musicxml
 </code></pre></div>
 <div class="highlight"><pre><span></span><code>vsa text mijn-lied.vsa
 mvsa text mijn-lied.mvsa
@@ -5928,7 +5928,7 @@ mvsa validate examples\bug-cases\alleluia-9b-toon-3-vokn.transposed.mvsa
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-12-11
+        Bijgewerkt: 2026-12-15
         
       </p>
       
