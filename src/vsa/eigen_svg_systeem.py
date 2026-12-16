@@ -71,6 +71,7 @@ from .eigen_svg_maten import (
     _effective_right_bar_style,
     _measure_end,
     _measure_left_clear,
+    _met_cue_ruimte,
     _repack_measure_columns,
 )
 from .eigen_svg_vertikaal import (
@@ -378,6 +379,7 @@ def _render_system(
         del staff_bottom["bass"]
     bottom_dia = {"treble": _diatonic("E", 4), "bass": _diatonic("G", 2)}
 
+    indexed = _met_cue_ruimte(indexed, fifths=fifths, vsa_width=pack_vsa)  # O7b
     measures = [measure for _index, measure in indexed]
     measure_ids = [index for index, _measure in indexed]
     left = 36.0 if show_music else 16.0

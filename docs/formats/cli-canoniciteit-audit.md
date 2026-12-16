@@ -115,7 +115,7 @@ Prioriteit fase 3 (uit plan): eerst `products` / `mscz` / `text` / `svg` / `audi
 1. **Geen automatische C3** op product/export-subs: verkeerde/incomplete
    zing-deling of ongeldige bron wordt vaak pas zichtbaar via los
    `validate`, niet als harde weigering vóór schrijven.
-2. **C4** leunt op exportcode + steekproef; zelden `mxl validate` /
+2. **C4** leunt op exportcode + steekproef; zelden een
    checklist-assert ná schrijven in dezelfde CLI-run.
 3. **Uitzonderingen** (`validate`, `syllabify`/`--unsyllabify`,
    `--syllabify` op mxl, `import`/werkbank) staan deels in
@@ -131,7 +131,7 @@ Prioriteit fase 3 (uit plan): eerst `products` / `mscz` / `text` / `svg` / `audi
 2. **Gedaan:** `{straat} products` voor `.vsa`/`.mvsa` + product-subs
    `text` / `mxl` / `svg` / `mp3`/`audio` / `mscz` (vsa+mvsa).
 3. **Gedaan:** C4-steekproef na schrijven van playback-``.mxl`` via
-   `export_bron_to_mxl` (products) en `vsa`/`mvsa`/`mscz mxl`
+   `export_bron_to_mxl` (products) en `vsa`/`mvsa`/`mscz score-ir --musicxml`
    (translit-/engraving-paden uitgezonderd); tests in
    `tests/test_canonicity_gate.py`.
 4. **Gedaan:** structurele C3 voor bron-`.mscz` (zip + leesbare

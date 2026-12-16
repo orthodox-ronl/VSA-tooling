@@ -353,11 +353,9 @@ def sections_for_layout(
     *,
     layout: str,
 ) -> list[ParsedSection]:
-    """Playback: altijd expansie. Partituur: compact tenzij navigatie = expand."""
+    """Partituur: compact tenzij navigatie = expand."""
     if not doc.speelplan:
         return list(doc.sections)
-    if layout == "playback":
-        return expand_speelplan(doc)
     if layout == "partituur":
         nav = plan_partituur_navigation(doc)
         if nav is not None and nav.kind == "expand":

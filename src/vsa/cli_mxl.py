@@ -1,6 +1,6 @@
 """Top-level ``mxl`` CLI (bron: ``.mxl`` / ``.musicxml``).
 
-Acties: mvsa (score → werkbank); mscz (via MuseScore); validate / normalize.
+Acties: mvsa (score → werkbank); mscz (via MuseScore).
 Conventie: ``mxl {doeltype}`` — zie docs/plans/mvsa-conversions.md.
 """
 
@@ -33,10 +33,6 @@ def _main_binnen(argv: list[str] | None = None) -> int:
         return run_score_to_mvsa(ns, suffixes=_MXL_SUFFIXES)
     if ns.mxl_command == "mscz":
         return _cmd_mxl_to_mscz(ns)
-    if ns.mxl_command == "validate":
-        return _cmd_mxl_validate(ns)
-    if ns.mxl_command == "normalize":
-        return _cmd_mxl_normalize(ns)
     if ns.mxl_command == "kuiser":
         from .kuiser_cli import dispatch_kuiser
 
@@ -71,7 +67,7 @@ def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="mxl",
         description=(
-            "Conversies en playback-gates met .mxl / .musicxml als bron. "
+            "Conversies met .mxl / .musicxml als bron. "
             "Zie docs/plans/mvsa-conversions.md."
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -81,10 +77,6 @@ def _build_parser() -> argparse.ArgumentParser:
             "      Naar .mvsa (werkbank-schets; default --pitch: ag-vsa).\n"
             "  mscz PATH [-o OUT] [--musescore PATH]\n"
             "      Converteer naar .mscz via MuseScore.\n"
-            "  validate PATH [--profile {satb,mono}]\n"
-            "      Checklist Coria/playback (M2/M8/Coria-tags/meta).\n"
-            "  normalize PATH [-o OUT] [--apply-timing]\n"
-            "      Normaliseer naar playback-profiel.\n"
             "  kuiser PATH …\n"
             "      Authoring-kuiser (nog geen spec → fout; zie docs/formats/kuiser.md).\n"
             "\n"
@@ -95,14 +87,12 @@ def _build_parser() -> argparse.ArgumentParser:
             "  mxl mvsa lied.mxl\n"
             "  mxl mvsa lied.mxl -o lied.mvsa --pitch doremi\n"
             "  mxl mscz lied.mxl -o lied.mscz\n"
-            "  mxl validate lied.mvsa.mxl --profile satb\n"
-            "  mxl normalize raw.mxl -o out.mxl --apply-timing\n"
         ),
     )
     sub = parser.add_subparsers(
         dest="mxl_command",
         required=True,
-        metavar="{mvsa,mscz,validate,normalize,kuiser}",
+        metavar="{mvsa,mscz,kuiser}",
     )
     to_mvsa = sub.add_parser(
         "mvsa",
@@ -142,104 +132,14 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Pad naar MuseScore-executable (default: auto).",
     )
 
-    validate = sub.add_parser(
-        "validate",
-        help="Controleer Coria/playback-checklist (niet-muterend).",
-        formatter_class=argparse.RawDescriptionHelpFormatter,
-    )
-    validate.add_argument(
-        "path",
-        help=".mxl/.musicxml/.xml-bestand, of map met zulke bestanden (recursief).",
-    )
-    validate.add_argument(
-        "--profile",
-        choices=["satb", "mono"],
-        default="satb",
-        help="satb = vier parts (default); mono = eenstemmig .vsa.mxl.",
-    )
-
-    normalize = sub.add_parser(
-        "normalize",
-        help="Normaliseer naar Coria/playback-profiel.",
-        formatter_class=argparse.RawDescriptionHelpFormatter,
-    )
-    normalize.add_argument(
-        "path",
-        help=".mxl/.musicxml/.xml-bestand, of map met zulke bestanden (recursief).",
-    )
-    normalize.add_argument(
-        "-o",
-        "--output",
-        default=None,
-        help=(
-            "Uitvoer (default: overschrijf elke bron). "
-            "Alleen bij precies één bronbestand."
-        ),
-    )
-    normalize.add_argument(
-        "--apply-timing",
-        action="store_true",
-        help=(
-            "Pauze/caesura + recite-explosie (MSCZ-roundtrip). "
-            "Default uit (MVSA-achtige bron)."
-        ),
-    )
     from .kuiser_cli import add_kuiser_parser
 
     add_kuiser_parser(sub, street="mxl", implemented=False)
     return parser
 
 
-def _cmd_mxl_validate(ns: argparse.Namespace) -> int:
-    from .musicxml_playback_checklist import validate_playback_mxl_path
-
-    files = _collect(ns.path)
-    if files is None:
-        return 1
-    exit_code = 0
-    for path in files:
-        findings = validate_playback_mxl_path(path, profile=ns.profile)
-        if not findings:
-            print(f"OK ({ns.profile}): {path_label(path)}")
-            continue
-        for f in findings:
-            emit_cli_error(
-                f"{f.code}: {f.message}",
-                path=path,
-                hint="Normaliseer met: mxl normalize <pad>  (of herstel de bron).",
-            )
-        emit_cli_error(
-            f"{len(findings)} checklist-fout(en).",
-            path=path,
-            hint="Los de regels hierboven op; zie canonical-checklists M*.",
-        )
-        exit_code = 1
-    return exit_code
 
 
-def _cmd_mxl_normalize(ns: argparse.Namespace) -> int:
-    from .musicxml_playback_normalize import normalize_playback_mxl_path
-
-    files = _collect(ns.path)
-    if files is None:
-        return 1
-    if _reject_multi_output(files, ns.output):
-        return 1
-    exit_code = 0
-    for path in files:
-        out = Path(ns.output) if ns.output else path
-        try:
-            dest = normalize_playback_mxl_path(
-                path,
-                out,
-                apply_timing=bool(ns.apply_timing),
-            )
-        except Exception as exc:
-            emit_cli_exception(exc, path=path)
-            exit_code = 1
-            continue
-        print(f"Geschreven: {dest}")
-    return exit_code
 
 
 def _cmd_mxl_to_mscz(ns: argparse.Namespace) -> int:

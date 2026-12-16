@@ -75,7 +75,7 @@ Canonieke schermbedoeling (gelijk aan checklist S2–S5, S15, S19):
 | Voices             | Per balk twee: S/T stok omhoog, A/B omlaag                                                                                                                         |
 | Lyrics             | Primair tussen de balken (niet 4× herhaald)                                                                                                                        |
 | `@tekst`           | Boven het systeem, geankerd aan de **gecue-de maat**                                                                                                               |
-| Recite / melisma   | Zelfde **print-eindvorm** als S8/S13: lange recite 1–(n−2)–1; same-pitch melisma compact (gestipt waar kan). Coria-playback (M10) blijft één noot per lettergreep. |
+| Recite / melisma   | Zelfde **print-eindvorm** als S8/S13: lange recite 1–(n−2)–1; same-pitch melisma compact (gestipt waar kan). afspelen (M10) blijft één noot per lettergreep. |
 
 CoriB gebruikt **hetzelfde** partituurbeeld; oefenen = highlight/mute op voices, geen tweede tekenmodel.
 
@@ -213,7 +213,7 @@ Default siblings: `lied.mvsa.score-ir.json`; met ``--musicxml`` ook
 | `.mvsa` → partituur-`.mxl`  | Blijft MuseScore-import / tijdelijke schermbron                |
 | `.mvsa` → `.mscz` / PDF     | Blad / bewerken; niet de gedeelde schermmotor                  |
 | `.mvsa` → Score-IR          | **`mvsa score-ir`** (v0.1 partituur); input voor SVG/CoriB     |
-| Coria-playback-`.mxl`       | Legacy oefenpad; niet het partituur-IR-model                   |
+| afspeelbestand (`.mxl`, vervallen)       | Legacy oefenpad; niet het partituur-IR-model                   |
 
 Hulptekst: in IR als lyric-laag `"2"` (later); **niet** als nep-extra-stemparts.
 

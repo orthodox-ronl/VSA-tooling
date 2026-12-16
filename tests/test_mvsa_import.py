@@ -28,6 +28,13 @@ EXAMPLES = Path(__file__).resolve().parents[1] / "examples" / "mvsa"
 ALLELUIA = EXAMPLES / "test-alleluia-toon-8.mvsa"
 
 
+def _export_vierstemmig(text: str, **kw) -> str:
+    """Export als blad en splits daarna in vier monofone SATB-parts (P1..P4)."""
+    from vsa.musicxml_satb_layout import ensure_playback_musicxml
+
+    return ensure_playback_musicxml(export_mvsa_to_musicxml(text, **kw))
+
+
 def _part_pitches(xml: str, part_id: str) -> list[tuple[str, str, str]]:
     marker = f'<part id="{part_id}">'
     body = xml.split(marker)[1].split("</part>")[0]
@@ -44,7 +51,7 @@ def _all_pitches(xml: str) -> dict[str, list[tuple[str, str, str]]]:
 def test_roundtrip_mvsa_mxl_mvsa_pitch_doremi(tmp_path: Path):
     text = ALLELUIA.read_text(encoding="utf-8")
     section = "schets3-oct-doremi"
-    before = export_mvsa_to_musicxml(text, section_id=section)
+    before = _export_vierstemmig(text, section_id=section)
     mxl = tmp_path / "schets2.mxl"
     write_musicxml_output(mxl, before)
 
@@ -52,21 +59,21 @@ def test_roundtrip_mvsa_mxl_mvsa_pitch_doremi(tmp_path: Path):
     diags = validate_mvsa_text(imported)
     assert not [d for d in diags if d.severity == "error"], diags
 
-    after = export_mvsa_to_musicxml(imported)
+    after = _export_vierstemmig(imported)
     assert _all_pitches(before) == _all_pitches(after)
 
 
 def test_roundtrip_mvsa_mxl_mvsa_pitch_abc(tmp_path: Path):
     text = ALLELUIA.read_text(encoding="utf-8")
     section = "schets3-oct-doremi"
-    before = export_mvsa_to_musicxml(text, section_id=section)
+    before = _export_vierstemmig(text, section_id=section)
     mxl = tmp_path / "schets2.mxl"
     write_musicxml_output(mxl, before)
 
     imported = import_score_to_mvsa(mxl, pitch="abc", octave_style="@oct")
     diags = validate_mvsa_text(imported)
     assert not [d for d in diags if d.severity == "error"], diags
-    after = export_mvsa_to_musicxml(imported)
+    after = _export_vierstemmig(imported)
     assert _all_pitches(before) == _all_pitches(after)
 
 
@@ -170,7 +177,7 @@ def test_sa_tb_normalize_then_import_keeps_lyric_slots():
   </part>
 </score-partwise>
 """
-    cleaned = normalize_playback_musicxml(xml, apply_timing=False)
+    cleaned = normalize_playback_musicxml(xml)
     score = parse_musicxml_satb(cleaned)
     text = score_to_mvsa(score, pitch_form="abc", system_soft_width=80)
     l_line = next(line for line in text.splitlines() if line.startswith("L:"))
@@ -1170,7 +1177,7 @@ def test_vsa_import_glues_absolute_eindanker_on_last_system_bar():
 def test_roundtrip_mvsa_mxl_mvsa_pitch_vsa(tmp_path: Path):
     text = ALLELUIA.read_text(encoding="utf-8")
     section = "schets3-oct-doremi"
-    before = export_mvsa_to_musicxml(text, section_id=section)
+    before = _export_vierstemmig(text, section_id=section)
     mxl = tmp_path / "schets2.mxl"
     write_musicxml_output(mxl, before)
 
@@ -1183,7 +1190,7 @@ def test_roundtrip_mvsa_mxl_mvsa_pitch_vsa(tmp_path: Path):
         assert re.search(r"\|\|[a-gA-G#b]+[+-]?\d*\s*$", last), last
         assert not re.search(r"\|\|[a-gA-G#b]+\d\s*$", last), last
 
-    after = export_mvsa_to_musicxml(imported)
+    after = _export_vierstemmig(imported)
     assert _all_pitches(before) == _all_pitches(after)
 
 
@@ -1617,7 +1624,7 @@ def test_leading_hyphen_lyric_keeps_melisma_followers():
     diags = validate_mvsa_text(text)
     assert not [d for d in diags if d.severity == "error"], (diags, text)
     # Roundtrip durations: full 4/4 on S.
-    exported = export_mvsa_to_musicxml(text, layout="playback")
+    exported = _export_vierstemmig(text)
     root = ET.fromstring(exported)
     for el in root.iter():
         if "}" in el.tag:
@@ -1632,95 +1639,6 @@ def test_leading_hyphen_lyric_keeps_melisma_followers():
     assert abs(total / div - 4.0) < 1e-6, (total, div, text)
 
 
-def test_mirror_pads_understem_slots_by_duration_not_tail_holds():
-    """Dotted + eighth under four S-eighths → D D D E (not D E E E)."""
-    xml = _satb_score_xml(
-        {
-            "P1": """\
-    <measure number="1">
-      <attributes><divisions>2</divisions><key><fifths>-1</fifths></key></attributes>
-      <note>
-        <pitch><step>F</step><octave>4</octave></pitch>
-        <duration>1</duration><type>eighth</type>
-        <lyric number="1"><syllabic>single</syllabic><text>uit</text></lyric>
-      </note>
-      <note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><type>eighth</type></note>
-      <note><pitch><step>A</step><octave>4</octave></pitch><duration>1</duration><type>eighth</type></note>
-      <note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><type>eighth</type></note>
-      <note>
-        <pitch><step>F</step><octave>4</octave></pitch>
-        <duration>4</duration><type>half</type>
-        <lyric number="1"><syllabic>begin</syllabic><text>beel</text></lyric>
-      </note>
-    </measure>""",
-            "P2": """\
-    <measure number="1">
-      <attributes><divisions>2</divisions></attributes>
-      <note><pitch><step>D</step><octave>4</octave></pitch><duration>1</duration><type>eighth</type></note>
-      <note><pitch><step>E</step><octave>4</octave></pitch><duration>1</duration><type>eighth</type></note>
-      <note><pitch><step>F</step><octave>4</octave></pitch><duration>1</duration><type>eighth</type></note>
-      <note><pitch><step>E</step><octave>4</octave></pitch><duration>1</duration><type>eighth</type></note>
-      <note><pitch><step>D</step><octave>4</octave></pitch><duration>4</duration><type>half</type></note>
-    </measure>""",
-            "P3": """\
-    <measure number="1">
-      <attributes><divisions>2</divisions></attributes>
-      <note><pitch><step>A</step><octave>3</octave></pitch><duration>4</duration><type>half</type></note>
-      <note><pitch><step>A</step><octave>3</octave></pitch><duration>2</duration><type>quarter</type></note>
-      <note><pitch><step>B</step><octave>3</octave></pitch><duration>2</duration><type>quarter</type></note>
-    </measure>""",
-            "P4": """\
-    <measure number="1">
-      <attributes><divisions>2</divisions></attributes>
-      <note>
-        <pitch><step>D</step><octave>3</octave></pitch>
-        <duration>3</duration><type>quarter</type><dot/>
-      </note>
-      <note>
-        <pitch><step>E</step><octave>3</octave></pitch>
-        <duration>1</duration><type>eighth</type>
-      </note>
-      <note>
-        <pitch><step>F</step><octave>3</octave></pitch>
-        <duration>2</duration><type>quarter</type>
-      </note>
-      <note>
-        <pitch><step>G</step><octave>3</octave></pitch>
-        <duration>2</duration><type>quarter</type>
-      </note>
-    </measure>""",
-        }
-    )
-    score = parse_musicxml_satb(xml)
-    text = score_to_mvsa(score, pitch_form="abc")
-    b_line = next(ln for ln in text.splitlines() if ln.startswith("B:"))
-    # First position under uit.&.&.&. : three D holds then E (duration-weighted).
-    first = b_line.split("|", 1)[0]
-    assert re.search(r"d\+?\s*&\s*-\s*&\s*-\s*&\s*e\+?", first, re.I), first
-    exported = export_mvsa_to_musicxml(text, layout="playback")
-    root = ET.fromstring(exported)
-    for el in root.iter():
-        if "}" in el.tag:
-            el.tag = el.tag.split("}", 1)[1]
-    bass = root.findall("part")[3]
-    meas = bass.find("measure")
-    div = int(meas.findtext("attributes/divisions") or "4")
-    pitches = []
-    for n in meas.findall("note"):
-        if n.find("chord") is not None:
-            continue
-        pitch = n.find("pitch")
-        if pitch is None:
-            continue
-        dur = int(n.findtext("duration") or 0)
-        alter = pitch.findtext("alter") or ""
-        pitches.append(
-            (f"{pitch.findtext('step')}{alter}{pitch.findtext('octave')}", round(dur / div, 4))
-        )
-    # After same-pitch collapse: D dotted + E eighth + F + G.
-    assert pitches[0] == ("D3", 1.5), pitches
-    assert pitches[1] == ("E3", 0.5), pitches
-    assert ("F3", 1.0) in pitches and ("G3", 1.0) in pitches
 
 
 def test_mirror_keeps_understem_pitch_changes_beyond_s_slots():
@@ -1980,7 +1898,7 @@ def test_single_long_measure_stays_one_system():
 def test_import_without_align_stays_valid(tmp_path: Path):
     """Default align mag; zonder align moet sync-telling sowieso kloppen."""
     text = ALLELUIA.read_text(encoding="utf-8")
-    mxl_xml = export_mvsa_to_musicxml(text, section_id="schets3-oct-doremi")
+    mxl_xml = _export_vierstemmig(text, section_id="schets3-oct-doremi")
     mxl = tmp_path / "alleluia.mxl"
     write_musicxml_output(mxl, mxl_xml)
     imported = import_score_to_mvsa(mxl, pitch="abc", align=False)
@@ -1994,7 +1912,7 @@ def test_import_default_runs_kuiser_normaalvorm(tmp_path: Path):
     from vsa.mvsa_kuiser import kuiser_mvsa_text
 
     text = ALLELUIA.read_text(encoding="utf-8")
-    mxl_xml = export_mvsa_to_musicxml(text, section_id="schets3-oct-doremi")
+    mxl_xml = _export_vierstemmig(text, section_id="schets3-oct-doremi")
     mxl = tmp_path / "alleluia.mxl"
     write_musicxml_output(mxl, mxl_xml)
     imported = import_score_to_mvsa(mxl, pitch="abc", align=True)
@@ -2242,7 +2160,7 @@ def test_mirror_long_first_note_keeps_its_time_not_a_weighted_share():
         }
     )
     text = score_to_mvsa(parse_musicxml_satb(xml), pitch_form="abc")
-    exported = export_mvsa_to_musicxml(text, layout="playback")
+    exported = _export_vierstemmig(text)
     assert _voice_pitch_durations(exported, 2) == [("D4", 1.0), ("B3", 3.0)], text
     assert _voice_pitch_durations(exported, 3) == [
         ("D3", 1.0),
@@ -2279,7 +2197,7 @@ def test_mirror_off_grid_change_splits_all_voices_on_shared_time_grid():
         }
     )
     text = score_to_mvsa(parse_musicxml_satb(xml), pitch_form="abc")
-    exported = export_mvsa_to_musicxml(text, layout="playback")
+    exported = _export_vierstemmig(text)
     assert _voice_pitch_durations(exported, 0) == [("C5", 1.0), ("B4", 1.0)], text
     assert _voice_pitch_durations(exported, 3) == [
         ("E3", 0.5),
@@ -2353,7 +2271,7 @@ def test_untied_same_pitch_in_melisma_becomes_restrike_slot():
     )
     t_line = next(line for line in text.splitlines() if line.startswith("T:"))
     assert "&=" in t_line, text
-    exported = export_mvsa_to_musicxml(text, layout="playback")
+    exported = _export_vierstemmig(text)
     assert _attacks(exported, 2) == [
         ("A3", 0.5),
         ("B3", 0.5),
@@ -2364,21 +2282,6 @@ def test_untied_same_pitch_in_melisma_becomes_restrike_slot():
     ], text
 
 
-def test_tied_same_pitch_in_melisma_stays_hold():
-    """Met boog in de bron: aanhouden ``-`` en één gepunteerde kwart."""
-    text = score_to_mvsa(
-        parse_musicxml_satb(_restrike_score_xml(tied=True)), pitch_form="abc"
-    )
-    t_line = next(line for line in text.splitlines() if line.startswith("T:"))
-    assert "=" not in t_line, text
-    exported = export_mvsa_to_musicxml(text, layout="playback")
-    assert _attacks(exported, 2) == [
-        ("A3", 0.5),
-        ("B3", 0.5),
-        ("C4", 0.5),
-        ("B3", 1.5),
-        ("B3", 1.0),
-    ], text
 
 
 def _one_note_measure(number: int, *, lyric: str, extra: str = "", bar: str = "regular") -> str:

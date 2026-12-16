@@ -36,7 +36,7 @@ vier parts S/A/T/B; piano-MIDI per part (M8); enz. C1–C4:
 | Frontmatter                     | n.v.t. (XML)                                                                                                |
 | Encoding                        | UTF-8 XML                                                                                                   |
 | Uitvoeraanwijzingen uit `.mvsa` | [uitvoeraanwijzingen](../specification-mvsa/uitvoeraanwijzingen.md) (cesuur, dynamiek, cresc/dim, tempo, …) |
-| Kuiser                          | Geen spec — `mxl kuiser` weigert ([kuiser.md](kuiser.md)); playback = `mxl normalize`                       |
+| Kuiser                          | Geen spec — `mxl kuiser` weigert ([kuiser.md](kuiser.md))                       |
 
 ## Syllabificatie
 
@@ -74,17 +74,15 @@ Product: merge key `mxl` in [products-meta](products-meta.md).
 
 | Richting                        | CLI                                 | Opmerking             |
 | ------------------------------- | ----------------------------------- | --------------------- |
-| `.vsa`/`.mvsa`/`.mscz` → `.mxl` | `vsa mxl` / `mvsa mxl` / `mscz mxl` | C3/C4                 |
+| `.vsa`/`.mvsa`/`.mscz` → `.mxl` | `vsa score-ir --musicxml` / `mvsa score-ir --musicxml` / `mscz score-ir --musicxml` | C3/C4                 |
 | `.mxl` → `.mvsa`                | `mxl mvsa`                          | Werkbank-uitzondering |
 | `.mxl` → `.mscz`                | `mxl mscz`                          |                       |
-| Normalize                       | `mxl normalize`                     | Naar M\*              |
 
 ## Validatie
 
-[`mxl validate`](../reference/cli/mxl.md) — M2/M8 e.d. Zelfde
-checklist als **C4** na `vsa`/`mvsa`/`mscz mxl` en `products` (profiel
-`mono` voor `.vsa`, `satb` anders); zie
-[contract-index §C4](contract-index.md#canoniciteit-en-conversiegates-c).
+Er is geen aparte validatie meer voor `.mxl`: het afspeelbestand wordt niet meer
+gemaakt (zie [from-ir](from-ir.md)). Voor de partituurversie gelden de checks
+van `products`.
 
 ---
 

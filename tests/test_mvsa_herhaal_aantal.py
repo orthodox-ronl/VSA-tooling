@@ -26,13 +26,13 @@ def test_aantal_komt_in_partituur_score_ir_en_audio(tmp_path: Path) -> None:
     bron = tmp_path / "drie.mvsa"
     bron.write_text(_bron(":|3x"), encoding="utf-8")
     assert not _codes(_bron(":|3x"))
-    for layout in ("playback", "partituur"):
+    for layout in ("partituur",):
         uit = tmp_path / f"{layout}.musicxml"
         export_mvsa_path(bron, uit, layout=layout)
         assert re.search(r'times="3"', uit.read_text(encoding="utf-8")), layout
     doc = export_mvsa_to_score_ir(_bron(":|3x"), title="drie")
     assert doc["measures"][-1]["repeatTimes"] == 3
-    noten, _tempos = parse_playback(tmp_path / "playback.musicxml")
+    noten, _tempos = parse_playback(tmp_path / "partituur.musicxml")
     assert len(noten) == 4 * 3 * 3  # vier stemmen, drie noten, drie keer
 
 

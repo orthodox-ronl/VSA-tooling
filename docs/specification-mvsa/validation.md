@@ -8,7 +8,7 @@
 cd /d C:\Git\orthodox-ronl\VSA-tooling
 mvsa validate examples\mvsa
 mvsa validate examples\mvsa\alleluia-toon-8.mvsa
-mvsa mxl examples\mvsa\kleine-intocht-zondag-hemelum.mvsa --section schets-a-bladcijfer -o generated\intocht-a.mxl
+mvsa score-ir examples\mvsa\kleine-intocht-zondag-hemelum.mvsa --musicxml
 ```
 
 `validate`: exitcode `0` = geen errors (warnings mogen). Exitcode `1` = minstens één error.
@@ -43,7 +43,7 @@ errors heeft. Alleen primaire `L` als lyric-laag; geen blokhergebruik.
 4. Een **adresseerbare sectie** (`@sectie` of de impliciete sectie) eindigt
    door: (a) een nieuwe `@sectie`; of (b) EOF; of (c) sluiten van een
    `::: mvsa-notatie` / `::: mvsa`-fence. **`||` / `:||` sluit geen sectie**
-   (wel dubbele maatstreep / Coria-pauze). Geen warning
+   (wel dubbele maatstreep / pauze). Geen warning
    `MVSA-SECTIE-IMPLICIT`. Speelblokken (`@blok`): idem tot volgend `@blok`
    of EOF (zie [Speelplan](speelplan.md)).
 5. `@sectie` *id* voldoet aan `[a-z][a-z0-9_-]*`.

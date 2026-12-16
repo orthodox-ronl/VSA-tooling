@@ -1,5 +1,9 @@
 # Speelplan en speelblokken (draft)
 
+> **Let op:** Coria en het aparte afspeelbestand (`*.mxl`) bestaan niet meer. Waar deze pagina
+> Coria of de playback-variant noemt, is dat historische context; spelen en mp3 gebruiken
+> [`*.from-ir.musicxml`](../formats/from-ir.md).
+
 **Status:** draft v0 — fase 1 (syntax, validatie, MXL-expansie) + fase 2a
 (volta voor patroon `(a,b)×n+(a,c)`) + fase 2b (D.S./D.C. al Fine) +
 fase 2c (D.S./D.C. al Coda) en fase 2d (volta gevolgd door D.S. al Fine)
@@ -150,7 +154,7 @@ blokken (zie hierboven).
 
 ## Export
 
-### MXL (`layout=playback`)
+### MXL (`layout=playback`, vervallen: alleen historisch)
 
 Bij aanwezig speelplan: exporteer de **klinkende vorm** (maten herhaald volgens
 het plan). Geen afhankelijkheid van MusicXML-`<repeat>` voor de speelduur.
@@ -172,7 +176,7 @@ De exporter kiest automatisch (eerste match wint):
 | 6          | `(A+b)×n + (A+c) + blad[segno..fine]` (A = 1 of meer blokken) | Volta (`\|: A \|1. b :\| 2. c`) **plus** Segno + Fine + D.S. al Fine |
 | 7          | rest                                                  | **expand**: speelplan uitgeschreven op het blad                 |
 
-Coria (`playback`) schrijft het speelplan altijd volledig uit (geen jumps).
+Coria (`playback`, vervallen) schreef het speelplan altijd volledig uit (geen jumps).
 
 **D.S./D.C. al Coda (prioriteit 5)** — planvorm en bladtekens:
 

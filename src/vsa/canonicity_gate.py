@@ -214,46 +214,10 @@ def emit_noncanonical_error(
         )
 
 
-def playback_profile_for_bron(bron: Path | str | None) -> str:
-    """``mono`` voor `.vsa`; anders ``satb`` (mvsa/mscz)."""
-    if bron is None:
-        return "satb"
-    return "mono" if Path(bron).suffix.lower() == ".vsa" else "satb"
 
 
-def check_canonical_mxl_target(
-    path: Path | str,
-    *,
-    profile: str | None = None,
-    bron: Path | str | None = None,
-) -> list[CanonicityIssue]:
-    """C4: playback-checklist op geschreven ``.mxl`` / ``.musicxml``."""
-    from .musicxml_playback_checklist import validate_playback_mxl_path
-
-    path = Path(path)
-    prof = profile or playback_profile_for_bron(bron)
-    findings = validate_playback_mxl_path(path, profile=prof)
-    return [
-        CanonicityIssue(code=f.code, message_nl=f.message)
-        for f in findings
-    ]
 
 
-def require_canonical_mxl_target(
-    path: Path | str,
-    *,
-    profile: str | None = None,
-    bron: Path | str | None = None,
-    allow_noncanonical: bool = False,
-) -> None:
-    """Raise :exc:`NonCanonicalTargetError` als C4 faalt."""
-    if allow_noncanonical:
-        return
-    issues = check_canonical_mxl_target(
-        path, profile=profile, bron=bron
-    )
-    if issues:
-        raise NonCanonicalTargetError(Path(path), issues)
 
 
 def check_canonical_score_ir_target(

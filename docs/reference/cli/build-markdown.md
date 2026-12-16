@@ -50,7 +50,7 @@ Vóór het renderen valideert dit commando dezelfde controles als
   - SVG in `assets_dir`, benoemd als `<stem>-block-<n>.svg`.
   - Native `.mxl` / `.musicxml` naar `assets_dir/../mxl/` (site-URL `/mxl/…`).
     Afgeleide MXL uit een vsa-bestand blijft onder `static/vsa/mxl/` (via
-    [`vsa mxl`](musicxml.md)).
+    [`vsa score-ir --musicxml`](products.md)).
 
 ### Bestandspad versus URL-pad
 

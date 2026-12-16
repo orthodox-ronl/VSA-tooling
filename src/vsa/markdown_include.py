@@ -280,7 +280,7 @@ def _parse_include_directive(stripped: str) -> tuple[str | None, str, str | None
         if (
             keyword not in EXPORT_TYPES
             and "." not in keyword
-            and Path(rel_path).suffix.lower() in MXL_SOURCE_SUFFIXES
+            and Path(rel_path).suffix.lower() in (MXL_SOURCE_SUFFIXES | {".vsa"})
         ):
             raise IncludeError(f"Onbekend exporttype: {keyword!r}")
 
@@ -337,7 +337,7 @@ def _resolve_export_include(
     elif export_type == "mxl":
         if suffix not in MXL_SOURCE_SUFFIXES:
             raise IncludeError(
-                f"Exporttype '{export_type}' verwacht een .vsa-, .mxl- of "
+                f"Exporttype '{export_type}' verwacht een .mxl- of "
                 f".musicxml-bron, kreeg: '{rel_path}' (vanuit {source_path})"
             )
     else:

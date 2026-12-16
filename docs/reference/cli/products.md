@@ -42,7 +42,7 @@ gebruiken dit bestand; een apart afspeelbestand (`.mxl`) wordt niet meer
 gemaakt. Zie [from-ir](../../formats/from-ir.md).
 
 Hulp vóór products: `vsa syllabify … --in-place` (schrijfhulp), daarna
-handmatig nalopen. Los `vsa mxl --syllabify` blijft beschikbaar voor
+handmatig nalopen. Los `vsa score-ir --musicxml --syllabify` blijft beschikbaar voor
 tijdelijke export-experimenten.
 
 **SVG** komt uit dezelfde bron (soft `-` worden bij weergave gestreept waar
@@ -106,7 +106,7 @@ vsa products examples\minimal\valid-demo.vsa --force
 
 ## Zie ook
 
-- [`vsa mxl`](musicxml.md) — losse MusicXML-export (`--syllabify` optioneel)
+- [`vsa score-ir --musicxml`](products.md) — losse MusicXML-export (`--syllabify` optioneel)
 - [`vsa syllabify`](syllabify.md) — streepjes in de bron zelf schrijven
 - [`vsa svg`](svg.md) — alleen SVG
 - [`mvsa products`](mvsa.md#mvsa-products) · `mscz products` — andere straten

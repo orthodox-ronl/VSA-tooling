@@ -21,7 +21,15 @@ ROOT = Path(__file__).resolve().parents[1]
 ALLELUIA = ROOT / "examples" / "bug-cases" / "alleluia-9b-toon-3-vokn.mvsa"
 
 
+def _vierstemmig(xml: str) -> str:
+    """Blad-export (SA/TB) naar vier monofone parts P1..P4 voor stem-asserts."""
+    from vsa.musicxml_satb_layout import ensure_playback_musicxml
+
+    return ensure_playback_musicxml(xml)
+
+
 def _part_pitches(xml: str, part_id: str) -> list[tuple[str, str, str]]:
+    xml = _vierstemmig(xml)
     marker = f'<part id="{part_id}">'
     body = xml.split(marker)[1].split("</part>")[0]
     return re.findall(

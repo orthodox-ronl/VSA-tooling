@@ -188,7 +188,7 @@ volledige kuiser-pipeline is `mvsa kuiser`).
 | `\|`    | Einde van een maat (frase)                                                |
 | `\|:`   | Begin herhaling (zoals in VSA/partituurpraktijk)                          |
 | `:\|`   | Einde herhaling                                                           |
-| `\|\|`  | Dubbele maatstreep (blad / Coria-pauze); **geen** einde van `@sectie`     |
+| `\|\|`  | Dubbele maatstreep (blad / pauze); **geen** einde van `@sectie`     |
 | `:\|\|` | Dubbele maatstreep mét herhalingsteken; evenmin einde van named `@sectie` |
 
 ### Vaker dan twee keer herhalen (`:|<n>x`)
@@ -289,7 +289,7 @@ zonder `@sectie`) eindigt alleen zo:
    `:::` werkt hetzelfde als EOF voor de open sectie in dat blok.
 
 **`||` / `:||` is geen sectiegrens.** Die dubbele streep blijft een
-muzikale markering (dubbele maatstreep, Coria-pauze tussen antwoorden).
+muzikale markering (dubbele maatstreep, pauze tussen antwoorden).
 Tooling mag bij genereren nog steeds `||` aan het eind van een systeem
 schrijven; dat splitst **geen** named `@sectie`.
 

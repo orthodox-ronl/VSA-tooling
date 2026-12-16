@@ -51,7 +51,7 @@ Straatmodel: [straat-CLIs](../../plans/straat-clis.md).
 
 `{straat} {actie}` accepteert **alleen** de bronextensie(s) van die straat
 (`.vsa` / `.mvsa` / `.mscz` / MusicXML / …). Vreemde extensie → weigeren
-met hint naar de juiste straat (bijv. `.mscz` bij `mvsa mxl` → `mscz mxl`).
+met hint naar de juiste straat (bijv. `.mscz` bij `mvsa score-ir --musicxml` → `mscz score-ir --musicxml`).
 
 **Uitzonderingen** (man-page noemt ze):
 
@@ -156,9 +156,9 @@ zonder uitzonderingsregel hier of in de man-pagina.
 
 | Actie | Voorbeeld | Verwachting |
 | ----- | --------- | ----------- |
-| **Normalize** (diagonaal) | `mvsa normalize`, `mxl normalize`, `mscz normalize` | Zelfde formaat → canonieke vorm; C4 na schrijven |
+| **Normalize** (diagonaal) | `mvsa normalize`, `mscz normalize` | Zelfde formaat → canonieke vorm; C4 na schrijven |
 | **Geen** `vsa normalize` | — | Canonieke `.vsa` via authoring + `vsa validate` |
-| **Conversie** | `mvsa mxl`, `vsa products` | C3 bron + C4 doel |
+| **Conversie** | `mvsa score-ir --musicxml`, `vsa products` | C3 bron + C4 doel |
 
 ---
 
@@ -308,7 +308,7 @@ mscz-S*, svg/lyrics-C4 — geen stille «klaar»; zie audit §Samenvatting.
 | -------- | ---- | --------- |
 | `mxl mvsa` / `mscz mvsa` | Ja | werkbank-uitz. |
 | `mxl`/`mscz` product-subs + `products` | Ja | straat-puur; C3/C4 zie audit |
-| `mxl normalize` / `mscz normalize` | Ja | diagonaal → canoniek |
+| `mscz normalize` | Ja | diagonaal → canoniek |
 | `mscz compare` | Nee | SCORE mag MusicXML |
 | `mscz import` | Ja | destination-import |
 

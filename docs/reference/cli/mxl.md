@@ -4,8 +4,6 @@ Top-level CLI voor bronbestanden `.mxl` / `.musicxml` / `.xml`.
 Conventie: **`mxl {doeltype}`** (bronextensie → doelextensie).
 Zie het conversieplan:
 [mvsa-conversions](../../plans/mvsa-conversions.md).
-Playback-checklist:
-[canonical-checklists — MXL](../../formats/canonical-checklists.md#checklist-mxl-coria--playback).
 
 **`mxl mvsa`** maakt een **werkbank-bewerkvorm** — niet ongewijzigd als
 catalogusbron gebruiken. De output begint met een ASCII-waarschuwingsbanner.
@@ -18,12 +16,10 @@ precies één bron. Zie [Invoer bestand of map](input-pad.md).
 ## Synopsis
 
 ```text
-mxl [-h] {mvsa,mscz,validate,normalize,kuiser} …
+mxl [-h] {mvsa,mscz,kuiser} …
 mxl mvsa [-h] [-o OUTPUT] [--pitch {doremi,a-g,vsa,ag-vsa}] [--do PITCH]
          [--octave-style {@oct,none,marker}] [--section SECTION] [--no-align] path
 mxl mscz [-h] [-o OUTPUT] [--musescore PATH] path
-mxl validate [-h] [--profile {satb,mono}] path
-mxl normalize [-h] [-o OUTPUT] [--apply-timing] path
 mxl kuiser [-h] path…
 ```
 
@@ -33,8 +29,6 @@ mxl kuiser [-h] path…
 | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | `mvsa`      | Naar `.mvsa`: direct SATB P1–P4. Default: `<bronnaam>.mvsa` (bijv. `lied.mxl.mvsa`).                                                     |
 | `mscz`      | Naar checklist-`.mscz`: eerst partituur-layout (SA/TB), dan MuseScore. Default: `<bronnaam>.mscz` (bijv. `lied.mxl.mscz`).               |
-| `validate`  | Lees-gate: M2/M8/M18 (monofone parts), M20 (note-kindvolgorde), Coria-importer-tags, meta (source ≠ licentie). Profiel `satb` of `mono`. |
-| `normalize` | Schrijf playback-MXL: explode + piano + sanitize (incl. canonieke note-volgorde M20); met `--apply-timing` ook recite/pauzes.            |
 | `kuiser`    | Nog geen spec → foutmelding ([kuiser.md](../../formats/kuiser.md)).                                                                      |
 
 **`mvsa`-opties** (`--pitch` default `ag-vsa`, `--octave-style` default `@oct`
@@ -55,8 +49,6 @@ mxl mvsa generated\alleluia-schets2.mxl --pitch doremi -o generated\from-mxl.mvs
 mxl mvsa generated\alleluia-schets2.mxl --pitch vsa -o generated\from-mxl.vsa.mvsa
 mvsa validate generated\from-mxl.mvsa
 mxl mscz generated\alleluia-schets2.mxl -o generated\from-mxl.mscz
-mxl validate content-source\bibliotheek\…\lied.mscz.mxl --profile satb
-mxl normalize raw.mxl -o out.mxl --apply-timing
 ```
 
 Via repo-script (zonder globale install):
@@ -69,7 +61,7 @@ scripts\mxl.cmd -h
 
 - [Invoer bestand of map](input-pad.md)
 - [`mvsa`](mvsa.md) — bron `.mvsa`
-- [`mscz`](mscz.md) — bron `.mscz` (`mscz mvsa` / `mscz mxl`)
-- [`vsa mxl`](musicxml.md) — eenstemmig `.vsa` → MusicXML
+- [`mscz`](mscz.md) — bron `.mscz` (`mscz mvsa`)
+- [`vsa mxl`](musicxml.md) — vervallen; zie `score-ir --musicxml`
 - [`vsa text`](text.md) — platte gezongen tekst uit `.mxl` / `.musicxml` (zoekindex)
-- [`vsa audio`](audio.md) — `.mscz` → mp3 via genormaliseerde playback-MXL
+- [`vsa audio`](audio.md) — mp3 uit de partituurversie

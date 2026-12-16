@@ -1,10 +1,14 @@
 # Kerkslavische hulptekst (transliteratie) — werkplan
 
+> **Let op:** Coria en het aparte afspeelbestand (`*.mxl`) bestaan niet meer. Waar deze pagina
+> Coria of de playback-variant noemt, is dat historische context; spelen en mp3 gebruiken
+> [`*.from-ir.musicxml`](../formats/from-ir.md).
+
 | Veld            | Waarde                                                                                                                                                                                                                                       |
 | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Status**      | werkplan; **fase 1–3 gedaan**; schema **v1 bevroren**; **productbesluiten vast** (§5a); keuzes: [transliteraties-keuzes](transliteraties-keuzes.md); review: [translit-reviewcorpus](translit-reviewcorpus.md)                             |
-| **CLI-vlaggen** | `--translit` / `--translit-as-parts` (niet `--hulptekst`)                                                                                                                                                                                    |
-| **Doel**        | Bidirectionele hulptekst (ksl → Latijn én nl → Cyrillisch) in blad- en Coria-export, zonder echte tweede melodiestem                                                                                                                         |
+| **CLI-vlaggen** | `--translit` (niet `--hulptekst`); `--translit-as-parts` is vervallen                                                                                                                                                                                    |
+| **Doel**        | Bidirectionele hulptekst (ksl → Latijn én nl → Cyrillisch) in blad- en export, zonder echte tweede melodiestem                                                                                                                         |
 | **Eigenaar**    | Transliterator + export: [VSA-tooling](@bron); catalogus-id/map: bibliotheek (handover 1); org-termen: [bron glossary](https://github.com/orthodox-ronl/bron/blob/main/docs/specs/terminologie.md)                                           |
 | **Gerelateerd** | [mvsa-conversions](mvsa-conversions.md), [mvsa-v0-syntax §11](mvsa-v0-syntax.md#11-blokhergebruik-en-parallelle-l-schets), [specification-mvsa](../specification-mvsa/README.md), [canonieke checklists](../formats/canonical-checklists.md) |
 
@@ -64,7 +68,7 @@ handmatige notatiebron.
 
 | Onderdeel                                                                                                                       | Eigenaar                                                          |
 | ------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| Transliterator (beide richtingen), CLI/API, exportgedrag (blad lyric 2 / Coria-dubbelpart)                                      | **VSA-tooling**                                                   |
+| Transliterator (beide richtingen), CLI/API, exportgedrag (blad lyric 2 / dubbele part)                                      | **VSA-tooling**                                                   |
 | Catalogus-id- en map-conventie (`-nl` / `-ksl`, leaf-mappen, optionele gepubliceerde afgeleide)                                 | **bibliotheek** (verwijzing; details in handover 1)               |
 | Org-termen ([zangstuk](@bron) → [variant](@bron) → [uitvoeringsvorm](@bron) → [representatie](@bron); bronbestand vs afgeleide) | **bron** glossary                                                 |
 
@@ -187,7 +191,7 @@ Vastgelegd voor tooling + bibliotheek-UI. Wijzigen alleen via bewuste herziening
 
 | Doel                    | Wat de gebruiker nodig heeft                                | Productvorm (nu)                                                                                                                                                           |
 | ----------------------- | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **1. Oefenen (Coria)**  | Per stem de bron **of** de getranslitereerde tekst kiezen   | **Eén** playback-`.mxl` met `--translit-as-parts` (extra parts, volume 0). Geen tweede MXL, geen aan/uit-bestandsschakelaar.                                               |
+| **1. Oefenen**          | Per stem de bron **of** de getranslitereerde tekst kiezen   | **Eén** `*.from-ir.musicxml` met de transliteratie als tweede tekstlaag (`--translit`); de speler kiest het schrift. Geen apart translit-bestand.                                               |
 | **2. Koormap-pagina**   | Soms met, soms zonder translit tonen / downloaden / printen | **Twee** afgeleiden van dezelfde uitvoeringsvorm: zonder lyric 2, en met lyric 2 (bron + translit onder dezelfde noten). UI-schakelaar wisselt welk bestand getoond wordt. |
 | **3. Catalogus-pagina** | Idem                                                        | Zelfde model als koormap: aparte PDF/SVG/(MSCZ) met en zonder `--translit`.                                                                                                |
 
@@ -195,8 +199,7 @@ Vastgelegd voor tooling + bibliotheek-UI. Wijzigen alleen via bewuste herziening
 
 | Vlag                  | Commando’s                                                     | Effect                                               |
 | --------------------- | -------------------------------------------------------------- | ---------------------------------------------------- |
-| `--translit`          | `mvsa mxl`, `mvsa mscz`, `mscz import`, `mvsa pdf`, `mvsa svg` | Lyric number 2 = transliteratie (blad/scherm-keten). |
-| `--translit-as-parts` | **alleen** `mvsa mxl`                                          | Coria-extra parts; impliceert `--translit`.          |
+| `--translit`          | `mvsa score-ir --musicxml`, `mvsa mscz`, `mscz import`, `mvsa pdf`, `mvsa svg` | Lyric number 2 = transliteratie (blad/scherm-keten). |
 
 **Geen** `--translit` op: `mvsa text` / lyrics (alleen bron voor zoekindex), `mvsa mp3` (klank wijzigt niet), standaard `mvsa products` (bouwt de variant zonder; “met translit” blijft aparte exportaanroep of later apart productbeleid in de bibliotheek).
 
@@ -222,7 +225,7 @@ Vastgelegd voor tooling + bibliotheek-UI. Wijzigen alleen via bewuste herziening
 flowchart TD
   phase1["Fase 1 MVP: hulptekst beide richtingen"]
   phase1 --> bladLyric["tweede tekstlaag lyric 2"]
-  phase1 --> coriaPart["en/of Coria-dubbelpart"]
+  phase1 --> coriaPart["en/of dubbele part"]
   phase2["Fase 2: parallelle L in mvsa-export"]
   phase3["Fase 3: gemengd nl+ksl met markering"]
   phase1 --> phase2
@@ -231,7 +234,7 @@ flowchart TD
 
 | Fase        | Wat bouwen                                                                                                                                                                                                                                     | Wat niet verplicht is                                                   |
 | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| **1 — MVP** | Transliterator-module (beide richtingen) + export `.vsa` / `.mvsa` → mxl/mscz met lyric number 2; optioneel Coria-dubbelpart (vlag zoals `--translit-as-parts`). Minstens één geïntegreerd voorbeeld **ksl→Latijn** én één **nl→Cyrillisch**.  | `vsa→mvsa` als tussenstap alleen als die nuttig is — niet voor elk pad. |
+| **1 — MVP** | Transliterator-module (beide richtingen) + export `.vsa` / `.mvsa` → mxl/mscz met lyric number 2; optioneel dubbele part (vlag zoals `--translit-as-parts`). Minstens één geïntegreerd voorbeeld **ksl→Latijn** én één **nl→Cyrillisch**.  | `vsa→mvsa` als tussenstap alleen als die nuttig is — niet voor elk pad. |
 | **2**       | Parallelle L in mvsa (`L:` / `L1:` of schets `L'`) exporteren naar lyric numbers. Nu nog «buiten v0» in [validation](../specification-mvsa/validation.md) en [mvsa-conversions §6](mvsa-conversions.md#6-bewust-later--buiten-slice).          | Volledige blokhergebruik-semantiek (`@voices`, deelbereiken).           |
 | **3**       | Gemengd nl+ksl in één [uitvoeringsvorm](@bron) (bijv. cherubijnenhymne): per gemarkeerde passage de juiste richting.                                                                                                                           | Automatische taaldetectie zonder markering.                             |
 
@@ -307,7 +310,7 @@ Markering lost dat verschil niet op.
 ## 10. Gebruik in bibliotheek (consumer)
 
 **Doelgroep:** redacteur of build-beheerder die `.mvsa` uit de bibliotheek naar
-Coria-MXL of print-MSCZ genereert.
+afspeelbestand of print-MSCZ genereert.
 
 1. **Tooling-versie.** Hulptekst zit op `main` (na merge uit `development`).
    Pin in bibliotheek-CI of lokaal minstens op die commit, of op een release-tag
@@ -320,12 +323,12 @@ Coria-MXL of print-MSCZ genereert.
 cd /d C:\Git\orthodox-ronl\bibliotheek
 python -m pip install "vsa-tool[rendering] @ git+https://github.com/orthodox-ronl/VSA-tooling.git@main"
 mvsa validate content-source\bibliotheek\<zangstuk>\<variant>\<uitvoeringsvorm>\bron.mvsa
-mvsa mxl content-source\bibliotheek\<zangstuk>\<variant>\<uitvoeringsvorm>\bron.mvsa --translit-as-parts -o generated\coria\<representatie-id>.mxl --bibliotheek-id <zangstuk>/<variant>/<uitvoeringsvorm>
+mvsa score-ir content-source\bibliotheek\<zangstuk>\<variant>\<uitvoeringsvorm>\bron.mvsa --musicxml
 ```
 
    Vervang paden door jullie echte mapconventie. In het `.mvsa`: `@taal` zetten
    waar nl en ksl door elkaar lopen; optioneel `@taal Lap=aap Lus=noot` voor
-   vrije Coria-labels.
+   vrije labels.
 
 3. **Print / koormap met translit** (tweede tekstregel; apart product naast
    de variant zonder `--translit`):
@@ -336,7 +339,7 @@ mvsa pdf …\bron.mvsa --translit -o generated\print\….pdf --bibliotheek-id �
 mvsa svg …\bron.mvsa --translit -o generated\koormap\….svg
 ```
 
-4. **Wat de bibliotheek zelf beslist:** welke representatie een Coria-MXL krijgt,
+4. **Wat de bibliotheek zelf beslist:** welke representatie een afspeelbestand krijgt,
    of beide blad/scherm-varianten (met/zonder translit) worden gebouwd, en
    freshness/sync — dat blijft consumer-beleid
    ([reuse-vsa-tooling](../guides/reuse-vsa-tooling.md#ownership-tooling-vs-consumer);

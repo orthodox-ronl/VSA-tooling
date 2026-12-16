@@ -1,10 +1,6 @@
 """Export .mvsa to multi-part SATB MusicXML (draft-v0).
 
-Layouts (canonieke checklists):
-
-- ``playback`` — vier parts Soprano/Alto/Tenor/Bass (Coria / ``.mxl``);
-  elke part met canonieke piano-MIDI (checklist M8).
-- ``partituur`` — twee parts SA + TB, **twee voices** per balk (S/T stok
+Enige layout: ``partituur`` — twee parts SA + TB, **twee voices** per balk (S/T stok
   omhoog, A/B stok omlaag), **lege** part-namen (tussenbestand / bron voor
   MuseScore-``.mscz``).
 """
@@ -98,7 +94,7 @@ from .pitch_resolver import (
     pitch_in_do_octave,
 )
 
-MvsaLayout = Literal["playback", "partituur"]
+MvsaLayout = Literal["partituur"]
 
 PARTS = (
     {"id": "P1", "name": "Soprano", "abbr": "S", "clef": ("G", "2"), "voice": "S"},
@@ -180,34 +176,12 @@ _CLEF_BY_SATB = {
 }
 
 
-def _pairing_taal(taal: str | None) -> str | None:
-    """Complementaire laag-label: ksl↔nl (Coria-partnamen)."""
-    if taal is None:
-        return None
-    low = taal.lower()
-    if low == "ksl":
-        return "nl"
-    if low == "nl":
-        return "ksl"
-    return None
 
 
-def _translit_label(taal: str | None) -> str | None:
-    """Label van een transliteratie-laag: taal blijft, schrift wisselt."""
-    schrift = {"nl": "cyrl", "ksl": "latn"}.get((taal or "").lower())
-    return f"{taal.lower()}, {schrift}" if schrift else None
 
 
-def _part_display_name(base: str, label: str | None) -> str:
-    if label:
-        return f"{base} ({label})"
-    return base
 
 
-def _part_display_abbr(base: str, label: str | None, *, hulp: bool = False) -> str:
-    if label:
-        return f"{base}-{label}"
-    return f"{base}h" if hulp else base
 
 
 def _clef_for_voice(voice_id: str) -> tuple[str, str]:
@@ -216,215 +190,24 @@ def _clef_for_voice(voice_id: str) -> tuple[str, str]:
     return ("G", "2")
 
 
-def _satb_display_name(voice_id: str) -> str:
-    """Vriendelijke SATB-naam; anders de stemidentifier zelf."""
-    if re.fullmatch(r"[SATB]\d*", voice_id):
-        return next(p["name"] for p in PARTS if p["voice"] == voice_id[0])
-    return voice_id
 
 
-def _satb_abbr(voice_id: str) -> str:
-    if re.fullmatch(r"[SATB]\d*", voice_id):
-        return voice_id[0]
-    return voice_id[:4]
 
 
-def _infer_label_from_lyric_text(text: str) -> str | None:
-    from .transliterate import detect_direction
-
-    direction = detect_direction(text)
-    if direction == "ksl_to_latin":
-        return "ksl"
-    if direction == "nl_to_cyrillic":
-        return "nl"
-    return None
 
 
-def _infer_bron_taal_from_events(
-    voice_measures: dict[str, list[list[NoteEvent]]],
-) -> str | None:
-    """Eerste lyric number=1 met herkenbaar schrift → ``ksl`` of ``nl``."""
-    for measures in voice_measures.values():
-        for measure in measures:
-            for ev in measure:
-                for ly in ev.lyrics:
-                    if ly.number != 1 or not ly.text or ly.text == PAUSE_LYRIC:
-                        continue
-                    found = _infer_label_from_lyric_text(ly.text)
-                    if found:
-                        return found
-    return None
 
 
-def _lyric_numbers_present(
-    voice_measures: dict[str, list[list[NoteEvent]]],
-) -> list[int]:
-    nums: set[int] = set()
-    for measures in voice_measures.values():
-        for measure in measures:
-            for ev in measure:
-                for ly in ev.lyrics:
-                    nums.add(ly.number)
-    return sorted(nums) if nums else [1]
 
 
-def _resolve_layer_labels(
-    systems: list,
-    voice_measures: dict[str, list[list[NoteEvent]]],
-    lyric_numbers: list[int],
-) -> list[str | None]:
-    """Eén Coria-label per lyric-number, uit ``@taal`` of schrift-gok."""
-    markers: list[str] = []
-    ctx = None
-    for system in systems:
-        markers = [m for m in system.markers if is_lyrics_stem(m)]
-        ctx = getattr(system, "context", None)
-        if markers:
-            break
-    labels: list[str | None] = []
-    for i, num in enumerate(lyric_numbers):
-        label: str | None = None
-        if ctx is not None and i < len(markers):
-            label = ctx.taal_for(markers[i])
-        if label is None and i == 0:
-            label = (ctx.taal_for("L") if ctx is not None else None) or (
-                _infer_bron_taal_from_events(voice_measures)
-            )
-        if label is None and i == 1:
-            base = labels[0] if labels else None
-            lagen = ctx.taal_lyrics if ctx is not None else {}
-            if len(markers) > 1 or "L1" in lagen:
-                label = ctx.taal_for("L1") if ctx is not None else None
-            if label is None:
-                # Geen eigen tekstregel: laag 2 is een gemaakte transliteratie
-                # (zelfde taal, ander schrift) — of een tweede taal zonder @taal.
-                label = (
-                    _pairing_taal(base)
-                    if len(markers) > 1
-                    else _translit_label(base)
-                )
-        labels.append(label)
-    return labels
 
 
-def _ordered_voice_ids(
-    voice_measures: dict[str, list[list[NoteEvent]]],
-    systems: list,
-) -> list[str]:
-    """Stemvolgorde uit het eerste systeem; val terug op keys zonder ``h``-suffix."""
-    for system in systems:
-        voices = [m for m in system.markers if not is_lyrics_stem(m)]
-        if voices:
-            # Playback gebruikt volle ids; partituur-legacy kan letters zijn.
-            if any(v in voice_measures for v in voices):
-                return list(voices)
-            letters = []
-            for v in voices:
-                letter = v[0]
-                if letter not in letters and letter in voice_measures:
-                    letters.append(letter)
-            if letters:
-                return letters
-    return [v for v in voice_measures if not re.search(r"h\d*$", v) and "h" not in v[1:]]
 
 
-def _build_playback_part_list(
-    voice_ids: list[str],
-    layer_labels: list[str | None],
-    *,
-    with_extra_layers: bool,
-) -> tuple[list[dict], list[dict] | None]:
-    """Coria part-list: ``Sop (aap)``, ``Zeep (noot)``, …"""
-    primary_label = layer_labels[0] if layer_labels else None
-    primary = [
-        {
-            "id": f"P{i + 1}",
-            "name": _part_display_name(_satb_display_name(v), primary_label),
-            "abbr": _part_display_abbr(_satb_abbr(v), primary_label),
-            "clef": _clef_for_voice(v),
-            "voice": v,
-        }
-        for i, v in enumerate(voice_ids)
-    ]
-    if not with_extra_layers or len(layer_labels) < 2:
-        return primary, None
-    extra: list[dict] = []
-    pid = len(primary) + 1
-    for li, label in enumerate(layer_labels[1:], start=2):
-        for v in voice_ids:
-            extra.append(
-                {
-                    "id": f"P{pid}",
-                    "name": _part_display_name(
-                        _satb_display_name(v), label
-                    )
-                    if label
-                    else f"{_satb_display_name(v)} (translit)",
-                    "abbr": _part_display_abbr(
-                        _satb_abbr(v), label, hulp=True
-                    ),
-                    "clef": _clef_for_voice(v),
-                    "voice": f"{v}h{li}",
-                }
-            )
-            pid += 1
-    return primary, extra
 
 
-def _clone_notes_for_lyric_number(
-    measures: list[list[NoteEvent]], number: int
-) -> list[list[NoteEvent]]:
-    cloned: list[list[NoteEvent]] = []
-    for measure in measures:
-        cm: list[NoteEvent] = []
-        for ev in measure:
-            layer = [ly for ly in ev.lyrics if ly.number == number]
-            cm.append(
-                NoteEvent(
-                    pitch=ev.pitch,
-                    duration=ev.duration,
-                    lyrics=[
-                        LyricSyllable(
-                            text=ly.text,
-                            syllabic=ly.syllabic,
-                            number=1,
-                            extend=ly.extend,
-                        )
-                        for ly in layer
-                    ],
-                    recite=ev.recite,
-                    spacer=ev.spacer,
-                    duration_divisions=ev.duration_divisions,
-                    stemless=ev.stemless,
-                    breve_head=ev.breve_head,
-                    slur_start=ev.slur_start,
-                    slur_stop=ev.slur_stop,
-                    tie_start=ev.tie_start,
-                    tie_stop=ev.tie_stop,
-                    restrike=ev.restrike,
-                )
-            )
-        cloned.append(cm)
-    return cloned
 
 
-def _attach_translit_parts(
-    voice_measures: dict[str, list[list[NoteEvent]]],
-    voice_ids: list[str],
-    lyric_numbers: list[int],
-) -> dict[str, list[list[NoteEvent]]]:
-    """Kloon stemmen per lyric-number > 1 naar ``{voice}h{n}``."""
-    out = {k: v for k, v in voice_measures.items()}
-    # Primaire laag: strip andere lyric-numbers op de bronstemmen (Coria toont één tekst).
-    primary_num = lyric_numbers[0] if lyric_numbers else 1
-    for voice in voice_ids:
-        if voice in out:
-            out[voice] = _clone_notes_for_lyric_number(out[voice], primary_num)
-    for num in lyric_numbers[1:]:
-        for voice in voice_ids:
-            src = voice_measures.get(voice, [])
-            out[f"{voice}h{num}"] = _clone_notes_for_lyric_number(src, num)
-    return out
 
 
 class MvsaExportError(Exception):
@@ -491,17 +274,6 @@ def _apply_translit_to_notes(
         ev.lyrics.extend(extras)
 
 
-def _apply_translit_lyric_layer(
-    voice_measures: dict[str, list[list[NoteEvent]]],
-    *,
-    translit_modus: str | None = None,
-) -> None:
-    """Fallback zonder sticky ``@taal`` (auto per lettergreep)."""
-    for measures in voice_measures.values():
-        for measure in measures:
-            _apply_translit_to_notes(
-                measure, direction=None, translit_modus=translit_modus
-            )
 
 
 def export_mvsa_to_musicxml(
@@ -509,11 +281,10 @@ def export_mvsa_to_musicxml(
     *,
     title: str = "mvsa",
     section_id: str | None = None,
-    layout: MvsaLayout = "playback",
+    layout: MvsaLayout = "partituur",
     source_path: Path | None = None,
     bibliotheek_id: str | None = None,
     translit: bool = False,
-    translit_as_parts: bool = False,
     translit_modus: str | None = None,
 ) -> str:
     """Validate + export. Raises MvsaValidationError or MvsaExportError.
@@ -523,17 +294,9 @@ def export_mvsa_to_musicxml(
     *translit_modus*: ``latn`` = alleen transliteratie in Latijns schrift;
     ``cyrl`` = alleen in Cyrillisch schrift; ``None``/``both`` = beide richtingen (sticky ``@taal``
     of auto per lettergreep).
-    *translit_as_parts*: alleen zinvol bij ``layout=\"playback\"`` — extra
-    SATB-parts met alleen translit (volume 0; speler kan solo zetten).
     """
-    if layout not in ("playback", "partituur"):
+    if layout != "partituur":
         raise MvsaExportError(f"onbekende layout {layout!r}")
-    if translit_as_parts and not translit:
-        translit = True
-    if translit_as_parts and layout != "playback":
-        raise MvsaExportError(
-            "translit_as_parts is alleen voor layout=playback (Coria)"
-        )
     doc = parse_mvsa(text)
     errors = [d for d in doc.diagnostics if d.severity == "error"]
     if errors:
@@ -628,7 +391,7 @@ def export_mvsa_to_musicxml(
 
     from .mvsa_speelplan import plan_partituur_navigation
 
-    nav = plan_partituur_navigation(doc) if layout == "partituur" else None
+    nav = plan_partituur_navigation(doc)
     ending_start: list[str | None] = [None] * len(bar_styles)
     ending_stop: list[str | None] = [None] * len(bar_styles)
     repeat_times: list[int | None] = list(bar_times)
@@ -669,8 +432,7 @@ def export_mvsa_to_musicxml(
         _apply_ds_al_fine(nav.ds, blok_measure_range, nav_marks)
     elif nav is not None and nav.kind == "ds_al_coda" and nav.coda is not None:
         _apply_ds_al_coda(nav.coda, blok_measure_range, nav_marks)
-    if layout == "partituur":
-        _collect_l_jump_nav_marks(voice_measures.get("S", []), nav_marks)
+    _collect_l_jump_nav_marks(voice_measures.get("S", []), nav_marks)
     # expand / identity: geen extra tekens; expand schrijft het plan uit via
     # sections_for_layout.
     # Wrap lange ``@tekst`` (``...`` → nieuwe regel) vóór breedte-schatting.
@@ -679,31 +441,16 @@ def export_mvsa_to_musicxml(
             measure_staff_texts[i] = [wrap_tekst_at_ellipsis(t) for t in texts]
 
     measure_widths: list[int | None] = [None] * len(measure_staff_texts)
-    if layout == "partituur":
-        _prepare_partituur_tekst_frames(
-            bar_styles,
-            measure_staff_texts,
-            measure_new_system,
-            measure_widths,
-        )
-        # Witruimte vóór mid-flow @tekst: dubbele maatstreep + SystemText.
-        # Geen MusicXML-spacermaat (lege balklijnen) en geen mid-systeem-HBox
-        # (MuseScore tekent dan een accolade middenin het systeem).
-        measure_cue_gap = [False] * len(measure_staff_texts)
-        measure_pauze = [False] * len(measure_staff_texts)
-    else:
-        measure_cue_gap = [False] * max(
-            len(measure_staff_texts),
-            max((len(ms) for ms in voice_measures.values()), default=0),
-        )
-        measure_pauze = _insert_playback_pauze_measures(
-            voice_measures,
-            bar_styles,
-            measure_staff_texts,
-            measure_left_styles,
-            measure_tempos,
-            measure_tempo_labels,
-        )
+    _prepare_partituur_tekst_frames(
+        bar_styles,
+        measure_staff_texts,
+        measure_new_system,
+        measure_widths,
+    )
+    # Witruimte vóór mid-flow @tekst: dubbele maatstreep + SystemText.
+    # Geen MusicXML-spacermaat (lege balklijnen) en geen mid-systeem-HBox
+    # (MuseScore tekent dan een accolade middenin het systeem).
+    measure_cue_gap = [False] * len(measure_staff_texts)
 
     from .bibliotheek_id import resolve_bibliotheek_id
 
@@ -725,61 +472,7 @@ def export_mvsa_to_musicxml(
     # Starttempo op maat 1 als geen @tempo vóór het eerste systeem.
     if measure_tempos and measure_tempos[0] is None:
         measure_tempos[0] = _parse_tempo_bpm(meta)
-    if layout == "partituur":
-        return _emit_score_partituur(
-            voice_measures,
-            title=effective_title,
-            context=ctx,
-            bar_styles=bar_styles,
-            measure_left_styles=measure_left_styles,
-            measure_staff_texts=measure_staff_texts,
-            measure_new_system=measure_new_system,
-            measure_cue_gap=measure_cue_gap,
-            measure_widths=measure_widths,
-            measure_ending_start=ending_start,
-            measure_ending_stop=ending_stop,
-            measure_repeat_times=repeat_times,
-            measure_nav_marks=nav_marks,
-            measure_tempos=measure_tempos,
-            measure_tempo_labels=measure_tempo_labels,
-            meta=meta,
-        )
-
-    extra_parts: list[dict[str, str]] | None = None
-    playback_parts: list[dict] | None = None
-    if layout == "playback":
-        voice_ids = _ordered_voice_ids(voice_measures, systems_flat)
-        # Geen lege SATB-placeholders meenemen als het stuk andere ids heeft.
-        if voice_ids and not all(
-            re.fullmatch(r"[SATB]\d*", v) for v in voice_ids
-        ):
-            voice_measures = {
-                k: v for k, v in voice_measures.items() if k in voice_ids
-            }
-        lyric_nums = _lyric_numbers_present(voice_measures)
-        layer_labels = _resolve_layer_labels(
-            systems_flat, voice_measures, lyric_nums
-        )
-        if translit_as_parts:
-            if len(lyric_nums) < 2:
-                # Genereer-laag ontbreekt → toch labels voor bron only.
-                pass
-            playback_parts, extra_parts = _build_playback_part_list(
-                voice_ids,
-                layer_labels,
-                with_extra_layers=len(lyric_nums) > 1,
-            )
-            if len(lyric_nums) > 1:
-                voice_measures = _attach_translit_parts(
-                    voice_measures, voice_ids, lyric_nums
-                )
-        else:
-            # Gewone Coria: stemnamen = identifiers (SATB → Soprano…).
-            playback_parts, _ = _build_playback_part_list(
-                voice_ids, [None], with_extra_layers=False
-            )
-
-    xml = _emit_score_playback(
+    return _emit_score_partituur(
         voice_measures,
         title=effective_title,
         context=ctx,
@@ -788,18 +481,15 @@ def export_mvsa_to_musicxml(
         measure_staff_texts=measure_staff_texts,
         measure_new_system=measure_new_system,
         measure_cue_gap=measure_cue_gap,
-        measure_pauze=measure_pauze,
+        measure_widths=measure_widths,
+        measure_ending_start=ending_start,
+        measure_ending_stop=ending_stop,
         measure_repeat_times=repeat_times,
+        measure_nav_marks=nav_marks,
         measure_tempos=measure_tempos,
         measure_tempo_labels=measure_tempo_labels,
         meta=meta,
-        parts=playback_parts,
-        extra_parts=extra_parts,
     )
-    from .musicxml_coria_timing import finalize_coria_musicxml
-
-    # Timing al in emit ([PAUZE]); hier alleen sanitize + accidentals + geen DOCTYPE.
-    return _finish_divisions(finalize_coria_musicxml(xml, apply_timing=False))
 
 
 def export_mvsa_path(
@@ -807,10 +497,9 @@ def export_mvsa_path(
     out: Path,
     *,
     section_id: str | None = None,
-    layout: MvsaLayout = "playback",
+    layout: MvsaLayout = "partituur",
     bibliotheek_id: str | None = None,
     translit: bool = False,
-    translit_as_parts: bool = False,
     translit_modus: str | None = None,
 ) -> None:
     path = Path(path)
@@ -834,7 +523,6 @@ def export_mvsa_path(
         source_path=path,
         bibliotheek_id=bibliotheek_id,
         translit=translit,
-        translit_as_parts=translit_as_parts,
         translit_modus=translit_modus,
     )
     write_musicxml_output(out, xml)
@@ -861,7 +549,7 @@ def _add_lyric_layer_to_notes(
     *,
     opens_hyphen: bool,
     number: int,
-    layout: MvsaLayout = "playback",
+    layout: MvsaLayout = "partituur",
 ) -> None:
     """Voeg één parallelle lyrics-laag toe aan bestaande noten (zelfde positie)."""
     if not notes:
@@ -967,7 +655,7 @@ def system_starts_mid_word(system) -> bool:
 def _system_to_events(
     system,
     *,
-    layout: MvsaLayout = "playback",
+    layout: MvsaLayout = "partituur",
     translit: bool = False,
     translit_modus: str | None = None,
     pitch_carry: dict[str, Pitch] | None = None,
@@ -1003,7 +691,7 @@ def _system_to_events(
 
     # Playback: volle stemidentifier als key. Partituur: SATB-letter (SA/TB-balken).
     def _vkey(vm: str) -> str:
-        return vm if layout == "playback" else vm[0]
+        return vm[0]
 
     prev_carry = pitch_carry or {}
     resolvers: dict[str, PitchResolver] = {}
@@ -1079,8 +767,8 @@ def _system_to_events(
                 _apply_l_marks_to_notes(
                     notes,
                     lpos,
-                    include_directions=(layout == "playback" or key == "S"),
-                    include_jump_nav=(layout == "partituur" and key == "S"),
+                    include_directions=(key == "S"),
+                    include_jump_nav=(key == "S"),
                 )
                 if translit_here:
                     _apply_translit_to_notes(
@@ -1183,7 +871,7 @@ def _syllabic_for_recite_index(
     index: int,
     *,
     opens_hyphen: bool,
-    layout: MvsaLayout = "playback",
+    layout: MvsaLayout = "partituur",
 ) -> str:
     """MusicXML syllabic for one lettergreep inside a recite position.
 
@@ -1286,7 +974,7 @@ def _position_to_notes(
     letter: str,
     *,
     opens_hyphen: bool = False,
-    layout: MvsaLayout = "playback",
+    layout: MvsaLayout = "partituur",
     line: int = 0,
     marker: str = "",
     lyric_number: int = 1,
@@ -1440,7 +1128,7 @@ def _position_to_notes(
     # representeerbaar (≤ 28). Langer → I2-tie-keten (MuseScore speelt
     # type/duration-mismatch als heraangeslagen kwarten).
     return _collapse_same_pitch_melisma(
-        notes, allow_dotted=(layout == "playback")
+        notes, allow_dotted=False
     )
 
 
@@ -1772,62 +1460,6 @@ def _pauze_na_maten(
     return insert_after
 
 
-def _insert_playback_pauze_measures(
-    voice_measures: dict[str, list[list[NoteEvent]]],
-    bar_styles: list[str],
-    measure_staff_texts: list[list[str]],
-    measure_left_styles: list[str | None] | None = None,
-    measure_tempos: list[int | None] | None = None,
-    measure_tempo_labels: list[str | None] | None = None,
-) -> list[bool]:
-    """``[PAUZE]``-maten voor Coria: na dubbele maatstreep én vóór mid-flow ``@tekst``.
-
-    - Na ``||`` / ``:||`` (``light-light`` / ``repeat-end-section``).
-    - Vóór een koormaat met ``@tekst`` als die niet de eerste maat is en de
-      vorige maat nog geen ``||`` had (geen dubbele pauze).
-    Cue-teksten van de volgende koormaat verhuizen naar de pauzemaat.
-    Tempo-wissels blijven op de koormaat (pauzemaat krijgt ``None``).
-    """
-    n = max(
-        len(bar_styles),
-        len(measure_staff_texts),
-        max((len(ms) for ms in voice_measures.values()), default=0),
-    )
-    while len(bar_styles) < n:
-        bar_styles.append("regular")
-    while len(measure_staff_texts) < n:
-        measure_staff_texts.append([])
-    if measure_left_styles is not None:
-        while len(measure_left_styles) < n:
-            measure_left_styles.append(None)
-    if measure_tempos is not None:
-        while len(measure_tempos) < n:
-            measure_tempos.append(None)
-    if measure_tempo_labels is not None:
-        while len(measure_tempo_labels) < n:
-            measure_tempo_labels.append(None)
-    for measures in voice_measures.values():
-        while len(measures) < n:
-            measures.append([])
-
-    insert_after = _pauze_na_maten(bar_styles, measure_staff_texts, n)
-    pauze = [False] * n
-    for i in sorted(insert_after, reverse=True):
-        # Cue van de volgende koormaat → op de pauzemaat.
-        cues = list(measure_staff_texts[i + 1])
-        measure_staff_texts[i + 1] = []
-        for measures in voice_measures.values():
-            measures.insert(i + 1, [])
-        bar_styles.insert(i + 1, "light-light")
-        measure_staff_texts.insert(i + 1, cues)
-        if measure_left_styles is not None:
-            measure_left_styles.insert(i + 1, None)
-        if measure_tempos is not None:
-            measure_tempos.insert(i + 1, None)
-        if measure_tempo_labels is not None:
-            measure_tempo_labels.insert(i + 1, None)
-        pauze.insert(i + 1, True)
-    return pauze
 
 
 def _emit_cue_gap_rest(out: list[str], *, voice: int | None = None) -> None:
@@ -1840,18 +1472,6 @@ def _emit_cue_gap_rest(out: list[str], *, voice: int | None = None) -> None:
     )
 
 
-def _emit_pauze_rest(out: list[str], *, with_lyric: bool) -> None:
-    """Whole-rest + optioneel ``[PAUZE]``-lyric (Coria-playback)."""
-    lyric_xml = ""
-    if with_lyric:
-        lyric_xml = (
-            f'<lyric number="1"><syllabic>single</syllabic>'
-            f"<text>{PAUSE_LYRIC}</text></lyric>"
-        )
-    out.append(
-        f"<note><rest/><duration>{PAUSE_DURATION_DIVS * _DIV_SCALE}</duration>"
-        f"<type>whole</type>{lyric_xml}</note>"
-    )
 
 
 def _emit_identification(out: list[str], meta: dict[str, str | None] | None) -> None:
@@ -1905,157 +1525,8 @@ def _emit_work_and_movement(
         out.append(f"<movement-title>{escape(ondertitel)}</movement-title>")
 
 
-def _emit_playback_piano_midi(
-    out: list[str],
-    part_id: str,
-    channel: int,
-    *,
-    volume: str = _PLAYBACK_MIDI_VOLUME,
-) -> None:
-    """Canonieke piano-MIDI voor één Coria/playback-part (checklist M8)."""
-    instrument_id = f"{part_id}-I1"
-    out.append(f'<score-instrument id="{instrument_id}">')
-    out.append("<instrument-name></instrument-name>")
-    out.append(f"<instrument-sound>{_PLAYBACK_MIDI_SOUND}</instrument-sound>")
-    out.append("</score-instrument>")
-    out.append(f'<midi-device id="{instrument_id}" port="1"/>')
-    out.append(f'<midi-instrument id="{instrument_id}">')
-    out.append(f"<midi-channel>{channel}</midi-channel>")
-    out.append(f"<midi-program>{_PLAYBACK_MIDI_PROGRAM}</midi-program>")
-    out.append(f"<volume>{volume}</volume>")
-    out.append(f"<pan>{_PLAYBACK_MIDI_PAN}</pan>")
-    out.append("</midi-instrument>")
 
 
-def _emit_score_playback(
-    voice_measures: dict[str, list[list[NoteEvent]]],
-    *,
-    title: str,
-    context: StickyContext,
-    bar_styles: list[str] | None = None,
-    measure_left_styles: list[str | None] | None = None,
-    measure_staff_texts: list[list[str]] | None = None,
-    measure_new_system: list[bool] | None = None,
-    measure_cue_gap: list[bool] | None = None,
-    measure_pauze: list[bool] | None = None,
-    measure_repeat_times: list[int | None] | None = None,
-    measure_tempos: list[int | None] | None = None,
-    measure_tempo_labels: list[str | None] | None = None,
-    meta: dict[str, str | None] | None = None,
-    parts: list[dict] | None = None,
-    extra_parts: list[dict] | None = None,
-) -> str:
-    do_p = parse_pitch_string(context.do)
-    fifths = key_fifths(do_p, context.mode)
-    n_measures = max((len(ms) for ms in voice_measures.values()), default=0)
-    styles = list(bar_styles or [])
-    left_styles = list(measure_left_styles or [])
-    staff_texts = list(measure_staff_texts or [])
-    new_systems = list(measure_new_system or [])
-    cue_gaps = list(measure_cue_gap or [])
-    pauzes = list(measure_pauze or [])
-    tempos = list(measure_tempos or [])
-    tempo_labels = list(measure_tempo_labels or [])
-    rep_times = list(measure_repeat_times or [])
-    while len(left_styles) < n_measures:
-        left_styles.append(None)
-    while len(staff_texts) < n_measures:
-        staff_texts.append([])
-    while len(new_systems) < n_measures:
-        new_systems.append(False)
-    while len(cue_gaps) < n_measures:
-        cue_gaps.append(False)
-    while len(pauzes) < n_measures:
-        pauzes.append(False)
-    while len(tempos) < n_measures:
-        tempos.append(None)
-    while len(tempo_labels) < n_measures:
-        tempo_labels.append(None)
-
-    emit_parts: list[dict] = list(parts) if parts is not None else list(PARTS)
-    if extra_parts:
-        emit_parts = emit_parts + list(extra_parts)
-    if tempos and tempos[0] is None:
-        tempos[0] = _parse_tempo_bpm(meta)
-
-    out: list[str] = [
-        '<?xml version="1.0" encoding="UTF-8"?>',
-        '<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN"',
-        '  "http://www.musicxml.org/dtds/partwise.dtd">',
-        '<score-partwise version="3.1">',
-    ]
-    _emit_work_and_movement(out, title, meta)
-    _emit_identification(out, meta)
-    out.append("<part-list>")
-    for channel, part in enumerate(emit_parts, start=1):
-        out.append(f'<score-part id="{part["id"]}">')
-        out.append(f"<part-name>{part['name']}</part-name>")
-        out.append(f"<part-abbreviation>{part['abbr']}</part-abbreviation>")
-        vol = (
-            _TRANSLIT_VOLUME
-            if re.search(r"h\d+$", str(part.get("voice", "")))
-            else _PLAYBACK_MIDI_VOLUME
-        )
-        _emit_playback_piano_midi(out, part["id"], channel, volume=vol)
-        out.append("</score-part>")
-    out.append("</part-list>")
-
-    for part_idx, part in enumerate(emit_parts):
-        voice = part["voice"]
-        measures = list(voice_measures.get(voice, []))
-        while len(measures) < n_measures:
-            measures.append([])
-        out.append(f'<part id="{part["id"]}">')
-        for mi in range(n_measures):
-            events = measures[mi]
-            out.append(f'<measure number="{mi + 1}">')
-            if mi == 0:
-                clef_sign, clef_line = part["clef"]
-                out.append("<attributes>")
-                out.append(f"<divisions>{4 * _DIV_SCALE}</divisions>")
-                out.append(f"<key><fifths>{fifths}</fifths></key>")
-                out.append("<time><senza-misura/></time>")
-                out.append(
-                    f"<clef><sign>{clef_sign}</sign><line>{clef_line}</line></clef>"
-                )
-                out.append("</attributes>")
-            # Tempo alleen op de bovenste part (wijzigt afspeelsnelheid).
-            if part_idx == 0 and tempos[mi] is not None:
-                _emit_tempo_direction(out, tempos[mi], tempo_labels[mi])
-            # Staff-tekst alleen op de bovenste balk (Soprano).
-            if part["voice"] == "S":
-                if new_systems[mi]:
-                    out.append('<print new-system="yes"/>')
-                if staff_texts[mi]:
-                    _emit_staff_text_directions(out, staff_texts[mi])
-            if pauzes[mi]:
-                # Lyric op alle parts (Coria toont het niet onder rust; wel voor
-                # toekomstige eigen player / inspectie).
-                _emit_pauze_rest(out, with_lyric=True)
-            elif cue_gaps[mi]:
-                _emit_cue_gap_rest(out)
-            elif not events:
-                out.append(
-                    f"<note><rest/><duration>{16 * _DIV_SCALE}</duration>"
-                    "<type>whole</type></note>"
-                )
-            else:
-                measure_alters: dict[str, int] = {}
-                for ev in events:
-                    _emit_note(out, ev, fifths=fifths, measure_alters=measure_alters)
-            _emit_measure_barlines(
-                out,
-                mi,
-                n_measures,
-                styles,
-                left_style=left_styles[mi],
-                pauzes=pauzes,
-                repeat_times=rep_times[mi] if mi < len(rep_times) else None,
-            )
-            out.append("</measure>")
-        out.append("</part>")
-    out.append("</score-partwise>")
-    return "\n".join(out)
 
 
 def _emit_score_partituur(

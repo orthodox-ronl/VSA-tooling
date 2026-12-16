@@ -245,7 +245,7 @@ Normatieve checklist-volgorde blijft V1…V8 voor documentatie.
 Geen kuiser-checklist. `mscz kuiser` / `mxl kuiser` → foutmelding.
 Partituur-PDF heeft geen `{straat} kuiser`-pad.
 
-Layout/playback blijft bij `mscz normalize` / `mxl normalize`.
+Layout blijft bij `mscz normalize`.
 
 ---
 

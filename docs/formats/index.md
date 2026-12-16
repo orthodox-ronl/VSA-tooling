@@ -17,10 +17,10 @@ Rijen = bron, kolommen = doel. Diagonaal = normaliseren naar canonieke vorm.
 
 | Bron ↓ \ Doel → | `.vsa`                                 | `.mvsa`                                    | `.mxl`                          | `.mscz`                 | `.mp3` / audio         | `.midi`              |
 | --------------- | -------------------------------------- | ------------------------------------------ | ------------------------------- | ----------------------- | ---------------------- | -------------------- |
-| **`.vsa`**      | `kuiser` / `format` (geen `normalize`) | —                                          | `vsa mxl` / `vsa products`      | `vsa products` → `mscz` | `vsa audio`            | — (niet gepland)     |
-| **`.mvsa`**     | —                                      | `mvsa normalize` / `kuiser` / `transpose`  | `mvsa mxl` · `score-ir`         | `mvsa mscz`             | `mvsa mp3`/`ogg`/`wav` | — (niet gepland)     |
-| **`.mxl`**      | —                                      | `mxl mvsa`                                 | `mxl normalize`                 | `mxl mscz`              | via notatiestraat      | — (niet gepland)     |
-| **`.mscz`**     | —                                      | `mscz mvsa`                                | `mscz mxl`                      | `mscz mscz` / normalize | `mscz mp3`/`ogg`/`wav` | — (niet gepland)     |
+| **`.vsa`**      | `kuiser` / `format` (geen `normalize`) | —                                          | `vsa score-ir --musicxml` / `vsa products`      | `vsa products` → `mscz` | `vsa audio`            | — (niet gepland)     |
+| **`.mvsa`**     | —                                      | `mvsa normalize` / `kuiser` / `transpose`  | `mvsa score-ir --musicxml` · `score-ir`         | `mvsa mscz`             | `mvsa mp3`/`ogg`/`wav` | — (niet gepland)     |
+| **`.mxl`**      | —                                      | `mxl mvsa`                                 | —                               | `mxl mscz`              | via notatiestraat      | — (niet gepland)     |
+| **`.mscz`**     | —                                      | `mscz mvsa`                                | `mscz score-ir --musicxml`                      | `mscz mscz` / normalize | `mscz mp3`/`ogg`/`wav` | — (niet gepland)     |
 | **`.midi`**     | —                                      | —                                          | —                               | —                       | —                      | — (niet gepland)     |
 
 - **Audio (``.mp3`` / ``.ogg`` / ``.wav``):** preview-luisteren; CLI

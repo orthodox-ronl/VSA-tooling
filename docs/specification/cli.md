@@ -617,8 +617,8 @@ Draft-tooling voor meerstemmige `.mvsa`-bestanden (L + SATB). Zie
 ```cmd
 mvsa validate examples\mvsa
 mvsa validate examples\mvsa\alleluia-toon-8.mvsa
-mvsa mxl examples\mvsa\kleine-intocht-zondag-hemelum.mvsa
-mvsa mxl examples\mvsa\kleine-intocht-zondag-hemelum.mvsa --section schets-a-bladcijfer -o generated\intocht-a.mxl
+mvsa score-ir examples\mvsa\kleine-intocht-zondag-hemelum.mvsa --musicxml
+mvsa score-ir examples\mvsa\kleine-intocht-zondag-hemelum.mvsa --musicxml
 ```
 
 ### Opties (`mxl`)

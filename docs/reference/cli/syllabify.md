@@ -62,7 +62,7 @@ geen soft `-` naast `{`/`}`.
   niet (wordt `-`).
 - Dit is **geen** verplichte stille products-stap in het doelbeeld: de
   deling staat in de bron ([syllabificatie](../../formats/syllabificatie.md)).
-  Los `vsa mxl` syllabificeert alleen met `--syllabify`. Na vastleggen in
+  Los `vsa score-ir --musicxml` syllabificeert alleen met `--syllabify`. Na vastleggen in
   de bron vernieuw je siblings met `vsa products`.
 
 `path` mag één `.vsa`-bestand zijn of een **map**. Bij een map zoekt het
@@ -191,7 +191,7 @@ vsa syllabify pad\naar\bestand.vsa
 vsa products pad\naar\bestand.vsa --force
 ```
 
-Los `vsa mxl --syllabify` blijft optioneel voor tijdelijke export zonder de
+Los `vsa score-ir --musicxml --syllabify` blijft optioneel voor tijdelijke export zonder de
 bron te wijzigen; [`vsa products`](products.md) doet **geen** stille
 syllabify meer.
 
@@ -210,5 +210,5 @@ Voorbeeldtransformatie:
 
 - [syllabificatie](../../formats/syllabificatie.md) — norm (bron leidend)
 - [`vsa products`](products.md) — products volgen de bron-deling
-- [`vsa mxl --syllabify`](musicxml.md) — optionele tijdelijke export-syllabify
+- [`vsa score-ir --musicxml --syllabify`](musicxml.md) — optionele tijdelijke export-syllabify
 - [`vsa text`](text.md) — platte gezongen tekst

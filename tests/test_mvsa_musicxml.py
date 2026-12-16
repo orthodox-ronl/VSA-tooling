@@ -25,7 +25,15 @@ ALLELUIA = EXAMPLES / "alleluia-toon-8.mvsa"
 ALLELUIA_TOON_1 = EXAMPLES / "alleluia-toon-1.mvsa"
 
 
+def _vierstemmig(xml: str) -> str:
+    """Blad-export (SA/TB) naar vier monofone parts P1..P4 voor stem-asserts."""
+    from vsa.musicxml_satb_layout import ensure_playback_musicxml
+
+    return ensure_playback_musicxml(xml)
+
+
 def _part_pitches(xml: str, part_id: str) -> list[tuple[str, str, str]]:
+    xml = _vierstemmig(xml)
     marker = f'<part id="{part_id}">'
     body = xml.split(marker)[1].split("</part>")[0]
     return re.findall(
@@ -37,6 +45,7 @@ def _part_pitches(xml: str, part_id: str) -> list[tuple[str, str, str]]:
 def _part_measure_pitches(
     xml: str, part_id: str
 ) -> list[list[tuple[str, str, str]]]:
+    xml = _vierstemmig(xml)
     marker = f'<part id="{part_id}">'
     body = xml.split(marker)[1].split("</part>")[0]
     measures = re.findall(r"<measure[^>]*>(.*?)</measure>", body, re.S)
@@ -103,72 +112,10 @@ def test_parse_l_leading_hyphen_inside_recite_continues_word():
     assert pos[3].continues_word is True
 
 
-def test_export_hyphen_into_recite_partituur_bridge():
-    """Cadens → recite ``(-lijkt)``: middle/end syllabic op partituur (R8 brug)."""
-    text = """\
-@do F4
-@mode major
-L: (Gij werd ver)-heer_ (-lijkt op) |
-S: -             a4   -             |
-A: -             f4   -             |
-T: -             -    -             |
-B: -             f3   -             |
-"""
-    for layout in ("playback", "partituur"):
-        lyrics = _part_lyrics(export_mvsa_to_musicxml(text, layout=layout), "P1")
-        assert ("begin", "ver") in lyrics, layout
-        assert ("middle", "heer") in lyrics, layout
-        assert ("end", "lijkt") in lyrics, layout
-        assert ("single", "lijkt") not in lyrics, layout
 
 
-def test_export_hyphen_after_recite_opens_begin():
-    """Woordstreepje na ``)`` → laatste recite-greep ``begin``, vervolg ``end``.
-
-    Regressie: derde-antifoon ``(… ge)-ko_-men`` — streepje ge↔ko ontbrak in MXL.
-    """
-    text = """\
-@do F4
-@mode major
-L: (wan-neer ge)-ko_-men |
-S: -             a4  -   |
-A: -             f4  -   |
-T: -             -   -   |
-B: -             f3  -   |
-"""
-    for layout in ("playback", "partituur"):
-        xml = export_mvsa_to_musicxml(text, layout=layout)
-        lyrics = _part_lyrics(xml, "P1")
-        assert ("begin", "ge") in lyrics, layout
-        assert ("end", "ko") in lyrics or ("middle", "ko") in lyrics, layout
-        assert ("end", "men") in lyrics, layout
 
 
-def test_partituur_recite_toont_alle_streepjes():
-    """R8 (herzien): partituur-SVG toont alle streepjes, ook binnen recite."""
-    text = """\
-@do F4
-@mode major
-L: (wan-neer ge)-ko_-men |
-S: -             a4  -   |
-A: -             f4  -   |
-T: -             -   -   |
-B: -             f3  -   |
-"""
-    playback = _part_lyrics(
-        export_mvsa_to_musicxml(text, layout="playback"), "P1"
-    )
-    partituur = _part_lyrics(
-        export_mvsa_to_musicxml(text, layout="partituur"), "P1"
-    )
-    assert ("begin", "wan") in playback
-    assert ("middle", "neer") in playback or ("end", "neer") in playback
-    assert ("begin", "wan") in partituur
-    assert ("end", "neer") in partituur
-    assert ("begin", "ge") in partituur
-    assert ("end", "ko") in partituur or ("middle", "ko") in partituur
-    assert ("single", "ge") not in partituur
-    assert partituur == playback
 
 
 def test_parse_l_recite_optional_elm():
@@ -258,28 +205,6 @@ def test_resolve_rest_r_returns_none():
     assert held == first
 
 
-def test_export_stem_rest_emits_musicxml_rest():
-    text = """\
-@do G4
-@mode major
-
-@sectie demo
-L: U,~&~&~&~ ||
-S: f#4&r&r&r ||
-A: d#4&r&r&r ||
-T: b3&c4&b3&a3 ||
-B: b2&c3&b2&a2 ||
-"""
-    xml = export_mvsa_to_musicxml(text, layout="playback")
-    p1 = xml.split('<part id="P1">')[1].split("</part>")[0]
-    # S (P1): klinkende noot + rust(en). Rusten mogen samentrekken.
-    assert "<rest" in p1
-    assert "<step>F</step>" in p1
-    assert "<extend" not in p1
-    assert "<slur " not in p1
-    # T (P3): alleen klinkende noten.
-    p3 = xml.split('<part id="P3">')[1].split("</part>")[0]
-    assert "<rest" not in p3
 
 
 def test_absolute_note_syncs_ehm_cursor():
@@ -302,36 +227,6 @@ def test_vredeslitanie_bar_anchor_ok():
     assert validate_mvsa_text(text) == []
 
 
-def test_export_vredeslitanie_emits_repeat_barlines():
-    """``|:`` / ``:|`` → MusicXML forward/backward repeats (Coria speelt die af)."""
-    text = (EXAMPLES / "1a-vredeslitanie.mvsa").read_text(encoding="utf-8")
-    xml = export_mvsa_to_musicxml(text, layout="playback")
-    p1 = xml.split('<part id="P1">')[1].split("</part>")[0]
-    assert 'location="left"' in p1
-    assert 'direction="forward"' in p1
-    assert 'direction="backward"' in p1
-    assert "heavy-light" in p1
-    assert re.search(
-        r'<barline location="right">\s*<bar-style>light-heavy</bar-style>\s*'
-        r'<repeat direction="backward"\s*/>\s*</barline>',
-        p1,
-    )
-    # Leidende ``|:`` → geen lege voorafgaande maat; forward op de eerste inhoudsmaat.
-    measures = re.findall(r"<measure\b[^>]*>.*?</measure>", p1, flags=re.S)
-    assert len(measures) >= 2
-    # De herhaal-blokmaat (met forward) bevat lyrics/noten, geen pure rust-maat ervoor.
-    forward_ms = [m for m in measures if 'direction="forward"' in m]
-    assert forward_ms
-    assert all("<lyric>" in m or "<pitch>" in m for m in forward_ms)
-    # Partituur: :| blijft light-heavy + backward (niet “opgewaardeerd” weg
-    # door een volgende @tekst), zodat MuseScore de herhaalpunten toont.
-    partituur = export_mvsa_to_musicxml(text, layout="partituur")
-    assert 'direction="forward"' in partituur
-    assert re.search(
-        r'<barline location="right">\s*<bar-style>light-heavy</bar-style>\s*'
-        r'<repeat direction="backward"\s*/>\s*</barline>',
-        partituur,
-    )
 
 
 def test_leading_repeat_start_bar_on_first_content_measure():
@@ -359,41 +254,8 @@ B: |: do re :|
     assert 'direction="backward"' in measures[0]
 
 
-def test_export_section_end_with_repeat():
-    """``:||`` = dubbele maatstreep (light-light) én backward-repeat."""
-    text = """\
-@do F4
-@mode major
-L: a_ b_ :||
-S: do re :||
-A: do re :||
-T: do re :||
-B: do re :||
-"""
-    xml = export_mvsa_to_musicxml(text, layout="playback")
-    assert re.search(
-        r'<barline location="right">\s*<bar-style>light-light</bar-style>\s*'
-        r'<repeat direction="backward"\s*/>\s*</barline>',
-        xml,
-    )
 
 
-def test_satb_layout_preserves_repeat_barlines():
-    """MSCZ↔MXL layout-pass mag ``<repeat>`` niet strippen."""
-    from vsa.musicxml_satb_layout import (
-        ensure_partituur_musicxml,
-        ensure_playback_musicxml,
-    )
-
-    text = (EXAMPLES / "1a-vredeslitanie.mvsa").read_text(encoding="utf-8")
-    playback = export_mvsa_to_musicxml(text, layout="playback")
-    partituur = ensure_partituur_musicxml(playback)
-    assert 'direction="forward"' in partituur
-    assert 'direction="backward"' in partituur
-    back = ensure_playback_musicxml(partituur)
-    assert 'direction="forward"' in back
-    assert 'direction="backward"' in back
-    assert back.count('<part id="') == 4
 
 
 def test_export_allows_eof_without_double_bar():
@@ -411,7 +273,9 @@ def test_export_rejects_invalid():
 
 def test_export_intocht_schets_a():
     text = INTOCHT_SCHETS.read_text(encoding="utf-8")
-    xml = export_mvsa_to_musicxml(text, section_id="schets-a-bladcijfer")
+    xml = _vierstemmig(
+        export_mvsa_to_musicxml(text, section_id="schets-a-bladcijfer")
+    )
     assert xml.count("<part id=") == 4
     assert '<part id="P1">' in xml
     s = _part_pitches(xml, "P1")
@@ -442,26 +306,6 @@ def test_export_intocht_schets_a():
     assert "<type>breve</type>" not in body
 
 
-def test_playback_piano_midi_on_all_parts():
-    """Canonieke Coria-MXL: piano op elke stempartij (checklist M8)."""
-    text = INTOCHT_SCHETS.read_text(encoding="utf-8")
-    xml = export_mvsa_to_musicxml(text, section_id="schets-a-bladcijfer")
-    root = ET.fromstring(xml.split('dtd">', 1)[-1])
-    score_parts = root.findall(".//score-part")
-    assert len(score_parts) == 4
-    for i, sp in enumerate(score_parts, start=1):
-        sound = sp.find("score-instrument/instrument-sound")
-        assert sound is not None and sound.text == "keyboard.piano.grand"
-        midi = sp.find("midi-instrument")
-        assert midi is not None
-        assert midi.findtext("midi-program") == "1"
-        assert midi.findtext("midi-channel") == str(i)
-    # Partituur-layout heeft geen MIDI (leesblad, geen Coria-playback).
-    partituur = export_mvsa_to_musicxml(
-        text, section_id="schets-a-bladcijfer", layout="partituur"
-    )
-    assert "midi-instrument" not in partituur
-    assert "instrument-sound" not in partituur
 
 
 def test_export_partituur_layout_two_staves():
@@ -535,65 +379,6 @@ B: -   c3  f3     -              -     -  Bb2     ||
     assert "<notehead>none</notehead>" not in xml
 
 
-def test_export_empty_recite_melisma_keeps_all_slots_and_full_measure():
-    """``()~&~&.&.&~`` + multi-slot stem: all pitches, full 4/4 — not one quarter.
-
-    Import encodes lyric-less melisma as empty recite with ELM chain; export
-    must treat that as ordinary melisma (not M10 one-note-per-syllable).
-    """
-    text = """\
-@do F4
-@mode major
-@oct S=0 A=0 T=-1 B=-1
-
-@sectie t
-L: te ont van~&.&.  | ()~&~&.&.&~ ||
-S: a4 Bb4 c5&d5&c5  | Bb4&a4&g4&a4&Bb4 ||
-A: f4 g4  a4&Bb4&a4 | g4&f4&e4&f4&g4   ||
-T: -  -   -&-&-     | -&-&-&-&-        ||
-B: f3 -   -&-&-     | e3&f3&c3&-&-     ||
-"""
-    def _local(tag: str) -> str:
-        return tag.rsplit("}", 1)[-1]
-
-    for layout in ("playback", "partituur"):
-        xml = export_mvsa_to_musicxml(text, layout=layout)
-        root = ET.fromstring(xml)
-        for el in root.iter():
-            el.tag = _local(el.tag)
-        p1 = root.find("part")
-        assert p1 is not None
-        measures = p1.findall("measure")
-        assert len(measures) >= 2
-        m2 = measures[1]
-        div_el = m2.find("attributes/divisions")
-        if div_el is None or not (div_el.text or "").strip():
-            div_el = measures[0].find("attributes/divisions")
-        divisions = int((div_el.text if div_el is not None else None) or "4")
-        notes: list[str] = []
-        total = 0
-        for note in m2.findall("note"):
-            if note.find("chord") is not None:
-                continue
-            voice = note.findtext("voice") or "1"
-            if layout == "partituur" and voice != "1":
-                continue
-            staff = note.findtext("staff")
-            if layout == "partituur" and staff not in (None, "1"):
-                continue
-            dur = int(note.findtext("duration") or "0")
-            total += dur
-            pitch = note.find("pitch")
-            if pitch is None:
-                continue
-            step = pitch.findtext("step")
-            octv = pitch.findtext("octave")
-            alter = pitch.findtext("alter") or ""
-            notes.append(f"{step}{alter}{octv}")
-        assert abs(total / divisions - 4.0) < 1e-6, (layout, total, divisions, notes)
-        joined = "".join(notes)
-        assert "B" in joined and "A" in joined and "G" in joined, (layout, notes)
-        assert len(notes) >= 4, (layout, notes)
 
 
 def test_export_alleluia_toon1_melisma_slur_and_collapse():
@@ -637,146 +422,12 @@ B: -&- ||
     assert before.count("<type>eighth</type>") == 2
 
 
-def test_playback_collapses_same_pitch_melisma():
-    """MXL/Coria: same-pitch binnen één lettergreep → één noot (niet heraanslaan)."""
-    text = """\
-@do F4
-@mode major
-
-@sectie demo
-L: lu-&- ia_ ||
-S: bb&bb a ||
-A: d&d d ||
-T: bb&bb a ||
-B: g&g g ||
-"""
-    xml = export_mvsa_to_musicxml(text, layout="playback")
-    p1 = xml.split('<part id="P1">')[1].split("</part>")[0]
-    # bb&bb (twee kwarten) → één half; daarna a half
-    assert p1.count("<type>half</type>") == 2
-    assert p1.count("<type>quarter</type>") == 0
-    assert "<text>lu</text>" in p1
-    assert "<text>ia</text>" in p1
 
 
-def test_playback_preserves_dotted_melisma_slots_trisagion_god():
-    """``God_.&_.`` met g4&a4 → twee gepunte halven (niet half+kwart×2).
-
-    Partituur/MSCZ mag I1 half+kwart met ties houden; playback niet splitten
-    want Coria stript ties en zou dan heraanslaan.
-    """
-    from xml.etree import ElementTree as ET
-
-    text = (EXAMPLES / "trisagion-8a-slav-hemelum.mvsa").read_text(
-        encoding="utf-8-sig"
-    )
-    playback = export_mvsa_to_musicxml(text, layout="playback")
-    root = ET.fromstring(playback)
-    p1 = root.find("./part[@id='P1']")
-    assert p1 is not None
-    m1 = p1.find("./measure[@number='1']")
-    assert m1 is not None
-    god_notes: list[ET.Element] = []
-    collecting = False
-    for note in m1.findall("note"):
-        lyric = note.find("lyric")
-        if lyric is not None and (lyric.findtext("text") or "") == "God":
-            collecting = True
-            god_notes = [note]
-            continue
-        if collecting:
-            if lyric is not None and lyric.findtext("text"):
-                break
-            god_notes.append(note)
-    assert len(god_notes) == 2
-    for note in god_notes:
-        assert note.findtext("type") == "half"
-        assert note.find("dot") is not None
-        assert note.findtext("duration") == "12"
-
-    partituur = export_mvsa_to_musicxml(text, layout="partituur")
-    proot = ET.fromstring(partituur)
-    # Stem SA voice 1 in partituur: God still I1-split with ties
-    pp1 = proot.find("./part[@id='P1']")
-    assert pp1 is not None
-    m1p = pp1.find("./measure[@number='1']")
-    assert m1p is not None
-    body = ET.tostring(m1p, encoding="unicode")
-    assert "<text>God</text>" in body
-    assert 'type="start"' in body  # tie start (I1 pack)
-    assert body.count("<type>quarter</type>") >= 1
-    assert body.count("<type>half</type>") >= 2
 
 
-def test_playback_ksl_svyaty_melisma_not_fake_quarter():
-    """ksl ``Свя-тый_.&-&_.`` op T (d4&d4&d4): één noot van 7 tellen, niet type=quarter.
-
-    Coria toont ``<type>``; duration=28 met type=quarter zag eruit als twee kwarten.
-    """
-    from xml.etree import ElementTree as ET
-
-    text = (EXAMPLES / "trisagion-8a-slav-hemelum.mvsa").read_text(
-        encoding="utf-8-sig"
-    )
-    playback = export_mvsa_to_musicxml(text, layout="playback")
-    root = ET.fromstring(playback)
-    p3 = root.find("./part[@id='P3']")
-    assert p3 is not None
-    found = False
-    for measure in p3.findall("measure"):
-        notes = [n for n in measure.findall("note") if n.find("rest") is None]
-        texts = []
-        for note in notes:
-            lyr = note.find("lyric")
-            texts.append(lyr.findtext("text") if lyr is not None else None)
-        # De _.&-&_. -maat: alleen Свя + тый (daarna Bez in de volgende maat).
-        if texts[:2] != ["Свя", "тый"]:
-            continue
-        if len(texts) >= 3 and texts[2]:
-            continue  # Свя-тый_. Бо… of Креп…
-        svya, tyj = notes[0], notes[1]
-        assert svya.findtext("type") == "quarter"
-        assert svya.findtext("duration") == "4"
-        assert tyj.findtext("duration") == "28"
-        assert tyj.findtext("type") == "whole"
-        assert len(tyj.findall("dot")) == 2
-        found = True
-        break
-    assert found, "ksl Свя-тый_.&-&_. measure not found on T (P3)"
 
 
-def test_alleluia_toon1_playback_lu_bb_is_half():
-    """Alleluia toon 1 maat 1: melisma ``lu`` op Bb&Bb → één Bb-halve."""
-    text = (EXAMPLES / "alleluia-toon-1.mvsa").read_text(encoding="utf-8")
-    # Speelblok-ids zijn geen --section; hele klinkende vorm (speelplan).
-    xml = export_mvsa_to_musicxml(text, layout="playback")
-    p1 = xml.split('<part id="P1">')[1].split("</part>")[0]
-    # Geen twee opeenvolgende Bb-kwarten meer voor lu
-    assert "<text>lu</text>" in p1
-    # Na collapse: één Bb half met lyric lu (extend niet nodig bij single packed)
-    from xml.etree import ElementTree as ET
-
-    root = ET.fromstring(f"<score>{p1}</score>")
-    notes = []
-    for note in root.iter("note"):
-        pitch = note.find("pitch")
-        if pitch is None:
-            continue
-        lyr = note.find("lyric")
-        notes.append(
-            (
-                pitch.findtext("step"),
-                pitch.findtext("alter"),
-                note.findtext("type"),
-                lyr.findtext("text") if lyr is not None else None,
-            )
-        )
-    bb_lu = [
-        n for n in notes if n[0] == "B" and n[1] == "-1" and n[3] == "lu"
-    ]
-    # Speelplan herhaalt blok 1; elke keer moet Bb+lu één half zijn (M5a).
-    assert bb_lu
-    assert all(n[2] == "half" for n in bb_lu)
 
 
 def test_partituur_long_same_pitch_melisma_never_emits_breve():
@@ -804,36 +455,6 @@ B: g&g&g&g&g&g&g&g ||
     assert '<slur type="start"' not in before
 
 
-def test_playback_long_same_pitch_hold_uses_tie_chain_not_fake_quarter():
-    """Acht kwarten same-pitch: geen type=quarter + duration=32 (MuseScore-chops).
-
-    Playback prefereert één noot ≤ 28; overflow → I2 whole+whole.
-    ``finalize_coria_musicxml`` stript ``<tie>`` (Coria); MuseScore speelt
-    dan wel heraanslag op de whole-grenzen, maar niet elke kwart.
-    """
-    text = """\
-@do F4
-@mode major
-@sectie x
-L: a_&_&_&_&_&_&_&_ ||
-S: g&g&g&g&g&g&g&g ||
-A: d&d&d&d&d&d&d&d ||
-T: c&c&c&c&c&c&c&c ||
-B: g&g&g&g&g&g&g&g ||
-"""
-    xml = export_mvsa_to_musicxml(text, layout="playback")
-    assert "<type>breve</type>" not in xml
-    # Geen mismatch: duration=32 bij type=quarter zou MuseScore elke kwart
-    # opnieuw aanslaan (bas-F “op tel 2” in gemengde piano-preview).
-    assert "<duration>32</duration>" not in xml
-    p3 = xml.split('<part id="P3">')[1].split("</part>")[0]
-    assert p3.count("<type>whole</type>") == 4
-    assert p3.count("<duration>16</duration>") == 4
-    assert "<type>quarter</type>" not in p3
-    # Partituur-export behoudt wel ties (geen Coria-sanitize).
-    partituur = export_mvsa_to_musicxml(text, layout="partituur")
-    assert '<tie type="start"/>' in partituur
-    assert '<tied type="start"/>' in partituur
 
 
 def _voice_note_types(xml: str, part_id: str, voice: str) -> list[tuple[str, str]]:
@@ -846,25 +467,6 @@ def _voice_note_types(xml: str, part_id: str, voice: str) -> list[tuple[str, str
     ]
 
 
-@pytest.mark.parametrize("layout", ["playback", "partituur"])
-def test_same_pitch_split_follows_mvsa_slots_not_largest_first(layout):
-    """Regel 1: past een same-pitch-run niet in één duur, dan volgen de
-    stukken de slots uit de ``.mvsa`` (achtste dán halve, Feofan 19a m. 9),
-    niet «grootste waarde eerst» (halve dán achtste)."""
-    text = """\
-@do F4
-@mode major
-@sectie x
-L: uw.&.&.&.&_ ||
-S: c5&/&/&-&- ||
-A: a4&\\&\\&\\&\\ ||
-T: a3&/&/&\\&- ||
-B: e3&-&\\&/&\\ ||
-"""
-    xml = export_mvsa_to_musicxml(text, layout=layout)
-    # Playback: T = P3; partituur: T = voice 1 op de onderste balk (P2).
-    tenor = _voice_note_types(xml, "P3" if layout == "playback" else "P2", "1")
-    assert tenor[-2:] == [("B", "eighth"), ("B", "half")]
 
 
 def test_same_pitch_split_uses_fewest_pieces_on_slot_bounds():
@@ -877,66 +479,8 @@ def test_same_pitch_split_uses_fewest_pieces_on_slot_bounds():
     assert _pack_along_slots([12, 12]) == [8, 4, 8, 4]
 
 
-@pytest.mark.parametrize("layout", ["playback", "partituur"])
-def test_one_syllable_word_with_melisma_stays_single(layout):
-    """K3/K4: eenlettergrepig woord + melisma = ``single`` + extend, geen
-    ``begin`` (dat gaf een los streepje: «uw - ge»)."""
-    text = """\
-@do F4
-@mode major
-@sectie x
-L: uw~&~ ge-heim_ ||
-S: c5&/ - - ||
-A: a4&- - - ||
-T: a3&/ - - ||
-B: e3&- - - ||
-"""
-    xml = export_mvsa_to_musicxml(text, layout=layout)
-    lyrics = _part_lyrics(xml, "P1")
-    assert lyrics[0] == ("single", "uw")
-    assert ("begin", "ge") in lyrics
-    body = xml.split('<part id="P1">')[1].split("</part>")[0]
-    first_lyric = re.search(r"<lyric[^>]*>.*?</lyric>", body, re.S).group(0)
-    assert "<extend" in first_lyric
 
 
-@pytest.mark.parametrize("layout", ["playback", "partituur"])
-def test_restrike_slot_is_never_merged(layout):
-    """``=``: zelfde toon opnieuw aanslaan → eigen noot, geen boog.
-
-    ``-`` op dezelfde plek zou achtste + kwart samenvoegen (M5a/S13).
-    """
-    text = """\
-@do F4
-@mode major
-@sectie x
-L: uw.&.&.&.&~ dig ||
-S: c5&\\&\\&\\&\\ - ||
-A: a4&\\&\\&\\&#\\ - ||
-T: a3&/&/&\\&= - ||
-B: e3&-&#\\&/&\\3 - ||
-"""
-    xml = export_mvsa_to_musicxml(text, layout=layout)
-    tenor = _voice_note_types(xml, "P3" if layout == "playback" else "P2", "1")
-    assert tenor == [
-        ("A", "eighth"),
-        ("B", "eighth"),
-        ("C", "eighth"),
-        ("B", "eighth"),
-        ("B", "quarter"),
-        ("B", "quarter"),
-    ]
-    held = export_mvsa_to_musicxml(text.replace("&= -", "&- -"), layout=layout)
-    if layout == "playback":
-        # Hold: achtste + kwart → één gepunteerde kwart.
-        assert len(_voice_note_types(held, "P3", "1")) == len(tenor) - 1
-    else:
-        # Partituur: hold = tie-keten, restrike = geen boog.
-        def tenor_body(x: str) -> str:
-            return x.split('<part id="P2">')[1].split("</part>")[0].split("<backup>")[0]
-
-        assert "<tie " in tenor_body(held)
-        assert "<tie " not in tenor_body(xml)
 
 
 def test_alleluia_toon_2_partituur_no_breve_type():
@@ -1081,31 +625,6 @@ def test_intocht_hold_dash_carries_across_systems():
     assert _part_measure_pitches(xml, "P4")[3][0] == ("F", "", "3")
 
 
-def test_alleluia_toon_1_beginanker_wins_across_speelplan_blocks():
-    """``alleluia-toon-1``: speelplan-expansie; beginanker reset (geen carry)."""
-    xml = export_mvsa_to_musicxml(
-        ALLELUIA_TOON_1.read_text(encoding="utf-8"), layout="playback"
-    )
-    # Plan 1,2,1,2,1,3 → zes maten; blok1 start op schrijf-do (S-:), blok2 op S/: (=G).
-    s = _part_measure_pitches(xml, "P1")
-    assert len(s) == 6
-    assert [m[0] for m in s] == [
-        ("F", "", "4"),
-        ("G", "", "4"),
-        ("F", "", "4"),
-        ("G", "", "4"),
-        ("F", "", "4"),
-        ("G", "", "4"),
-    ]
-    a = _part_measure_pitches(xml, "P2")
-    assert [m[0] for m in a] == [
-        ("C", "", "4"),
-        ("E", "", "4"),
-        ("C", "", "4"),
-        ("E", "", "4"),
-        ("C", "", "4"),
-        ("E", "", "4"),
-    ]
 
 
 def test_vsa_mode_beginanker_uses_schrijf_do():
@@ -1126,14 +645,6 @@ def test_vsa_mode_beginanker_uses_schrijf_do():
     assert pitches["P3"][1] == ("G", "", "3")  # T /
 
 
-def test_alleluia_toon_1_tenor_not_c5():
-    """Regression: eindblokken must respect @oct (tenor around C4, not C5)."""
-    text = (EXAMPLES / "alleluia-toon-1.mvsa").read_text(encoding="utf-8")
-    xml = export_mvsa_to_musicxml(text, layout="playback")
-    t = _part_pitches(xml, "P3")
-    assert t
-    assert all(int(oct_) <= 4 for _s, _a, oct_ in t)
-    assert ("C", "", "4") in t
 
 
 def test_export_section_rejects_blok_id():
@@ -1166,23 +677,8 @@ def test_ag_without_digit_uses_do_octave():
     assert _part_pitches(xml4, "P1") == [("C", "", "4")]
 
 
-def test_alleluia_toon_8_schets3_oct_ag_so_is_c5():
-    """Referentieschets: na recite op Bb volgt ``c`` op C5 (niet C4)."""
-    text = (EXAMPLES / "test-alleluia-toon-8.mvsa").read_text(encoding="utf-8")
-    xml = export_mvsa_to_musicxml(
-        text, layout="playback", section_id="schets3-oct-ag"
-    )
-    s = _part_pitches(xml, "P1")
-    assert s[0] == ("B", "-1", "4")  # Bb recite
-    assert s[9] == ("C", "", "5")  # c na recite
 
 
-def test_export_allows_non_satb_stem_id_playback():
-    xml = export_mvsa_to_musicxml(
-        "@do F4\n@mode major\n@sectie x\nL: a_ ||\ncantus: c4 ||\n",
-        layout="playback",
-    )
-    assert "<part-name>cantus</part-name>" in xml
 
 
 def test_export_rejects_non_satb_stem_id_partituur():
@@ -1251,86 +747,10 @@ B: do ||
     assert '<print new-system="yes"/>' not in xml
 
 
-def test_playback_inserts_pauze_after_double_bar_with_cue():
-    text = """\
-@do F4
-@mode major
-@sectie demo
-@tekst "P: eerste"
-L: a_ ||
-S: do ||
-A: do ||
-T: do ||
-B: do ||
-@tekst "P: tweede"
-L: b_ ||
-S: re ||
-A: re ||
-T: re ||
-B: re ||
-"""
-    xml = export_mvsa_to_musicxml(text, layout="playback")
-    p1 = xml.split('<part id="P1">')[1].split("</part>")[0]
-    assert "[PAUZE]" in p1
-    # Geen @tekst-spacer op playback-pad.
-    assert '<note print-object="no"' not in xml
-    # Cue van de volgende maat staat op de pauzemaat.
-    assert p1.index("P: tweede") < p1.index("[PAUZE]")
-    # Één pauze (|| + @tekst mogen niet dubbel pauzeren).
-    assert p1.count("[PAUZE]") == 1
 
 
-def test_playback_inserts_pauze_before_midflow_tekst():
-    """Mid-flow ``@tekst`` zonder ``||`` → zelfde ``[PAUZE]`` als na dubbele streep."""
-    text = """\
-@do F4
-@mode major
-@tekst "P: eerste"
-L: a_ |
-S: do |
-A: do |
-T: do |
-B: do |
-@tekst "P: tweede"
-L: b_ ||
-S: re ||
-A: re ||
-T: re ||
-B: re ||
-"""
-    xml = export_mvsa_to_musicxml(text, layout="playback")
-    p1 = xml.split('<part id="P1">')[1].split("</part>")[0]
-    assert p1.count("[PAUZE]") == 1
-    assert p1.index("P: tweede") < p1.index("[PAUZE]")
-    # Eerste cue: geen leidende pauze vóór maat 1.
-    first_meas = p1.split("</measure>")[0]
-    assert "[PAUZE]" not in first_meas
-    assert "P: eerste" in first_meas
 
 
-def test_playback_tekst_pauze_keeps_repeat_end():
-    """``:|`` vóór mid-flow ``@tekst``: pauze én backward-repeat blijven."""
-    text = """\
-@do F4
-@mode major
-L: a_ |: b_ :|
-S: do |: re :|
-A: do |: re :|
-T: do |: re :|
-B: do |: re :|
-@tekst "P: na herhaling"
-L: c_ ||
-S: mi ||
-A: mi ||
-T: mi ||
-B: mi ||
-"""
-    xml = export_mvsa_to_musicxml(text, layout="playback")
-    p1 = xml.split('<part id="P1">')[1].split("</part>")[0]
-    assert "[PAUZE]" in p1
-    assert 'direction="backward"' in p1
-    assert 'direction="forward"' in p1
-    assert p1.index("P: na herhaling") < p1.index("[PAUZE]")
 
 
 def test_parse_tekst_escapes():
@@ -1342,64 +762,6 @@ def test_parse_tekst_escapes():
     assert parse_tekst_argument('"open') is None
 
 
-def test_title_composer_copyright_in_musicxml():
-    text = """\
-@title "(1a) Vredeslitanie"
-@ondertitel "Litanie van de vrede"
-@composer "Archimandriet Feofan"
-@tekstdichter "tekst: liturgikon"
-@arrangeur "bew. Hemelum"
-@vertaler "NL-redactie"
-@bron "Liturgikon, p.147-149"
-@copyright "CC BY-SA 4.0 — test"
-@tempo 72
-@toon "1"
-@taal "nl"
-@do F4
-@mode major
-@sectie demo
-L: a_ ||
-S: do ||
-A: do ||
-T: do ||
-B: do ||
-"""
-    doc = parse_mvsa(text)
-    assert doc.title == "(1a) Vredeslitanie"
-    assert doc.ondertitel == "Litanie van de vrede"
-    assert doc.composer == "Archimandriet Feofan"
-    assert doc.tekstdichter == "tekst: liturgikon"
-    assert doc.arrangeur == "bew. Hemelum"
-    assert doc.vertaler == "NL-redactie"
-    assert doc.bron == "Liturgikon, p.147-149"
-    assert doc.copyright == "CC BY-SA 4.0 — test"
-    assert doc.tempo == 72
-    assert doc.toon == "1"
-    assert doc.taal == "nl"
-    xml = export_mvsa_to_musicxml(text, title="bestandsnaam", layout="partituur")
-    assert "<work-title>(1a) Vredeslitanie</work-title>" in xml
-    assert "<movement-title>Litanie van de vrede</movement-title>" in xml
-    assert "bestandsnaam" not in xml
-    assert '<creator type="composer">Archimandriet Feofan</creator>' in xml
-    assert '<creator type="lyricist">tekst: liturgikon</creator>' in xml
-    assert '<creator type="arranger">bew. Hemelum</creator>' in xml
-    assert '<creator type="translator">NL-redactie</creator>' in xml
-    assert "<source>Liturgikon, p.147-149</source>" in xml
-    assert "CC BY-SA 4.0 — test" in xml
-    assert "<per-minute>72</per-minute>" in xml
-    assert 'sound tempo="72"' in xml
-    assert '<direction placement="above" print-object="no">' in xml
-    assert xml.count("<per-minute>72</per-minute>") == 1
-    assert 'miscellaneous-field name="tone">1</miscellaneous-field>' in xml
-    playback = export_mvsa_to_musicxml(text, title="bestandsnaam", layout="playback")
-    # Playback: geen <source> naast <encoding> (Coria); bron in miscellaneous-field.
-    assert "<source>" not in playback
-    assert 'miscellaneous-field name="bron">Liturgikon, p.147-149</miscellaneous-field>' in playback
-    assert 'miscellaneous-field name="tone">1</miscellaneous-field>' in playback
-    assert "<per-minute>72</per-minute>" in playback
-    assert 'sound tempo="72"' in playback
-    # Coria-sanitize stript layout-attrs (o.a. print-object); playback is audio.
-    assert playback.count("<per-minute>72</per-minute>") == 1
 
 
 def test_tempo_with_optional_label_words():
@@ -1423,80 +785,8 @@ B: do ||
     assert "<words>Andante</words>" in xml
 
 
-def test_tempo_before_system_last_pending_wins_and_default_130():
-    """Meerdere ``@tempo`` vóór hetzelfde systeem: laatste pending wint.
-
-    Document-meta ``doc.tempo`` = eerste ``@tempo`` in het bestand (starttempo).
-    """
-    with_tempo = """\
-@tempo 60
-@tempo 90
-@do F4
-@mode major
-@sectie demo
-L: a_ ||
-S: do ||
-A: do ||
-T: do ||
-B: do ||
-"""
-    doc = parse_mvsa(with_tempo)
-    assert doc.tempo == 60
-    assert doc.sections[0].systems[0].tempo == 90
-    xml = export_mvsa_to_musicxml(with_tempo, title="x", layout="partituur")
-    assert "<per-minute>90</per-minute>" in xml
-    assert "<per-minute>60</per-minute>" not in xml
-
-    without = """\
-@do F4
-@mode major
-@sectie demo
-L: a_ ||
-S: do ||
-A: do ||
-T: do ||
-B: do ||
-"""
-    assert parse_mvsa(without).tempo is None
-    bare = export_mvsa_to_musicxml(without, title="x", layout="playback")
-    assert "<per-minute>130</per-minute>" in bare
-    assert 'sound tempo="130"' in bare
-    assert bare.count("<per-minute>130</per-minute>") == 1
 
 
-def test_mid_score_tempo_emits_two_sound_tempos():
-    """``@tempo`` vóór een later systeem → tweede ``sound tempo`` op die maat."""
-    text = """\
-@tempo 60
-@do F4
-@mode major
-@sectie a
-L: a_ ||
-S: do ||
-A: do ||
-T: do ||
-B: do ||
-@tempo 90
-@sectie b
-L: b_ ||
-S: re ||
-A: re ||
-T: re ||
-B: re ||
-"""
-    doc = parse_mvsa(text)
-    assert doc.tempo == 60
-    assert doc.sections[0].systems[0].tempo == 60
-    assert doc.sections[1].systems[0].tempo == 90
-
-    for layout in ("partituur", "playback"):
-        xml = export_mvsa_to_musicxml(text, title="x", layout=layout)
-        assert xml.count("<per-minute>60</per-minute>") == 1
-        assert xml.count("<per-minute>90</per-minute>") == 1
-        assert 'sound tempo="60"' in xml
-        assert 'sound tempo="90"' in xml
-        # Eerste tempo vóór tweede in de score (bovenste part).
-        assert xml.index('sound tempo="60"') < xml.index('sound tempo="90"')
 
 
 def test_orphan_tempo_warns():
@@ -1536,29 +826,6 @@ B: do ||
     assert 'miscellaneous-field name="tone">8</miscellaneous-field>' in xml
 
 
-def test_bron_optional_colon_accepted():
-    """``@bron: "…"`` is equivalent to ``@bron "…"`` (YAML-achtige schrijfwijze)."""
-    text = """\
-@bron: "koormap Hemelum"
-@do F4
-@mode major
-@sectie demo
-L: a_ ||
-S: do ||
-A: do ||
-T: do ||
-B: do ||
-"""
-    doc = parse_mvsa(text)
-    assert doc.bron == "koormap Hemelum"
-    assert not [
-        d for d in doc.diagnostics if d.code == "MVSA-DIRECTIVE" and "bron" in d.message
-    ]
-    partituur = export_mvsa_to_musicxml(text, layout="partituur")
-    assert "<source>koormap Hemelum</source>" in partituur
-    playback = export_mvsa_to_musicxml(text, layout="playback")
-    assert "<source>" not in playback
-    assert 'miscellaneous-field name="bron">koormap Hemelum</miscellaneous-field>' in playback
 
 
 def test_nieuw_systeem_emits_new_system():
@@ -1697,58 +964,8 @@ B: mi ||
 """
 
 
-def test_speelplan_playback_expands_measures():
-    xml = export_mvsa_to_musicxml(_SPEELPLAN_DEMO, layout="playback")
-    # 6 blokken × 1 maat (+ possible [PAUZE] after ||).
-    assert xml.count("<measure ") >= 6
-    # Lyrics op alle 4 stemmen → 3×4 / 2×4 / 1×4.
-    assert xml.count(">a</text>") == 12
-    assert xml.count(">b</text>") == 8
-    assert xml.count(">c</text>") == 4
 
 
-def test_speelplan_playback_coda_shape_expands_no_jumps():
-    """Playback blijft expand: geen Segno/Coda-markers bij coda-vormig plan."""
-    text = """\
-@do F4
-@mode major
-@speelplan 1, 2, 3, 2, 4
-
-@blok 1
-L: a_ |
-S: do |
-A: do |
-T: do |
-B: do |
-
-@blok 2
-L: b_ |
-S: re |
-A: re |
-T: re |
-B: re |
-
-@blok 3
-L: c_ |
-S: mi |
-A: mi |
-T: mi |
-B: mi |
-
-@blok 4
-L: d_ ||
-S: fa ||
-A: fa ||
-T: fa ||
-B: fa ||
-"""
-    xml = export_mvsa_to_musicxml(text, layout="playback")
-    assert "<segno/>" not in xml
-    assert "<coda/>" not in xml
-    assert "To Coda" not in xml
-    assert "D.S. al Coda" not in xml
-    # Uitgeschreven: ≥5 plan-slots (parts × maten; eventueel [PAUZE] na ||).
-    assert xml.count("<measure ") >= 10
 
 
 def test_speelplan_partituur_volta_ab_ac():

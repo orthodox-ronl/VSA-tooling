@@ -21,12 +21,11 @@ bron. Zie [Invoer bestand of map](input-pad.md).
 ## Synopsis
 
 ```text
-mscz [-h] {mvsa,import,mxl,svg,pdf,mp3,ogg,wav,score-ir,mscz,normalize,kuiser,text,compare,products} …
+mscz [-h] {mvsa,import,svg,pdf,mp3,ogg,wav,score-ir,mscz,normalize,kuiser,text,compare,products} …
 mscz mvsa [-h] [-o OUTPUT] [--pitch {doremi,a-g,vsa,ag-vsa}] [--do PITCH]
           [--octave-style {@oct,none,marker}] [--section SECTION]
           [--musescore PATH] [--no-align] path
 mscz import [-h] [-o OUTPUT] [--layout PROFILE] […] path
-mscz mxl [-h] [-o OUTPUT] [--musescore PATH] [--allow-noncanonical] path
 mscz svg|pdf|mp3|ogg|wav|mscz|text [-h] [-o OUTPUT] [--musescore PATH] path
 mscz score-ir [-h] [-o OUTPUT] [--musicxml [PATH]] [--musescore PATH] path
 mscz normalize [-h] [-o OUTPUT] [--layout PROFILE] [--bibliotheek-id ID]
@@ -44,7 +43,6 @@ mscz products [-h] [--force] [--dry-run] [--quiet] [--allow-noncanonical]
 | `mvsa`            | Naar `.mvsa` (werkbank). Default: `<bronnaam>.mvsa`.                                                                                                          |
 | `import`          | **Naar `.mscz`** uit `.mvsa`/MusicXML (= `mvsa mscz` / `mxl mscz`).                                                                                           |
 | `products`        | **Universele** standaardset + meta; structurele C3 op bron-`.mscz`. Zie [products-meta](../../formats/products-meta.md).                                      |
-| `mxl`             | Coria-`.mxl`; structurele C3 + C4-steekproef; merget key `mxl`. Zie [contract-index §C*](../../formats/contract-index.md#canoniciteit-en-conversiegates-c).   |
 | `svg`             | Kale tall compacte SVG (key `svg`). Niet via `mvsa svg`.                                                                                                      |
 | `pdf`             | Losse print-PDF (P*); merget key `pdf`. Geen onderdeel van `products`. Niet via `mvsa pdf`.                                                                   |
 | `mp3`/`ogg`/`wav` | Preview-audio; `mp3` merget key `mp3`.                                                                                                                        |
@@ -61,7 +59,7 @@ eindankers bij `ag-vsa`/`vsa`, kuiser-normaalvorm inclusief `&`-kolommen met
 padding-spaties rond `&`): zie
 [score naar mvsa](../../formats/mvsa.md#score-naar-mvsa). `@do` komt uit de
 MuseScore-voortekening (`KeySig` / `concertKey`) tenzij je `--do` meegeeft.
-De MSCZ-stap gebruikt dezelfde SATB-explode als `mscz mxl`. Default
+De MSCZ-stap gebruikt dezelfde SATB-explode als de import. Default
 `--section schets`; bij dubbele maatstrepen in de score worden het
 genummerde secties `s1`, `s2`, ... Teksten boven de balk worden `@tekst`.
 
@@ -86,7 +84,7 @@ Rapport:
 `mvsa`. Optioneel `--musescore` (bij `.mscz`), `--pitch` (referentie-import;
 default zoals `mscz mvsa`), `--strict-duration`.
 
-Coria-playback-`.mxl` met `[PAUZE]`: waarschuwing; pauzematen worden voor
+afspeelbestand (`.mxl`, vervallen) met `[PAUZE]`: waarschuwing; pauzematen worden voor
 de vergelijking weggelaten. Liever `.mscz` als score.
 
 **Exitcode:** `0` als lyrics-inhoud én toonhoogte kloppen; `1` bij verschil
@@ -101,7 +99,6 @@ mscz import examples\mvsa\1a-vredeslitanie.mvsa -o generated\from-mvsa.mscz
 mscz mvsa generated\alleluia-schets2.mscz --pitch a-g --do F4 -o generated\from-mscz.mvsa
 mscz mvsa generated\alleluia-schets2.mscz --pitch vsa -o generated\from-mscz.vsa.mvsa
 mvsa validate generated\from-mscz.mvsa
-mscz mxl generated\alleluia-schets2.mscz -o generated\from-mscz.mxl
 mscz svg generated\alleluia-schets2.mscz -o generated\alleluia-schets2.svg
 mscz pdf generated\alleluia-schets2.mscz -o generated\alleluia-schets2.pdf
 mscz text generated\alleluia-schets2.mscz

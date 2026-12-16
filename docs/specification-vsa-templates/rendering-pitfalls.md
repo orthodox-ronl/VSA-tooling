@@ -19,7 +19,7 @@ Gerelateerd: [mapping-vsa.md](mapping-vsa.md), [open-points.md](open-points.md),
 | **MXL** (Coria e.d.)           | playback / solo per stem     | **geen** collapse — elke syllabe een noot              |
 
 Regel: wijzigingen aan `collapse_recite_for_print` raken **alleen** MSCZ/print.
-Coria-export via `render_instance_musicxml` houdt per-syllabe-noten.
+export via `render_instance_musicxml` houdt per-syllabe-noten.
 
 ---
 
@@ -85,7 +85,7 @@ Canonieke voorbeelden (T4-11):
 3. `longa` / gestippelde whole als recite-duur om lyric-breedte te forceren.
 4. Alle body-lettergrepen tot één left-aligned lyric + `lyric_ticks` (extender onder de tekst; gap ná de recitaltekst).
 5. Alleen `<align>left,…>` verwachten voor left-attach aan de nootkop in MS 4.7+.
-6. Recite-collapse in de Coria-MXL-pipeline.
+6. Recite-collapse in de afspeelbestand-pipeline.
 
 ---
 
@@ -103,7 +103,7 @@ Canonieke voorbeelden (T4-11):
 
 CI draait pytest (o.a. MSCX-strings); visuele PDF-check is lokaal. Formuleblad
 heeft ankers/frase-ids/cycle-frames; instance niet. Instance-titel =
-frontmatter-`title` (anders bestandsstem). Coria-MXL is instance zonder
+frontmatter-`title` (anders bestandsstem). afspeelbestand is instance zonder
 recite-collapse.
 
 Andere genres/tonen gebruiken dezelfde mapper (`map_vsa_to_template`) en
