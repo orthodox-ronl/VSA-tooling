@@ -56,9 +56,16 @@ Op de regel zelf mogen hoogte-tokens nog mixen (EHM én laddergraden als ankers)
 de identifier zet alleen de default/start. Zie
 [Semantiek — absolute en relatieve hoogte](semantics.md#absolute-en-relatieve-hoogte).
 
-Gangbare stem-id’s in SATB-export: `S`, `A`, `T`, `B` (eventueel `S1`, …).
-Andere stem-id’s (`cantus:`) zijn syntactisch toegestaan; MusicXML/MSCZ-export
-verwacht voorlopig de SATB-letters.
+**Stemnamen.** De naam van een stemregel begint met `S`, `A`, `T` of `B`
+(hoofdletter). Die eerste letter bepaalt de notenbalk: `S` en `A` op de
+bovenste, `T` en `B` op de onderste. Een andere eerste letter (`cantus:`) is
+voorlopig een **error** (`MVSA-STEM-LETTER`): niet omdat de naam fout is, maar
+omdat niet bekend is op welke balk hij hoort. MusicXML/MSCZ-export kan nu
+alleen de letter met eventueel een cijfer (`S`, `B2`), nog niet `Sop` of `Bas`.
+
+**Gesplitste stemmen** (twee regels met dezelfde letter, zoals `B` en `B2`) worden
+nog niet ondersteund en geven een **error** (`MVSA-STEM-SPLIT`). Zonder die
+melding zouden de noten van beide regels door elkaar komen te staan.
 
 Het laatste teken van de stemidentifier mag geen `_` of `-` zijn, zodat `S-:`
 eenduidig “stem `S` + EHM `-`” is (niet stem-id `S-`). Ongeldig: `S_:`.

@@ -640,13 +640,27 @@ B-: - / ||
     assert validate_mvsa_text(text) == []
 
 
-def test_validate_cantus_stem_ok():
-    text = """\
-@sectie demo
-L: a_ ||
-cantus: do ||
-"""
-    assert validate_mvsa_text(text) == []
+def _stem_codes(stems: str) -> list[str]:
+    text = f"@do F4\n@mode major\n\nL: a_ ||\n{stems}"
+    return [d.code for d in validate_mvsa_text(text) if d.code.startswith("MVSA-STEM")]
+
+
+@pytest.mark.parametrize("name", ["cantus", "s", "X1"])
+def test_validate_stem_with_other_first_letter_is_error(name):
+    assert _stem_codes(f"{name}: c ||\n") == ["MVSA-STEM-LETTER"]
+
+
+@pytest.mark.parametrize(
+    "pair", [("B", "B2"), ("S1", "S2"), ("A", "A2"), ("T", "T2"), ("S", "Sop")]
+)
+def test_validate_split_stem_is_error(pair):
+    first, second = pair
+    assert _stem_codes(f"{first}: c ||\n{second}: c ||\n") == ["MVSA-STEM-SPLIT"]
+
+
+@pytest.mark.parametrize("stems", ["S: c ||\nB: c ||\n", "Sop: c ||\nB2: c ||\n"])
+def test_validate_one_stem_per_letter_ok(stems):
+    assert _stem_codes(stems) == []
 
 
 def test_split_bars_reads_eindanker():

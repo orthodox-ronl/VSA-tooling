@@ -346,6 +346,8 @@ def validate_mvsa_text(
         "MVSA-SPEELPLAN-UNUSED",
         "MVSA-BLOK-EMPTY",
         "MVSA-MELODIE",
+        "MVSA-STEM-LETTER",
+        "MVSA-STEM-SPLIT",
     )
     for d in doc.diagnostics:
         if d.code in _MERGE_FROM_PARSE:

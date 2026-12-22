@@ -640,6 +640,8 @@ def parse_mvsa(text: str) -> ParsedDocument:
                 )
             )
 
+        _check_stem_letters(system_lines, diagnostics)
+
         line_map = {m: c for _, m, c, _, _, _ in system_lines}
         line_nos = {m: ln for ln, m, _, _, _, _ in system_lines}
         line_ehms = {m: ehm for _, m, _, ehm, _, _ in system_lines}
@@ -814,6 +816,44 @@ def _apply_directive(ctx: StickyContext, name: str, rest: str) -> None:
                     # Alleen lyrics-ids zoals Lap: eerste nl|ksl-waarde → sticky.
                     ctx.taal = value.lower()
 
+
+
+def _check_stem_letters(
+    system_lines: list[tuple[int, str, str, str | None, bool, str]],
+    diagnostics: list[MvsaDiagnostic],
+) -> None:
+    """Stemregels beginnen met S, A, T of B; per letter hoogstens een regel.
+
+    De eerste letter bepaalt de notenbalk; andere letters hebben (nog) geen balk.
+    Twee stemmen met dezelfde letter (``B`` + ``B2``) worden nog niet ondersteund:
+    export en omzettingen zouden ze tot een stem samenvoegen.
+    """
+    seen: dict[str, str] = {}
+    for line_no, marker, _content, _ehm, is_lyrics, _identity in system_lines:
+        if is_lyrics:
+            continue
+        if marker[:1] not in ("S", "A", "T", "B"):
+            diagnostics.append(
+                MvsaDiagnostic(
+                    "MVSA-STEM-LETTER",
+                    f"stemregel {marker!r}: de naam moet voorlopig met S, A, T of B "
+                    "beginnen, want voor andere letters is niet bekend op welke "
+                    "notenbalk ze horen. Hernoem de regel.",
+                    line_no,
+                )
+            )
+            continue
+        first = seen.setdefault(marker[0], marker)
+        if first != marker:
+            diagnostics.append(
+                MvsaDiagnostic(
+                    "MVSA-STEM-SPLIT",
+                    f"gesplitste stem ({first} en {marker}) wordt nog niet "
+                    "ondersteund: de noten zouden door elkaar komen te staan. "
+                    f"Haal voorlopig de regel {first!r} of {marker!r} weg.",
+                    line_no,
+                )
+            )
 
 
 def _system_ends_with_double_bar(

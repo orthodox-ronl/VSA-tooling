@@ -133,6 +133,12 @@ Volledige registry en MuseScore/Coria-gedrag:
 [uitvoeraanwijzingen](../specification-mvsa/uitvoeraanwijzingen.md).
 Oefenstuk: `examples/mvsa/uitvoeraanwijzingen-demo.mvsa`.
 
+### Welke stemnamen kunnen
+
+Gebruik `S:`, `A:`, `T:` en `B:` (een cijfer erachter mag, bijvoorbeeld `B2:`).
+Namen die met een andere letter beginnen geven een foutmelding. Een stem splitsen (`B:` en `B2:` samen in
+een systeem) kan **nog niet**; `mvsa validate` meldt dat.
+
 ### Sync L ↔ stemmen
 
 1. Tel op de L-regel de **slots** (lettergrepen + melisma-`&`-stukken).
