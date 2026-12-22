@@ -16,14 +16,14 @@
         <link rel="prev" href="../mvsa-svg/">
       
       
-        <link rel="next" href="../translit-svg/">
+        <link rel="next" href="../afspeelpartituur/">
       
       
         
       
       
       <link rel="icon" href="../../images/favicon.ico">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -55,7 +55,7 @@
     
       <link rel="stylesheet" href="../../stylesheets/extra.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -97,8 +97,8 @@
             
   
   <strong>Preview</strong>
-   — branch <code>refs/tags/0.8.0</code>
-  , gebouwd 2026-12-16 14:55 CET.
+   — branch <code>feat/contract-afspeelpartituur</code>
+  , gebouwd 2026-12-22 07:09 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -1178,6 +1178,34 @@
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../afspeelpartituur/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Afspeelpartituur (AP1–AP3)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -6082,7 +6110,9 @@ regel-id). Visueel steekproef op Hemelum-/Alleluia-fixtures.</p>
 <p><strong>Uitzondering oefenspeler:</strong> de oefenspeler gebruikt S8 niet. Hij speelt en toont
 per lettergreep één noot, dus de bibliotheek vraagt voor hem een beeld met
 <code>recite_per_lettergreep=True</code> (Python-API; context <code>vsa.mvsa_recite.recite_per_lettergreep</code>).
-Alle andere opmaakregels (O1–O40) gelden onverkort.</p>
+Alle andere opmaakregels (O1–O40) gelden onverkort. Voor wat de oefenspeler
+daar bovenop eist (kleur per stem, lettergreepstreepje, eenstemmig = een balk):
+<a href="../afspeelpartituur/">afspeelpartituur</a> (AP1–AP3).</p>
 <p>De lyrics blijven leesbaar (Source Sans 3). Pixel-pariteit met MuseScore is
 geen eis. Test: <code>tests/test_eigen_svg.py::test_s8_recite_spacers_are_text_only_and_breve_is_stemless</code>
 op het corpus in <code>examples/bug-cases/corib/</code>.</p>
@@ -6317,7 +6347,7 @@ streepje); O* regelt plaatsing en maatvulling.</p>
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-12-16
+        Bijgewerkt: 2026-12-22
         
       </p>
       
