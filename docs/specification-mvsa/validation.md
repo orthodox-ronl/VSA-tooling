@@ -52,6 +52,11 @@ errors heeft. Alleen primaire `L` als lyric-laag; geen blokhergebruik.
     (later: plan binnen één sectie); geen herhaalstrepen in speelplan-blokken.
     `--section` selecteert alleen `@sectie`-ids, nooit `@blok`.
 
+2a. De naam van een stemregel begint met `S`, `A`, `T` of `B`
+    (**error** `MVSA-STEM-LETTER`), en per systeem staat er hoogstens een
+    stemregel per letter (**error** `MVSA-STEM-SPLIT`). Zie
+    [Syntax — regelidentifier](syntax.md#regelidentifier).
+
 ## Sync
 
 6. Per maat: alle lyrics-regels en alle stemregels hebben hetzelfde aantal

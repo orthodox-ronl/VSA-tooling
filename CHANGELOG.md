@@ -2,6 +2,8 @@
 
 ## Onuitgebracht
 
+- **Fix (`.mvsa`, gesplitste stemmen):** twee stemregels met dezelfde eerste letter (bijv. `B` en `B2`) werden zonder melding samengevoegd, zodat de noten achter elkaar kwamen te staan. Dat is nu een fout (`MVSA-STEM-SPLIT`), ook bij `validate`, tot gesplitste stemmen echt ondersteund worden.
+- **Wijziging (`.mvsa`, stemnamen):** de naam van een stemregel moet met `S`, `A`, `T` of `B` beginnen (`MVSA-STEM-LETTER`). `validate` keurde namen als `cantus:` eerder goed, terwijl de export ze weigerde.
 - **Fix (eigen muziekrenderer, O7b):** een maat met een lange `@tekst` (bijv. `...` met meerdere regels) die over de volgende maten hangt, kreeg de hele tekstbreedte in zijn eigen maat, waardoor een maat met één noot erg breed werd en er te weinig maten in het systeem kwamen. De breedte wordt nu gerekend na de verdeling over systemen. Verandert alleen stukken met zulke teksten (in de bibliotheek: eucharistische canon 19a).
 - **Nieuw (eigen muziekrenderer):** elke noot in het SVG heeft `data-q` en `data-dq` (begin en duur in kwarten binnen de maat), zodat de oefenspeler er zijn tijd op kan leggen.
 - **Nieuw (eigen muziekrenderer, voor de oefenspeler):** `export_mvsa_to_eigen_svg(..., recite_per_lettergreep=True)` tekent elke lettergreep van een recite als eigen noot, zonder de S8-samenvouwing (breve + tekst). De oefenspeler speelt en toont per lettergreep een noot; elders blijft S8 gelden.
