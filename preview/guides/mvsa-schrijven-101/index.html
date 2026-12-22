@@ -97,8 +97,8 @@
             
   
   <strong>Preview</strong>
-   — branch <code>feat/contract-afspeelpartituur</code>
-  , gebouwd 2026-12-22 07:09 CET.
+   — branch <code>fix/mvsa-stemletters</code>
+  , gebouwd 2026-12-22 20:54 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -946,34 +946,6 @@
     
   
     Eigen partituur-SVG (O1–O25)
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../formats/afspeelpartituur/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Afspeelpartituur (AP1–AP3)
   
 
     
@@ -2071,6 +2043,17 @@
   
     <nav class="md-nav" aria-label="3. L-regels schrijven">
       <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#welke-stemnamen-kunnen" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Welke stemnamen kunnen
+      
+    </span>
+  </a>
+  
+</li>
         
           <li class="md-nav__item">
   <a href="#sync-l-stemmen" class="md-nav__link">
@@ -5861,6 +5844,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#welke-stemnamen-kunnen" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Welke stemnamen kunnen
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#sync-l-stemmen" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -6313,6 +6307,10 @@ Stemregels moeten daar <strong>slot voor slot</strong> op aansluiten.</p>
 Volledige registry en MuseScore/Coria-gedrag:
 <a href="../../specification-mvsa/uitvoeraanwijzingen/">uitvoeraanwijzingen</a>.
 Oefenstuk: <code>examples/mvsa/uitvoeraanwijzingen-demo.mvsa</code>.</p>
+<h3 id="welke-stemnamen-kunnen">Welke stemnamen kunnen<a class="headerlink" href="#welke-stemnamen-kunnen" title="Permanent link">&para;</a></h3>
+<p>Gebruik <code>S:</code>, <code>A:</code>, <code>T:</code> en <code>B:</code> (een cijfer erachter mag, bijvoorbeeld <code>B2:</code>).
+Namen die met een andere letter beginnen geven een foutmelding. Een stem splitsen (<code>B:</code> en <code>B2:</code> samen in
+een systeem) kan <strong>nog niet</strong>; <code>mvsa validate</code> meldt dat.</p>
 <h3 id="sync-l-stemmen">Sync L ↔ stemmen<a class="headerlink" href="#sync-l-stemmen" title="Permanent link">&para;</a></h3>
 <ol>
 <li>Tel op de L-regel de <strong>slots</strong> (lettergrepen + melisma-<code>&amp;</code>-stukken).</li>
@@ -6808,7 +6806,7 @@ mvsa score-ir examples\mvsa\alleluia-toon-8.mvsa --musicxml
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-12-15
+        Bijgewerkt: 2026-12-22
         
       </p>
       
