@@ -97,8 +97,8 @@
             
   
   <strong>Preview</strong>
-   — branch <code>development</code>
-  , gebouwd 2026-12-22 20:55 CET.
+   — branch <code>feat/mvsa-split-stems</code>
+  , gebouwd 2026-12-23 04:58 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -6404,8 +6404,8 @@ de identifier zet alleen de default/start. Zie
 (hoofdletter). Die eerste letter bepaalt de notenbalk: <code>S</code> en <code>A</code> op de
 bovenste, <code>T</code> en <code>B</code> op de onderste. Een andere eerste letter (<code>cantus:</code>) is
 voorlopig een <strong>error</strong> (<code>MVSA-STEM-LETTER</code>): niet omdat de naam fout is, maar
-omdat niet bekend is op welke balk hij hoort. MusicXML/MSCZ-export kan nu
-alleen de letter met eventueel een cijfer (<code>S</code>, <code>B2</code>), nog niet <code>Sop</code> of <code>Bas</code>.</p>
+omdat niet bekend is op welke balk hij hoort. Langere namen zoals <code>Sop</code> of <code>Bas</code>
+werken net als de letter zelf, ook in <code>@oct</code> (<code>B=-1</code> geldt ook voor <code>Bas</code>).</p>
 <p><strong>Gesplitste stemmen</strong> (twee regels met dezelfde letter, zoals <code>B</code> en <code>B2</code>) worden
 nog niet ondersteund en geven een <strong>error</strong> (<code>MVSA-STEM-SPLIT</code>). Zonder die
 melding zouden de noten van beide regels door elkaar komen te staan.</p>
@@ -7158,7 +7158,7 @@ dezelfde kolom; zie
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-12-22
+        Bijgewerkt: 2026-12-23
         
       </p>
       

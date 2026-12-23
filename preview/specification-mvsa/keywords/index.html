@@ -97,8 +97,8 @@
             
   
   <strong>Preview</strong>
-   — branch <code>development</code>
-  , gebouwd 2026-12-22 20:55 CET.
+   — branch <code>feat/mvsa-split-stems</code>
+  , gebouwd 2026-12-23 04:58 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -6067,7 +6067,9 @@ klinkt t.o.v. <code>@do</code>. Typisch: bas en tenor één octaaf lager schrijv
 <p><strong>Vorm.</strong> <code>@oct</code> + toekenningen <code>Stem=n</code> (spaties of komma’s). De stem-namen
 zijn dezelfde <strong>stemidentifiers</strong> als op de stemregels (niet alleen S/A/T/B),
 bv. <code>@oct S=0 A=0 T=-1 B=-1</code> of <code>@oct sop=0, bas=-1</code>. Matching is
-hoofdletterongevoelig; <code>S1</code> deelt de waarde van <code>S</code>, <code>Bas2</code> deelt <code>Bas</code>.</p>
+hoofdletterongevoelig; <code>S1</code> deelt de waarde van <code>S</code>, <code>Bas2</code> deelt <code>Bas</code>. Een
+stemnaam zonder eigen waarde valt terug op zijn eerste letter: <code>Bas</code> en <code>B2</code>
+delen <code>B</code>.</p>
 <p><strong>Wel gebruiken</strong> bij SATB of andere stem-ids met laddergraden of kale a–g,
 zodat elke stem in een comfortabel schrijfoctaaf blijft. Kale a–g delen het
 <strong>do-octaaf</strong> (<code>[schrijf-do, +12)</code>): bij <code>@do F4</code> is <code>c</code> = C5.</p>
@@ -6624,7 +6626,7 @@ komt het op deze pagina met vaste argumenten en gedrag.</p>
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-12-22
+        Bijgewerkt: 2026-12-23
         
       </p>
       
