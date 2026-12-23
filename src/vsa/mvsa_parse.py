@@ -6,6 +6,9 @@ Used by validate (sync) and MusicXML export. No blokhergebruik.
 from __future__ import annotations
 
 import re
+from collections.abc import Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
 from copy import deepcopy
 from dataclasses import dataclass, field
 from typing import Any
@@ -818,6 +821,38 @@ def _apply_directive(ctx: StickyContext, name: str, rest: str) -> None:
 
 
 
+STEM_LETTERS = ("S", "A", "T", "B")
+
+_SPLIT_ALLOWED: ContextVar[bool] = ContextVar("vsa_split_stems", default=False)
+
+
+@contextmanager
+def split_stems_allowed() -> Iterator[None]:
+    """Laat gesplitste stemmen (``B`` + ``B2``) toe.
+
+    Alleen voor ontwikkeling en tests zolang de muziekrenderer en de
+    oefenspeler ze nog niet aankunnen.
+    """
+    token = _SPLIT_ALLOWED.set(True)
+    try:
+        yield
+    finally:
+        _SPLIT_ALLOWED.reset(token)
+
+
+def stem_keys(voice_markers: list[str]) -> dict[str, str]:
+    """Sleutel per stemregel van een systeem.
+
+    De eerste regel van een letter krijgt de letter (``B``), zoals een stuk
+    zonder gesplitste stemmen; elke volgende houdt zijn eigen naam (``B2``).
+    """
+    keys: dict[str, str] = {}
+    for marker in voice_markers:
+        letter = marker[:1]
+        keys[marker] = marker if letter in keys.values() else letter
+    return keys
+
+
 def _check_stem_letters(
     system_lines: list[tuple[int, str, str, str | None, bool, str]],
     diagnostics: list[MvsaDiagnostic],
@@ -844,7 +879,7 @@ def _check_stem_letters(
             )
             continue
         first = seen.setdefault(marker[0], marker)
-        if first != marker:
+        if first != marker and not _SPLIT_ALLOWED.get():
             diagnostics.append(
                 MvsaDiagnostic(
                     "MVSA-STEM-SPLIT",

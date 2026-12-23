@@ -106,7 +106,9 @@ klinkt t.o.v. `@do`. Typisch: bas en tenor één octaaf lager schrijven (`B=-1`,
 **Vorm.** `@oct` + toekenningen `Stem=n` (spaties of komma’s). De stem-namen
 zijn dezelfde **stemidentifiers** als op de stemregels (niet alleen S/A/T/B),
 bv. `@oct S=0 A=0 T=-1 B=-1` of `@oct sop=0, bas=-1`. Matching is
-hoofdletterongevoelig; `S1` deelt de waarde van `S`, `Bas2` deelt `Bas`.
+hoofdletterongevoelig; `S1` deelt de waarde van `S`, `Bas2` deelt `Bas`. Een
+stemnaam zonder eigen waarde valt terug op zijn eerste letter: `Bas` en `B2`
+delen `B`.
 
 **Wel gebruiken** bij SATB of andere stem-ids met laddergraden of kale a–g,
 zodat elke stem in een comfortabel schrijfoctaaf blijft. Kale a–g delen het

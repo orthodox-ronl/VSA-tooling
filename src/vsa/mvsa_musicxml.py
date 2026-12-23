@@ -79,6 +79,8 @@ from .mvsa_parse import (
     VoicePosition,
     parse_mvsa,
     tuplet_normal,
+    stem_keys,
+    STEM_LETTERS,
 )
 from .mvsa_validate import is_lyrics_stem
 from .mvsa_validate import MvsaValidationError
@@ -185,7 +187,7 @@ _CLEF_BY_SATB = {
 
 
 def _clef_for_voice(voice_id: str) -> tuple[str, str]:
-    if re.fullmatch(r"[SATB]\d*", voice_id):
+    if voice_id[:1] in _CLEF_BY_SATB:
         return _CLEF_BY_SATB[voice_id[0].upper()]
     return ("G", "2")
 
@@ -347,6 +349,12 @@ def export_mvsa_to_musicxml(
                 pitch_carry=pitch_carry,
                 next_system_continues=nxt_i < len(all_systems)
                 and system_starts_mid_word(all_systems[nxt_i]),
+            )
+            _pad_voice_measures(
+                voice_measures,
+                events_by_voice,
+                before=len(bar_styles),
+                count=len(system.measures),
             )
             for voice, measures in events_by_voice.items():
                 voice_measures.setdefault(voice, [])
@@ -639,6 +647,46 @@ def seed_voice_resolver(
     return resolver
 
 
+def _pad_voice_measures(
+    voice_measures: dict[str, list],
+    events_by_voice: dict[str, list],
+    *,
+    before: int,
+    count: int,
+) -> None:
+    """Houd extra stemmen (``B2``) maatgelijk als ze niet overal voorkomen."""
+    for voice in events_by_voice:
+        voice_measures.setdefault(voice, [[] for _ in range(before)])
+    for voice, measures in voice_measures.items():
+        if voice not in events_by_voice:
+            measures.extend([] for _ in range(count))
+
+
+def extra_stems(voices, part: dict) -> list[str]:
+    """Extra stemmen (``S2``, ``B2``) op de balk van *part*, bovenste letter eerst."""
+    letters = (part["upper"], part["lower"])
+    return sorted(
+        (v for v in voices if v not in letters and v[:1] in letters),
+        key=lambda v: letters.index(v[:1]),
+    )
+
+
+def _stem_map(voices) -> str:
+    """``P1:1=S,2=A;P2:1=T,2=B,3=B2``; leeg zonder gesplitste stemmen."""
+    if not any(extra_stems(voices, part) for part in PARTITUUR_PARTS):
+        return ""
+    parts = []
+    for part in PARTITUUR_PARTS:
+        names = [part["upper"], part["lower"], *extra_stems(voices, part)]
+        if len(names) > 4:
+            raise MvsaExportError(
+                f"meer dan vier stemmen op een balk: {', '.join(names)}"
+            )
+        numbered = ",".join(f"{i}={name}" for i, name in enumerate(names, start=1))
+        parts.append(f"{part['id']}:{numbered}")
+    return ";".join(parts)
+
+
 def first_l_continues_word(positions: list[LPosition]) -> bool:
     """Begint deze rij L-posities midden in een woord (``-hei``)?"""
     return bool(positions) and positions[0].continues_word
@@ -681,17 +729,17 @@ def _system_to_events(
 
     voice_markers = [m for m in system.markers if not is_lyrics_stem(m)]
     if layout == "partituur":
-        non_satb = [m for m in voice_markers if not re.fullmatch(r"[SATB]\d*", m)]
+        non_satb = [m for m in voice_markers if m[:1] not in STEM_LETTERS]
         if non_satb:
             raise MvsaExportError(
-                "partituur-export ondersteunt alleen stem-ids S/A/T/B "
-                f"(eventueel met cijfer), niet {non_satb}",
+                "partituur-export ondersteunt alleen stemnamen die met "
+                f"S, A, T of B beginnen, niet {non_satb}",
                 line=system.start_line,
             )
 
-    # Playback: volle stemidentifier als key. Partituur: SATB-letter (SA/TB-balken).
-    def _vkey(vm: str) -> str:
-        return vm[0]
+    # Eerste stem per letter: de letter (SA/TB-balken); een tweede (``B2``)
+    # houdt zijn eigen naam en komt als extra stem op dezelfde balk.
+    _vkey = stem_keys(voice_markers).__getitem__
 
     prev_carry = pitch_carry or {}
     resolvers: dict[str, PitchResolver] = {}
@@ -1498,7 +1546,8 @@ def _emit_identification(out: list[str], meta: dict[str, str | None] | None) -> 
         )
     source = (meta.get("bron") or "").strip()
     toon = (meta.get("toon") or "").strip()
-    if not creators and not rights and not source and not toon:
+    stemmen = (meta.get("stemmen") or "").strip()
+    if not creators and not rights and not source and not toon and not stemmen:
         return
     out.append("<identification>")
     for mxml_type, value in creators:
@@ -1507,11 +1556,14 @@ def _emit_identification(out: list[str], meta: dict[str, str | None] | None) -> 
         out.append(f"<rights>{escape(rights)}</rights>")
     if source:
         out.append(f"<source>{escape(source)}</source>")
-    if toon:
+    if toon or stemmen:
         out.append("<miscellaneous>")
-        out.append(
-            f'<miscellaneous-field name="tone">{escape(toon)}</miscellaneous-field>'
-        )
+        for name, value in (("tone", toon), ("vsa-stemmen", stemmen)):
+            if value:
+                out.append(
+                    f'<miscellaneous-field name="{name}">{escape(value)}'
+                    "</miscellaneous-field>"
+                )
         out.append("</miscellaneous>")
     out.append("</identification>")
 
@@ -1603,6 +1655,9 @@ def _emit_score_partituur(
         '  "http://www.musicxml.org/dtds/partwise.dtd">',
         '<score-partwise version="3.1">',
     ]
+    stem_map = _stem_map(voice_measures)
+    if stem_map:
+        meta = {**(meta or {}), "stemmen": stem_map}
     _emit_work_and_movement(out, title, meta)
     _emit_identification(out, meta)
     out.append("<part-list>")
@@ -1625,6 +1680,13 @@ def _emit_score_partituur(
             upper_ms.append([])
         while len(lower_ms) < n_measures:
             lower_ms.append([])
+        extras = [
+            (
+                list(voice_measures[v]) + [[]] * (n_measures - len(voice_measures[v])),
+                "up" if v[:1] == part["upper"] else "down",
+            )
+            for v in extra_stems(voice_measures, part)
+        ]
         with_lyrics = part["upper"] == "S"
         top_staff = part["upper"] == "S"
         out.append(f'<part id="{part["id"]}">')
@@ -1671,7 +1733,7 @@ def _emit_score_partituur(
                     )
             if cue_gaps[mi]:
                 _emit_cue_gap_rest(out, voice=1)
-            elif not upper and not lower:
+            elif not upper and not lower and not any(ms[mi] for ms, _ in extras):
                 out.append(
                     f"<note><rest/><duration>{16 * _DIV_SCALE}</duration>"
                     "<type>whole</type><voice>1</voice></note>"
@@ -1684,6 +1746,7 @@ def _emit_score_partituur(
                     fifths=fifths,
                     with_lyrics=with_lyrics,
                     measure_alters={},
+                    extras=[(ms[mi], stem) for ms, stem in extras],
                 )
             if top_staff and nav_end:
                 _emit_nav_marks(out, nav_end)
@@ -1713,8 +1776,9 @@ def _emit_staff_voices(
     fifths: int,
     with_lyrics: bool,
     measure_alters: dict[str, int] | None = None,
+    extras: list[tuple[list[NoteEvent], str]] | None = None,
 ) -> None:
-    """Voice 1 (stok omhoog) → backup → voice 2 (stok omlaag)."""
+    """Voice 1 (stok omhoog) → backup → voice 2 (stok omlaag) → extra stemmen."""
     alters = measure_alters if measure_alters is not None else {}
     for ev in upper:
         _emit_single_note(
@@ -1744,6 +1808,24 @@ def _emit_staff_voices(
             stem="down",
             measure_alters=alters,
         )
+    written = sum(_divs_scaled(ev) for ev in lower) or total_u
+    for voice, (events, stem) in enumerate(extras or [], start=3):
+        if not events:
+            continue
+        if written:
+            out.append(f"<backup><duration>{written}</duration></backup>")
+        for ev in events:
+            _emit_single_note(
+                out,
+                ev,
+                fifths=fifths,
+                chord=False,
+                with_lyrics=False,
+                voice=voice,
+                stem=stem,
+                measure_alters=alters,
+            )
+        written = sum(_divs_scaled(ev) for ev in events)
 
 
 def _emit_note(

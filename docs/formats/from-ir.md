@@ -107,7 +107,7 @@ niet zelf uit.
 
 | Bron | Uitkomst |
 | ---- | -------- |
-| `*.from-ir.musicxml` met twee partijen | Eerste klinkende noot van S (deel 1, `voice` 1), A (deel 1, `voice` 2), T (deel 2, `voice` 1) en B (deel 2, `voice` 2). Rusten tellen niet. Ontbreekt een stem: geen uitkomst. |
+| `*.from-ir.musicxml` met twee partijen | Eerste klinkende noot van S (deel 1, `voice` 1), A (deel 1, `voice` 2), T (deel 2, `voice` 1) en B (deel 2, `voice` 2). Rusten tellen niet. Ontbreekt een stem: geen uitkomst. Met het veld `vsa-stemmen` (gesplitste stemmen) komt elke extra stem, bijv. `B2`, direct na zijn letter. |
 | `.vsa` | Eerste noot van de melodie, zonder stemletter. |
 
 Per noot: de Nederlandse notennaam zonder octaaf (`A`, `Es`, `Fis`, `Bes`,
