@@ -2,6 +2,7 @@
 
 ## Onuitgebracht
 
+- **Docs (gesplitste stemmen):** syntax, validatie, schrijfuitleg en de hulptekst van `mvsa vsa` beschrijven hoe een tweede stemregel (`B2`) werkt.
 - **Nieuw (`.mvsa`, stemnamen):** stemnamen als `Sop` en `Bas` werken nu ook in de partituur-export, en delen de `@oct`-waarde van hun eerste letter.
 - **Voorbereiding (gesplitste stemmen):** omzetten, Score-IR, MusicXML, normalize, transpose en beginnoten houden `B` en `B2` nu als aparte stemmen. Voor gebruikers blijft `MVSA-STEM-SPLIT` gelden tot de muziekrenderer en de oefenspeler het ook kunnen.
 - **Voorbereiding (eigen muziekrenderer, O41):** tekent drie of vier stemmen op een balk; gelijke toon is een kop, gelijk ritme een stok of balk. Bestaande plaatjes veranderen niet.
