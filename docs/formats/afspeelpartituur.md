@@ -37,24 +37,23 @@ als de noten van die stem.
 
 Een regel is pas af als er een test is die faalt wanneer hij kwijtraakt.
 
-| Id  | Test (waar)                                                                                                                             | Status                                                                  |
-| --- | --------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| AP1 | `tests/test_afspeelpartituur_contract.py::test_ap1_*` (VSA-tooling): `data-voice` op alle bogen en balken                               | Af                                                                      |
-| AP1 | `tests/oefenspeler-afspeelpartituur.test.mjs` (bibliotheek): `speler.css` en `notenbalk-svg.js` dekken bogen en balken per stem         | Af                                                                      |
-| AP2 | `tests/test_afspeelpartituur_contract.py::test_ap2_*` (VSA-tooling): streepje voor elke middel-/eind-lettergreep, plaat per lettergreep | Af voor het plaatje; terugval en `.vsa`-route nog niet gemeten          |
-| AP3 | `tests/oefenspeler-afspeelpartituur.test.mjs` (bibliotheek)                                                                             | Open: wacht op keuze van de manier (zie hieronder)                      |
+| Id  | Test (waar)                                                                                                                                         | Status                                                                  |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| AP1 | `tests/test_afspeelpartituur_contract.py::test_ap1_*` (VSA-tooling): `data-voice` op alle bogen en balken                                           | Af                                                                      |
+| AP1 | `tests/oefenspeler-afspeelpartituur.test.mjs` (bibliotheek): `speler.css` en `notenbalk-svg.js` dekken bogen, bindingen, balken en stokken per stem | Af                                                                      |
+| AP2 | `tests/test_afspeelpartituur_contract.py::test_ap2_*` (VSA-tooling): streepje voor elke middel-/eind-lettergreep, plaat per lettergreep             | Af voor het plaatje; terugval en `.vsa`-route nog niet gemeten          |
+| AP3 | `tests/ui/test_afspeelpartituur.py` (bibliotheek): per stem een balk, tweede balk weg, systemen schuiven omhoog                                     | Af (browser-uitvoering, geen extra bestanden)                           |
 
 ## Open
 
-- **AP3, manier van uitvoeren.** Het plaatje bevat alle stemmen op twee balken
-  (S+A boven, T+B onder). Eén balk tonen kan door in de browser de andere balk
-  weg te halen en het systeem omhoog te schuiven (geen extra bestanden), of door
-  per stem een eigen plaatje te bouwen (extra bestanden op `gh-pages`, dat al
-  dicht bij de grens van 1 GB zit). Riek beslist.
-- **AP2, voorbeeld nodig.** In het huidige plaatje (185 stukken in de
-  bibliotheek, per lettergreep én samengevouwen) ontbreekt geen streepje. Waar
-  het streepje wel ontbreekt (terugval? `.vsa`-route? vertaalde laag?) moet nog
-  met een voorbeeldstuk worden aangewezen.
+- **AP3, besluit.** Riek koos (22-12-2026) voor uitvoering in de browser: de speler haalt
+  bij "mijn stem" de andere balk weg en schuift de systemen omhoog (`eenBalk` in
+  `static/oefenspeler/notenbalk-svg.js`). Geen extra plaatjes op `gh-pages`. Riek kijkt
+  hoe het eruitziet; dit contract blijft het doel (precies een balk), de manier mag veranderen.
+- **AP2, niet te reproduceren.** In het huidige plaatje (185 stukken in de
+  bibliotheek, per lettergreep én samengevouwen) ontbreekt geen streepje; ook Riek
+  zag het niet meer (22-12-2026). De test blijft staan. Meldt het zich weer, leg dan
+  het stuk vast en ga na of het in de terugval, de `.vsa`-route of de vertaalde laag zit.
 
 ## Wijzigen
 
