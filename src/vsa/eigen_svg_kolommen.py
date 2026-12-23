@@ -38,6 +38,7 @@ from .eigen_svg_basis import (
     UNISON_DOT_PAD,
     _whole,
 )
+from .eigen_svg_splitsing import uitsteek
 from .eigen_svg_koppen import (
     _second_center_separation,
     _second_pairs_at,
@@ -132,7 +133,7 @@ def _measure_visible_accidentals(
             ev
             for letter, evs in voices.items()
             for ev in evs
-            if _STAFF_OF.get(letter) == staff
+            if _STAFF_OF.get(letter[0]) == staff
             and not ev.rest
             and ev.step is not None
         ]
@@ -310,6 +311,7 @@ def _column_left_hang(
     spread = _unison_spread_at(voices, t)
     if spread > 0.0:
         hangs.append(spread / 2.0 + head_rx)
+    hangs.append(uitsteek(voices, t)[0])
     vsa_half = _column_vsa_half(
         voices,
         lyrics,
@@ -365,6 +367,10 @@ def _column_right_hang(
             + UNISON_DOT_PAD
             + _glyph_width("augmentationDot") / 2.0
         )
+    opzij = uitsteek(voices, t)[1]
+    if opzij > 0.0:
+        dots = max((_dots(ev.elm) for ev in starters), default=0)
+        hangs.append(opzij + (UNISON_DOT_PAD + dots * 8.0 if dots else 0.0))
     for upper, lower in second_pairs:
         sep = _second_center_separation(upper, lower)
         right_head = max(
