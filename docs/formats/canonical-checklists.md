@@ -36,7 +36,7 @@ Zoveel mogelijk gelijk houden; **layout** (aantal balken, partijnamen) hoort
 | K6  | **Geen spookrusten**       | Geen layout-truc-rusten die als zingbare stilte of foute pauzes klinken (tenzij bewust blad-aanwijzing → pauze in playback). |
 | K7  | **Toonsoort / do-context** | Key/fifths (en waar van toepassing MIDI-instrumentatie) sluiten aan op `@do` / blokmetadata.                                 |
 
-**Gesplitste stemmen** (in voorbereiding, voor gebruikers nog
+**Gesplitste stemmen** (tot de uitrol in de bibliotheek voor gebruikers nog
 `MVSA-STEM-SPLIT`): een tweede stemregel met dezelfde letter (`B2`) staat als
 extra voice (3, eventueel 4) op de balk van die letter, zonder lyrics, met de
 stok van die letter. `identification/miscellaneous` krijgt dan het veld
