@@ -39,7 +39,13 @@ from .eigen_svg_kolommen import (
 def _voice_map(measure: dict[str, Any]) -> dict[str, list[Ev]]:
     voices = {
         letter: _events_for_voice(list((measure.get("voices") or {}).get(letter) or []), letter)
-        for letter in ("S", "A", "T", "B")
+        for letter in (
+            "S",
+            "A",
+            "T",
+            "B",
+            *(v for v in (measure.get("voices") or {}) if len(v) > 1),
+        )
     }
     if measure.get("_balken") == "lettergreep":
         for ev in voices["S"]:

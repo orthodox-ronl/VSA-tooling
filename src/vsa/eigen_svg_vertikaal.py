@@ -143,7 +143,7 @@ def _piece_staff_protrusions(doc: dict[str, Any]) -> tuple[float, float]:
     for measure in doc.get("measures") or []:
         voices = _voice_map(measure)
         for letter, evs in voices.items():
-            staff = _STAFF_OF.get(letter)
+            staff = _STAFF_OF.get(letter[0])
             if staff is None:
                 continue
             bottom = treble_bottom if staff == "treble" else bass_bottom
@@ -162,7 +162,7 @@ def _piece_staff_protrusions(doc: dict[str, Any]) -> tuple[float, float]:
                     head_hi -= 1.0
                 if staff == "treble":
                     drop = max(drop, head_lo - treble_bottom)
-                    if letter == "A" or ev.stem_up is False:
+                    if letter[0] == "A" or ev.stem_up is False:
                         # O21: alt-stok omlaag minimaal 2,5 SP vanaf nootcentrum
                         # (O38: ook een eenstemmige stok omlaag).
                         drop = max(drop, (cy + ALT_TENOR_STEM_MIN) - treble_bottom)
@@ -175,7 +175,7 @@ def _piece_staff_protrusions(doc: dict[str, Any]) -> tuple[float, float]:
                         rise = max(rise, 1.0 * SP)
                     if ev.marks.get("breath"):
                         rise = max(rise, 1.8 * SP)
-                    if letter == "T":
+                    if letter[0] == "T":
                         # O21: tenor-stok omhoog minimaal 2,5 SP vanaf nootcentrum.
                         rise = max(rise, bass_top - (cy - ALT_TENOR_STEM_MIN))
                     for lp in _ledger_positions(pos):
@@ -306,9 +306,9 @@ def _vert_pack_o20(
 def _eenstemmig(doc: dict[str, Any]) -> bool:
     """O35: geen noten of rusten in alt, tenor en bas → één notenbalk."""
     return not any(
-        (measure.get("voices") or {}).get(letter)
+        events and name != "S"
         for measure in doc.get("measures") or []
-        for letter in ("A", "T", "B")
+        for name, events in (measure.get("voices") or {}).items()
     )
 
 
