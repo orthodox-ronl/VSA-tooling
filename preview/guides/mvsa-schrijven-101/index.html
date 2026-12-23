@@ -97,8 +97,8 @@
             
   
   <strong>Preview</strong>
-   — branch <code>development</code>
-  , gebouwd 2026-12-23 22:59 CET.
+   — branch <code>feat/contract-afspeelpartituur</code>
+  , gebouwd 2026-12-23 23:10 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -946,6 +946,34 @@
     
   
     Eigen partituur-SVG (O1–O25)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../formats/afspeelpartituur/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Afspeelpartituur (AP1–AP3)
   
 
     
@@ -2043,28 +2071,6 @@
   
     <nav class="md-nav" aria-label="3. L-regels schrijven">
       <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#welke-stemnamen-kunnen" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Welke stemnamen kunnen
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#een-stem-splitsen-bijv-hoge-en-lage-bas" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Een stem splitsen (bijv. hoge en lage bas)
-      
-    </span>
-  </a>
-  
-</li>
         
           <li class="md-nav__item">
   <a href="#sync-l-stemmen" class="md-nav__link">
@@ -5855,28 +5861,6 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#welke-stemnamen-kunnen" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Welke stemnamen kunnen
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#een-stem-splitsen-bijv-hoge-en-lage-bas" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Een stem splitsen (bijv. hoge en lage bas)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#sync-l-stemmen" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -6329,28 +6313,6 @@ Stemregels moeten daar <strong>slot voor slot</strong> op aansluiten.</p>
 Volledige registry en MuseScore/Coria-gedrag:
 <a href="../../specification-mvsa/uitvoeraanwijzingen/">uitvoeraanwijzingen</a>.
 Oefenstuk: <code>examples/mvsa/uitvoeraanwijzingen-demo.mvsa</code>.</p>
-<h3 id="welke-stemnamen-kunnen">Welke stemnamen kunnen<a class="headerlink" href="#welke-stemnamen-kunnen" title="Permanent link">&para;</a></h3>
-<p>Gebruik <code>S:</code>, <code>A:</code>, <code>T:</code> en <code>B:</code> (een cijfer erachter mag, bijvoorbeeld <code>B2:</code>).
-Namen die met een andere letter beginnen geven een foutmelding.</p>
-<h3 id="een-stem-splitsen-bijv-hoge-en-lage-bas">Een stem splitsen (bijv. hoge en lage bas)<a class="headerlink" href="#een-stem-splitsen-bijv-hoge-en-lage-bas" title="Permanent link">&para;</a></h3>
-<p>Zet onder <code>B:</code> een tweede regel <code>B2:</code> (voor de sopraan <code>S2:</code>, enzovoort):</p>
-<div class="highlight"><pre><span></span><code>L:  Heer_ ont- ferm_ U__ ||
-S:  mi    mi   mi    mi  ||
-A:  do    do   do    do  ||
-T:  so    so   so    so  ||
-B:  do    do   so-   do  ||
-B2: do    do   so-   do- ||
-</code></pre></div>
-<ul>
-<li><code>B2</code> zingt dezelfde tekst in hetzelfde ritme als <code>B</code>.</li>
-<li>Zet de regel <code>B2:</code> in <strong>elk</strong> systeem van de sectie, ook waar beide hetzelfde
-  zingen.</li>
-<li><code>B</code> en <code>B2</code> komen samen op de basbalk; waar ze gelijk zingen zie je een noot.</li>
-<li>In de oefenspeler zijn het twee keuzes: "Bas 1" en "Bas 2".</li>
-</ul>
-<p><strong>Nog niet aan:</strong> <code>mvsa validate</code> meldt dit nu nog als fout
-(<code>MVSA-STEM-SPLIT</code>), tot de uitrol in de bibliotheek klaar is. Zie
-<a href="../../specification-mvsa/syntax/#regelidentifier">syntax — regelidentifier</a>.</p>
 <h3 id="sync-l-stemmen">Sync L ↔ stemmen<a class="headerlink" href="#sync-l-stemmen" title="Permanent link">&para;</a></h3>
 <ol>
 <li>Tel op de L-regel de <strong>slots</strong> (lettergrepen + melisma-<code>&amp;</code>-stukken).</li>
@@ -6846,7 +6808,7 @@ mvsa score-ir examples\mvsa\alleluia-toon-8.mvsa --musicxml
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-12-23
+        Bijgewerkt: 2026-12-15
         
       </p>
       
