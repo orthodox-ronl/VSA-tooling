@@ -97,8 +97,8 @@
             
   
   <strong>Preview</strong>
-   — branch <code>feat/contract-afspeelpartituur</code>
-  , gebouwd 2026-12-23 23:10 CET.
+   — branch <code>feat/gesplitste-stemmen-aan</code>
+  , gebouwd 2026-12-24 07:01 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -946,34 +946,6 @@
     
   
     Eigen partituur-SVG (O1–O25)
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../formats/afspeelpartituur/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Afspeelpartituur (AP1–AP3)
   
 
     
@@ -6094,8 +6066,10 @@ klinkt t.o.v. <code>@do</code>. Typisch: bas en tenor één octaaf lager schrijv
 <code>T=-1</code>), zodat je <code>re</code> / <code>d</code> typt in plaats van <code>re-</code> / <code>d-</code>.</p>
 <p><strong>Vorm.</strong> <code>@oct</code> + toekenningen <code>Stem=n</code> (spaties of komma’s). De stem-namen
 zijn dezelfde <strong>stemidentifiers</strong> als op de stemregels (niet alleen S/A/T/B),
-bv. <code>@oct S=0 A=0 T=-1 B=-1</code> of <code>@oct sop=0, zeep=-1</code>. Matching is
-hoofdletterongevoelig; <code>S1</code> deelt de waarde van <code>S</code>, <code>Zeep2</code> deelt <code>Zeep</code>.</p>
+bv. <code>@oct S=0 A=0 T=-1 B=-1</code> of <code>@oct sop=0, bas=-1</code>. Matching is
+hoofdletterongevoelig; <code>S1</code> deelt de waarde van <code>S</code>, <code>Bas2</code> deelt <code>Bas</code>. Een
+stemnaam zonder eigen waarde valt terug op zijn eerste letter: <code>Bas</code> en <code>B2</code>
+delen <code>B</code>.</p>
 <p><strong>Wel gebruiken</strong> bij SATB of andere stem-ids met laddergraden of kale a–g,
 zodat elke stem in een comfortabel schrijfoctaaf blijft. Kale a–g delen het
 <strong>do-octaaf</strong> (<code>[schrijf-do, +12)</code>): bij <code>@do F4</code> is <code>c</code> = C5.</p>
@@ -6105,7 +6079,7 @@ octaafsuffix op die noot (<code>so-</code>, <code>fa+</code>, <code>c+</code>), 
 (<code>L…</code>) in <code>@oct</code>.</p>
 <p><strong>Default:</strong> <code>0</code> voor elke stem die je niet noemt.</p>
 <div class="highlight"><pre><span></span><code>@oct S=0 A=0 T=-1 B=-1
-@oct sop=0, zeep=-1
+@oct sop=0, bas=-1
 </code></pre></div>
 <p>Zie <a href="../semantics/#schrijfoctaaf">Semantiek — schrijfoctaaf</a>.</p>
 <hr />
@@ -6557,7 +6531,7 @@ zet. De keys zijn dezelfde <strong>lyrics-identifiers</strong> als op de lyrics-
 </table>
 <p><strong>Partnamen</strong> (voorheen <code>--translit-as-parts</code>, vervallen): één MusicXML-part per
 <strong>stem × lyrics-laag</strong>, genaamd <code>{stemidentifier} ({label})</code> — bijvoorbeeld
-<code>Sop (aap)</code>, <code>Zeep (noot)</code>. Stemidentifiers die precies <code>S</code>/<code>A</code>/<code>T</code>/<code>B</code> zijn
+<code>Sop (aap)</code>, <code>Bas (noot)</code>. Stemidentifiers die precies <code>S</code>/<code>A</code>/<code>T</code>/<code>B</code> zijn
 (eventueel met cijfer) krijgen de bekende namen Soprano/Alto/Tenor/Bass. Ontbreekt
 een label voor de tweede laag bij <code>nl</code>/<code>ksl</code>, dan het complement (<code>ksl</code>↔<code>nl</code>).</p>
 <p><strong>Wel gebruiken</strong> voor gemengde passages, parallelle lyrics, of duidelijke
@@ -6568,11 +6542,11 @@ wanneer de <strong>melodie of lettergreepdeling</strong> verschilt. Part-namen i
 zijn globaal: bij wisselende <code>@taal</code> midden in één bestand volgen de
 labels de <strong>eerste</strong> sticky toekenning in de export.</p>
 <div class="highlight"><pre><span></span><code>@taal Lap=aap, Lus=noot
-@oct sop=0, zeep=-1
+@oct sop=0, bas=-1
 Lap: Heer_ |
 Lus: Хер_  |
 Sop: a4    |
-Zeep: f3   |
+Bas:  f3   |
 </code></pre></div>
 <p>Zie <a href="../../plans/kerkslavisch-transliteratie/">kerkslavisch-transliteratie</a> en
 het <a href="../../plans/translit-reviewcorpus/">reviewcorpus</a>.</p>
@@ -6652,7 +6626,7 @@ komt het op deze pagina met vaste argumenten en gedrag.</p>
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-12-15
+        Bijgewerkt: 2026-12-23
         
       </p>
       

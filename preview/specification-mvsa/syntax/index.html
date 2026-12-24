@@ -97,8 +97,8 @@
             
   
   <strong>Preview</strong>
-   — branch <code>feat/contract-afspeelpartituur</code>
-  , gebouwd 2026-12-23 23:10 CET.
+   — branch <code>feat/gesplitste-stemmen-aan</code>
+  , gebouwd 2026-12-24 07:01 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -946,34 +946,6 @@
     
   
     Eigen partituur-SVG (O1–O25)
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../formats/afspeelpartituur/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Afspeelpartituur (AP1–AP3)
   
 
     
@@ -6428,9 +6400,40 @@ lyrics (<code>lyrics:</code>, <code>la:</code>). Een EHM in de regelidentifier v
 <p>Op de regel zelf mogen hoogte-tokens nog mixen (EHM én laddergraden als ankers);
 de identifier zet alleen de default/start. Zie
 <a href="../semantics/#absolute-en-relatieve-hoogte">Semantiek — absolute en relatieve hoogte</a>.</p>
-<p>Gangbare stem-id’s in SATB-export: <code>S</code>, <code>A</code>, <code>T</code>, <code>B</code> (eventueel <code>S1</code>, …).
-Andere stem-id’s (<code>cantus:</code>) zijn syntactisch toegestaan; MusicXML/MSCZ-export
-verwacht voorlopig de SATB-letters.</p>
+<p><strong>Stemnamen.</strong> De naam van een stemregel begint met <code>S</code>, <code>A</code>, <code>T</code> of <code>B</code>
+(hoofdletter). Die eerste letter bepaalt de notenbalk: <code>S</code> en <code>A</code> op de
+bovenste, <code>T</code> en <code>B</code> op de onderste. Een andere eerste letter (<code>cantus:</code>) is
+voorlopig een <strong>error</strong> (<code>MVSA-STEM-LETTER</code>): niet omdat de naam fout is, maar
+omdat niet bekend is op welke balk hij hoort. Langere namen zoals <code>Sop</code> of <code>Bas</code>
+werken net als de letter zelf, ook in <code>@oct</code> (<code>B=-1</code> geldt ook voor <code>Bas</code>).</p>
+<p><strong>Gesplitste stemmen.</strong> Een stem splits je door een tweede stemregel met
+dezelfde eerste letter te schrijven: <code>B</code> en <code>B2</code>, <code>S</code> en <code>S2</code>, enzovoort.</p>
+<div class="highlight"><pre><span></span><code>L: Heer_ ont-ferm_ U__ ||
+S: mi    mi  mi    mi  ||
+A: do    do  do    do  ||
+T: so    so  so    so  ||
+B: do    do  so-   do  ||
+B2: do    do  so-   do- ||
+</code></pre></div>
+<ul>
+<li>De eerste regel met een letter is de gewone stem (<code>B</code>); elke volgende regel
+  met die letter is een eigen, extra stem (<code>B2</code>).</li>
+<li>Alle regels met dezelfde letter staan op <strong>dezelfde notenbalk</strong>: hoogstens
+  vier stemmen per balk (<code>S</code> en <code>A</code> delen de bovenste, <code>T</code> en <code>B</code> de onderste).</li>
+<li>De extra stem zingt dezelfde tekst in hetzelfde ritme (de <code>L</code>-regel). Waar
+  zij een toon langer aanhoudt dan de andere, schrijf je binnen het melisma
+  <code>-</code> (zelfde toon).</li>
+<li>Binnen een sectie staat de regel in <strong>elk</strong> systeem, ook waar beide hetzelfde
+  zingen (dan schrijf je twee keer dezelfde tonen). In een andere <code>@sectie</code>
+  mag hij ontbreken.</li>
+<li><code>@oct</code> en <code>@taal</code> van de letter gelden ook voor de extra stem.</li>
+<li>Partituur (SVG) en oefenspeler: gelijke toon is een nootkop, elke stem is in
+  de speler apart te kiezen ("Bas 1", "Bas 2"), en de inzet noemt elke stem.
+  <code>mvsa vsa --voice B2</code> haalt de extra stem eruit.</li>
+<li><code>mscz mvsa</code> / <code>mxl mvsa</code> kunnen een partituur met gesplitste stemmen niet
+  terug inlezen.</li>
+</ul>
+<p>Meer dan vier stemmen op een balk is een <strong>error</strong> (<code>MVSA-STEM-SPLIT</code>).</p>
 <p>Het laatste teken van de stemidentifier mag geen <code>_</code> of <code>-</code> zijn, zodat <code>S-:</code>
 eenduidig “stem <code>S</code> + EHM <code>-</code>” is (niet stem-id <code>S-</code>). Ongeldig: <code>S_:</code>.</p>
 <p>Na de dubbele punt volgt inhoud (hoogte- of lyrics-tekst), voorafgegaan door
@@ -7180,7 +7183,7 @@ dezelfde kolom; zie
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-12-15
+        Bijgewerkt: 2026-12-24
         
       </p>
       

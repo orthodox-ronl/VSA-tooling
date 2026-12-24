@@ -97,8 +97,8 @@
             
   
   <strong>Preview</strong>
-   — branch <code>feat/contract-afspeelpartituur</code>
-  , gebouwd 2026-12-23 23:10 CET.
+   — branch <code>feat/gesplitste-stemmen-aan</code>
+  , gebouwd 2026-12-24 07:01 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -952,34 +952,6 @@
     
   
     Eigen partituur-SVG (O1–O25)
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../afspeelpartituur/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Afspeelpartituur (AP1–AP3)
   
 
     
@@ -5821,6 +5793,11 @@ Oefenhoek-contracten (overgenomen uit VSA-demo):</p>
 </tr>
 </tbody>
 </table>
+<p><strong>Gesplitste stemmen</strong>: een tweede stemregel met dezelfde letter (<code>B2</code>) staat als
+extra voice (3, eventueel 4) op de balk van die letter, zonder lyrics, met de
+stok van die letter. <code>identification/miscellaneous</code> krijgt dan het veld
+<code>vsa-stemmen</code> (bijv. <code>P1:1=S,2=A;P2:1=T,2=B,3=B2</code>); zonder gesplitste stemmen
+ontbreekt het veld. Meer dan vier stemmen op een balk is een fout.</p>
 <h2 id="checklist-mxl-coria-playback">Checklist MXL (Coria / playback)<a class="headerlink" href="#checklist-mxl-coria-playback" title="Permanent link">&para;</a></h2>
 <p>Primair profiel: <strong><code>playback</code></strong>. Zie ook
 <a href="../../specification/rendering/#musicxml-exportprofielen">MusicXML-exportprofielen</a>
@@ -6284,7 +6261,7 @@ Editorzoeken in canonieke <code>.vsa</code>/<code>.mvsa</code> loopt daarnaast v
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-12-15
+        Bijgewerkt: 2026-12-24
         
       </p>
       
