@@ -2,11 +2,9 @@
 
 ## Onuitgebracht
 
-- **Docs (gesplitste stemmen):** syntax, validatie, schrijfuitleg en de hulptekst van `mvsa vsa` beschrijven hoe een tweede stemregel (`B2`) werkt.
+- **Nieuw (`.mvsa`, gesplitste stemmen):** een tweede stemregel met dezelfde eerste letter (bijv. `B2`) is een eigen stem op de balk van die letter, in export, omzettingen, partituur-SVG en inzettonen; hoogstens vier stemmen per balk (`MVSA-STEM-SPLIT`). Voorheen werden zulke regels zonder melding samengevoegd.
+- **Nieuw (eigen muziekrenderer, O41):** tekent drie of vier stemmen op een balk; gelijke toon is een kop, gelijk ritme een stok of balk. Bestaande plaatjes veranderen niet.
 - **Nieuw (`.mvsa`, stemnamen):** stemnamen als `Sop` en `Bas` werken nu ook in de partituur-export, en delen de `@oct`-waarde van hun eerste letter.
-- **Voorbereiding (gesplitste stemmen):** omzetten, Score-IR, MusicXML, normalize, transpose en beginnoten houden `B` en `B2` nu als aparte stemmen. Voor gebruikers blijft `MVSA-STEM-SPLIT` gelden tot de muziekrenderer en de oefenspeler het ook kunnen.
-- **Voorbereiding (eigen muziekrenderer, O41):** tekent drie of vier stemmen op een balk; gelijke toon is een kop, gelijk ritme een stok of balk. Bestaande plaatjes veranderen niet.
-- **Fix (`.mvsa`, gesplitste stemmen):** twee stemregels met dezelfde eerste letter (bijv. `B` en `B2`) werden zonder melding samengevoegd, zodat de noten achter elkaar kwamen te staan. Dat is nu een fout (`MVSA-STEM-SPLIT`), ook bij `validate`, tot gesplitste stemmen echt ondersteund worden.
 - **Wijziging (`.mvsa`, stemnamen):** de naam van een stemregel moet met `S`, `A`, `T` of `B` beginnen (`MVSA-STEM-LETTER`). `validate` keurde namen als `cantus:` eerder goed, terwijl de export ze weigerde.
 - **Fix (eigen muziekrenderer, O7b):** een maat met een lange `@tekst` (bijv. `...` met meerdere regels) die over de volgende maten hangt, kreeg de hele tekstbreedte in zijn eigen maat, waardoor een maat met één noot erg breed werd en er te weinig maten in het systeem kwamen. De breedte wordt nu gerekend na de verdeling over systemen. Verandert alleen stukken met zulke teksten (in de bibliotheek: eucharistische canon 19a).
 - **Nieuw (eigen muziekrenderer):** elke noot in het SVG heeft `data-q` en `data-dq` (begin en duur in kwarten binnen de maat), zodat de oefenspeler er zijn tijd op kan leggen.

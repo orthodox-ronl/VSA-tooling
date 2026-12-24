@@ -143,12 +143,12 @@ Namen die met een andere letter beginnen geven een foutmelding.
 Zet onder `B:` een tweede regel `B2:` (voor de sopraan `S2:`, enzovoort):
 
 ```text
-L:  Heer_ ont- ferm_ U__ ||
-S:  mi    mi   mi    mi  ||
-A:  do    do   do    do  ||
-T:  so    so   so    so  ||
-B:  do    do   so-   do  ||
-B2: do    do   so-   do- ||
+L: Heer_ ont-ferm_ U__ ||
+S: mi    mi  mi    mi  ||
+A: do    do  do    do  ||
+T: so    so  so    so  ||
+B: do    do  so-   do  ||
+B2: do    do  so-   do- ||
 ```
 
 - `B2` zingt dezelfde tekst in hetzelfde ritme als `B`.
@@ -157,8 +157,8 @@ B2: do    do   so-   do- ||
 - `B` en `B2` komen samen op de basbalk; waar ze gelijk zingen zie je een noot.
 - In de oefenspeler zijn het twee keuzes: "Bas 1" en "Bas 2".
 
-**Nog niet aan:** `mvsa validate` meldt dit nu nog als fout
-(`MVSA-STEM-SPLIT`), tot de uitrol in de bibliotheek klaar is. Zie
+Op een balk passen hoogstens vier stemmen. Voorbeeld:
+`examples/mvsa/gesplitste-stemmen-mini.mvsa`. Zie
 [syntax — regelidentifier](../specification-mvsa/syntax.md#regelidentifier).
 
 ### Sync L ↔ stemmen

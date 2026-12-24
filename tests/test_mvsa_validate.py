@@ -653,9 +653,16 @@ def test_validate_stem_with_other_first_letter_is_error(name):
 @pytest.mark.parametrize(
     "pair", [("B", "B2"), ("S1", "S2"), ("A", "A2"), ("T", "T2"), ("S", "Sop")]
 )
-def test_validate_split_stem_is_error(pair):
+def test_validate_split_stem_ok(pair):
     first, second = pair
-    assert _stem_codes(f"{first}: c ||\n{second}: c ||\n") == ["MVSA-STEM-SPLIT"]
+    assert _stem_codes(f"{first}: c ||\n{second}: c ||\n") == []
+
+
+@pytest.mark.parametrize("letters", [("T", "B"), ("S", "A")])
+def test_validate_more_than_four_voices_on_a_staff_is_error(letters):
+    a, b = letters
+    stems = "".join(f"{n}: c ||\n" for n in (a, b, f"{a}2", f"{b}2", f"{b}3"))
+    assert _stem_codes(stems) == ["MVSA-STEM-SPLIT"]
 
 
 @pytest.mark.parametrize("stems", ["S: c ||\nB: c ||\n", "Sop: c ||\nB2: c ||\n"])
