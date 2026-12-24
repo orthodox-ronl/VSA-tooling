@@ -16,7 +16,7 @@
         <link rel="prev" href="../mvsa-svg/">
       
       
-        <link rel="next" href="../translit-svg/">
+        <link rel="next" href="../afspeelpartituur/">
       
       
         
@@ -97,8 +97,8 @@
             
   
   <strong>Preview</strong>
-   — branch <code>development</code>
-  , gebouwd 2026-12-24 07:03 CET.
+   — branch <code>feat/contract-afspeelpartituur</code>
+  , gebouwd 2026-12-24 22:06 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -1178,6 +1178,34 @@
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../afspeelpartituur/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Afspeelpartituur (AP1–AP3)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -6082,7 +6110,9 @@ regel-id). Visueel steekproef op Hemelum-/Alleluia-fixtures.</p>
 <p><strong>Uitzondering oefenspeler:</strong> de oefenspeler gebruikt S8 niet. Hij speelt en toont
 per lettergreep één noot, dus de bibliotheek vraagt voor hem een beeld met
 <code>recite_per_lettergreep=True</code> (Python-API; context <code>vsa.mvsa_recite.recite_per_lettergreep</code>).
-Alle andere opmaakregels (O1–O41) gelden onverkort.</p>
+Alle andere opmaakregels (O1–O41) gelden onverkort. Voor wat de oefenspeler
+daar bovenop eist (kleur per stem, lettergreepstreepje, eenstemmig = een balk):
+<a href="../afspeelpartituur/">afspeelpartituur</a> (AP1–AP3).</p>
 <p>De lyrics blijven leesbaar (Source Sans 3). Pixel-pariteit met MuseScore is
 geen eis. Test: <code>tests/test_eigen_svg.py::test_s8_recite_spacers_are_text_only_and_breve_is_stemless</code>
 op het corpus in <code>examples/bug-cases/corib/</code>.</p>
