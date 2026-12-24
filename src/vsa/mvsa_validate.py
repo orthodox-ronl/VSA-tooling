@@ -137,8 +137,8 @@ def stem_id_base(marker: str) -> str:
 def resolve_stem_map_key(mapping: dict, marker: str) -> str | None:
     """Zoek *marker* in *mapping*: exact, case-insensitive, dan digitsuffix-basis.
 
-    Voor ``S1``/``B2`` blijft SATB-letter-fallback: ``S``/``B``. Voor langere
-    namen (``Sop``, ``Lus2``) géén eerste-letter-fallback.
+    Stemnamen die met S, A, T of B beginnen (``B2``, ``Bas``) vallen terug op
+    die letter. Andere namen (``Lus2``) niet.
     """
     if not marker:
         return None
@@ -153,7 +153,7 @@ def resolve_stem_map_key(mapping: dict, marker: str) -> str | None:
         found = resolve_stem_map_key(mapping, base)
         if found is not None:
             return found
-    if re.fullmatch(r"[SATB]\d*", marker, flags=re.IGNORECASE):
+    if re.fullmatch(r"[SATB].*", marker, flags=re.IGNORECASE):
         letter = marker[0].upper()
         if letter in mapping:
             return letter
@@ -346,6 +346,8 @@ def validate_mvsa_text(
         "MVSA-SPEELPLAN-UNUSED",
         "MVSA-BLOK-EMPTY",
         "MVSA-MELODIE",
+        "MVSA-STEM-LETTER",
+        "MVSA-STEM-SPLIT",
     )
     for d in doc.diagnostics:
         if d.code in _MERGE_FROM_PARSE:
