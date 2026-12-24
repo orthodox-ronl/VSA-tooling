@@ -48,6 +48,7 @@ from .eigen_svg_koppen import (
     _resolve_unison_noteheads,
     _second_dot_column_x,
 )
+from .eigen_svg_splitsing import plaats, stokgroepen
 from .eigen_svg_stokken import _draw_note, _draw_stems_and_beams, _short_level
 from .eigen_svg_tekst import (
     _add_hyphen,
@@ -505,7 +506,7 @@ def _render_system(
             for ev in evs:
                 cx = _cx(x_at, ev)
                 if show_music and not ev.rest and ev.step is not None and ev.octave is not None:
-                    cy, pos = _pitch_y(staff_bottom[_STAFF_OF[letter]], bottom_dia[_STAFF_OF[letter]], ev.step, ev.octave)
+                    cy, pos = _pitch_y(staff_bottom[_STAFF_OF[letter[0]]], bottom_dia[_STAFF_OF[letter[0]]], ev.step, ev.octave)
                     note_centers[(letter, ev.index)] = (cx, cy)
                     note_pos[(letter, ev.index)] = pos
                 elif not show_music and letter == voice:
@@ -521,6 +522,8 @@ def _render_system(
             suppress_head = _resolve_unison_noteheads(voices, note_centers)
             _resolve_second_noteheads(voices, note_centers)
             second_dot_x = _second_dot_column_x(voices, note_centers)
+            splitsing = stokgroepen(voices)
+            plaats(splitsing, note_centers)
             for letter, evs in voices.items():
                 for ev in evs:
                     key = (letter, ev.index)
@@ -549,6 +552,7 @@ def _render_system(
                 lyric_y,
                 above_lyric_clear=above_clear,
                 below_lyric_clear=below_clear,
+                splitsing=splitsing,
             )
             slur_top, slur_low = _draw_slurs(
                 svg, voices, note_centers, tips, slur_voices=slur_voices,

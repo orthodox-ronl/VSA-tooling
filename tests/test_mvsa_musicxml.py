@@ -682,7 +682,7 @@ def test_ag_without_digit_uses_do_octave():
 
 
 def test_export_rejects_non_satb_stem_id_partituur():
-    with pytest.raises(MvsaExportError, match="cantus"):
+    with pytest.raises(MvsaValidationError, match="1 mvsa error"):
         export_mvsa_to_musicxml(
             "@do F4\n@mode major\n@sectie x\nL: a_ ||\ncantus: c4 ||\n",
             layout="partituur",

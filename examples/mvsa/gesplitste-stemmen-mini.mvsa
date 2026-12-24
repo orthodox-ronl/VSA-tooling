@@ -1,0 +1,11 @@
+# Gesplitste bas: B2 is een eigen stem op de basbalk.
+@do F4
+@mode major
+@oct S=0 A=0 T=-1 B=-1
+
+L: Heer_ ont-ferm_ U__ ||
+S: mi    mi  mi    mi  ||
+A: do    do  do    do  ||
+T: so    so  so    so  ||
+B: do    do  so-   do  ||
+B2: do    do  so-   do- ||

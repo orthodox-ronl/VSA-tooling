@@ -640,6 +640,8 @@ def parse_mvsa(text: str) -> ParsedDocument:
                 )
             )
 
+        _check_stem_letters(system_lines, diagnostics)
+
         line_map = {m: c for _, m, c, _, _, _ in system_lines}
         line_nos = {m: ln for ln, m, _, _, _, _ in system_lines}
         line_ehms = {m: ehm for _, m, _, ehm, _, _ in system_lines}
@@ -814,6 +816,58 @@ def _apply_directive(ctx: StickyContext, name: str, rest: str) -> None:
                     # Alleen lyrics-ids zoals Lap: eerste nl|ksl-waarde → sticky.
                     ctx.taal = value.lower()
 
+
+
+STEM_LETTERS = ("S", "A", "T", "B")
+
+def stem_keys(voice_markers: list[str]) -> dict[str, str]:
+    """Sleutel per stemregel van een systeem.
+
+    De eerste regel van een letter krijgt de letter (``B``), zoals een stuk
+    zonder gesplitste stemmen; elke volgende houdt zijn eigen naam (``B2``).
+    """
+    keys: dict[str, str] = {}
+    for marker in voice_markers:
+        letter = marker[:1]
+        keys[marker] = marker if letter in keys.values() else letter
+    return keys
+
+
+def _check_stem_letters(
+    system_lines: list[tuple[int, str, str, str | None, bool, str]],
+    diagnostics: list[MvsaDiagnostic],
+) -> None:
+    """Stemregels beginnen met S, A, T of B; hoogstens vier stemmen per balk.
+
+    De eerste letter bepaalt de notenbalk; andere letters hebben (nog) geen balk.
+    Meer regels met dezelfde letter (``B`` + ``B2``) zijn gesplitste stemmen.
+    """
+    per_balk: dict[str, list[str]] = {}
+    for line_no, marker, _content, _ehm, is_lyrics, _identity in system_lines:
+        if is_lyrics:
+            continue
+        if marker[:1] not in ("S", "A", "T", "B"):
+            diagnostics.append(
+                MvsaDiagnostic(
+                    "MVSA-STEM-LETTER",
+                    f"stemregel {marker!r}: de naam moet voorlopig met S, A, T of B "
+                    "beginnen, want voor andere letters is niet bekend op welke "
+                    "notenbalk ze horen. Hernoem de regel.",
+                    line_no,
+                )
+            )
+            continue
+        balk = per_balk.setdefault("SA" if marker[0] in "SA" else "TB", [])
+        balk.append(marker)
+        if len(balk) == 5:
+            diagnostics.append(
+                MvsaDiagnostic(
+                    "MVSA-STEM-SPLIT",
+                    f"meer dan vier stemmen op een balk: {', '.join(balk)}. "
+                    "Haal een van deze regels weg.",
+                    line_no,
+                )
+            )
 
 
 def _system_ends_with_double_bar(

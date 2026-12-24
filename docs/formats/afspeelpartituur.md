@@ -3,7 +3,7 @@
 **Contract-id:** AP1–AP3.
 Canonieke hub voor de notenbalk die de oefenspeler van de bibliotheek toont
 terwijl een stuk klinkt. Overzicht: [contract-index](contract-index.md).
-De tekening zelf volgt [eigen-partituur-svg](eigen-partituur-svg.md) (O1–O40);
+De tekening zelf volgt [eigen-partituur-svg](eigen-partituur-svg.md) (O1–O41);
 deze hub regelt alleen wat **extra** geldt voor de afspeelpartituur.
 
 ## Wat is de afspeelpartituur
@@ -17,7 +17,7 @@ moeten aan AP1–AP3 voldoen:
 | Plaatje van de site | `*.oefen.svg`: de SVG van de eigen muziekrenderer met **een noot per lettergreep** (`recite_per_lettergreep=True`, uitzondering op S8) | VSA-tooling (tekenen), bibliotheek (`static/oefenspeler/*`, kleuren)  |
 | Terugval            | Wat de speler zelf tekent als dat plaatje ontbreekt                                                                                    | bibliotheek (`static/oefenspeler/notenbalk.js`)                       |
 
-Alle opmaakregels O1–O40 gelden onverkort voor het plaatje (zie de uitzondering
+Alle opmaakregels O1–O41 gelden onverkort voor het plaatje (zie de uitzondering
 oefenspeler in [eigen-partituur-svg](eigen-partituur-svg.md#recite-s8)).
 
 ## Regels
