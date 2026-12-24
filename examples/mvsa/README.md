@@ -32,6 +32,7 @@ Leesbaarheid: [MSCZ-leesbaarheid](../../docs/formats/mscz-leesbaarheid.md).
 | `3-eerste-kleine-litanie.mvsa`         | Korte litanie, antwoorden één keer uitgeschreven                                       |
 | `kleine-intocht-zondag-hemelum.mvsa`   | Omzetting VSA-demo MusicXML; absolute `bb4`/`g3`                                       |
 | `trisagion-8a-slav-hemelum.mvsa`       | `@speelplan` → Segno / Fine / D.S. al Fine                                             |
+| `gesplitste-stemmen-mini.mvsa`        | Gesplitste bas (`B` en `B2`) op een balk                                                  |
 | `translit-ksl-mini.mvsa`              | Kerkslavisch; export met `--translit` → Latijns schrift als lyric number 2                     |
 | `translit-nl-mini.mvsa`               | Nederlands; export met `--translit` → Cyrillisch schrift als lyric number 2                   |
 | `translit-parallel-l1-mini.mvsa`      | `L` + `L1` → lyric number 1 + 2 (handmatige parallelle laag)                           |

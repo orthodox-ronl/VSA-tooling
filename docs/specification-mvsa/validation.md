@@ -54,8 +54,8 @@ errors heeft. Alleen primaire `L` als lyric-laag; geen blokhergebruik.
 
 2a. De naam van een stemregel begint met `S`, `A`, `T` of `B`
     (**error** `MVSA-STEM-LETTER`). Meer regels met dezelfde letter zijn
-    gesplitste stemmen, hoogstens vier stemmen per notenbalk; tot de uitrol in
-    de bibliotheek geven ze de **error** `MVSA-STEM-SPLIT`. Zie
+    gesplitste stemmen; meer dan vier stemmen op een notenbalk is de **error**
+    `MVSA-STEM-SPLIT`. Zie
     [Syntax — regelidentifier](syntax.md#regelidentifier).
 
 ## Sync

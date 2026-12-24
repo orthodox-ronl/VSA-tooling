@@ -67,12 +67,12 @@ werken net als de letter zelf, ook in `@oct` (`B=-1` geldt ook voor `Bas`).
 dezelfde eerste letter te schrijven: `B` en `B2`, `S` en `S2`, enzovoort.
 
 ```text
-L:  Heer_ ont- ferm_ U__ ||
-S:  mi    mi   mi    mi  ||
-A:  do    do   do    do  ||
-T:  so    so   so    so  ||
-B:  do    do   so-   do  ||
-B2: do    do   so-   do- ||
+L: Heer_ ont-ferm_ U__ ||
+S: mi    mi  mi    mi  ||
+A: do    do  do    do  ||
+T: so    so  so    so  ||
+B: do    do  so-   do  ||
+B2: do    do  so-   do- ||
 ```
 
 - De eerste regel met een letter is de gewone stem (`B`); elke volgende regel
@@ -92,8 +92,7 @@ B2: do    do   so-   do- ||
 - `mscz mvsa` / `mxl mvsa` kunnen een partituur met gesplitste stemmen niet
   terug inlezen.
 
-**Nog niet aan:** tot de uitrol in de bibliotheek geeft `mvsa` bij gesplitste
-stemmen nog de **error** `MVSA-STEM-SPLIT`.
+Meer dan vier stemmen op een balk is een **error** (`MVSA-STEM-SPLIT`).
 
 Het laatste teken van de stemidentifier mag geen `_` of `-` zijn, zodat `S-:`
 eenduidig “stem `S` + EHM `-`” is (niet stem-id `S-`). Ongeldig: `S_:`.

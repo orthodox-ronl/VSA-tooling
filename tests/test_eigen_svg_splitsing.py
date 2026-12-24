@@ -8,7 +8,6 @@ import xml.etree.ElementTree as ET
 import pytest
 
 from vsa.eigen_svg import render_score_ir_svg
-from vsa.mvsa_parse import split_stems_allowed
 from vsa.score_ir import export_mvsa_to_score_ir
 
 HEAD = "@do F4\n@mode major\n@oct S=0 A=0 T=-1 B=-1 B2=-1\n\n"
@@ -29,8 +28,7 @@ def _piece(lyric: str, b: str, b2: str) -> str:
 
 
 def _render(source: str, view: str = "notes") -> ET.Element:
-    with split_stems_allowed():
-        doc = export_mvsa_to_score_ir(source)
+    doc = export_mvsa_to_score_ir(source)
     return ET.fromstring(render_score_ir_svg(doc, view=view))
 
 

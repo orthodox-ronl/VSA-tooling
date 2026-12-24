@@ -6,9 +6,6 @@ Used by validate (sync) and MusicXML export. No blokhergebruik.
 from __future__ import annotations
 
 import re
-from collections.abc import Iterator
-from contextlib import contextmanager
-from contextvars import ContextVar
 from copy import deepcopy
 from dataclasses import dataclass, field
 from typing import Any
@@ -823,23 +820,6 @@ def _apply_directive(ctx: StickyContext, name: str, rest: str) -> None:
 
 STEM_LETTERS = ("S", "A", "T", "B")
 
-_SPLIT_ALLOWED: ContextVar[bool] = ContextVar("vsa_split_stems", default=False)
-
-
-@contextmanager
-def split_stems_allowed() -> Iterator[None]:
-    """Laat gesplitste stemmen (``B`` + ``B2``) toe.
-
-    Alleen voor ontwikkeling en tests zolang de muziekrenderer en de
-    oefenspeler ze nog niet aankunnen.
-    """
-    token = _SPLIT_ALLOWED.set(True)
-    try:
-        yield
-    finally:
-        _SPLIT_ALLOWED.reset(token)
-
-
 def stem_keys(voice_markers: list[str]) -> dict[str, str]:
     """Sleutel per stemregel van een systeem.
 
@@ -857,13 +837,12 @@ def _check_stem_letters(
     system_lines: list[tuple[int, str, str, str | None, bool, str]],
     diagnostics: list[MvsaDiagnostic],
 ) -> None:
-    """Stemregels beginnen met S, A, T of B; per letter hoogstens een regel.
+    """Stemregels beginnen met S, A, T of B; hoogstens vier stemmen per balk.
 
     De eerste letter bepaalt de notenbalk; andere letters hebben (nog) geen balk.
-    Twee stemmen met dezelfde letter (``B`` + ``B2``) worden nog niet ondersteund:
-    export en omzettingen zouden ze tot een stem samenvoegen.
+    Meer regels met dezelfde letter (``B`` + ``B2``) zijn gesplitste stemmen.
     """
-    seen: dict[str, str] = {}
+    per_balk: dict[str, list[str]] = {}
     for line_no, marker, _content, _ehm, is_lyrics, _identity in system_lines:
         if is_lyrics:
             continue
@@ -878,14 +857,14 @@ def _check_stem_letters(
                 )
             )
             continue
-        first = seen.setdefault(marker[0], marker)
-        if first != marker and not _SPLIT_ALLOWED.get():
+        balk = per_balk.setdefault("SA" if marker[0] in "SA" else "TB", [])
+        balk.append(marker)
+        if len(balk) == 5:
             diagnostics.append(
                 MvsaDiagnostic(
                     "MVSA-STEM-SPLIT",
-                    f"gesplitste stem ({first} en {marker}) wordt nog niet "
-                    "ondersteund: de noten zouden door elkaar komen te staan. "
-                    f"Haal voorlopig de regel {first!r} of {marker!r} weg.",
+                    f"meer dan vier stemmen op een balk: {', '.join(balk)}. "
+                    "Haal een van deze regels weg.",
                     line_no,
                 )
             )

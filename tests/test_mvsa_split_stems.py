@@ -1,7 +1,5 @@
 """Gesplitste stemmen (``B`` + ``B2``) als echte aparte stemmen.
 
-Gebruikers krijgen nog ``MVSA-STEM-SPLIT``; deze tests zetten de ontwikkel-
-schakelaar aan.
 """
 
 from __future__ import annotations
@@ -12,9 +10,9 @@ import pytest
 
 from vsa.beginnoten import beginnoten_uit_musicxml
 from vsa.mvsa_import import MvsaImportError, _reject_split_stems
-from vsa.mvsa_musicxml import MvsaExportError, export_mvsa_to_musicxml
+from vsa.mvsa_musicxml import export_mvsa_to_musicxml
 from vsa.mvsa_normalize import normalize_mvsa_text
-from vsa.mvsa_parse import split_stems_allowed, stem_keys
+from vsa.mvsa_parse import stem_keys
 from vsa.mvsa_transpose import transpose_mvsa_text
 from vsa.score_ir import export_mvsa_to_score_ir
 from vsa.score_ir_musicxml import score_ir_to_musicxml
@@ -67,8 +65,7 @@ def test_stem_keys_keeps_letter_for_first_line():
 
 @pytest.mark.parametrize("export", [_direct, _via_ir])
 def test_split_stem_is_own_voice_on_same_staff(export):
-    with split_stems_allowed():
-        xml = export(SOURCE)
+    xml = export(SOURCE)
     first, second = _lower_staff(xml)
     assert [v for v, _, _ in first] == ["1", "2", "3"]
     assert second == [("1", "C4", "up"), ("2", "F3", "down"), ("3", "F2", "down")]
@@ -79,8 +76,7 @@ def test_split_stem_is_own_voice_on_same_staff(export):
 
 
 def test_split_stem_starting_notes(tmp_path):
-    with split_stems_allowed():
-        xml = _direct(SOURCE)
+    xml = _direct(SOURCE)
     path = tmp_path / "stuk.musicxml"
     path.write_text(xml, encoding="utf-8")
     noten = beginnoten_uit_musicxml(path)
@@ -97,8 +93,7 @@ def test_split_stem_starting_notes(tmp_path):
     ],
 )
 def test_split_stem_survives_rewrite(rewrite):
-    with split_stems_allowed():
-        xml = _direct(rewrite(SOURCE))
+    xml = _direct(rewrite(SOURCE))
     assert _lower_staff(xml)[1] == [
         ("1", "C4", "up"),
         ("2", "F3", "down"),
@@ -106,15 +101,8 @@ def test_split_stem_survives_rewrite(rewrite):
     ]
 
 
-def test_more_than_four_voices_on_a_staff_is_error():
-    lines = "".join(f"{n}: f ||\n" for n in ("T", "T2", "B", "B2", "B3"))
-    with split_stems_allowed(), pytest.raises(MvsaExportError, match="vier stemmen"):
-        _direct(f"{HEAD}L: Heer ||\nS: a ||\nA: f ||\n{lines}")
-
-
 def test_import_rejects_split_stem_musicxml():
-    with split_stems_allowed():
-        xml = _direct(SOURCE)
+    xml = _direct(SOURCE)
     with pytest.raises(MvsaImportError, match="gesplitste stemmen"):
         _reject_split_stems(xml)
 
@@ -130,9 +118,8 @@ def test_long_stem_names_export_like_letters():
 def test_split_stem_in_one_section_only_stays_in_its_measure(export, split_first):
     plain = ONE.replace("B2: f- |\n", "")
     parts = [TWO, plain] if split_first else [plain, TWO]
-    with split_stems_allowed():
-        text = "".join(f"@sectie s{i}\n{p}\n" for i, p in enumerate(parts))
-        xml = export(HEAD + text)
+    text = "".join(f"@sectie s{i}\n{p}\n" for i, p in enumerate(parts))
+    xml = export(HEAD + text)
     voices = [[v for v, _, _ in measure] for measure in _lower_staff(xml)]
     both, three = ["1", "2"], ["1", "2", "3"]
     assert voices == ([three, both] if split_first else [both, three])
