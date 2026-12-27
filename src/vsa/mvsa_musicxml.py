@@ -79,7 +79,6 @@ from .mvsa_parse import (
     VoicePosition,
     parse_mvsa,
     tuplet_normal,
-    stem_keys,
     STEM_LETTERS,
 )
 from .mvsa_validate import is_lyrics_stem
@@ -737,9 +736,12 @@ def _system_to_events(
                 line=system.start_line,
             )
 
-    # Eerste stem per letter: de letter (SA/TB-balken); een tweede (``B2``)
-    # houdt zijn eigen naam en komt als extra stem op dezelfde balk.
-    _vkey = stem_keys(voice_markers).__getitem__
+    # Lead per letter: de letter (SA/TB-balken); een tweede (``B2``) houdt zijn
+    # eigen naam en komt als extra stem op dezelfde balk. Ontbreekt zij in dit
+    # systeem, dan leest ``src`` de leadregel.
+    src = {m: system.fill.get(m, m) for m in system.all_voices}
+    voice_markers = [m for m in system.all_voices if src[m] in voice_markers]
+    _vkey = system.keys.__getitem__
 
     prev_carry = pitch_carry or {}
     resolvers: dict[str, PitchResolver] = {}
@@ -748,9 +750,10 @@ def _system_to_events(
         key = _vkey(m)
         resolvers[key] = seed_voice_resolver(
             ctx,
-            m,
-            line_ehm=line_ehms.get(m),
-            carried=prev_carry.get(key),
+            src[m],
+            line_ehm=line_ehms.get(src[m]),
+            # Een meezingende stem gaat verder waar de lead was.
+            carried=prev_carry.get(_vkey(src[m])),
         )
 
     result: dict[str, list[list[NoteEvent]]] = {_vkey(m): [] for m in voice_markers}
@@ -792,11 +795,12 @@ def _system_to_events(
                 )
             for vm in voice_markers:
                 key = _vkey(vm)
-                vpositions = bundle.voices.get(vm, [])
+                line_marker = src[vm]
+                vpositions = bundle.voices.get(line_marker, [])
                 if vi >= len(vpositions):
                     raise MvsaExportError(
-                        f"{vm}: minder hoogte-stukken dan L-posities",
-                        line=system.line_nos.get(vm, system.start_line),
+                        f"{line_marker}: minder hoogte-stukken dan L-posities",
+                        line=system.line_nos.get(line_marker, system.start_line),
                     )
                 vpos = vpositions[vi]
                 notes = _position_to_notes(
@@ -804,11 +808,11 @@ def _system_to_events(
                     vpos,
                     resolvers[key],
                     ctx,
-                    vm,
+                    line_marker,
                     opens_hyphen=next_continues,
                     layout=layout,
-                    line=system.line_nos.get(vm, system.start_line),
-                    marker=vm,
+                    line=system.line_nos.get(line_marker, system.start_line),
+                    marker=line_marker,
                     lyric_number=primary_number,
                     extra_lyric_layers=extra_layers,
                 )

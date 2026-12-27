@@ -17,7 +17,7 @@ from .mvsa_musicxml import (
     _resolve_slot,
     seed_voice_resolver,
 )
-from .mvsa_parse import parse_mvsa, stem_keys
+from .mvsa_parse import parse_mvsa
 from .mvsa_validate import (
     MvsaValidationError,
     _split_bars,
@@ -145,7 +145,7 @@ def normalize_mvsa_text(
             intervals = _SCALE_INTERVALS[ctx.mode]
             resolvers: dict[str, PitchResolver] = {}
             line_ehms = getattr(system, "line_ehms", {}) or {}
-            keys = stem_keys(voice_markers)
+            keys = system.keys
             for vm in voice_markers:
                 letter = keys[vm]
                 resolvers[letter] = seed_voice_resolver(
@@ -259,6 +259,10 @@ def normalize_mvsa_text(
                     "".join(parts).rstrip(),
                     out_ehm,
                 )
+            # Een meezingende stem gaat straks verder waar de lead was.
+            for marker, lead in system.fill.items():
+                if keys[lead] in pitch_carry:
+                    pitch_carry[keys[marker]] = pitch_carry[keys[lead]]
 
     out_lines = _apply_rewrites(text, rewrites)
     if align:

@@ -3,6 +3,7 @@
 ## Onuitgebracht
 
 - **Nieuw (`.mvsa`, gesplitste stemmen):** een tweede stemregel met dezelfde eerste letter (bijv. `B2`) is een eigen stem op de balk van die letter, in export, omzettingen, partituur-SVG en inzettonen; hoogstens vier stemmen per balk (`MVSA-STEM-SPLIT`). Voorheen werden zulke regels zonder melding samengevoegd.
+- **Nieuw (`.mvsa`, gesplitste stemmen):** een extra stem (`B2`) hoeft alleen in de systemen te staan waar zij iets anders zingt; elders zingt zij mee met de lead (`B`). Ontbreekt de lead zelf, dan is dat een fout (`MVSA-STEM-LEAD`).
 - **Nieuw (eigen muziekrenderer, O41):** tekent drie of vier stemmen op een balk; gelijke toon is een kop, gelijk ritme een stok of balk. Bestaande plaatjes veranderen niet.
 - **Nieuw (`.mvsa`, stemnamen):** stemnamen als `Sop` en `Bas` werken nu ook in de partituur-export, en delen de `@oct`-waarde van hun eerste letter.
 - **Wijziging (`.mvsa`, stemnamen):** de naam van een stemregel moet met `S`, `A`, `T` of `B` beginnen (`MVSA-STEM-LETTER`). `validate` keurde namen als `cantus:` eerder goed, terwijl de export ze weigerde.

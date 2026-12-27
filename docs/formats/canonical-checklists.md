@@ -40,7 +40,8 @@ Zoveel mogelijk gelijk houden; **layout** (aantal balken, partijnamen) hoort
 extra voice (3, eventueel 4) op de balk van die letter, zonder lyrics, met de
 stok van die letter. `identification/miscellaneous` krijgt dan het veld
 `vsa-stemmen` (bijv. `P1:1=S,2=A;P2:1=T,2=B,3=B2`); zonder gesplitste stemmen
-ontbreekt het veld. Meer dan vier stemmen op een balk is een fout.
+ontbreekt het veld. In een systeem zonder regel voor de extra stem krijgt zij de
+noten van haar lead. Meer dan vier stemmen op een balk is een fout.
 
 ## Checklist MXL (Coria / playback)
 

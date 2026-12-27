@@ -366,6 +366,11 @@ class ParsedSystem:
     measures: list[MeasureBundle] = field(default_factory=list)
     line_ehms: dict[str, str | None] = field(default_factory=dict)
     identities: list[str] = field(default_factory=list)
+    # Alle stemmen van het stuk (volgorde), hun sleutel, en per stem die hier
+    # ontbreekt de leadregel waarmee zij meezingt (zie ``_fill_missing_voices``).
+    all_voices: list[str] = field(default_factory=list)
+    keys: dict[str, str] = field(default_factory=dict)
+    fill: dict[str, str] = field(default_factory=dict)
     # ``@tekst``-waarden die direct vóór dit systeem stonden (volgorde behouden).
     staff_texts: list[str] = field(default_factory=list)
     # ``@nieuw-systeem`` / ``@systeembreuk`` / ``@mscz-newline`` vóór dit
@@ -727,6 +732,7 @@ def parse_mvsa(text: str) -> ParsedDocument:
         )
     # EOF / fence-::: : open adresseerbare sectie stopt; geen IMPLICIT-warning.
 
+    _fill_missing_voices(sections, diagnostics)
     _validate_sync(sections, diagnostics)
     doc = ParsedDocument(
         sections=sections,
@@ -837,37 +843,24 @@ def _check_stem_letters(
     system_lines: list[tuple[int, str, str, str | None, bool, str]],
     diagnostics: list[MvsaDiagnostic],
 ) -> None:
-    """Stemregels beginnen met S, A, T of B; hoogstens vier stemmen per balk.
+    """Stemregels beginnen met S, A, T of B.
 
     De eerste letter bepaalt de notenbalk; andere letters hebben (nog) geen balk.
-    Meer regels met dezelfde letter (``B`` + ``B2``) zijn gesplitste stemmen.
+    Meer regels met dezelfde letter (``B`` + ``B2``) zijn gesplitste stemmen
+    (hoogstens vier per balk, zie ``_fill_missing_voices``).
     """
-    per_balk: dict[str, list[str]] = {}
     for line_no, marker, _content, _ehm, is_lyrics, _identity in system_lines:
-        if is_lyrics:
+        if is_lyrics or marker[:1] in STEM_LETTERS:
             continue
-        if marker[:1] not in ("S", "A", "T", "B"):
-            diagnostics.append(
-                MvsaDiagnostic(
-                    "MVSA-STEM-LETTER",
-                    f"stemregel {marker!r}: de naam moet voorlopig met S, A, T of B "
-                    "beginnen, want voor andere letters is niet bekend op welke "
-                    "notenbalk ze horen. Hernoem de regel.",
-                    line_no,
-                )
+        diagnostics.append(
+            MvsaDiagnostic(
+                "MVSA-STEM-LETTER",
+                f"stemregel {marker!r}: de naam moet voorlopig met S, A, T of B "
+                "beginnen, want voor andere letters is niet bekend op welke "
+                "notenbalk ze horen. Hernoem de regel.",
+                line_no,
             )
-            continue
-        balk = per_balk.setdefault("SA" if marker[0] in "SA" else "TB", [])
-        balk.append(marker)
-        if len(balk) == 5:
-            diagnostics.append(
-                MvsaDiagnostic(
-                    "MVSA-STEM-SPLIT",
-                    f"meer dan vier stemmen op een balk: {', '.join(balk)}. "
-                    "Haal een van deze regels weg.",
-                    line_no,
-                )
-            )
+        )
 
 
 def _system_ends_with_double_bar(
@@ -976,20 +969,96 @@ def _build_measures(
     return bundles
 
 
+def _fill_missing_voices(
+    sections: list[ParsedSection], diagnostics: list[MvsaDiagnostic]
+) -> None:
+    """Een stem die in een systeem ontbreekt, zingt daar mee met haar lead.
+
+    De lead van een letter is de regel die alleen de letter heet (``B``), en
+    anders de eerste stem met die letter in het stuk. Ontbreekt de lead zelf,
+    dan is dat een fout.
+    """
+    systems = [s for section in sections for s in section.systems]
+    order: list[str] = []
+    for system in systems:
+        at = 0
+        for marker in system.markers:
+            if is_lyrics_stem(marker):
+                continue
+            if marker not in order:
+                order.insert(at, marker)
+            at = order.index(marker) + 1
+
+    leads: dict[str, str] = {}
+    for marker in order:
+        if marker[:1] not in leads or marker == marker[:1]:
+            leads[marker[:1]] = marker
+    keys = stem_keys(sorted(order, key=lambda m: m != leads[m[:1]]))
+
+    for balk in ("SA", "TB"):
+        namen = [m for m in order if m[:1] in balk]
+        if len(namen) > 4:
+            diagnostics.append(
+                MvsaDiagnostic(
+                    "MVSA-STEM-SPLIT",
+                    f"meer dan vier stemmen op een balk: {', '.join(namen)}. "
+                    "Haal een van deze stemmen weg.",
+                    next(s for s in systems if namen[4] in s.markers).start_line,
+                )
+            )
+
+    for system in systems:
+        voices = [m for m in system.markers if not is_lyrics_stem(m)]
+        if not voices:
+            continue
+        system.all_voices = order
+        system.keys = keys
+        system.fill = {
+            m: leads[m[:1]]
+            for m in order
+            if m not in voices and leads[m[:1]] in voices
+        }
+        for lead in leads.values():
+            if lead not in voices:
+                diagnostics.append(
+                    MvsaDiagnostic(
+                        "MVSA-STEM-LEAD",
+                        f"de regel {lead!r} ontbreekt in dit systeem. Alleen een "
+                        "extra stem (zoals B2) mag je weglaten; die zingt dan mee "
+                        f"met {lead!r}. Voeg de regel toe.",
+                        system.start_line,
+                    )
+                )
+        expected = [m for m in order if m in voices]
+        if voices != expected:
+            diagnostics.append(
+                MvsaDiagnostic(
+                    "MVSA-MARKERS",
+                    f"volgorde van de stemregels wijkt af: verwacht {expected}, "
+                    f"kreeg {voices}",
+                    system.start_line,
+                )
+            )
+
+
 def _validate_sync(
     sections: list[ParsedSection], diagnostics: list[MvsaDiagnostic]
 ) -> None:
     for section in sections:
         if not section.systems:
             continue
-        expected = section.systems[0].identities or section.systems[0].markers
+        def lyric_ids(s: ParsedSystem) -> list[str]:
+            return [i for i in (s.identities or s.markers) if is_lyrics_stem(i)]
+
+        expected = lyric_ids(section.systems[0])
         for system in section.systems:
-            got = system.identities or system.markers
+            got = lyric_ids(system)
             if got != expected:
                 diagnostics.append(
                     MvsaDiagnostic(
                         "MVSA-MARKERS",
-                        f"regelidentifier-volgorde wijkt af: verwacht {expected}, kreeg {got}",
+                        "lyrics-regels wijken af van het eerste systeem van de sectie: "
+                        f"verwacht {expected}, kreeg {got}",
                         system.start_line,
                     )
                 )

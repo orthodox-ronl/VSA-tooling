@@ -24,7 +24,6 @@ from .mvsa_parse import (
     StickyContext,
     is_rest_slot,
     is_valid_height_slot,
-    stem_keys,
 )
 from .mvsa_validate import MvsaDiagnostic, is_lyrics_stem
 from .pitch_resolver import (
@@ -68,7 +67,6 @@ def _check_system_bar_anchors(
     prev_carry = pitch_carry or {}
     new_carry = dict(prev_carry)
 
-    keys = stem_keys([m for m in system.markers if m != "L"])
     for marker in system.markers:
         if is_lyrics_stem(marker):
             for mi, bundle in enumerate(system.measures):
@@ -84,7 +82,7 @@ def _check_system_bar_anchors(
                     )
             continue
 
-        letter = keys[marker]
+        letter = system.keys[marker]
         carried = prev_carry.get(letter)
         resolver = seed_voice_resolver(
             ctx,
@@ -173,6 +171,10 @@ def _check_system_bar_anchors(
                 if last_pitch is not None
                 else resolver.current_pitch
             )
+    for marker, lead in system.fill.items():
+        if system.keys[lead] in new_carry:
+            new_carry[system.keys[marker]] = new_carry[system.keys[lead]]
+
     return diags, new_carry
 
 
