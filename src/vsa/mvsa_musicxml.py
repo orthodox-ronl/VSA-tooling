@@ -8,6 +8,7 @@ Enige layout: ``partituur`` — twee parts SA + TB, **twee voices** per balk (S/
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
 from pathlib import Path
 from typing import Literal
 from xml.sax.saxutils import escape
@@ -508,6 +509,7 @@ def export_mvsa_path(
     bibliotheek_id: str | None = None,
     translit: bool = False,
     translit_modus: str | None = None,
+    transform: Callable[[str], str] | None = None,
 ) -> None:
     path = Path(path)
     if path.suffix.lower() != ".mvsa":
@@ -532,7 +534,7 @@ def export_mvsa_path(
         translit=translit,
         translit_modus=translit_modus,
     )
-    write_musicxml_output(out, xml)
+    write_musicxml_output(out, transform(xml) if transform else xml)
 
 
 def _lyric_number_for_marker(marker: str, *, index: int = 0) -> int:

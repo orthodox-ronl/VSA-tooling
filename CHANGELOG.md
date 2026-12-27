@@ -2,6 +2,7 @@
 
 ## Onuitgebracht
 
+- **Fix (`mvsa mscz|pdf|svg`, gesplitste stemmen):** waar een extra stem (`B2`) precies hetzelfde zingt als een andere stem op die balk, staat er nu één nootkop in plaats van twee.
 - **Nieuw (`.mvsa`, gesplitste stemmen):** een tweede stemregel met dezelfde eerste letter (bijv. `B2`) is een eigen stem op de balk van die letter, in export, omzettingen, partituur-SVG en inzettonen; hoogstens vier stemmen per balk (`MVSA-STEM-SPLIT`). Voorheen werden zulke regels zonder melding samengevoegd.
 - **Nieuw (`.mvsa`, gesplitste stemmen):** een extra stem (`B2`) hoeft alleen in de systemen te staan waar zij iets anders zingt; elders zingt zij mee met de lead (`B`). Ontbreekt de lead zelf, dan is dat een fout (`MVSA-STEM-LEAD`).
 - **Nieuw (eigen muziekrenderer, O41):** tekent drie of vier stemmen op een balk; gelijke toon is een kop, gelijk ritme een stok of balk. Bestaande plaatjes veranderen niet.

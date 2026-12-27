@@ -14,6 +14,7 @@ from vsa.mvsa_musicxml import export_mvsa_to_musicxml
 from vsa.mvsa_normalize import normalize_mvsa_text
 from vsa.mvsa_parse import stem_keys
 from vsa.mvsa_transpose import transpose_mvsa_text
+from vsa.mvsa_mscz import hide_unisono_extra_voices
 from vsa.mvsa_validate import validate_mvsa_text
 from vsa.score_ir import export_mvsa_to_score_ir
 from vsa.score_ir_musicxml import score_ir_to_musicxml
@@ -195,3 +196,32 @@ def test_line_order_is_free():
     for text in (shuffled, mixed):
         assert validate_mvsa_text(text) == []
         assert _direct(text) == _direct(GAP)
+
+
+def test_mscz_hides_only_unisono_notes_of_extra_voice():
+    hidden = hide_unisono_extra_voices(_direct(GAP))
+    notes = [
+        (n.findtext("voice"), n.get("print-object"))
+        for p in ET.fromstring(hidden[hidden.index("<score-partwise") :]).findall("part")
+        if p.get("id") == "P2"
+        for n in p.iter("note")
+    ]
+    assert [hide for voice, hide in notes if voice == "3"] == [None, "no", "no"]
+    assert all(hide is None for voice, hide in notes if voice != "3")
+    plain = _direct(f"{HEAD}L: a_ |\nS: a |\nA: f |\nT: c |\nB: f |\n")
+    assert hide_unisono_extra_voices(plain) == plain
+
+
+def test_mscz_drops_slur_between_hidden_notes():
+    text = f"{HEAD}L: a_&_ |\nS: a&/ |\nA: f&- |\nT: c&- |\nB: f&/ |\nB2: f&/ |\n"
+    hidden = hide_unisono_extra_voices(_direct(text))
+    lower = ET.fromstring(hidden[hidden.index("<score-partwise") :]).findall("part")[1]
+    slurs = {
+        voice: sum(
+            len(n.findall("notations/slur"))
+            for n in lower.iter("note")
+            if n.findtext("voice") == voice
+        )
+        for voice in ("2", "3")
+    }
+    assert slurs == {"2": 2, "3": 0}
