@@ -97,8 +97,8 @@
             
   
   <strong>Preview</strong>
-   — branch <code>development</code>
-  , gebouwd 2026-12-24 22:09 CET.
+   — branch <code>feat/ontbrekende-stem-is-lead</code>
+  , gebouwd 2026-12-27 13:42 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -5808,8 +5808,10 @@ errors heeft. Alleen primaire <code>L</code> als lyric-laag; geen blokhergebruik
    EHM + <code>:</code>. De stemidentifier is <code>[A-Za-z0-9_-]+</code> en eindigt niet op <code>_</code> of
    <code>-</code>. Begint die met <code>L</code>/<code>l</code>, dan is het een lyrics-regel; anders een
    stemregel. Een EHM op een lyrics-regelidentifier (<code>L/:</code>) is een <strong>error</strong>.</li>
-<li>Binnen een sectie hebben alle LSATB-systemen dezelfde regelidentifiers
-   (inclusief eventuele EHM) in dezelfde volgorde.</li>
+<li>Binnen een sectie hebben alle LSATB-systemen dezelfde lyrics-regels in
+   dezelfde volgorde. De stemregels staan in het hele bestand in dezelfde
+   onderlinge volgorde (<strong>error</strong> <code>MVSA-MARKERS</code>); een extra stem mag in een
+   systeem ontbreken (regel 2b).</li>
 <li>Elk LSATB-systeem eindigt op elke LSATB-regel met <code>|</code> of <code>||</code> (of
    toegestane specialisatie).
 3a. Een <strong>lege regel</strong> binnen of direct na LSATB-inhoud <strong>eindigt</strong> het lopende
@@ -5834,6 +5836,10 @@ errors heeft. Alleen primaire <code>L</code> als lyric-laag; geen blokhergebruik
     gesplitste stemmen; meer dan vier stemmen op een notenbalk is de <strong>error</strong>
     <code>MVSA-STEM-SPLIT</code>. Zie
     <a href="../syntax/#regelidentifier">Syntax — regelidentifier</a>.</p>
+<p>2b. Elk systeem heeft de <strong>lead</strong> van elke letter die in het bestand voorkomt
+    (<strong>error</strong> <code>MVSA-STEM-LEAD</code>). De lead is de regel die alleen de letter heet
+    (<code>B</code>), en anders de eerste stem met die letter in het bestand. Ontbreekt een
+    andere stem (<code>B2</code>), dan zingt zij in dat systeem mee met haar lead.</p>
 <h2 id="sync">Sync<a class="headerlink" href="#sync" title="Permanent link">&para;</a></h2>
 <ol>
 <li>Per maat: alle lyrics-regels en alle stemregels hebben hetzelfde aantal
@@ -5928,7 +5934,7 @@ errors heeft. Alleen primaire <code>L</code> als lyric-laag; geen blokhergebruik
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-12-24
+        Bijgewerkt: 2026-12-27
         
       </p>
       

@@ -97,8 +97,8 @@
             
   
   <strong>Preview</strong>
-   — branch <code>development</code>
-  , gebouwd 2026-12-24 22:09 CET.
+   — branch <code>feat/ontbrekende-stem-is-lead</code>
+  , gebouwd 2026-12-27 13:42 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -6444,16 +6444,22 @@ B: do    do  so-   do  ||
 B2: do    do  so-   do- ||
 </code></pre></div>
 <ul>
-<li>De eerste regel met een letter is de gewone stem (<code>B</code>); elke volgende regel
-  met die letter is een eigen, extra stem (<code>B2</code>).</li>
+<li>De regel die alleen de letter heet (<code>B</code>) is de <strong>lead</strong>; heet er geen zo, dan
+  is dat de eerste stem met die letter in het bestand. Elke andere regel met die
+  letter is een eigen, extra stem (<code>B2</code>).</li>
 <li>Alle regels met dezelfde letter staan op <strong>dezelfde notenbalk</strong>: hoogstens
   vier stemmen per balk (<code>S</code> en <code>A</code> delen de bovenste, <code>T</code> en <code>B</code> de onderste).</li>
 <li>De extra stem zingt dezelfde tekst in hetzelfde ritme (de <code>L</code>-regel). Waar
   zij een toon langer aanhoudt dan de andere, schrijf je binnen het melisma
   <code>-</code> (zelfde toon).</li>
-<li>Binnen een sectie staat de regel in <strong>elk</strong> systeem, ook waar beide hetzelfde
-  zingen (dan schrijf je twee keer dezelfde tonen). In een andere <code>@sectie</code>
-  mag hij ontbreken.</li>
+<li>Schrijf de extra stem alleen in de systemen waar zij iets anders zingt. Waar
+  haar regel ontbreekt, <strong>zingt zij mee met de lead</strong>: zelfde tonen, ook in de
+  oefenspeler en de audio. In een systeem waar de regel wel staat, is zij
+  volledig (alle maten van dat systeem).</li>
+<li>Een <code>-</code> aan het begin van een regel die na zo'n gat terugkomt, is de toon die
+  zij het laatst met de lead meezong.</li>
+<li>Een stem die echt moet zwijgen schrijf je met <code>r</code>; weglaten is niet zwijgen.</li>
+<li>De lead zelf mag niet ontbreken (<code>MVSA-STEM-LEAD</code>).</li>
 <li><code>@oct</code> en <code>@taal</code> van de letter gelden ook voor de extra stem.</li>
 <li>Partituur (SVG) en oefenspeler: gelijke toon is een nootkop, elke stem is in
   de speler apart te kiezen ("Bas 1", "Bas 2"), en de inzet noemt elke stem.
@@ -6461,7 +6467,8 @@ B2: do    do  so-   do- ||
 <li><code>mscz mvsa</code> / <code>mxl mvsa</code> kunnen een partituur met gesplitste stemmen niet
   terug inlezen.</li>
 </ul>
-<p>Meer dan vier stemmen op een balk is een <strong>error</strong> (<code>MVSA-STEM-SPLIT</code>).</p>
+<p>Meer dan vier stemmen op een balk (in het hele bestand) is een <strong>error</strong>
+(<code>MVSA-STEM-SPLIT</code>).</p>
 <p>Het laatste teken van de stemidentifier mag geen <code>_</code> of <code>-</code> zijn, zodat <code>S-:</code>
 eenduidig “stem <code>S</code> + EHM <code>-</code>” is (niet stem-id <code>S-</code>). Ongeldig: <code>S_:</code>.</p>
 <p>Na de dubbele punt volgt inhoud (hoogte- of lyrics-tekst), voorafgegaan door
@@ -6717,9 +6724,9 @@ het blok niet; een nieuw <code>@blok</code> of EOF wel. Zie <a href="../speelpla
 (<code>|</code>, <code>||</code>, herhaling, …). Tussensystemen mogen op <code>||</code> eindigen zonder de
 sectie te sluiten — handig bij litanie-antwoorden. Een volgende <code>@sectie</code>,
 EOF of fence-<code>:::</code> beëindigt de open sectie.</p>
-<p>Alle systemen in één sectie hebben hetzelfde aantal LSATB-regels en dezelfde
-regelidentifiers in dezelfde volgorde (zelfde stemidentifier én dezelfde
-optionele EHM per regel).</p>
+<p>Alle systemen in één sectie hebben dezelfde lyrics-regels. De stemregels staan
+steeds in dezelfde volgorde; een extra stem (<code>B2</code>) mag ontbreken en zingt dan
+mee met haar lead (zie <a href="#regelidentifier">regelidentifier</a>).</p>
 <h2 id="6-lyrics-regel-l">6. Lyrics-regel (L)<a class="headerlink" href="#6-lyrics-regel-l" title="Permanent link">&para;</a></h2>
 <h3 id="accolades-alleen-voor-een-triool">Accolades: alleen voor een triool<a class="headerlink" href="#accolades-alleen-voor-een-triool" title="Permanent link">&para;</a></h3>
 <p>In mvsa staan geen VSA-scopes <code>{…}</code> op de lyrics-regel. Duur hoort als ELM
@@ -7211,7 +7218,7 @@ dezelfde kolom; zie
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-12-24
+        Bijgewerkt: 2026-12-27
         
       </p>
       
