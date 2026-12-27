@@ -32,9 +32,8 @@ errors heeft. Alleen primaire `L` als lyric-laag; geen blokhergebruik.
    `-`. Begint die met `L`/`l`, dan is het een lyrics-regel; anders een
    stemregel. Een EHM op een lyrics-regelidentifier (`L/:`) is een **error**.
 2. Binnen een sectie hebben alle LSATB-systemen dezelfde lyrics-regels in
-   dezelfde volgorde. De stemregels staan in het hele bestand in dezelfde
-   onderlinge volgorde (**error** `MVSA-MARKERS`); een extra stem mag in een
-   systeem ontbreken (regel 2b).
+   dezelfde volgorde (**error** `MVSA-MARKERS`). De volgorde van de stemregels
+   is vrij; een extra stem mag in een systeem ontbreken (regel 2b).
 3. Elk LSATB-systeem eindigt op elke LSATB-regel met `|` of `||` (of
    toegestane specialisatie).
 3a. Een **lege regel** binnen of direct na LSATB-inhoud **eindigt** het lopende

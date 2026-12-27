@@ -131,8 +131,9 @@ lege regels ertussen; zo schrijft tooling bij genereren / normalize).
 Een systeem:
 
 1. bevat minstens één lyrics-regel of stemregel (in de praktijk beide);
-2. heeft een **vaste volgorde** van markers die voor alle systemen in dezelfde
-   sectie gelijk is;
+2. mag zijn regels in **elke volgorde** hebben; die volgorde mag per systeem
+   verschillen en betekent niets (alleen meerdere lyrics-regels staan in elk
+   systeem van een sectie in dezelfde volgorde);
 3. bestaat uit een **geheel aantal maten**;
 4. **eindigt** op elke LSATB-regel met `|` of `||` (of een specialisatie, zie
    hieronder).
@@ -345,8 +346,8 @@ Een lange sectie mag over meerdere LSATB-systemen worden gesplitst
 sectie te sluiten — handig bij litanie-antwoorden. Een volgende `@sectie`,
 EOF of fence-`:::` beëindigt de open sectie.
 
-Alle systemen in één sectie hebben dezelfde lyrics-regels. De stemregels staan
-steeds in dezelfde volgorde; een extra stem (`B2`) mag ontbreken en zingt dan
+Alle systemen in één sectie hebben dezelfde lyrics-regels. De volgorde van de
+stemregels is vrij; een extra stem (`B2`) mag ontbreken en zingt dan
 mee met haar lead (zie [regelidentifier](#regelidentifier)).
 
 ## 6. Lyrics-regel (L)
