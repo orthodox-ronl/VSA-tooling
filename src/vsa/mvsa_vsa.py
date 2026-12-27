@@ -716,7 +716,9 @@ def convert_mvsa_to_vsa_text(
     for section in doc.sections:
         for system in section.systems:
             lyrics_m = _pick_lyrics_marker(system)
-            voice_m = _resolve_voice_marker(system, voice_id)
+            voice_m = _resolve_voice_marker(system, voice_id) or system.fill.get(
+                voice_id
+            )
             if voice_m is None:
                 continue
             ctx = system.context

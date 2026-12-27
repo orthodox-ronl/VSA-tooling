@@ -75,16 +75,22 @@ B: do    do  so-   do  ||
 B2: do    do  so-   do- ||
 ```
 
-- De eerste regel met een letter is de gewone stem (`B`); elke volgende regel
-  met die letter is een eigen, extra stem (`B2`).
+- De regel die alleen de letter heet (`B`) is de **lead**; heet er geen zo, dan
+  is dat de eerste stem met die letter in het bestand. Elke andere regel met die
+  letter is een eigen, extra stem (`B2`).
 - Alle regels met dezelfde letter staan op **dezelfde notenbalk**: hoogstens
   vier stemmen per balk (`S` en `A` delen de bovenste, `T` en `B` de onderste).
 - De extra stem zingt dezelfde tekst in hetzelfde ritme (de `L`-regel). Waar
   zij een toon langer aanhoudt dan de andere, schrijf je binnen het melisma
   `-` (zelfde toon).
-- Binnen een sectie staat de regel in **elk** systeem, ook waar beide hetzelfde
-  zingen (dan schrijf je twee keer dezelfde tonen). In een andere `@sectie`
-  mag hij ontbreken.
+- Schrijf de extra stem alleen in de systemen waar zij iets anders zingt. Waar
+  haar regel ontbreekt, **zingt zij mee met de lead**: zelfde tonen, ook in de
+  oefenspeler en de audio. In een systeem waar de regel wel staat, is zij
+  volledig (alle maten van dat systeem).
+- Een `-` aan het begin van een regel die na zo'n gat terugkomt, is de toon die
+  zij het laatst met de lead meezong.
+- Een stem die echt moet zwijgen schrijf je met `r`; weglaten is niet zwijgen.
+- De lead zelf mag niet ontbreken (`MVSA-STEM-LEAD`).
 - `@oct` en `@taal` van de letter gelden ook voor de extra stem.
 - Partituur (SVG) en oefenspeler: gelijke toon is een nootkop, elke stem is in
   de speler apart te kiezen ("Bas 1", "Bas 2"), en de inzet noemt elke stem.
@@ -92,7 +98,8 @@ B2: do    do  so-   do- ||
 - `mscz mvsa` / `mxl mvsa` kunnen een partituur met gesplitste stemmen niet
   terug inlezen.
 
-Meer dan vier stemmen op een balk is een **error** (`MVSA-STEM-SPLIT`).
+Meer dan vier stemmen op een balk (in het hele bestand) is een **error**
+(`MVSA-STEM-SPLIT`).
 
 Het laatste teken van de stemidentifier mag geen `_` of `-` zijn, zodat `S-:`
 eenduidig “stem `S` + EHM `-`” is (niet stem-id `S-`). Ongeldig: `S_:`.
@@ -338,9 +345,9 @@ Een lange sectie mag over meerdere LSATB-systemen worden gesplitst
 sectie te sluiten — handig bij litanie-antwoorden. Een volgende `@sectie`,
 EOF of fence-`:::` beëindigt de open sectie.
 
-Alle systemen in één sectie hebben hetzelfde aantal LSATB-regels en dezelfde
-regelidentifiers in dezelfde volgorde (zelfde stemidentifier én dezelfde
-optionele EHM per regel).
+Alle systemen in één sectie hebben dezelfde lyrics-regels. De stemregels staan
+steeds in dezelfde volgorde; een extra stem (`B2`) mag ontbreken en zingt dan
+mee met haar lead (zie [regelidentifier](#regelidentifier)).
 
 ## 6. Lyrics-regel (L)
 

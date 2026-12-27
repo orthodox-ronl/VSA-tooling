@@ -14,6 +14,7 @@ from vsa.mvsa_musicxml import export_mvsa_to_musicxml
 from vsa.mvsa_normalize import normalize_mvsa_text
 from vsa.mvsa_parse import stem_keys
 from vsa.mvsa_transpose import transpose_mvsa_text
+from vsa.mvsa_validate import validate_mvsa_text
 from vsa.score_ir import export_mvsa_to_score_ir
 from vsa.score_ir_musicxml import score_ir_to_musicxml
 
@@ -115,11 +116,71 @@ def test_long_stem_names_export_like_letters():
 
 @pytest.mark.parametrize("export", [_direct, _via_ir])
 @pytest.mark.parametrize("split_first", [False, True])
-def test_split_stem_in_one_section_only_stays_in_its_measure(export, split_first):
+def test_split_stem_in_one_section_only_sings_the_whole_piece(export, split_first):
     plain = ONE.replace("B2: f- |\n", "")
     parts = [TWO, plain] if split_first else [plain, TWO]
     text = "".join(f"@sectie s{i}\n{p}\n" for i, p in enumerate(parts))
     xml = export(HEAD + text)
     voices = [[v for v, _, _ in measure] for measure in _lower_staff(xml)]
-    both, three = ["1", "2"], ["1", "2", "3"]
-    assert voices == ([three, both] if split_first else [both, three])
+    assert voices == [["1", "2", "3"]] * 2
+
+
+# Systeem 2 laat B2 weg; systeem 3 zet B2 weer apart, met een relatieve toon.
+GAP = f"""{HEAD}L: a_ |
+S: a |
+A: f |
+T: c |
+B: f |
+B2: f- |
+
+L: a_ |
+S: - |
+A: - |
+T: - |
+B: \\ |
+
+L: a_ |
+S: - |
+A: - |
+T: - |
+B: - |
+B2: - |
+"""
+
+
+def _pitches(xml, part, voice):
+    root = ET.fromstring(xml)
+    return [
+        note.findtext("pitch/step") + note.findtext("pitch/octave")
+        for p in root.findall("part")
+        if p.get("id") == part
+        for note in p.iter("note")
+        if note.findtext("voice") == voice
+    ]
+
+
+@pytest.mark.parametrize("export", [_direct, _via_ir])
+def test_missing_extra_voice_sings_with_lead(export):
+    xml = export(GAP)
+    lead, extra = _pitches(xml, "P2", "2"), _pitches(xml, "P2", "3")
+    assert extra[0] != lead[0]  # eigen regel: octaaf lager
+    assert extra[1:] == lead[1:]  # weggelaten, daarna `-` vanaf de lead
+    assert validate_mvsa_text(GAP) == []
+
+
+@pytest.mark.parametrize(
+    "rewrite",
+    [
+        lambda t: normalize_mvsa_text(t, pitch="ag-vsa"),
+        lambda t: transpose_mvsa_text(t, to="F4"),
+    ],
+)
+def test_missing_extra_voice_survives_rewrite(rewrite):
+    assert _pitches(_direct(rewrite(GAP)), "P2", "3") == _pitches(
+        _direct(GAP), "P2", "3"
+    )
+
+
+def test_missing_lead_voice_is_error():
+    text = GAP.replace("A: - |\n", "", 1)
+    assert [d.code for d in validate_mvsa_text(text)] == ["MVSA-STEM-LEAD"]

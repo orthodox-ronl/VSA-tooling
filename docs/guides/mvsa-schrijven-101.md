@@ -152,8 +152,10 @@ B2: do    do  so-   do- ||
 ```
 
 - `B2` zingt dezelfde tekst in hetzelfde ritme als `B`.
-- Zet de regel `B2:` in **elk** systeem van de sectie, ook waar beide hetzelfde
-  zingen.
+- Schrijf `B2:` alleen in de systemen waar de tweede bas iets anders zingt. Waar
+  de regel ontbreekt, zingt `B2` mee met `B`. Staat de regel er, vul dan alle
+  maten van dat systeem.
+- `B` zelf mag nooit ontbreken. Moet een stem zwijgen, schrijf dan `r`.
 - `B` en `B2` komen samen op de basbalk; waar ze gelijk zingen zie je een noot.
 - In de oefenspeler zijn het twee keuzes: "Bas 1" en "Bas 2".
 

@@ -31,8 +31,10 @@ errors heeft. Alleen primaire `L` als lyric-laag; geen blokhergebruik.
    EHM + `:`. De stemidentifier is `[A-Za-z0-9_-]+` en eindigt niet op `_` of
    `-`. Begint die met `L`/`l`, dan is het een lyrics-regel; anders een
    stemregel. Een EHM op een lyrics-regelidentifier (`L/:`) is een **error**.
-2. Binnen een sectie hebben alle LSATB-systemen dezelfde regelidentifiers
-   (inclusief eventuele EHM) in dezelfde volgorde.
+2. Binnen een sectie hebben alle LSATB-systemen dezelfde lyrics-regels in
+   dezelfde volgorde. De stemregels staan in het hele bestand in dezelfde
+   onderlinge volgorde (**error** `MVSA-MARKERS`); een extra stem mag in een
+   systeem ontbreken (regel 2b).
 3. Elk LSATB-systeem eindigt op elke LSATB-regel met `|` of `||` (of
    toegestane specialisatie).
 3a. Een **lege regel** binnen of direct na LSATB-inhoud **eindigt** het lopende
@@ -57,6 +59,11 @@ errors heeft. Alleen primaire `L` als lyric-laag; geen blokhergebruik.
     gesplitste stemmen; meer dan vier stemmen op een notenbalk is de **error**
     `MVSA-STEM-SPLIT`. Zie
     [Syntax — regelidentifier](syntax.md#regelidentifier).
+
+2b. Elk systeem heeft de **lead** van elke letter die in het bestand voorkomt
+    (**error** `MVSA-STEM-LEAD`). De lead is de regel die alleen de letter heet
+    (`B`), en anders de eerste stem met die letter in het bestand. Ontbreekt een
+    andere stem (`B2`), dan zingt zij in dat systeem mee met haar lead.
 
 ## Sync
 

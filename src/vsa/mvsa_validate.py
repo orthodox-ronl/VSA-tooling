@@ -348,6 +348,8 @@ def validate_mvsa_text(
         "MVSA-MELODIE",
         "MVSA-STEM-LETTER",
         "MVSA-STEM-SPLIT",
+        "MVSA-STEM-LEAD",
+        "MVSA-MARKERS",
     )
     for d in doc.diagnostics:
         if d.code in _MERGE_FROM_PARSE:
@@ -1075,18 +1077,7 @@ def _split_bars(content: str) -> _BarSplit:
 def _validate_section(section: _Section, diagnostics: list[MvsaDiagnostic]) -> None:
     if not section.systems:
         return
-    expected_ids = section.systems[0].identities or section.systems[0].markers
     for system in section.systems:
-        got_ids = system.identities or system.markers
-        if got_ids != expected_ids:
-            diagnostics.append(
-                MvsaDiagnostic(
-                    "MVSA-MARKERS",
-                    "regelidentifier-volgorde wijkt af van het eerste systeem van de sectie: "
-                    f"verwacht {expected_ids}, kreeg {got_ids}",
-                    system.start_line,
-                )
-            )
         _validate_system_sync(system, diagnostics)
         _validate_system_height_tokens(system, diagnostics)
         _validate_system_l_marks(system, diagnostics)
