@@ -979,21 +979,20 @@ def _fill_missing_voices(
     dan is dat een fout.
     """
     systems = [s for section in sections for s in section.systems]
-    order: list[str] = []
-    for system in systems:
-        at = 0
-        for marker in system.markers:
-            if is_lyrics_stem(marker):
-                continue
-            if marker not in order:
-                order.insert(at, marker)
-            at = order.index(marker) + 1
-
+    seen = list(
+        dict.fromkeys(
+            m for s in systems for m in s.markers if not is_lyrics_stem(m)
+        )
+    )
     leads: dict[str, str] = {}
-    for marker in order:
+    for marker in seen:
         if marker[:1] not in leads or marker == marker[:1]:
             leads[marker[:1]] = marker
-    keys = stem_keys(sorted(order, key=lambda m: m != leads[m[:1]]))
+    # Vaste volgorde, los van hoe de regels in het bestand staan.
+    order = sorted(
+        seen, key=lambda m: ("SATB".find(m[:1]), m != leads[m[:1]], m)
+    )
+    keys = stem_keys(order)
 
     for balk in ("SA", "TB"):
         namen = [m for m in order if m[:1] in balk]
@@ -1029,16 +1028,6 @@ def _fill_missing_voices(
                         system.start_line,
                     )
                 )
-        expected = [m for m in order if m in voices]
-        if voices != expected:
-            diagnostics.append(
-                MvsaDiagnostic(
-                    "MVSA-MARKERS",
-                    f"volgorde van de stemregels wijkt af: verwacht {expected}, "
-                    f"kreeg {voices}",
-                    system.start_line,
-                )
-            )
 
 
 def _validate_sync(

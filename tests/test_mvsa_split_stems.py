@@ -184,3 +184,14 @@ def test_missing_extra_voice_survives_rewrite(rewrite):
 def test_missing_lead_voice_is_error():
     text = GAP.replace("A: - |\n", "", 1)
     assert [d.code for d in validate_mvsa_text(text)] == ["MVSA-STEM-LEAD"]
+
+
+def test_line_order_is_free():
+    shuffled = "\n\n".join(
+        "\n".join(reversed(block.splitlines())) if block.startswith("L:") else block
+        for block in GAP.strip().split("\n\n")
+    )
+    mixed = shuffled.replace("B: f |\nA: f |", "A: f |\nB: f |")
+    for text in (shuffled, mixed):
+        assert validate_mvsa_text(text) == []
+        assert _direct(text) == _direct(GAP)
