@@ -309,3 +309,13 @@ def test_hash_commentaarregel_wordt_niet_gehypheneerd() -> None:
     assert "# Dit is com-men-taar o-ver gedrag\n" in unsyllabify_vsa_source(
         gestreept
     ).text
+
+
+def test_multiline_comment_is_left_alone() -> None:
+    from vsa.syllabify import syllabify_vsa_source, unsyllabify_vsa_source
+
+    comment = "<!-- Bron: boek\n  Uw Geboorte, onze Ge-rechtigheid -->"
+    source = f"{comment}\n\nUw Geboorte *\n"
+
+    assert comment in syllabify_vsa_source(source).text
+    assert comment in unsyllabify_vsa_source(source).text

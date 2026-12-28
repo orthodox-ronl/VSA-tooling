@@ -34,6 +34,25 @@ def _consume_eol(text: str, index: int) -> int:
     return index
 
 
+def unclosed_comment_offset(text: str) -> int | None:
+    """Positie van de eerste ``<!--`` zonder ``-->``, of ``None``.
+
+    Alles na zo'n opening verdwijnt bij het strippen. ``<!--`` op een
+    ``#``-commentaarregel telt niet mee.
+    """
+    index = text.find("<!--")
+    while index >= 0:
+        line_start = text.rfind("\n", 0, index) + 1
+        if HASH_COMMENT_LINE_RE.match(text[line_start:index]):
+            index = text.find("<!--", index + 4)
+            continue
+        close = text.find("-->", index + 4)
+        if close < 0:
+            return index
+        index = text.find("<!--", close + 3)
+    return None
+
+
 def strip_vsa_html_comments(text: str) -> str:
     """Return VSA/MVSA-brontekst zonder commentaar (HTML en ``#``-regels).
 

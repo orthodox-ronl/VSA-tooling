@@ -418,6 +418,29 @@ def _vsa_frontmatter_do_mode(vsa_text: str) -> tuple[str | None, str | None]:
     return do, mode
 
 
+def _phrase_overview(stanzas: list[list[VsaNote]]) -> str:
+    """Per frase het regelnummer en het begin, zodat vreemde tekst opvalt."""
+    regels = []
+    for nummer, notes in enumerate(stanzas, start=1):
+        begin = ""
+        for note in notes:
+            if note.lyric:
+                if begin and note.syllabic in {"single", "begin"}:
+                    begin += " "
+                begin += note.lyric
+            if len(begin) >= 30:
+                begin += "..."
+                break
+        regels.append(f"  {nummer}. regel {notes[0].line}: {begin}")
+    return (
+        "Staat er tekst bij die niet bij dit gezang hoort (bijv. een tweede "
+        "gezang achteraan)? Haal die weg. Klopt de tekst, controleer dan de "
+        "frasegrenzen `*` / `**` / `/` / `//` (zonder die tekens telt elke "
+        "niet-ingesprongen regel als frase). Zo is het bestand nu verdeeld:\n"
+        + "\n".join(regels)
+    )
+
+
 def map_vsa_to_template(
     template: dict[str, Any],
     vsa_text: str,
@@ -459,26 +482,28 @@ def map_vsa_to_template(
             source=source,
         )
     stanzas = extract_stanza_notes(vsa_text, metadata={"do": do, "mode": mode})
+    if not stanzas:
+        raise TemplateInstanceError(
+            "Geen gezongen tekst gevonden (0 frasen).",
+            code=CODE_TEXT_MAPPING,
+            hint_nl=(
+                "Controleer of onder de kop (na de tweede `---`) gezongen tekst "
+                "staat, en of die niet in commentaar staat: elke `<!--` moet "
+                "worden afgesloten met `-->`."
+            ),
+            source=source,
+        )
     try:
         plan = select_mapping_plan(template, len(stanzas))
         phrase_ids = assign_stanzas_to_phrases(
             plan, len(stanzas), phrase_id_set={str(p["id"]) for p in template["phrases"]}
         )
     except TemplateMappingError as exc:
+        aantal = "1 frase" if len(stanzas) == 1 else f"{len(stanzas)} frasen"
         raise TemplateInstanceError(
-            str(exc),
+            f"{aantal} gevonden; dat past niet op de formule. {exc}",
             code=CODE_TEXT_MAPPING,
-            hint_nl=(
-                "Het aantal VSA-frasen moet passen bij sequence / text_mapping / "
-                "mapping_plans van de template. Bij een speelplan dat op "
-                "«laatste» eindigt (bijv. toon 3): de eerste frasen volgen het "
-                "prefix; de allerlaatste frase altijd «laatste»; meer frasen "
-                "dan het speelplan is een harde fout. Tel frasen via `*`/`/` of "
-                "sterke `**`/`//` (spaties optioneel; ook na een punt: `.*`). "
-                "EHMs in scopes tellen niet mee. Zonder `*`/`**` telt elke "
-                "niet-ingesprongen regel als frase. Ingesprongen vervolgregels "
-                "horen bij dezelfde frase (print-wrap)."
-            ),
+            hint_nl=_phrase_overview(stanzas),
             source=source,
         ) from exc
     by_id = {str(p["id"]): p for p in template["phrases"]}

@@ -2,6 +2,8 @@
 
 ## Onuitgebracht
 
+- **Fix (`vsa syllabify`, en de automatische streepjes in `vsa validate`):** HTML-commentaar over meerdere regels werd als zangtekst behandeld, waardoor `-->` kon veranderen in `>` en alle tekst erna wegviel. Commentaar blijft nu ongemoeid.
+- **Nieuw (`vsa validate`):** een commentaar zonder `-->` geeft `VSA-COMMENT-NOT-CLOSED` met het regelnummer. `VSA-TEMPLATE-TEXT-MAPPING` zegt nu in gewone taal of er geen zangtekst is, of hoeveel frasen er zijn en op welke regel elke frase begint.
 - **Fix (`mvsa mscz|pdf|svg`, gesplitste stemmen):** waar een extra stem (`B2`) precies hetzelfde zingt als een andere stem op die balk, staat er nu één nootkop in plaats van twee.
 - **Nieuw (`.mvsa`, gesplitste stemmen):** een tweede stemregel met dezelfde eerste letter (bijv. `B2`) is een eigen stem op de balk van die letter, in export, omzettingen, partituur-SVG en inzettonen; hoogstens vier stemmen per balk (`MVSA-STEM-SPLIT`). Voorheen werden zulke regels zonder melding samengevoegd.
 - **Nieuw (`.mvsa`, gesplitste stemmen):** een extra stem (`B2`) hoeft alleen in de systemen te staan waar zij iets anders zingt; elders zingt zij mee met de lead (`B`). Ontbreekt de lead zelf, dan is dat een fout (`MVSA-STEM-LEAD`).
