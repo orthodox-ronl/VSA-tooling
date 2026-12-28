@@ -1354,3 +1354,18 @@ def test_tropaar_toon_6_melisma_hold_and_recite() -> None:
     assert "e (re)" not in b10
     s10 = next(ln for ln in b10.splitlines() if ln.startswith("S:"))
     assert "e-&/" in s10.replace(" ", "")
+
+
+def test_unclosed_comment_is_reported_with_its_line(tmp_path) -> None:
+    from vsa.validation_runner import validate_path
+
+    path = tmp_path / "open.vsa"
+    path.write_text(
+        "---\nsoort: tropaar\ntoon: 4\n---\n\n<!-- Bron: boek >\nUw Geboorte *\n",
+        encoding="utf-8",
+    )
+    result = validate_path(path, template_check=True)
+
+    assert [(m.code, m.line) for m in result.messages] == [
+        ("VSA-COMMENT-NOT-CLOSED", 6)
+    ]

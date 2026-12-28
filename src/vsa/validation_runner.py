@@ -14,6 +14,7 @@ from .include_vsa import IncludeVsaError, IncludeVsaWarning, prepare_markdown_bl
 from .vsa_comments import (
     semantic_offset_to_source,
     strip_vsa_html_comments_with_offset_map,
+    unclosed_comment_offset,
 )
 from .yaml_frontmatter import strip_yaml_frontmatter
 
@@ -478,6 +479,26 @@ def _auto_repair_vsa_soft_hyphens_impl(
 
 def _validate_vsa_text(source: str, text: str, result: ValidationResult,
                        config: VSAConfig | None = None, source_line_offset: int = 0):
+    offset = unclosed_comment_offset(text)
+    if offset is not None:
+        line = text.count("\n", 0, offset) + 1
+        result.add_error(
+            source=source,
+            code="VSA-COMMENT-NOT-CLOSED",
+            message_nl=(
+                "Commentaar `<!--` wordt nergens afgesloten met `-->`. "
+                "Alles vanaf hier wordt overgeslagen, ook de gezongen tekst."
+            ),
+            line=source_line_offset + line,
+            column=offset - text.rfind("\n", 0, offset),
+            category="syntax",
+            hint_nl=(
+                "Zet `-->` (twee streepjes en `>`) direct na het einde van het "
+                "commentaar. Alleen `>` is niet genoeg."
+            ),
+        )
+        return
+
     semantic_text, offset_map = strip_vsa_html_comments_with_offset_map(text)
     syntax_diagnostics = RecoverableSyntaxValidator(semantic_text).validate()
 
