@@ -5,8 +5,8 @@ REM
 REM   scripts\branches-opruimen.cmd        alleen tonen wat er weg zou gaan
 REM   scripts\branches-opruimen.cmd ja     echt verwijderen (lokaal en op GitHub)
 REM
-REM Nooit verwijderd: main, development, de branch waar je nu op staat, en
-REM branches zonder eigen commits (net aangemaakt, nog geen werk).
+REM Nooit verwijderd: main, development, gh-pages, werkplaats, de branch waar je
+REM nu op staat, en branches zonder eigen commits (net aangemaakt, nog geen werk).
 REM Branches met commits die nergens in main/development zitten blijven staan
 REM en worden onderaan getoond. Let op: een branch die met "squash" is
 REM samengevoegd telt als niet-gemerged en blijft dus staan.
@@ -86,8 +86,10 @@ if "!SOORT!"=="remote" (
 ) else (
   set "NAAM=!B!"
 )
-if "!NAAM!"=="main" exit /b 0
-if "!NAAM!"=="development" exit /b 0
+REM Vaste branches: nooit verwijderen.
+for %%v in (main development gh-pages werkplaats) do (
+  if /i "!NAAM!"=="%%v" exit /b 0
+)
 if "!SOORT!"=="lokaal" if "!NAAM!"=="!HUIDIG!" (
   echo   !NAAM!  [overgeslagen: hier sta je nu op]
   exit /b 0
