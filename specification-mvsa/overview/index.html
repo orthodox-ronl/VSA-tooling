@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../images/favicon.ico">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -55,7 +55,7 @@
     
       <link rel="stylesheet" href="../../stylesheets/extra.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -941,6 +941,34 @@
     
   
     Eigen partituur-SVG (O1–O25)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../formats/afspeelpartituur/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Afspeelpartituur (AP1–AP3)
   
 
     
@@ -5700,7 +5728,7 @@ in VSCode scheidt <strong>mvsa</strong> die rollen:</p>
 <ul>
 <li><strong>lyrics-regels</strong> (<code>L:</code>, <code>L1:</code>, <code>lyrics:</code>, …): tekst, duur (<a class="og-termref" href="/VSA-tooling/terminologie/enkelvoudige-lengte-modifier" title="Enkelvoudige lengte-modifier: een Lengte-modifier die uit precies één geldige ELM bestaat en daarmee precies een duurpositie representeert.">ELM</a>),
   melisma, <a href="https://github.com/orthodox-ronl/bron/blob/main/docs/specs/terminologie.md">reciteertoon</a>;</li>
-<li><strong>stemregels</strong> (<code>S:</code>, <code>A:</code>, <code>T:</code>, <code>B:</code>, <code>S1:</code>, <code>cantus:</code>, …): alleen
+<li><strong>stemregels</strong> (<code>S:</code>, <code>A:</code>, <code>T:</code>, <code>B:</code>, <code>S1:</code>, <code>B2:</code>, …): alleen
   toonhoogte. Optioneel staat een <a class="og-termref" href="/VSA-tooling/terminologie/enkelvoudige-hoogte-modifier" title="Enkelvoudige hoogte-modifier: een Hoogte-modifier die uit precies één geldige EHM bestaat: een basis-hoogtebeweging, eventueel voorafgegaan door een halftoon-prefix.">EHM</a> in de
   <a href="#termen-in-deze-specificatie">regelidentifier</a> (<code>S-:</code>, <code>T\6:</code>): dan is de
   hoogtestijl van die regel <strong>relatief</strong> (vsa-achtig) met die EHM als
@@ -5792,7 +5820,7 @@ bij rendering/export, niet bij mvsa-brontekst.</p>
 </tr>
 <tr>
 <td><strong>regelidentifier</strong></td>
-<td>Label aan het begin van een inhoudsregel: <code>stemidentifier</code> + optionele <a class="og-termref" href="/VSA-tooling/terminologie/enkelvoudige-hoogte-modifier" title="Enkelvoudige hoogte-modifier: een Hoogte-modifier die uit precies één geldige EHM bestaat: een basis-hoogtebeweging, eventueel voorafgegaan door een halftoon-prefix.">EHM</a> + <code>:</code>. Voorbeelden: <code>L:</code>, <code>L1:</code>, <code>S:</code>, <code>S-:</code>, <code>T\6:</code>, <code>cantus:</code>. Zie <a href="../syntax/#regelidentifier">Syntax — regelidentifier</a>.</td>
+<td>Label aan het begin van een inhoudsregel: <code>stemidentifier</code> + optionele <a class="og-termref" href="/VSA-tooling/terminologie/enkelvoudige-hoogte-modifier" title="Enkelvoudige hoogte-modifier: een Hoogte-modifier die uit precies één geldige EHM bestaat: een basis-hoogtebeweging, eventueel voorafgegaan door een halftoon-prefix.">EHM</a> + <code>:</code>. Voorbeelden: <code>L:</code>, <code>L1:</code>, <code>S:</code>, <code>S-:</code>, <code>T\6:</code>, <code>B2:</code>. Zie <a href="../syntax/#regelidentifier">Syntax — regelidentifier</a>.</td>
 </tr>
 <tr>
 <td><strong>stemidentifier</strong></td>
@@ -5804,7 +5832,7 @@ bij rendering/export, niet bij mvsa-brontekst.</p>
 </tr>
 <tr>
 <td><strong>Stemregel</strong></td>
-<td>Regel waarvan de stemidentifier niet met <code>L</code>/<code>l</code> begint (<code>S:</code>, <code>A:</code>, <code>cantus:</code>, …). Met EHM in de identifier: relatieve hoogtestijl + beginanker; zonder EHM: absolute stijl.</td>
+<td>Regel waarvan de stemidentifier niet met <code>L</code>/<code>l</code> begint (<code>S:</code>, <code>A:</code>, <code>B2:</code>, …). Met EHM in de identifier: relatieve hoogtestijl + beginanker; zonder EHM: absolute stijl.</td>
 </tr>
 <tr>
 <td><strong>Maat</strong></td>
@@ -5870,7 +5898,7 @@ bij rendering/export, niet bij mvsa-brontekst.</p>
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-12-15
+        Bijgewerkt: 2026-12-22
         
       </p>
       

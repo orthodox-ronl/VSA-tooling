@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../images/favicon.ico">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -55,7 +55,7 @@
     
       <link rel="stylesheet" href="../../stylesheets/extra.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -947,6 +947,34 @@
     
   
     Eigen partituur-SVG (O1–O25)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../afspeelpartituur/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Afspeelpartituur (AP1–AP3)
   
 
     
@@ -5788,6 +5816,12 @@ Oefenhoek-contracten (overgenomen uit VSA-demo):</p>
 </tr>
 </tbody>
 </table>
+<p><strong>Gesplitste stemmen</strong>: een tweede stemregel met dezelfde letter (<code>B2</code>) staat als
+extra voice (3, eventueel 4) op de balk van die letter, zonder lyrics, met de
+stok van die letter. <code>identification/miscellaneous</code> krijgt dan het veld
+<code>vsa-stemmen</code> (bijv. <code>P1:1=S,2=A;P2:1=T,2=B,3=B2</code>); zonder gesplitste stemmen
+ontbreekt het veld. In een systeem zonder regel voor de extra stem krijgt zij de
+noten van haar lead. Meer dan vier stemmen op een balk is een fout.</p>
 <h2 id="checklist-mxl-coria-playback">Checklist MXL (Coria / playback)<a class="headerlink" href="#checklist-mxl-coria-playback" title="Permanent link">&para;</a></h2>
 <p>Primair profiel: <strong><code>playback</code></strong>. Zie ook
 <a href="../../specification/rendering/#musicxml-exportprofielen">MusicXML-exportprofielen</a>
@@ -6251,7 +6285,7 @@ Editorzoeken in canonieke <code>.vsa</code>/<code>.mvsa</code> loopt daarnaast v
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-12-15
+        Bijgewerkt: 2026-12-27
         
       </p>
       

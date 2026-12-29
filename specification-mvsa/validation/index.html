@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../images/favicon.ico">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -55,7 +55,7 @@
     
       <link rel="stylesheet" href="../../stylesheets/extra.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -941,6 +941,34 @@
     
   
     Eigen partituur-SVG (O1–O25)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../formats/afspeelpartituur/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Afspeelpartituur (AP1–AP3)
   
 
     
@@ -5775,8 +5803,9 @@ errors heeft. Alleen primaire <code>L</code> als lyric-laag; geen blokhergebruik
    EHM + <code>:</code>. De stemidentifier is <code>[A-Za-z0-9_-]+</code> en eindigt niet op <code>_</code> of
    <code>-</code>. Begint die met <code>L</code>/<code>l</code>, dan is het een lyrics-regel; anders een
    stemregel. Een EHM op een lyrics-regelidentifier (<code>L/:</code>) is een <strong>error</strong>.</li>
-<li>Binnen een sectie hebben alle LSATB-systemen dezelfde regelidentifiers
-   (inclusief eventuele EHM) in dezelfde volgorde.</li>
+<li>Binnen een sectie hebben alle LSATB-systemen dezelfde lyrics-regels in
+   dezelfde volgorde (<strong>error</strong> <code>MVSA-MARKERS</code>). De volgorde van de stemregels
+   is vrij; een extra stem mag in een systeem ontbreken (regel 2b).</li>
 <li>Elk LSATB-systeem eindigt op elke LSATB-regel met <code>|</code> of <code>||</code> (of
    toegestane specialisatie).
 3a. Een <strong>lege regel</strong> binnen of direct na LSATB-inhoud <strong>eindigt</strong> het lopende
@@ -5796,6 +5825,15 @@ errors heeft. Alleen primaire <code>L</code> als lyric-laag; geen blokhergebruik
     (later: plan binnen één sectie); geen herhaalstrepen in speelplan-blokken.
     <code>--section</code> selecteert alleen <code>@sectie</code>-ids, nooit <code>@blok</code>.</li>
 </ol>
+<p>2a. De naam van een stemregel begint met <code>S</code>, <code>A</code>, <code>T</code> of <code>B</code>
+    (<strong>error</strong> <code>MVSA-STEM-LETTER</code>). Meer regels met dezelfde letter zijn
+    gesplitste stemmen; meer dan vier stemmen op een notenbalk is de <strong>error</strong>
+    <code>MVSA-STEM-SPLIT</code>. Zie
+    <a href="../syntax/#regelidentifier">Syntax — regelidentifier</a>.</p>
+<p>2b. Elk systeem heeft de <strong>lead</strong> van elke letter die in het bestand voorkomt
+    (<strong>error</strong> <code>MVSA-STEM-LEAD</code>). De lead is de regel die alleen de letter heet
+    (<code>B</code>), en anders de eerste stem met die letter in het bestand. Ontbreekt een
+    andere stem (<code>B2</code>), dan zingt zij in dat systeem mee met haar lead.</p>
 <h2 id="sync">Sync<a class="headerlink" href="#sync" title="Permanent link">&para;</a></h2>
 <ol>
 <li>Per maat: alle lyrics-regels en alle stemregels hebben hetzelfde aantal
@@ -5890,7 +5928,7 @@ errors heeft. Alleen primaire <code>L</code> als lyric-laag; geen blokhergebruik
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-12-15
+        Bijgewerkt: 2026-12-27
         
       </p>
       

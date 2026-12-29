@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../images/favicon.ico">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -55,7 +55,7 @@
     
       <link rel="stylesheet" href="../../stylesheets/extra.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -941,6 +941,34 @@
     
   
     Eigen partituur-SVG (O1–O25)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../formats/afspeelpartituur/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Afspeelpartituur (AP1–AP3)
   
 
     
@@ -6395,9 +6423,47 @@ lyrics (<code>lyrics:</code>, <code>la:</code>). Een EHM in de regelidentifier v
 <p>Op de regel zelf mogen hoogte-tokens nog mixen (EHM én laddergraden als ankers);
 de identifier zet alleen de default/start. Zie
 <a href="../semantics/#absolute-en-relatieve-hoogte">Semantiek — absolute en relatieve hoogte</a>.</p>
-<p>Gangbare stem-id’s in SATB-export: <code>S</code>, <code>A</code>, <code>T</code>, <code>B</code> (eventueel <code>S1</code>, …).
-Andere stem-id’s (<code>cantus:</code>) zijn syntactisch toegestaan; MusicXML/MSCZ-export
-verwacht voorlopig de SATB-letters.</p>
+<p><strong>Stemnamen.</strong> De naam van een stemregel begint met <code>S</code>, <code>A</code>, <code>T</code> of <code>B</code>
+(hoofdletter). Die eerste letter bepaalt de notenbalk: <code>S</code> en <code>A</code> op de
+bovenste, <code>T</code> en <code>B</code> op de onderste. Een andere eerste letter (<code>cantus:</code>) is
+voorlopig een <strong>error</strong> (<code>MVSA-STEM-LETTER</code>): niet omdat de naam fout is, maar
+omdat niet bekend is op welke balk hij hoort. Langere namen zoals <code>Sop</code> of <code>Bas</code>
+werken net als de letter zelf, ook in <code>@oct</code> (<code>B=-1</code> geldt ook voor <code>Bas</code>).</p>
+<p><strong>Gesplitste stemmen.</strong> Een stem splits je door een tweede stemregel met
+dezelfde eerste letter te schrijven: <code>B</code> en <code>B2</code>, <code>S</code> en <code>S2</code>, enzovoort.</p>
+<div class="highlight"><pre><span></span><code>L: Heer_ ont-ferm_ U__ ||
+S: mi    mi  mi    mi  ||
+A: do    do  do    do  ||
+T: so    so  so    so  ||
+B: do    do  so-   do  ||
+B2: do    do  so-   do- ||
+</code></pre></div>
+<ul>
+<li>De regel die alleen de letter heet (<code>B</code>) is de <strong>lead</strong>; heet er geen zo, dan
+  is dat de eerste stem met die letter in het bestand. Elke andere regel met die
+  letter is een eigen, extra stem (<code>B2</code>).</li>
+<li>Alle regels met dezelfde letter staan op <strong>dezelfde notenbalk</strong>: hoogstens
+  vier stemmen per balk (<code>S</code> en <code>A</code> delen de bovenste, <code>T</code> en <code>B</code> de onderste).</li>
+<li>De extra stem zingt dezelfde tekst in hetzelfde ritme (de <code>L</code>-regel). Waar
+  zij een toon langer aanhoudt dan de andere, schrijf je binnen het melisma
+  <code>-</code> (zelfde toon).</li>
+<li>Schrijf de extra stem alleen in de systemen waar zij iets anders zingt. Waar
+  haar regel ontbreekt, <strong>zingt zij mee met de lead</strong>: zelfde tonen, ook in de
+  oefenspeler en de audio. In een systeem waar de regel wel staat, is zij
+  volledig (alle maten van dat systeem).</li>
+<li>Een <code>-</code> aan het begin van een regel die na zo'n gat terugkomt, is de toon die
+  zij het laatst met de lead meezong.</li>
+<li>Een stem die echt moet zwijgen schrijf je met <code>r</code>; weglaten is niet zwijgen.</li>
+<li>De lead zelf mag niet ontbreken (<code>MVSA-STEM-LEAD</code>).</li>
+<li><code>@oct</code> en <code>@taal</code> van de letter gelden ook voor de extra stem.</li>
+<li>Partituur (SVG) en oefenspeler: gelijke toon is een nootkop, elke stem is in
+  de speler apart te kiezen ("Bas 1", "Bas 2"), en de inzet noemt elke stem.
+  <code>mvsa vsa --voice B2</code> haalt de extra stem eruit.</li>
+<li><code>mscz mvsa</code> / <code>mxl mvsa</code> kunnen een partituur met gesplitste stemmen niet
+  terug inlezen.</li>
+</ul>
+<p>Meer dan vier stemmen op een balk (in het hele bestand) is een <strong>error</strong>
+(<code>MVSA-STEM-SPLIT</code>).</p>
 <p>Het laatste teken van de stemidentifier mag geen <code>_</code> of <code>-</code> zijn, zodat <code>S-:</code>
 eenduidig “stem <code>S</code> + EHM <code>-</code>” is (niet stem-id <code>S-</code>). Ongeldig: <code>S_:</code>.</p>
 <p>Na de dubbele punt volgt inhoud (hoogte- of lyrics-tekst), voorafgegaan door
@@ -6422,8 +6488,9 @@ lege regels ertussen; zo schrijft tooling bij genereren / normalize).</p>
 <p>Een systeem:</p>
 <ol>
 <li>bevat minstens één lyrics-regel of stemregel (in de praktijk beide);</li>
-<li>heeft een <strong>vaste volgorde</strong> van markers die voor alle systemen in dezelfde
-   sectie gelijk is;</li>
+<li>mag zijn regels in <strong>elke volgorde</strong> hebben; die volgorde mag per systeem
+   verschillen en betekent niets (alleen meerdere lyrics-regels staan in elk
+   systeem van een sectie in dezelfde volgorde);</li>
 <li>bestaat uit een <strong>geheel aantal maten</strong>;</li>
 <li><strong>eindigt</strong> op elke LSATB-regel met <code>|</code> of <code>||</code> (of een specialisatie, zie
    hieronder).</li>
@@ -6653,9 +6720,9 @@ het blok niet; een nieuw <code>@blok</code> of EOF wel. Zie <a href="../speelpla
 (<code>|</code>, <code>||</code>, herhaling, …). Tussensystemen mogen op <code>||</code> eindigen zonder de
 sectie te sluiten — handig bij litanie-antwoorden. Een volgende <code>@sectie</code>,
 EOF of fence-<code>:::</code> beëindigt de open sectie.</p>
-<p>Alle systemen in één sectie hebben hetzelfde aantal LSATB-regels en dezelfde
-regelidentifiers in dezelfde volgorde (zelfde stemidentifier én dezelfde
-optionele EHM per regel).</p>
+<p>Alle systemen in één sectie hebben dezelfde lyrics-regels. De volgorde van de
+stemregels is vrij; een extra stem (<code>B2</code>) mag ontbreken en zingt dan
+mee met haar lead (zie <a href="#regelidentifier">regelidentifier</a>).</p>
 <h2 id="6-lyrics-regel-l">6. Lyrics-regel (L)<a class="headerlink" href="#6-lyrics-regel-l" title="Permanent link">&para;</a></h2>
 <h3 id="accolades-alleen-voor-een-triool">Accolades: alleen voor een triool<a class="headerlink" href="#accolades-alleen-voor-een-triool" title="Permanent link">&para;</a></h3>
 <p>In mvsa staan geen VSA-scopes <code>{…}</code> op de lyrics-regel. Duur hoort als ELM
@@ -7147,7 +7214,7 @@ dezelfde kolom; zie
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-12-15
+        Bijgewerkt: 2026-12-27
         
       </p>
       
