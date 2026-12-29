@@ -104,6 +104,17 @@ def test_ontbrekend_bestand(tmp_path, capsys):
     assert "weg.vsa" in uit
 
 
+def test_ontbrekend_zonder_bestandsnaam_noemt_wat_en_wie(capsys):
+    def handler():
+        raise FileNotFoundError("catalogusmap ontbreekt: catalogus/a/b")
+
+    vangnet.run(handler, command="check_x", argv=[])
+
+    uit = capsys.readouterr().err
+    assert "'check_x'" in uit
+    assert "catalogusmap ontbreekt: catalogus/a/b" in uit
+
+
 def test_commandofout_in_het_nederlands(capsys):
     def handler():
         parser = argparse.ArgumentParser(prog="mxl")

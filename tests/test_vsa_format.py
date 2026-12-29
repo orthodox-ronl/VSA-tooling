@@ -245,7 +245,7 @@ def test_cli_format_accepts_catalogus_id(monkeypatch, capsys):
     root = Path(__file__).resolve().parents[1]
     monkeypatch.chdir(root)
     code = vsa_main(
-        ["format", "communievers/kruisverheffing/hemelum", "--dry-run"]
+        ["format", "communievers/moeder-gods/liturgikon", "--dry-run"]
     )
     captured = capsys.readouterr()
     assert code == 0
