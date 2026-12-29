@@ -82,7 +82,7 @@ def _check_system_bar_anchors(
                     )
             continue
 
-        letter = marker[0]
+        letter = system.keys[marker]
         carried = prev_carry.get(letter)
         resolver = seed_voice_resolver(
             ctx,
@@ -171,6 +171,10 @@ def _check_system_bar_anchors(
                 if last_pitch is not None
                 else resolver.current_pitch
             )
+    for marker, lead in system.fill.items():
+        if system.keys[lead] in new_carry:
+            new_carry[system.keys[marker]] = new_carry[system.keys[lead]]
+
     return diags, new_carry
 
 

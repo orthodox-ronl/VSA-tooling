@@ -67,7 +67,16 @@ def _second_center_separation(upper: Ev, lower: Ev) -> float:
 def _second_pairs_at(voices: dict[str, list[Ev]], t: float) -> list[tuple[Ev, Ev]]:
     """Seconde-paren (boven, onder) op dit starttijdstip."""
     pairs: list[tuple[Ev, Ev]] = []
-    for up_v, down_v in (("S", "A"), ("T", "B")):
+    # Met gesplitste stemmen (``B2``) doet elke stem van de letter mee.
+    combos = [
+        (up_v, down_v)
+        for upper_letter, lower_letter in (("S", "A"), ("T", "B"))
+        for up_v in voices
+        if up_v[0] == upper_letter
+        for down_v in voices
+        if down_v[0] == lower_letter
+    ]
+    for up_v, down_v in combos:
         ups = [
             ev
             for ev in voices.get(up_v, [])
@@ -142,11 +151,15 @@ def _resolve_second_noteheads(
     """O11 seconde: S/T op de kolomas; A/B schuift naar rechts."""
     seen_t = {ev.start for evs in voices.values() for ev in evs}
     for t in sorted(seen_t):
+        # Een onderstem met twee bovenburen (S en S2) schuift maar een keer.
+        shifts: dict[tuple[str, int], float] = {}
         for upper, lower in _second_pairs_at(voices, t):
             key = (lower.voice, lower.index)
+            sep = _second_center_separation(upper, lower)
+            shifts[key] = max(shifts.get(key, 0.0), sep)
+        for key, sep in shifts.items():
             if key not in note_centers:
                 continue
-            sep = _second_center_separation(upper, lower)
             cx, cy = note_centers[key]
             note_centers[key] = (cx + sep, cy)
 
@@ -160,7 +173,7 @@ def _unison_spread_at(voices: dict[str, list[Ev]], t: float) -> float:
             ev
             for letter, evs in voices.items()
             for ev in evs
-            if _STAFF_OF.get(letter) == staff
+            if _STAFF_OF.get(letter[0]) == staff
             and abs(ev.start - t) < 1e-9
             and not ev.rest
             and not ev.spacer
@@ -174,7 +187,7 @@ def _unison_spread_at(voices: dict[str, list[Ev]], t: float) -> float:
         for group in by_pitch.values():
             if len(group) < 2:
                 continue
-            group.sort(key=lambda e: (order.get(e.voice, 9), e.index))
+            group.sort(key=lambda e: (order.get(e.voice[0], 9), e.voice, e.index))
             left, right = group[0], group[1]
             if _unison_heads_compatible(left, right):
                 continue
@@ -194,7 +207,7 @@ def _resolve_unison_noteheads(
     suppress_head: set[tuple[str, int]] = set()
     buckets: dict[tuple[str, float, int], list[tuple[str, int]]] = {}
     for letter, evs in voices.items():
-        staff = _STAFF_OF[letter]
+        staff = _STAFF_OF[letter[0]]
         for ev in evs:
             key = (letter, ev.index)
             if key not in note_centers or ev.rest or ev.step is None or ev.octave is None:
@@ -206,7 +219,7 @@ def _resolve_unison_noteheads(
     for keys in buckets.values():
         if len(keys) < 2:
             continue
-        keys.sort(key=lambda k: (order.get(k[0], 9), k[1]))
+        keys.sort(key=lambda k: (order.get(k[0][0], 9), k[0], k[1]))
         evs = [_ev_by_key(voices, k) for k in keys]
         if (
             len(keys) == 2
@@ -218,6 +231,13 @@ def _resolve_unison_noteheads(
             suppress_head.add(keys[1])
             continue
         n = len(keys)
+        if (
+            n > 2
+            and all(ev is not None for ev in evs)
+            and all(_unison_heads_compatible(evs[0], ev) for ev in evs[1:])
+        ):
+            suppress_head.update(keys[1:])
+            continue
         if (
             n == 2
             and evs[0] is not None

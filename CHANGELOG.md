@@ -2,6 +2,14 @@
 
 ## Onuitgebracht
 
+- **Fix (`vsa syllabify`, en de automatische streepjes in `vsa validate`):** HTML-commentaar over meerdere regels werd als zangtekst behandeld, waardoor `-->` kon veranderen in `>` en alle tekst erna wegviel. Commentaar blijft nu ongemoeid.
+- **Nieuw (`vsa validate`):** een commentaar zonder `-->` geeft `VSA-COMMENT-NOT-CLOSED` met het regelnummer. `VSA-TEMPLATE-TEXT-MAPPING` zegt nu in gewone taal of er geen zangtekst is, of hoeveel frasen er zijn en op welke regel elke frase begint.
+- **Fix (`mvsa mscz|pdf|svg`, gesplitste stemmen):** waar een extra stem (`B2`) precies hetzelfde zingt als een andere stem op die balk, staat er nu één nootkop in plaats van twee.
+- **Nieuw (`.mvsa`, gesplitste stemmen):** een tweede stemregel met dezelfde eerste letter (bijv. `B2`) is een eigen stem op de balk van die letter, in export, omzettingen, partituur-SVG en inzettonen; hoogstens vier stemmen per balk (`MVSA-STEM-SPLIT`). Voorheen werden zulke regels zonder melding samengevoegd.
+- **Nieuw (`.mvsa`, gesplitste stemmen):** een extra stem (`B2`) hoeft alleen in de systemen te staan waar zij iets anders zingt; elders zingt zij mee met de lead (`B`). Ontbreekt de lead zelf, dan is dat een fout (`MVSA-STEM-LEAD`).
+- **Nieuw (eigen muziekrenderer, O41):** tekent drie of vier stemmen op een balk; gelijke toon is een kop, gelijk ritme een stok of balk. Bestaande plaatjes veranderen niet.
+- **Nieuw (`.mvsa`, stemnamen):** stemnamen als `Sop` en `Bas` werken nu ook in de partituur-export, en delen de `@oct`-waarde van hun eerste letter.
+- **Wijziging (`.mvsa`, stemnamen):** de naam van een stemregel moet met `S`, `A`, `T` of `B` beginnen (`MVSA-STEM-LETTER`). `validate` keurde namen als `cantus:` eerder goed, terwijl de export ze weigerde.
 - **Fix (eigen muziekrenderer, O7b):** een maat met een lange `@tekst` (bijv. `...` met meerdere regels) die over de volgende maten hangt, kreeg de hele tekstbreedte in zijn eigen maat, waardoor een maat met één noot erg breed werd en er te weinig maten in het systeem kwamen. De breedte wordt nu gerekend na de verdeling over systemen. Verandert alleen stukken met zulke teksten (in de bibliotheek: eucharistische canon 19a).
 - **Nieuw (eigen muziekrenderer):** elke noot in het SVG heeft `data-q` en `data-dq` (begin en duur in kwarten binnen de maat), zodat de oefenspeler er zijn tijd op kan leggen.
 - **Nieuw (eigen muziekrenderer, voor de oefenspeler):** `export_mvsa_to_eigen_svg(..., recite_per_lettergreep=True)` tekent elke lettergreep van een recite als eigen noot, zonder de S8-samenvouwing (breve + tekst). De oefenspeler speelt en toont per lettergreep een noot; elders blijft S8 gelden.

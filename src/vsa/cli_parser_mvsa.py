@@ -843,6 +843,7 @@ def _build_mvsa_parser() -> argparse.ArgumentParser:
             "voorbeelden:\n"
             "  mvsa vsa lied.mvsa\n"
             "  mvsa vsa lied.mvsa --voice t\n"
+            "  mvsa vsa lied.mvsa --voice b2   (gesplitste stem)\n"
             "  mvsa vsa lied.mvsa --voice all\n"
             "  mvsa vsa lied.mvsa -o generated\\lied.mvsa.vsa"
         ),

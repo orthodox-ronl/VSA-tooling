@@ -15,6 +15,7 @@ from .bibliotheek_id import resolve_bibliotheek_id
 from .music import Duration, Pitch
 from .mvsa_musicxml import (
     PARTS,
+    _pad_voice_measures,
     MvsaExportError,
     NoteEvent,
     _apply_ds_al_coda,
@@ -29,7 +30,7 @@ from .mvsa_musicxml import (
     system_starts_mid_word,
     wrap_tekst_at_ellipsis,
 )
-from .mvsa_parse import StickyContext, parse_mvsa, tuplet_normal
+from .mvsa_parse import StickyContext, parse_mvsa, tuplet_normal, STEM_LETTERS
 from .mvsa_validate import MvsaValidationError
 
 SCORE_IR_FORMAT = "score-ir"
@@ -206,7 +207,9 @@ def _measure_from_voices(
             lyrics.append(pos)
 
     voices_out: dict[str, list[dict[str, Any]]] = {}
-    for letter in ("S", "A", "T", "B"):
+    # S/A/T/B altijd; een gesplitste stem (``B2``) als eigen sleutel erbij.
+    extra = [v for v in voice_events if v not in STEM_LETTERS]
+    for letter in (*STEM_LETTERS, *extra):
         events = voice_events.get(letter, [])
         serialized: list[dict[str, Any]] = []
         # Per stem: n-de lyric-dragende noot ↔ lyrics[n]. Niet event-index
@@ -336,6 +339,12 @@ def export_mvsa_to_score_ir(
                 next_system_continues=system_n < len(all_systems)
                 and system_starts_mid_word(all_systems[system_n]),
             )
+            _pad_voice_measures(
+                voice_measures,
+                events_by_voice,
+                before=len(bar_styles),
+                count=len(system.measures),
+            )
             for voice, measures in events_by_voice.items():
                 voice_measures.setdefault(voice, [])
                 # S13 eindvorm: gestipte same-pitch (niet I1-ties).
@@ -442,11 +451,12 @@ def export_mvsa_to_score_ir(
     n = len(bar_styles)
     measures_out: list[dict[str, Any]] = []
     for mi in range(n):
+        extra = [v for v in voice_measures if v not in STEM_LETTERS]
         voice_slice = {
             letter: list(voice_measures.get(letter, [[]])[mi])
             if mi < len(voice_measures.get(letter, []))
             else []
-            for letter in ("S", "A", "T", "B")
+            for letter in (*STEM_LETTERS, *extra)
         }
         measures_out.append(
             _measure_from_voices(

@@ -438,7 +438,27 @@ def _atoms_from_text_segment(segment: str) -> list[_Atom]:
         return []
     # ``#``-regels zijn broncommentaar en blijven net als HTML-commentaar
     # onaangeroerd (nooit hypheneren).
-    if "<!--" in segment or "#" in segment:
+    if "<!--" in segment:
+        atoms: list[_Atom] = []
+        cursor = 0
+        for match in _COMMENT_SPAN_RE.finditer(segment):
+            atoms.extend(_atoms_from_text_segment_plain(segment[cursor : match.start()]))
+            atoms.append(_Atom("sep", match.group(0)))
+            cursor = match.end()
+        atoms.extend(_atoms_from_text_segment_plain(segment[cursor:]))
+        return atoms
+    return _atoms_from_text_segment_plain(segment)
+
+
+# Heel HTML-commentaar (ook over meer regels; niet afgesloten = tot het einde).
+# Een ``#``-regel gaat voor, net als in de parser.
+_COMMENT_SPAN_RE = re.compile(
+    r"^[ \t]*#[^\r\n]*|<!--.*?(?:-->|\Z)", re.MULTILINE | re.DOTALL
+)
+
+
+def _atoms_from_text_segment_plain(segment: str) -> list[_Atom]:
+    if "#" in segment:
         return _atoms_from_text_with_comments(segment)
     return _atoms_from_plain_text(segment)
 
@@ -498,20 +518,7 @@ def _atoms_from_text_with_comments(segment: str) -> list[_Atom]:
             index = next_index
             continue
 
-        content_index = 0
-        while content_index < len(line_content):
-            if line_content[content_index : content_index + 4] == "<!--":
-                comment_end = line_content.find("-->", content_index)
-                if comment_end >= 0:
-                    flush_plain()
-                    atoms.append(
-                        _Atom("sep", line_content[content_index : comment_end + 3])
-                    )
-                    content_index = comment_end + 3
-                    continue
-            plain_parts.append(line_content[content_index])
-            content_index += 1
-
+        plain_parts.append(line_content)
         flush_plain()
         if line_ending:
             atoms.append(_Atom("sep", line_ending))

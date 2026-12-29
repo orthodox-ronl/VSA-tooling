@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import os
 import tempfile
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from .bibliotheek_id import resolve_bibliotheek_id
@@ -43,6 +44,68 @@ __all__ = [
 
 class MvsaMsczError(Exception):
     """MSCZ export failed (validation, MusicXML, or MuseScore)."""
+
+
+def hide_unisono_extra_voices(xml: str) -> str:
+    """Verberg wat een extra stem (``B2``) hetzelfde doet als een andere stem.
+
+    MuseScore zet anders twee nootkoppen, rusten of bogen naast elkaar.
+    Hetzelfde: zelfde balk, maat, begin, duur en toon (of rust). De noot blijft
+    in het bestand (``print-object="no"``), dus alleen het beeld verandert. Een
+    boog met beide einden op een verborgen noot gaat weg.
+    """
+    root = ET.fromstring(xml)
+    changed = False
+    for part in root.iterfind("part"):
+        extra: list[tuple[int, ET.Element]] = []  # (stem, noot), in tijdvolgorde
+        for measure in part.iterfind("measure"):
+            position = start = 0
+            notes: list[tuple[int, tuple, ET.Element]] = []
+            for el in measure:
+                duration = int(el.findtext("duration") or 0)
+                if el.tag == "backup":
+                    position -= duration
+                elif el.tag == "forward":
+                    position += duration
+                elif el.tag == "note":
+                    if el.find("chord") is None:
+                        start = position
+                        position += duration
+                    key = (
+                        start,
+                        duration,
+                        *(el.findtext(f"pitch/{t}") for t in ("step", "alter", "octave")),
+                    )
+                    notes.append((int(el.findtext("voice") or 1), key, el))
+            seen: set[tuple] = set()
+            for voice, key, note in sorted(notes, key=lambda n: n[0]):
+                if voice > 2:
+                    extra.append((voice, note))
+                    if key in seen:
+                        note.set("print-object", "no")
+                        changed = True
+                seen.add(key)
+        _drop_hidden_arcs(extra)
+    if not changed:
+        return xml
+    head = xml[: xml.index("<score-partwise")]
+    return head + ET.tostring(root, encoding="unicode") + "\n"
+
+
+def _drop_hidden_arcs(notes: list[tuple[int, ET.Element]]) -> None:
+    """Haal bogen (slur, tied) weg die van een verborgen noot naar een verborgen noot gaan."""
+    open_arcs: dict[tuple, tuple[ET.Element, ET.Element, ET.Element]] = {}
+    for voice, note in notes:
+        for notations in note.findall("notations"):
+            for arc in [a for a in notations if a.tag in ("slur", "tied")]:
+                key = (voice, arc.tag, arc.get("number", "1"))
+                if arc.get("type") == "start":
+                    open_arcs[key] = (note, notations, arc)
+                elif arc.get("type") == "stop" and key in open_arcs:
+                    first, first_notations, first_arc = open_arcs.pop(key)
+                    if first.get("print-object") == note.get("print-object") == "no":
+                        first_notations.remove(first_arc)
+                        notations.remove(arc)
 
 
 def export_mvsa_to_mscz(
@@ -151,6 +214,7 @@ def export_mvsa_to_mscz(
                 layout="partituur",
                 translit=translit,
                 translit_modus=translit_modus,
+                transform=hide_unisono_extra_voices,
             )
         except (MvsaValidationError, MvsaExportError):
             raise

@@ -236,7 +236,12 @@ def score_ir_to_musicxml(doc: dict[str, Any]) -> str:
         ]
         measure_staff_texts.append(cues)
         voices = measure.get("voices") or {}
-        for letter in ("S", "A", "T", "B"):
+        extra = [v for v in voices if v not in ("S", "A", "T", "B")]
+        for letter in extra:
+            voice_measures.setdefault(
+                letter, [[] for _ in range(len(voice_measures["S"]))]
+            )
+        for letter in voice_measures:
             events_raw = voices.get(letter) or []
             notes = [
                 _event_to_note(ev, measure=measure)

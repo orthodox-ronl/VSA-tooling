@@ -72,6 +72,20 @@ def _noot(
     )
 
 
+def _stemmen(root: ET.Element) -> list[tuple[str, int, str]]:
+    """S, A, T, B; met gesplitste stemmen (``B2``) direct na hun letter."""
+    veld = root.findtext(
+        "identification/miscellaneous/miscellaneous-field[@name='vsa-stemmen']"
+    )
+    uit = list(_STEMMEN)
+    for deel, blok in enumerate((veld or "").split(";")):
+        for paar in blok.partition(":")[2].split(","):
+            voice, _, naam = paar.partition("=")
+            if naam and naam not in ("S", "A", "T", "B"):
+                uit.append((naam, deel, voice))
+    return sorted(uit, key=lambda s: "SATB".index(s[0][0]))
+
+
 def beginnoten_uit_musicxml(path: Path) -> list[Beginnoot] | None:
     """S, A, T en B; ``None`` als het bestand niet zo is opgebouwd."""
     root = ET.parse(path).getroot()
@@ -82,7 +96,7 @@ def beginnoten_uit_musicxml(path: Path) -> list[Beginnoot] | None:
     # Do uit de voortekens, in het octaaf vanaf de centrale C.
     do = (*_TONICA[int(fifths) + 7], 4)
     uit: list[Beginnoot] = []
-    for stem, deel, voice in _STEMMEN:
+    for stem, deel, voice in _stemmen(root):
         pitch = next(
             (
                 note.find("pitch")

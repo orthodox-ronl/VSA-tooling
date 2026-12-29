@@ -205,8 +205,9 @@ def transpose_mvsa_text(
             intervals = _SCALE_INTERVALS[ctx.mode]
             resolvers: dict = {}
             line_ehms = getattr(system, "line_ehms", {}) or {}
+            keys = system.keys
             for vm in voice_markers:
-                letter = vm[0]
+                letter = keys[vm]
                 resolvers[letter] = seed_voice_resolver(
                     ctx,
                     vm,
@@ -216,19 +217,19 @@ def transpose_mvsa_text(
 
             # last_old: voor resolve (bron-toonsoort); last_new: na shift.
             last_old: dict[str, Pitch | None] = {
-                vm[0]: None for vm in voice_markers
+                keys[vm]: None for vm in voice_markers
             }
             last_new: dict[str, Pitch | None] = {
-                vm[0]: None for vm in voice_markers
+                keys[vm]: None for vm in voice_markers
             }
             prev_degree: dict[str, int | None] = {
-                vm[0]: None for vm in voice_markers
+                keys[vm]: None for vm in voice_markers
             }
             new_segs: dict[str, list[str]] = {vm: [] for vm in voice_markers}
 
             for bundle in system.measures:
                 for vm in voice_markers:
-                    letter = vm[0]
+                    letter = keys[vm]
                     writing_oct = ctx.oct_for(vm)
                     tokens: list[str] = []
                     for vpos in bundle.voices.get(vm, []):
@@ -309,7 +310,7 @@ def transpose_mvsa_text(
 
             out_ehm: str | None = "-" if pitch == "vsa" else None
             for vm in voice_markers:
-                letter = vm[0]
+                letter = keys[vm]
                 voice_oct = ctx.oct_for(vm)
                 # Carry blijft in bron-toonsoort: volgende system resolve't
                 # nog tegen de oude sticky context.
@@ -362,6 +363,10 @@ def transpose_mvsa_text(
                     "".join(parts).rstrip(),
                     out_ehm,
                 )
+            # Een meezingende stem gaat straks verder waar de lead was.
+            for marker, lead in system.fill.items():
+                if keys[lead] in pitch_carry:
+                    pitch_carry[keys[marker]] = pitch_carry[keys[lead]]
 
     out_lines = _apply_rewrites(text_do, rewrites)
     if align:

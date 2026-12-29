@@ -56,9 +56,50 @@ Op de regel zelf mogen hoogte-tokens nog mixen (EHM én laddergraden als ankers)
 de identifier zet alleen de default/start. Zie
 [Semantiek — absolute en relatieve hoogte](semantics.md#absolute-en-relatieve-hoogte).
 
-Gangbare stem-id’s in SATB-export: `S`, `A`, `T`, `B` (eventueel `S1`, …).
-Andere stem-id’s (`cantus:`) zijn syntactisch toegestaan; MusicXML/MSCZ-export
-verwacht voorlopig de SATB-letters.
+**Stemnamen.** De naam van een stemregel begint met `S`, `A`, `T` of `B`
+(hoofdletter). Die eerste letter bepaalt de notenbalk: `S` en `A` op de
+bovenste, `T` en `B` op de onderste. Een andere eerste letter (`cantus:`) is
+voorlopig een **error** (`MVSA-STEM-LETTER`): niet omdat de naam fout is, maar
+omdat niet bekend is op welke balk hij hoort. Langere namen zoals `Sop` of `Bas`
+werken net als de letter zelf, ook in `@oct` (`B=-1` geldt ook voor `Bas`).
+
+**Gesplitste stemmen.** Een stem splits je door een tweede stemregel met
+dezelfde eerste letter te schrijven: `B` en `B2`, `S` en `S2`, enzovoort.
+
+```text
+L: Heer_ ont-ferm_ U__ ||
+S: mi    mi  mi    mi  ||
+A: do    do  do    do  ||
+T: so    so  so    so  ||
+B: do    do  so-   do  ||
+B2: do    do  so-   do- ||
+```
+
+- De regel die alleen de letter heet (`B`) is de **lead**; heet er geen zo, dan
+  is dat de eerste stem met die letter in het bestand. Elke andere regel met die
+  letter is een eigen, extra stem (`B2`).
+- Alle regels met dezelfde letter staan op **dezelfde notenbalk**: hoogstens
+  vier stemmen per balk (`S` en `A` delen de bovenste, `T` en `B` de onderste).
+- De extra stem zingt dezelfde tekst in hetzelfde ritme (de `L`-regel). Waar
+  zij een toon langer aanhoudt dan de andere, schrijf je binnen het melisma
+  `-` (zelfde toon).
+- Schrijf de extra stem alleen in de systemen waar zij iets anders zingt. Waar
+  haar regel ontbreekt, **zingt zij mee met de lead**: zelfde tonen, ook in de
+  oefenspeler en de audio. In een systeem waar de regel wel staat, is zij
+  volledig (alle maten van dat systeem).
+- Een `-` aan het begin van een regel die na zo'n gat terugkomt, is de toon die
+  zij het laatst met de lead meezong.
+- Een stem die echt moet zwijgen schrijf je met `r`; weglaten is niet zwijgen.
+- De lead zelf mag niet ontbreken (`MVSA-STEM-LEAD`).
+- `@oct` en `@taal` van de letter gelden ook voor de extra stem.
+- Partituur (SVG) en oefenspeler: gelijke toon is een nootkop, elke stem is in
+  de speler apart te kiezen ("Bas 1", "Bas 2"), en de inzet noemt elke stem.
+  `mvsa vsa --voice B2` haalt de extra stem eruit.
+- `mscz mvsa` / `mxl mvsa` kunnen een partituur met gesplitste stemmen niet
+  terug inlezen.
+
+Meer dan vier stemmen op een balk (in het hele bestand) is een **error**
+(`MVSA-STEM-SPLIT`).
 
 Het laatste teken van de stemidentifier mag geen `_` of `-` zijn, zodat `S-:`
 eenduidig “stem `S` + EHM `-`” is (niet stem-id `S-`). Ongeldig: `S_:`.
@@ -90,8 +131,9 @@ lege regels ertussen; zo schrijft tooling bij genereren / normalize).
 Een systeem:
 
 1. bevat minstens één lyrics-regel of stemregel (in de praktijk beide);
-2. heeft een **vaste volgorde** van markers die voor alle systemen in dezelfde
-   sectie gelijk is;
+2. mag zijn regels in **elke volgorde** hebben; die volgorde mag per systeem
+   verschillen en betekent niets (alleen meerdere lyrics-regels staan in elk
+   systeem van een sectie in dezelfde volgorde);
 3. bestaat uit een **geheel aantal maten**;
 4. **eindigt** op elke LSATB-regel met `|` of `||` (of een specialisatie, zie
    hieronder).
@@ -304,9 +346,9 @@ Een lange sectie mag over meerdere LSATB-systemen worden gesplitst
 sectie te sluiten — handig bij litanie-antwoorden. Een volgende `@sectie`,
 EOF of fence-`:::` beëindigt de open sectie.
 
-Alle systemen in één sectie hebben hetzelfde aantal LSATB-regels en dezelfde
-regelidentifiers in dezelfde volgorde (zelfde stemidentifier én dezelfde
-optionele EHM per regel).
+Alle systemen in één sectie hebben dezelfde lyrics-regels. De volgorde van de
+stemregels is vrij; een extra stem (`B2`) mag ontbreken en zingt dan
+mee met haar lead (zie [regelidentifier](#regelidentifier)).
 
 ## 6. Lyrics-regel (L)
 

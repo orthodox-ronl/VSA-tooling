@@ -87,7 +87,7 @@ def _is_up(ev: Ev) -> bool:
     """Stok omhoog? O38-keuze per noot, anders de vaste richting van de stem."""
     if ev.stem_up is not None:
         return ev.stem_up
-    return ev.voice in _STEM_UP
+    return ev.voice[0] in _STEM_UP
 
 
 def _note_open(elm: str) -> bool:

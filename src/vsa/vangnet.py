@@ -162,7 +162,10 @@ def beschrijf(exc: BaseException, *, command: str, argv: Sequence[str]) -> Meldi
     if isinstance(exc, FileNotFoundError):
         return Melding(
             code="VSA-TOOL-NIET-GEVONDEN",
-            wat="Een bestand, map of programma dat nodig is, is niet gevonden.",
+            wat=(
+                f"'{command}' kon een bestand, map of programma niet vinden dat nodig is."
+                + ("" if bestand else f" Niet gevonden: {exc}")
+            ),
             oplossing="Controleer de naam en of je in de juiste map staat.",
             pad=pad,
             technisch=technisch,

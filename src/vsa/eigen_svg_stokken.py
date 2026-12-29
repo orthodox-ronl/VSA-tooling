@@ -34,6 +34,8 @@ from .eigen_svg_basis import (
     _whole,
 )
 
+from .eigen_svg_splitsing import Stokgroep
+
 
 def _stem_end(
     cy: float,
@@ -48,17 +50,17 @@ def _stem_end(
 
     ``up`` (O38) overschrijft de vaste richting van de stem.
     """
-    reach = ALT_TENOR_STEM_MIN if voice in {"A", "T"} else 3.0 * SP
+    reach = ALT_TENOR_STEM_MIN if voice[0] in {"A", "T"} else 3.0 * SP
     short = 2.0 * SP
-    if (voice in _STEM_UP) if up is None else up:
+    if (voice[0] in _STEM_UP) if up is None else up:
         y2 = cy - reach
-        if _STAFF_OF[voice] == "bass":
+        if _STAFF_OF[voice[0]] == "bass":
             # Niet door de lettergreep/ELM-strook.
             y2 = max(y2, lyric_y + below_lyric_clear)
             return min(y2, cy - ALT_TENOR_STEM_MIN)
         return min(y2, cy - short)
     y2 = cy + reach
-    if _STAFF_OF[voice] == "treble":
+    if _STAFF_OF[voice[0]] == "treble":
         y2 = min(y2, lyric_y - above_lyric_clear)
         return max(y2, cy + ALT_TENOR_STEM_MIN)
     return max(y2, cy + short)
@@ -243,12 +245,38 @@ def _draw_stems_and_beams(
     *,
     above_lyric_clear: float = 28.0,
     below_lyric_clear: float = 12.0,
+    splitsing: Stokgroep | None = None,
 ) -> tuple[dict[tuple[str, int], tuple[float, float]], float, frozenset[tuple[str, int]]]:
     """Stokken, balken en vlaggen.
 
     Geeft stokuiteinde ``(x, y)`` per noot, de ink-top en de noten die aan een
     balk hangen (``(stem, index)``; bij die noten is het uiteinde de balkmidden).
     """
+    splitsing = splitsing or Stokgroep()
+
+    def samen(ev: Ev) -> list[tuple[str, int]]:
+        """Noten die met deze noot een stok delen (gesplitste stemmen)."""
+        key = (ev.voice, ev.index)
+        return [k for k in splitsing.samen.get(key, ()) if k in centers] or [key]
+
+    def stok_x(ev: Ev) -> float:
+        # Een kop aan de andere kant van de stok verplaatst de stok niet.
+        return _stem_x(ev, centers[(ev.voice, ev.index)][0] - splitsing.kop.get((ev.voice, ev.index), 0.0))
+
+    def voorkeur(ev: Ev, up: bool) -> float:
+        ends = [
+            _stem_end(
+                centers[key][1],
+                key[0],
+                lyric_y,
+                above_lyric_clear=above_lyric_clear,
+                below_lyric_clear=below_lyric_clear,
+                up=up,
+            )
+            for key in samen(ev)
+        ]
+        return min(ends) if up else max(ends)
+
     tips: dict[tuple[str, int], tuple[float, float]] = {}
     balk_noten: set[tuple[str, int]] = set()
     ink_top = 10_000.0
@@ -269,16 +297,9 @@ def _draw_stems_and_beams(
         for ev in drawable:
             if ev.index in beamed:
                 continue
-            cx, cy = centers[(letter, ev.index)]
-            x = _stem_x(ev, cx)
-            y2 = _stem_end(
-                cy,
-                letter,
-                lyric_y,
-                above_lyric_clear=above_lyric_clear,
-                below_lyric_clear=below_lyric_clear,
-                up=_is_up(ev),
-            )
+            _cx0, cy = centers[(letter, ev.index)]
+            x = stok_x(ev)
+            y2 = voorkeur(ev, _is_up(ev))
             _draw_stem_line(svg, ev, x, cy, y2)
             _draw_flag(svg, ev, x, y2)
             tips[(letter, ev.index)] = (x, y2)
@@ -288,21 +309,13 @@ def _draw_stems_and_beams(
             xs: list[float] = []
             preferred: list[float] = []
             for ev in group:
-                cx, cy = centers[(letter, ev.index)]
-                xs.append(_stem_x(ev, cx))
-                preferred.append(
-                    _stem_end(
-                        cy,
-                        letter,
-                        lyric_y,
-                        above_lyric_clear=above_lyric_clear,
-                        below_lyric_clear=below_lyric_clear,
-                        up=up,
-                    )
-                )
+                xs.append(stok_x(ev))
+                preferred.append(voorkeur(ev, up))
             x0 = xs[0]
             span = xs[-1] - x0
-            cys = [centers[(letter, ev.index)][1] for ev in group]
+            # Helling naar de buitenste kop, zodat gedeelde balken samenvallen.
+            buitenste = min if up else max
+            cys = [buitenste(centers[key][1] for key in samen(ev)) for ev in group]
             slope = 0.0
             if abs(span) > 1:
                 slope = max(-0.18, min(0.18, (cys[-1] - cys[0]) / span))

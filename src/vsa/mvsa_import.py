@@ -274,6 +274,15 @@ class _Score:
     bar_styles: list[str] = field(default_factory=list)
 
 
+def _reject_split_stems(xml: str) -> None:
+    """Onze export met gesplitste stemmen kan nog niet terug naar ``.mvsa``."""
+    if 'name="vsa-stemmen"' in xml:
+        raise MvsaImportError(
+            "dit bestand heeft gesplitste stemmen (bijv. B en B2); terug omzetten "
+            "naar .mvsa kan dat nog niet. Gebruik het oorspronkelijke .mvsa-bestand."
+        )
+
+
 def import_score_to_mvsa(
     path: Path,
     *,
@@ -325,6 +334,7 @@ def import_score_to_mvsa(
             except (MuseScoreNotFoundError, MuseScoreConvertError) as exc:
                 raise MvsaImportError(str(exc)) from exc
             xml = read_musicxml_file(tmp_mxl)
+            _reject_split_stems(xml)
             # MuseScore partituur is often SA/TB; explode to P1–P4 like mscz mxl.
             # Recite uitvouwen (veervormige ``||O||`` uit de partituur).
             from .musicxml_playback_normalize import normalize_playback_musicxml
@@ -334,6 +344,7 @@ def import_score_to_mvsa(
             )
         elif suffix in {".mxl", ".musicxml", ".xml"}:
             xml = read_musicxml_file(path)
+            _reject_split_stems(xml)
             # Capella SA/TB (2 parts / chord-stokken) → P1–P4 (M2), ook zonder
             # MuseScore-rondje. Al vierstemmig playback-MXL blijft ongemoeid.
             from .musicxml_satb_layout import ensure_playback_musicxml

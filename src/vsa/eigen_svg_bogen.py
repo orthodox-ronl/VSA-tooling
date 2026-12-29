@@ -325,11 +325,11 @@ def _draw_slurs(
     ink_bottom = -10_000.0
     allowed = slur_voices if slur_voices is not None else frozenset({"S", "A", "T", "B"})
     for letter, evs in voices.items():
-        if letter not in allowed:
+        if letter not in allowed and letter[0] not in allowed:
             continue
         starts = [ev.index for ev in evs if ev.slur_start]
         stops = [ev.index for ev in evs if ev.slur_stop]
-        up = letter in _STEM_UP
+        up = letter[0] in _STEM_UP
         for start, stop in zip(starts, stops):
             if stop <= start:
                 continue
@@ -349,7 +349,7 @@ def _draw_slurs(
             if volg_stokken:
                 by_index = {ev.index: ev for ev in evs}
                 altijd = all(_is_up(by_index[i]) for i in present if i in by_index)
-            if onder_grens is not None and letter == "S" and (altijd or not volg_stokken):
+            if onder_grens is not None and letter[0] == "S" and (altijd or not volg_stokken):
                 onder = _slur_under(
                     letter,
                     present,
@@ -425,7 +425,7 @@ def _draw_ties(
     ink_top = 10_000.0
     ink_bottom = -10_000.0
     for letter, evs in voices.items():
-        stem_side_up = letter in {"S", "T"}
+        stem_side_up = letter[0] in {"S", "T"}
         pending: Ev | None = None
         for ev in evs:
             # Eerst stop (keten: middennoot heeft stop+start), dan pas nieuwe start.
