@@ -80,6 +80,7 @@ from .mvsa_normalize import MvsaNormalizeError
 from .mvsa_validate import MvsaValidationError
 from .pitch_resolver import _SCALE_INTERVALS, parse_pitch_string
 from .syllabify import dehyphenate_dutch_word, hyphenate_dutch_word
+from .syllable_dictionary import is_allowed_syllable_form
 
 # MusicXML part id → stem letter (matches mvsa_musicxml.PARTS)
 _PART_VOICE = {"P1": "S", "P2": "A", "P3": "T", "P4": "B"}
@@ -323,6 +324,7 @@ def import_score_to_mvsa(
     suffix = path.suffix.lower()
     tmp_mxl: Path | None = None
     mscz_fifths: int | None = None
+    mscz_tempo: int | None = None
     try:
         if suffix == ".mscz":
             mscz_fifths = read_mscz_key_fifths(path)
@@ -335,6 +337,7 @@ def import_score_to_mvsa(
                 raise MvsaImportError(str(exc)) from exc
             xml = read_musicxml_file(tmp_mxl)
             _reject_split_stems(xml)
+            mscz_tempo = _start_tempo(xml)
             # MuseScore partituur is often SA/TB; explode to P1–P4 like mscz mxl.
             # Recite uitvouwen (veervormige ``||O||`` uit de partituur).
             from .musicxml_playback_normalize import normalize_playback_musicxml
@@ -386,10 +389,31 @@ def import_score_to_mvsa(
         else:
             # Ook zonder kuiser: slots en maatstrepen onder elkaar.
             text = align_mvsa_text(text)
+        if mscz_tempo is not None:
+            text = _set_tempo(text, mscz_tempo)
         return text
     finally:
         if tmp_mxl is not None:
             tmp_mxl.unlink(missing_ok=True)
+
+
+# MuseScore speelt een partituur zonder tempo-aanduiding op 120.
+_MUSESCORE_DEFAULT_TEMPO = 120
+
+
+def _start_tempo(xml: str) -> int:
+    """Tempo waarmee MuseScore dit stuk begint (kwartnoten per minuut)."""
+    m = re.search(r"<sound\b[^>]*?\btempo=\"([0-9.]+)\"", xml)
+    return round(float(m.group(1))) if m else _MUSESCORE_DEFAULT_TEMPO
+
+
+def _set_tempo(text: str, bpm: int) -> str:
+    """Zet het brontempo in YAML en ``@tempo`` (wint van het kuiser-tempo)."""
+    text = re.sub(r"(?m)^(tempo:[ \t]*)\d+", rf"\g<1>{bpm}", text, count=1)
+    text, n = re.subn(r"(?m)^(@tempo[ \t]+)\d+", rf"\g<1>{bpm}", text, count=1)
+    if not n:
+        text = re.sub(r"(?m)^(?=@do\b)", f"@tempo {bpm}\n", text, count=1)
+    return text
 
 
 def import_score_path(
@@ -447,6 +471,35 @@ def read_musicxml_file(path: Path) -> str:
     return path.read_text(encoding="utf-8")
 
 
+def _part_voices(root: ET.Element) -> dict[str, str]:
+    """Part-id → stemletter; ook extra stemmen (``A2``) uit de explode-stap."""
+    voices = dict(_PART_VOICE)
+    for el in root.iter():
+        if _local(el.tag) != "score-part":
+            continue
+        abbr = (_find_text(el, "part-abbreviation") or "").strip()
+        if re.fullmatch(r"[SATB]2?", abbr):
+            voices[el.get("id") or ""] = abbr
+    return voices
+
+
+def _repair_orphan_syllabics(measures: list[list[_Note]]) -> None:
+    """``Uw``(single) + ``Ko``(middle): een woord kan daar niet doorlopen."""
+    prev: _Lyric | None = None
+    for note in (n for meas in measures for n in meas):
+        if not note.lyrics:
+            continue
+        lyric = note.lyrics[0]
+        text = prev.text.strip() if prev else ""
+        closed = prev is None or (
+            prev.syllabic in ("single", "end")
+            and not any(c.isspace() or c == "-" for c in text)
+        )
+        if closed and lyric.syllabic in ("middle", "end"):
+            lyric.syllabic = "begin" if lyric.syllabic == "middle" else "single"
+        prev = lyric
+
+
 def parse_musicxml_satb(xml: str) -> _Score:
     root = ET.fromstring(xml)
     title = "import"
@@ -460,9 +513,10 @@ def parse_musicxml_satb(xml: str) -> _Score:
     bar_styles: list[str] = []
     do_str = "F4"
     mode = "major"
+    part_voices = _part_voices(root)
     for part_el in _findall(root, "part"):
         part_id = part_el.get("id") or ""
-        voice = _PART_VOICE.get(part_id)
+        voice = part_voices.get(part_id)
         if voice is None:
             # Try part-abbreviation via part-list
             continue
@@ -541,11 +595,14 @@ def parse_musicxml_satb(xml: str) -> _Score:
 
     if "S" not in parts:
         raise MvsaImportError("geen sopraan-part (P1) in MusicXML")
-    for letter in ("A", "T", "B"):
+    # Met extra stemmen hoeft niet elke SATB-letter te bestaan (vrouwen + bas).
+    divisi = any(v.endswith("2") for v in parts)
+    for letter in () if divisi else ("A", "T", "B"):
         if letter not in parts:
             # Pad missing voices with empty measures matching S
             parts[letter] = [[] for _ in parts["S"]]
 
+    _repair_orphan_syllabics(parts["S"])
     n = len(parts["S"])
     for letter, measures in parts.items():
         while len(measures) < n:
@@ -639,7 +696,7 @@ def score_to_mvsa(
     ]
     # Absolute a–g (``none``) negeert @oct; laat de directive dan weg.
     if octave_style != "none" and any(v != 0 for v in writing_oct.values()):
-        assign = " ".join(f"{k}={writing_oct[k]}" for k in ("S", "A", "T", "B"))
+        assign = " ".join(f"{k}={writing_oct[k]}" for k in score.parts)
         lines.append(f"@oct {assign}")
     lines.append("")
 
@@ -663,10 +720,11 @@ def score_to_mvsa(
     )
     section_starts = {0} | {mi + 1 for mi in section_ends}
     l_segs: list[str] = []
-    voice_segs: dict[str, list[str]] = {v: [] for v in "SATB"}
-    voice_positions: dict[str, list[list[_Position]]] = {v: [] for v in "SATB"}
+    voices = list(score.parts)
+    voice_segs: dict[str, list[str]] = {v: [] for v in voices}
+    voice_positions: dict[str, list[list[_Position]]] = {v: [] for v in voices}
     # Carry last written pitch per stem so same-height holds become ``-``.
-    last_pitch: dict[str, Pitch | None] = {v: None for v in "SATB"}
+    last_pitch: dict[str, Pitch | None] = {v: None for v in voices}
 
     s_positions_per_meas = [
         _group_positions(score.parts["S"][mi]) for mi in range(n_meas)
@@ -681,14 +739,14 @@ def score_to_mvsa(
     for mi in range(n_meas):
         positions = s_positions_per_meas[mi]
         mirrors: dict[str, list[_Position]] = {}
-        for letter in "ATB":
+        for letter in voices[1:]:
             mirrors[letter] = _group_positions(
                 score.parts[letter][mi], mirror_of=positions
             )
         _reconcile_mirror_slot_counts(positions, mirrors)
         l_segs.append(_format_l_measure(positions))
         voice_by_letter = {"S": positions, **mirrors}
-        for letter in "SATB":
+        for letter in voices:
             voice_positions[letter].append(voice_by_letter[letter])
             seg, last_pitch[letter], _prev, _abs = _format_voice_measure(
                 voice_by_letter[letter],
@@ -707,7 +765,7 @@ def score_to_mvsa(
             continue
         sub = _pack_system_ranges(
             l_segs[seg_start:seg_end],
-            {letter: voice_segs[letter][seg_start:seg_end] for letter in "SATB"},
+            {letter: voice_segs[letter][seg_start:seg_end] for letter in voices},
             soft_width=system_soft_width,
             pitch_form=pitch_form,
             score=_score_slice(score, seg_start, seg_end),
@@ -718,9 +776,9 @@ def score_to_mvsa(
         ranges.extend((seg_start + a, seg_start + b) for a, b in sub)
 
     if pitch_form == "ag-vsa":
-        voice_segs = {letter: [""] * n_meas for letter in "SATB"}
+        voice_segs = {letter: [""] * n_meas for letter in voices}
         for start, end in ranges:
-            for letter in "SATB":
+            for letter in voices:
                 last_p: Pitch | None = None
                 prev_deg: int | None = None
                 abs_first = True
@@ -742,7 +800,7 @@ def score_to_mvsa(
     for si, (start, end) in enumerate(ranges):
         is_last = si == len(ranges) - 1
         chunk_l = l_segs[start:end]
-        chunk_v = {letter: voice_segs[letter][start:end] for letter in "SATB"}
+        chunk_v = {letter: voice_segs[letter][start:end] for letter in voices}
         n = end - start
         if n <= 0:
             continue
@@ -760,7 +818,7 @@ def score_to_mvsa(
             lines.append(_tekst_directive(cue_line))
         lines.append(f"#maat {_maat_label_for_system(score, start, end)}")
         lines.append(f"L: {_join_measure_segs(chunk_l, bars)}")
-        for letter in "SATB":
+        for letter in voices:
             voice_bars = _bars_with_system_eindanker(
                 bars,
                 pitch_form=pitch_form,
@@ -892,7 +950,7 @@ def _system_content_width(
         bars = ["|"] * n
     widths = [len(f"L: {_join_measure_segs(l_segs[start:end], bars)}")]
     octs = writing_oct or {}
-    for letter in "SATB":
+    for letter in voice_segs:
         ep = (
             _last_sounding_in_range(score, letter, start, end)
             if score is not None
@@ -978,6 +1036,10 @@ class _Position:
     leading_word_hyphen: bool = False
     # MusicXML syllabic of the primary lyric (single/begin/middle/end).
     syllabic: str = "single"
+    # Volgens MusicXML begint deze positie midden in een woord / eindigt
+    # ze midden in een woord (blijft bekend na samenvoegen tot recite).
+    head_cont: bool = False
+    tail_open: bool = False
     # A/T/B mirror only: actual tone changes inside this position as
     # ``(onset_units, pitch)`` relative to the position start (pitch None =
     # rest). Lets reconcile split all voices on one shared time grid.
@@ -1396,7 +1458,7 @@ def _reconcile_mirror_slot_counts(
     n = len(lead)
     for i in range(n):
         at_i = [lead[i]]
-        for letter in "ATB":
+        for letter in mirrors:
             positions = mirrors.get(letter)
             if positions is not None and i < len(positions):
                 at_i.append(positions[i])
@@ -1413,7 +1475,7 @@ def _reconcile_mirror_slot_counts(
             lead[i] = _expand_position_to_slot_count(
                 lead[i], target, duration_donor=donor_notes
             )
-        for letter in "ATB":
+        for letter in mirrors:
             positions = mirrors.get(letter)
             if positions is None or i >= len(positions):
                 continue
@@ -1443,7 +1505,7 @@ def _reconcile_on_time_grid(
     )
     timelines: dict[str, list[tuple[int, Pitch | None]]] = {"S": lead_timeline}
     grid = set(lead_onsets)
-    for letter in "ATB":
+    for letter in mirrors:
         positions = mirrors.get(letter)
         if positions is None or i >= len(positions):
             continue
@@ -1486,7 +1548,7 @@ def _reconcile_on_time_grid(
         )
 
     lead[i] = rebuild(lead[i], lead_timeline)
-    for letter in "ATB":
+    for letter in mirrors:
         positions = mirrors.get(letter)
         if positions is None or i >= len(positions):
             continue
@@ -1525,7 +1587,7 @@ def _group_positions(
                 )
                 for n in run
             ]
-            combined = join_import_lyrics(items)
+            combined = _join_by_syllabic(items) or join_import_lyrics(items)
             collapsed = _Note(
                 pitch=run[0].pitch,
                 duration=run[0].duration,
@@ -1549,6 +1611,8 @@ def _group_positions(
                     source_count=j - i,
                     duration_units=sum(_note_duration_units(n) for n in span),
                     syllabic="single",
+                    head_cont=items[0][1] in ("middle", "end"),
+                    tail_open=items[-1][1] in ("begin", "middle"),
                 )
             )
             i = j
@@ -1613,6 +1677,14 @@ def _position_duration(pos: _Position) -> Duration | None:
     return pos.notes[0].duration if pos.notes else None
 
 
+def _head_cont(pos: _Position) -> bool:
+    return pos.head_cont or (pos.syllabic or "single") in ("middle", "end")
+
+
+def _tail_open(pos: _Position) -> bool:
+    return pos.tail_open or (pos.syllabic or "single") in ("begin", "middle")
+
+
 def _position_lyric_fragment(pos: _Position) -> str:
     """Lyric text for coalesce (recite body without ``()``, or single syllable)."""
     if not pos.notes:
@@ -1633,7 +1705,7 @@ def _merge_positions_to_recite(run: list[_Position]) -> _Position:
         frag = _position_lyric_fragment(p)
         if frag:
             items.append((frag, p.syllabic or "single"))
-    combined = join_import_lyrics(items)
+    combined = _join_by_syllabic(items) or join_import_lyrics(items)
     pitch = _position_pitch(run[0])
     dur = _position_duration(run[0]) or Duration("quarter", 0)
     collapsed = _Note(
@@ -1648,6 +1720,8 @@ def _merge_positions_to_recite(run: list[_Position]) -> _Position:
         source_count=sum(_position_source_count(p) for p in run),
         duration_units=sum(_position_duration_units(p) for p in run),
         syllabic="single",
+        head_cont=_head_cont(run[0]),
+        tail_open=_tail_open(run[-1]),
     )
 
 
@@ -2162,6 +2236,41 @@ def _process_underlay_text(text: str, flank: str | None) -> tuple[list[str], str
     return words, None
 
 
+def _join_by_syllabic(items: list[tuple[str, str]]) -> str | None:
+    """Woorden volgens MusicXML ``syllabic``, als de woordenlijst het bevestigt.
+
+    ``None`` als de bron niets zegt (alles ``single``) of een volledig woord
+    niet in de syllable-dictionary staat; dan gelden de reparatieregels. Een
+    half woord aan de rand (recite over een maatstreep) wordt niet getoetst.
+    """
+    pieces = [
+        (t, (s or "single").strip().lower())
+        for t, s in ((_normalize_lyric_piece(raw), syl) for raw, syl in items)
+        if t
+    ]
+    if all(s == "single" for _t, s in pieces):
+        return None
+    if any("-" in t or any(c.isspace() for c in t) for t, _s in pieces):
+        return None
+    words: list[list[str]] = []
+    prev = ""
+    for text, syl in pieces:
+        if words and syl in ("middle", "end") and prev in ("begin", "middle"):
+            words[-1].append(text)
+        else:
+            words.append([text])
+        prev = syl
+    for i, word in enumerate(words):
+        cut_head = i == 0 and pieces[0][1] in ("middle", "end")
+        cut_tail = i == len(words) - 1 and prev in ("begin", "middle")
+        if len(word) < 2 or cut_head or cut_tail:
+            continue
+        form = "-".join(_split_syllable_punct(p)[0] for p in word)
+        if not is_allowed_syllable_form(form):
+            return None
+    return " ".join("-".join(word) for word in words)
+
+
 def join_import_lyrics(items: list[tuple[str, str]]) -> str:
     """Join ``(text, syllabic)`` into canonical underlay.
 
@@ -2210,7 +2319,13 @@ def join_import_lyrics(items: list[tuple[str, str]]) -> str:
             i += 1
             continue
 
-        if syl == "begin":
+        rest_of_word = (
+            i == 0
+            and syl == "middle"
+            and i + 1 < n
+            and (items[i + 1][1] or "").strip().lower() in ("middle", "end")
+        )
+        if syl == "begin" or rest_of_word:
             chain: list[tuple[str, str]] = [(text, syl)]
             i += 1
             while i < n:
@@ -2466,17 +2581,22 @@ def _apply_word_links_in_sequence(positions: list[_Position]) -> None:
         right_syl = _edge_syllable(right, first=True)
         if left_syl is None or right_syl is None:
             continue
+        if right.recite:
+            # Een recite krijgt het streepje zelf (``(-…``): alleen als
+            # MusicXML het zegt, niet op gezag van het woordenboek.
+            if _tail_open(left) and _head_cont(right):
+                right.leading_word_hyphen = True
+            continue
         if not _two_syllables_form_word(left_syl, right_syl):
             continue
         left.word_continues_after = True
-        if not right.recite:
-            right.leading_word_hyphen = True
+        right.leading_word_hyphen = True
 
 
 def _apply_cross_measure_word_links(
     measures: list[list[_Position]],
 ) -> None:
-    """Link a word split across a barline (e.g. two recites: ``(… wa)-|(re…)``)."""
+    """Link a word split across a barline (e.g. two recites: ``(… wa) | (-re…)``)."""
     for mi in range(len(measures) - 1):
         left_meas = measures[mi]
         right_meas = measures[mi + 1]
@@ -2496,17 +2616,24 @@ def _apply_cross_measure_word_links(
         )
         if last is None or first is None:
             continue
+        # MusicXML zegt zelf dat het woord doorloopt: niet naar het
+        # woordenboek raden.
+        if _tail_open(last) and _head_cont(first):
+            first.leading_word_hyphen = True
+            continue
         if not _right_accepts_word_link(first):
             continue
         left_syl = _edge_syllable(last, first=False)
         right_syl = _edge_syllable(first, first=True)
         if left_syl is None or right_syl is None:
             continue
+        # Woordenboek-gok tegen een recite alleen tussen twee recites.
+        if first.recite and not last.recite:
+            continue
         if not _two_syllables_form_word(left_syl, right_syl):
             continue
-        last.word_continues_after = True
-        if not first.recite:
-            first.leading_word_hyphen = True
+        last.word_continues_after = not first.recite
+        first.leading_word_hyphen = True
 
 
 def _l_duration_suffix(
@@ -2543,6 +2670,8 @@ def _format_l_measure(positions: list[_Position]) -> str:
             # join_import_lyrics as one ``single`` (that re-glues ``dag gaan``
             # → ``dag-gaan``). Only light repair of false compounds / gaps.
             text = _repair_recite_underlay(raw) if raw.strip() else ""
+            if text and pos.leading_word_hyphen:
+                text = f"-{text}"
             body = f"({text})" if text else "()"
             # Niet-standaard duur na ``)`` (``_``, ``.``, …). Lone ``~`` is
             # impliciet — zelfde als kale ``)`` (export: kwart per lettergreep).
@@ -2851,7 +2980,7 @@ def _infer_writing_octaves(
     score: _Score, do: Pitch, intervals: list[int]
 ) -> dict[str, int]:
     result: dict[str, int] = {}
-    for letter in "SATB":
+    for letter in score.parts:
         degrees: list[int] = []
         for meas in score.parts.get(letter, []):
             for note in meas:

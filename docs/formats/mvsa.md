@@ -123,6 +123,12 @@ Wat de import verder uit de partituur meeneemt:
   stuk in genummerde secties: `@sectie s1`, `@sectie s2`, ... Elke sectie
   eindigt met `||`. Zonder dubbele maatstreep blijft het een sectie met de
   naam uit `--section` (default `schets`).
+- **Meer dan twee stemmen op een balk** (akkoordnoten of extra MuseScore-stemmen):
+  elke lijn wordt een stemregel, van hoog naar laag: boven `S`, `A`, `A2`
+  (vier: `S`, `S2`, `A`, `A2`), onder `B` of `T`, `B` (drie: `T`, `B`, `B2`).
+- **Tempo** (alleen uit `.mscz`): het begintempo van de partituur; zonder
+  tempo-aanduiding `120`, zoals MuseScore afspeelt. Latere tempowisselingen
+  komen nog niet mee.
 - **Notenlengtes** van A/T/B worden op tijd uitgelijnd tegen de sopraan:
   elk `&`-slot krijgt de toon die op dat moment klinkt. Wisselt een
   onderstem midden in een sopraan-slot, dan worden alle stemmen op dezelfde

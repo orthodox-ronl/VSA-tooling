@@ -657,7 +657,7 @@ def test_same_pitch_syllabic_run_collapses_like_musescore_recite():
 
 
 def test_word_split_across_barline_between_two_recites():
-    """One word (wa-re) in two recites separated by a barline → ``)-`` link."""
+    """One word (wa-re) in two recites separated by a barline → ``(-re`` link."""
 
     def voice_meas(
         number: int,
@@ -714,12 +714,11 @@ def test_word_split_across_barline_between_two_recites():
     score = parse_musicxml_satb(xml)
     text = score_to_mvsa(score, pitch_form="abc", system_soft_width=200)
     l_line = next(ln for ln in text.splitlines() if ln.startswith("L:"))
-    # Canonical: woordstreepje after first recite (ELM allowed before ``-``),
-    # then second recite starting with the continuation syllable.
+    # Het streepje staat bij het vervolg; ``)-`` vóór ``|`` leest de parser niet.
     compact = l_line.replace(" ", "")
-    assert re.search(r"\(foowa\)[_.]*-\|\(re", compact)
+    assert re.search(r"\(foowa\)[_.]*\|\(-re", compact)
     assert "(foo wa)" in l_line
-    assert "(re" in l_line
+    assert "(-re" in l_line
     assert "wa-re" not in l_line  # not one recite across the bar
     diags = validate_mvsa_text(text)
     assert not [d for d in diags if d.severity == "error"], (diags, text)
@@ -2401,3 +2400,27 @@ def test_recite_capital_word_is_not_glued_to_previous_word():
 
     assert _repair_recite_underlay("Al-hei-li-ge Moe") == "Al-hei-li-ge Moe"
     assert _repair_recite_underlay("hei-li-ge On") == "hei-li-ge On"
+
+
+def test_recite_keeps_musicxml_word_links_across_bars():
+    """``sol-da|ten``: MuseScore-woordgrenzen als de woordenlijst het bevestigt."""
+    from vsa.mvsa_import import _join_by_syllabic
+
+    # Half woord aan de rand van een recite (``al-ler | zui-verst``).
+    items = [("zui", "middle"), ("verst", "end"), ("li", "single")]
+    assert _join_by_syllabic(items) == "zui-verst li"
+    items = [("de", "single"), ("we", "begin"), ("reld", "end")]
+    assert _join_by_syllabic(items) == "de we-reld"
+    # Zonder informatie uit de bron: reparatieregels (``None``).
+    assert _join_by_syllabic([("we", "single"), ("reld", "single")]) is None
+
+
+def test_mscz_tempo_replaces_import_default() -> None:
+    """Een .mscz zonder tempo speelt op 120; anders telt het brontempo."""
+    from vsa.mvsa_import import _set_tempo, _start_tempo
+
+    assert _start_tempo("<score-partwise/>") == 120
+    assert _start_tempo('<sound tempo="72.0"/>') == 72
+    text = "---\ntempo: 131\n---\n@tempo 131\n@do F4\n"
+    assert _set_tempo(text, 120) == "---\ntempo: 120\n---\n@tempo 120\n@do F4\n"
+    assert _set_tempo("@do F4\n", 90) == "@tempo 90\n@do F4\n"

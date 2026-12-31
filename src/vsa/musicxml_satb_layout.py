@@ -196,37 +196,40 @@ def _explode_partituur_to_playback(
     p1_meas = [el for el in by_id["P1"] if local(el.tag) == "measure"]
     p2_meas = [el for el in by_id["P2"] if local(el.tag) == "measure"]
     n_meas = max(len(p1_meas), len(p2_meas), 1)
+    upper_lines = _staff_lines(p1_meas)
+    lower_lines = _staff_lines(p2_meas)
+    divisi = max(len(upper_lines), len(lower_lines)) > 2
+    if divisi:
+        names = _line_names(_UPPER_NAMES, len(upper_lines))
+        names += _line_names(_LOWER_NAMES, len(lower_lines))
+    else:
+        names = ["S", "A", "T", "B"]
+    part_ids = {name: f"P{i}" for i, name in enumerate(names, start=1)}
     new_root = ET.Element("score-partwise", version=root.get("version") or "3.1")
     work = ET.SubElement(new_root, "work")
     ET.SubElement(work, "work-title").text = title
     part_list = ET.SubElement(new_root, "part-list")
-    for pid, name, abbr in (
-        ("P1", "Soprano", "S"),
-        ("P2", "Alto", "A"),
-        ("P3", "Tenor", "T"),
-        ("P4", "Bass", "B"),
-    ):
+    long_names = {"S": "Soprano", "A": "Alto", "T": "Tenor", "B": "Bass"}
+    for name, pid in part_ids.items():
         sp = ET.SubElement(part_list, "score-part", id=pid)
-        ET.SubElement(sp, "part-name").text = name
-        ET.SubElement(sp, "part-abbreviation").text = abbr
+        ET.SubElement(sp, "part-name").text = long_names.get(name, name)
+        ET.SubElement(sp, "part-abbreviation").text = name
         _set_piano_midi(sp, pid)
 
-    voice_streams: dict[str, list[list[ET.Element]]] = {
-        "S": [],
-        "A": [],
-        "T": [],
-        "B": [],
-    }
-    clefs = {"S": ("G", "2"), "A": ("G", "2"), "T": ("F", "4"), "B": ("F", "4")}
+    voice_streams: dict[str, list[list[ET.Element]]] = {name: [] for name in names}
     for mi in range(n_meas):
-        sa = _split_staff_measure(p1_meas[mi] if mi < len(p1_meas) else None)
-        tb = _split_staff_measure(p2_meas[mi] if mi < len(p2_meas) else None)
-        voice_streams["S"].append(sa[0])
-        voice_streams["A"].append(sa[1])
-        voice_streams["T"].append(tb[0])
-        voice_streams["B"].append(tb[1])
+        um = p1_meas[mi] if mi < len(p1_meas) else None
+        lm = p2_meas[mi] if mi < len(p2_meas) else None
+        if divisi:
+            split = _lines_in_measure(um, upper_lines) + _lines_in_measure(
+                lm, lower_lines
+            )
+        else:
+            split = [*_split_staff_measure(um), *_split_staff_measure(lm)]
+        for name, notes in zip(names, split):
+            voice_streams[name].append(notes)
 
-    for voice, pid in (("S", "P1"), ("A", "P2"), ("T", "P3"), ("B", "P4")):
+    for voice, pid in part_ids.items():
         part_el = ET.SubElement(new_root, "part", id=pid)
         for mi in range(n_meas):
             meas = ET.SubElement(part_el, "measure", number=str(mi + 1))
@@ -242,8 +245,9 @@ def _explode_partituur_to_playback(
                 time = ET.SubElement(attrs, "time")
                 ET.SubElement(time, "senza-misura")
                 clef_el = ET.SubElement(attrs, "clef")
-                ET.SubElement(clef_el, "sign").text = clefs[voice][0]
-                ET.SubElement(clef_el, "line").text = clefs[voice][1]
+                upper = voice[0] in "SA"
+                ET.SubElement(clef_el, "sign").text = "G" if upper else "F"
+                ET.SubElement(clef_el, "line").text = "2" if upper else "4"
             # Cue/directions alleen op sopraan (zoals MVSA-export).
             if voice == "S" and src_staff is not None:
                 for el in src_staff:
@@ -274,6 +278,82 @@ def _explode_partituur_to_playback(
             _copy_barlines(meas, src_staff, is_last=(mi == n_meas - 1))
 
     return new_root
+
+
+# Stemnamen per balk, van hoog naar laag, als er meer dan twee lijnen zijn.
+_UPPER_NAMES = {
+    1: ["S"],
+    2: ["S", "A"],
+    3: ["S", "A", "A2"],
+    4: ["S", "S2", "A", "A2"],
+}
+_LOWER_NAMES = {
+    1: ["B"],
+    2: ["T", "B"],
+    3: ["T", "B", "B2"],
+    4: ["T", "T2", "B", "B2"],
+}
+
+
+def _line_names(table: dict[int, list[str]], count: int) -> list[str]:
+    if count == 0:
+        return []
+    if count not in table:
+        raise ValueError(
+            f"{count} stemmen op een notenbalk; meer dan 4 kan niet naar .mvsa."
+        )
+    return list(table[count])
+
+
+def _voice_chords(meas: ET.Element | None) -> dict[int, list[list[ET.Element]]]:
+    """Per MusicXML-voice de noten van een maat, samenklanken bij elkaar."""
+    voices: dict[int, list[list[ET.Element]]] = {}
+    if meas is None:
+        return voices
+    for note in meas:
+        if local(note.tag) != "note" or any(local(c.tag) == "grace" for c in note):
+            continue
+        groups = voices.setdefault(_voice_num(note) or 1, [])
+        if _has_chord(note) and groups:
+            groups[-1].append(note)
+        else:
+            groups.append([note])
+    return voices
+
+
+def _staff_lines(measures: list[ET.Element]) -> list[tuple[int, int]]:
+    """Melodielijnen op een balk als ``(voice, rang in de samenklank)``.
+
+    Rang 0 is de hoogste toon; lijnen staan van hoog naar laag.
+    """
+    sizes: dict[int, int] = {}
+    for meas in measures:
+        for voice, groups in _voice_chords(meas).items():
+            sizes[voice] = max(sizes.get(voice, 1), *(len(g) for g in groups))
+    return [(v, rank) for v in sorted(sizes) for rank in range(sizes[v])]
+
+
+def _lines_in_measure(
+    meas: ET.Element | None, lines: list[tuple[int, int]]
+) -> list[list[ET.Element]]:
+    """Noten per lijn. Ontbreekt een voice in deze maat: zingt mee met de buur."""
+    voices = _voice_chords(meas)
+    result: list[list[ET.Element] | None] = []
+    for voice, rank in lines:
+        if voice not in voices:
+            result.append(None)
+            continue
+        notes = []
+        for group in voices[voice]:
+            high_to_low = sorted(group, key=lambda n: _note_midi(n) or 0, reverse=True)
+            pick = high_to_low[min(rank, len(high_to_low) - 1)]
+            notes.append(_playback_voice_note(pick, lyrics_from=group[0]))
+        result.append(notes)
+    for i, notes in enumerate(result):
+        if notes is None:
+            near = [result[j] for j in range(i - 1, -1, -1)] + result[i + 1 :]
+            result[i] = next((n for n in near if n is not None), [])
+    return result
 
 
 def _ensure_monophonic_parts(root: ET.Element) -> None:
