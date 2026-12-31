@@ -324,6 +324,7 @@ def import_score_to_mvsa(
     suffix = path.suffix.lower()
     tmp_mxl: Path | None = None
     mscz_fifths: int | None = None
+    mscz_tempo: int | None = None
     try:
         if suffix == ".mscz":
             mscz_fifths = read_mscz_key_fifths(path)
@@ -336,6 +337,7 @@ def import_score_to_mvsa(
                 raise MvsaImportError(str(exc)) from exc
             xml = read_musicxml_file(tmp_mxl)
             _reject_split_stems(xml)
+            mscz_tempo = _start_tempo(xml)
             # MuseScore partituur is often SA/TB; explode to P1–P4 like mscz mxl.
             # Recite uitvouwen (veervormige ``||O||`` uit de partituur).
             from .musicxml_playback_normalize import normalize_playback_musicxml
@@ -387,10 +389,31 @@ def import_score_to_mvsa(
         else:
             # Ook zonder kuiser: slots en maatstrepen onder elkaar.
             text = align_mvsa_text(text)
+        if mscz_tempo is not None:
+            text = _set_tempo(text, mscz_tempo)
         return text
     finally:
         if tmp_mxl is not None:
             tmp_mxl.unlink(missing_ok=True)
+
+
+# MuseScore speelt een partituur zonder tempo-aanduiding op 120.
+_MUSESCORE_DEFAULT_TEMPO = 120
+
+
+def _start_tempo(xml: str) -> int:
+    """Tempo waarmee MuseScore dit stuk begint (kwartnoten per minuut)."""
+    m = re.search(r"<sound\b[^>]*?\btempo=\"([0-9.]+)\"", xml)
+    return round(float(m.group(1))) if m else _MUSESCORE_DEFAULT_TEMPO
+
+
+def _set_tempo(text: str, bpm: int) -> str:
+    """Zet het brontempo in YAML en ``@tempo`` (wint van het kuiser-tempo)."""
+    text = re.sub(r"(?m)^(tempo:[ \t]*)\d+", rf"\g<1>{bpm}", text, count=1)
+    text, n = re.subn(r"(?m)^(@tempo[ \t]+)\d+", rf"\g<1>{bpm}", text, count=1)
+    if not n:
+        text = re.sub(r"(?m)^(?=@do\b)", f"@tempo {bpm}\n", text, count=1)
+    return text
 
 
 def import_score_path(

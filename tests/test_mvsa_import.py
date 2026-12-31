@@ -2413,3 +2413,14 @@ def test_recite_keeps_musicxml_word_links_across_bars():
     assert _join_by_syllabic(items) == "de we-reld"
     # Zonder informatie uit de bron: reparatieregels (``None``).
     assert _join_by_syllabic([("we", "single"), ("reld", "single")]) is None
+
+
+def test_mscz_tempo_replaces_import_default() -> None:
+    """Een .mscz zonder tempo speelt op 120; anders telt het brontempo."""
+    from vsa.mvsa_import import _set_tempo, _start_tempo
+
+    assert _start_tempo("<score-partwise/>") == 120
+    assert _start_tempo('<sound tempo="72.0"/>') == 72
+    text = "---\ntempo: 131\n---\n@tempo 131\n@do F4\n"
+    assert _set_tempo(text, 120) == "---\ntempo: 120\n---\n@tempo 120\n@do F4\n"
+    assert _set_tempo("@do F4\n", 90) == "@tempo 90\n@do F4\n"
