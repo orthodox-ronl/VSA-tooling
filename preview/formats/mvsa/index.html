@@ -98,7 +98,7 @@
   
   <strong>Preview</strong>
    — branch <code>fix/mscz-alle-stemmen</code>
-  , gebouwd 2027-01-01 00:34 CET.
+  , gebouwd 2027-01-01 00:35 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -6176,6 +6176,12 @@ Niet als kant-en-klare catalogusbron. Elk bestand krijgt na
   stuk in genummerde secties: <code>@sectie s1</code>, <code>@sectie s2</code>, ... Elke sectie
   eindigt met <code>||</code>. Zonder dubbele maatstreep blijft het een sectie met de
   naam uit <code>--section</code> (default <code>schets</code>).</li>
+<li><strong>Meer dan twee stemmen op een balk</strong> (akkoordnoten of extra MuseScore-stemmen):
+  elke lijn wordt een stemregel, van hoog naar laag: boven <code>S</code>, <code>A</code>, <code>A2</code>
+  (vier: <code>S</code>, <code>S2</code>, <code>A</code>, <code>A2</code>), onder <code>B</code> of <code>T</code>, <code>B</code> (drie: <code>T</code>, <code>B</code>, <code>B2</code>).</li>
+<li><strong>Tempo</strong> (alleen uit <code>.mscz</code>): het begintempo van de partituur; zonder
+  tempo-aanduiding <code>120</code>, zoals MuseScore afspeelt. Latere tempowisselingen
+  komen nog niet mee.</li>
 <li><strong>Notenlengtes</strong> van A/T/B worden op tijd uitgelijnd tegen de sopraan:
   elk <code>&amp;</code>-slot krijgt de toon die op dat moment klinkt. Wisselt een
   onderstem midden in een sopraan-slot, dan worden alle stemmen op dezelfde
@@ -6281,7 +6287,7 @@ scripts\mvsa.cmd normalize examples\mvsa\alleluia-toon-8.mvsa --pitch a-g -o gen
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-12-15
+        Bijgewerkt: 2027-01-01
         
       </p>
       
