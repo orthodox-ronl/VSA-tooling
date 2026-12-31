@@ -225,7 +225,8 @@ def _format_lpos(p: LPosition) -> str:
                 else:
                     parts.append(" ")
             parts.append(_syl(syl))
-        return "(" + "".join(parts) + ")" + _format_elms(p.elms)
+        lead = ("=" if p.continues_word_hard else "-") if p.continues_word else ""
+        return "(" + lead + "".join(parts) + ")" + _format_elms(p.elms)
     if p.continues_word:
         prefix = "=" if p.continues_word_hard else "-"
     else:
