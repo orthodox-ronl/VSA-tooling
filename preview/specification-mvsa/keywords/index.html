@@ -98,7 +98,7 @@
   
   <strong>Preview</strong>
    — branch <code>feat/mscz-alle-notaties</code>
-  , gebouwd 2027-01-01 09:09 CET.
+  , gebouwd 2027-01-01 09:12 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -3631,6 +3631,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#klank" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        @klank
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#taal" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5942,6 +5953,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#klank" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        @klank
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#taal" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -6495,6 +6517,16 @@ namen vastliggen voor later gebruik.</p>
 voor tijdelijke tipjes in de bron — <code>@opmerkingen</code> is voor blijvende metadata
 zodra tooling die gaat tonen.</p>
 <hr />
+<h2 id="klank"><code>@klank</code><a class="headerlink" href="#klank" title="Permanent link">&para;</a></h2>
+<p><strong>Wat het is.</strong> De klank waarmee <code>mvsa mscz</code> de stemmen in MuseScore laat
+klinken: <code>@klank koor</code> (koorstemmen) of <code>@klank piano</code>. <strong>Default</strong> zonder
+<code>@klank</code>: piano. Geldt voor het hele bestand.</p>
+<p><strong>Wel gebruiken</strong> als de <code>.mscz</code> als koor moet afspelen. <code>mscz mvsa</code> zet
+<code>@klank koor</code> zelf als alle partijen van de bron een koorstem hebben.</p>
+<p><strong>Niet nodig</strong> voor de oefenspeler of de mp3: die gebruiken <code>@klank</code> niet.</p>
+<div class="highlight"><pre><span></span><code>@klank koor
+</code></pre></div>
+<hr />
 <h2 id="taal"><code>@taal</code><a class="headerlink" href="#taal" title="Permanent link">&para;</a></h2>
 <p><strong>Wat het is.</strong> Sticky <strong>passage-taal / laag-label</strong> voor hulptekst-export en
 partnamen: vanaf het eerstvolgende LSATB-systeem tot je <code>@taal</code> opnieuw
@@ -6654,7 +6686,7 @@ komt het op deze pagina met vaste argumenten en gedrag.</p>
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-12-23
+        Bijgewerkt: 2027-01-01
         
       </p>
       
