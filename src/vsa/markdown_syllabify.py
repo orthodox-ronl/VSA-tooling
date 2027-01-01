@@ -89,42 +89,57 @@ def apply_replacements_to_block(
     return False
 
 
-def _prompt_block(path: Path, virtual: str) -> tuple[str, bool]:
-    """Op een TTY onbekende/afwijkende woorden vragen. Geeft (tekst, afgebroken)."""
-    from .input_paths import source_id_for_prompt
+def _transform_blocks(text: str, *, unsyllabify: bool = False) -> str:
+    """Syllabify alle ``::: vsa``-blokken; fout noemt het blok."""
+    from .syllabify import transform_vsa_source
+
+    lines = text.split("\n")
+    for block in vsa_blocks(lines):
+        try:
+            indices = _body_indices(lines, block)
+            virtual = transform_vsa_source(
+                _virtual(lines, indices), unsyllabify=unsyllabify
+            ).text
+            lines = _merge(lines, indices, virtual)
+        except Exception as exc:
+            raise ValueError(
+                f"Blok dat op regel {block.start_line} begint: {exc}"
+            ) from exc
+    return "\n".join(lines)
+
+
+def _block_findings(text: str) -> list:
+    """Woordenlijstbevindingen van alle blokken, met regelnummers van het bestand."""
     from .parser import Parser
-    from .syllable_dict_check import (
-        CODE_MISMATCH,
-        CODE_UNKNOWN,
-        apply_replacements_to_source,
-        find_dictionary_syllable_issues,
-        is_interactive_stdin,
-        prompt_dictionary_fixes,
-    )
+    from .syllable_dict_check import find_dictionary_syllable_issues
     from .vsa_comments import strip_vsa_html_comments_with_offset_map
 
-    if not is_interactive_stdin():
-        return virtual, False
-    semantic, _ = strip_vsa_html_comments_with_offset_map(virtual)
-    try:
-        document = Parser(semantic).parse()
-    except Exception:
-        return virtual, False  # validate erna meldt de syntaxisfout
-    findings = [
-        f
-        for f in find_dictionary_syllable_issues(document, source_text=virtual)
-        if f.code in {CODE_MISMATCH, CODE_UNKNOWN}
-    ]
-    if not findings:
-        return virtual, False
-    session = prompt_dictionary_fixes(
-        findings,
-        source_id=source_id_for_prompt(path),
-        source_path=path,
-    )
-    if session.replacements:
-        virtual = apply_replacements_to_source(virtual, session.replacements)
-    return virtual, session.aborted
+    lines = text.split("\n")
+    findings: dict[str, object] = {}
+    for block in vsa_blocks(lines):
+        virtual = _virtual(lines, _body_indices(lines, block))
+        semantic, _ = strip_vsa_html_comments_with_offset_map(virtual)
+        try:
+            document = Parser(semantic).parse()
+        except Exception:
+            continue  # validate erna meldt de syntaxisfout
+        # Het virtuele blok houdt de regelnummers van het bestand aan.
+        for finding in find_dictionary_syllable_issues(document, source_text=virtual):
+            findings.setdefault(finding.surface, finding)
+    return list(findings.values())
+
+
+def _replace_in_blocks(text: str, replacements: list[tuple[str, str]]) -> str:
+    from .syllable_dict_check import apply_replacements_to_source
+
+    lines = text.split("\n")
+    for block in vsa_blocks(lines):
+        indices = _body_indices(lines, block)
+        virtual = apply_replacements_to_source(
+            _virtual(lines, indices), replacements
+        )
+        lines = _merge(lines, indices, virtual)
+    return "\n".join(lines)
 
 
 def syllabify_markdown(
@@ -132,8 +147,12 @@ def syllabify_markdown(
 ) -> int:
     """Syllabify de ``::: vsa``-blokken in ``path`` en controleer ze daarna."""
     from .cli import _print_validation_messages
-    from .syllabify import transform_vsa_source
-    from .syllable_dict_check import DICT_PROMPT_ABORT_RC, force_noninteractive
+    from .syllabify_review import review_file
+    from .syllable_dict_check import (
+        DICT_PROMPT_ABORT_RC,
+        force_noninteractive,
+        is_interactive_stdin,
+    )
     from .validation_runner import validate_path
     from .cli_messages import emit_cli_exception
 
@@ -148,22 +167,26 @@ def syllabify_markdown(
         return 0
 
     original = list(lines)
+    try:
+        lines = _transform_blocks("\n".join(lines), unsyllabify=unsyllabify).split(
+            "\n"
+        )
+    except Exception as exc:
+        emit_cli_exception(exc, path=path, hint="Controleer dat blok.")
+        return 1
+
     aborted = False
-    for block in blocks:
-        try:
-            indices = _body_indices(lines, block)
-            virtual = _virtual(lines, indices)
-            virtual = transform_vsa_source(virtual, unsyllabify=unsyllabify).text
-            if not (unsyllabify or dry_run or aborted):
-                virtual, aborted = _prompt_block(path, virtual)
-            lines = _merge(lines, indices, virtual)
-        except Exception as exc:
-            emit_cli_exception(
-                exc,
-                path=path,
-                hint=f"Kijk naar het blok dat op regel {block.start_line} begint.",
+    if not (unsyllabify or dry_run):
+        if lines != original:
+            _write(path, lines, newline)
+        if is_interactive_stdin():
+            aborted = review_file(
+                path,
+                refresh=_transform_blocks,
+                find=_block_findings,
+                apply=_replace_in_blocks,
             )
-            return 1
+            lines, newline = _read(path)
 
     changed = [i for i, (a, b) in enumerate(zip(original, lines)) if a != b]
     summary = f"syllabify: {len(blocks)} blok(ken), {len(changed)} regel(s) "
@@ -172,7 +195,7 @@ def syllabify_markdown(
             print(f"regel {i + 1}: {lines[i]}")
         print(summary + "zouden wijzigen (dry-run)")
         return 0
-    if changed:
+    if changed and unsyllabify:
         _write(path, lines, newline)
     print(summary + "gewijzigd")
     if aborted:

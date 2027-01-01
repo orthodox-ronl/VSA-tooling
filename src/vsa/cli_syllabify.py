@@ -165,8 +165,10 @@ def _cmd_syllabify(args) -> int:
         if not args.unsyllabify:
             from .syllabify import SyllabifyResult
 
+            if not dry_run and (result.changed or target != file_path):
+                target.write_text(result.text, encoding="utf-8")
             dict_rc, gated_text = _syllabify_dictionary_gate(
-                file_path, result.text
+                file_path if dry_run else target, result.text, dry_run=dry_run
             )
             if gated_text != result.text:
                 result = SyllabifyResult(
@@ -237,17 +239,31 @@ def _cmd_syllabify(args) -> int:
     return 1 if any_error else 0
 
 
+def _abort_review(file_path: Path) -> int:
+    from .syllable_dict_check import DICT_PROMPT_ABORT_RC
+
+    emit_cli_error(
+        "Interactieve syllable-dictionary-check afgebroken (Esc/Ctrl+C).",
+        path=file_path,
+        hint="Wat al gekozen was, is opgeslagen. Herstart om verder te gaan.",
+    )
+    return DICT_PROMPT_ABORT_RC
+
+
 def _syllabify_dictionary_gate(
-    file_path: Path, source_text: str
+    file_path: Path, source_text: str, *, dry_run: bool = False
 ) -> tuple[int, str]:
-    """Dictionary-check; op TTY corrigeren (bron + lijst). Retourneert (rc, tekst)."""
+    """Dictionary-check; op TTY corrigeren (bron + lijst). Retourneert (rc, tekst).
+
+    Op een TTY (zonder ``dry_run``) moet ``file_path`` al ``source_text``
+    bevatten: elke keuze wordt meteen in dat bestand geschreven.
+    """
     from .syllable_dict_check import (
         CODE_MISMATCH,
         CODE_UNKNOWN,
         apply_replacements_to_source,
         find_dictionary_syllable_issues,
         is_interactive_stdin,
-        prompt_dictionary_fixes,
     )
     from .vsa_comments import strip_vsa_html_comments_with_offset_map
 
@@ -267,45 +283,27 @@ def _syllabify_dictionary_gate(
     findings = find_dictionary_syllable_issues(
         document, source_text=source_text
     )
-    if is_interactive_stdin():
-        actionable = [
-            f for f in findings if f.code in {CODE_MISMATCH, CODE_UNKNOWN}
-        ]
-        if actionable:
-            from .input_paths import source_id_for_prompt
+    if is_interactive_stdin() and not dry_run:
+        from .syllabify import transform_vsa_source
+        from .syllabify_review import review_file
 
-            session = prompt_dictionary_fixes(
-                actionable,
-                source_id=source_id_for_prompt(file_path),
-                source_path=file_path,
+        def find(text: str) -> list:
+            _fm, body = parse_vsa_frontmatter(text)
+            body, _ = strip_vsa_html_comments_with_offset_map(body)
+            return find_dictionary_syllable_issues(
+                Parser(body).parse(), source_text=text
             )
-            if session.replacements:
-                source_text = apply_replacements_to_source(
-                    source_text, session.replacements
-                )
-                _fm2, body = parse_vsa_frontmatter(source_text)
-                body, _ = strip_vsa_html_comments_with_offset_map(body)
-                try:
-                    document = Parser(body).parse()
-                except Exception:
-                    pass
-                findings = find_dictionary_syllable_issues(
-                    document, source_text=source_text
-                )
-            else:
-                findings = find_dictionary_syllable_issues(
-                    document, source_text=source_text
-                )
-            if session.aborted:
-                from .syllable_dict_check import DICT_PROMPT_ABORT_RC
 
-                emit_cli_error(
-                    "Interactieve syllable-dictionary-check afgebroken "
-                    "(Esc/Ctrl+C).",
-                    path=file_path,
-                    hint="Herstart syllabify/validate om verder te gaan.",
-                )
-                return DICT_PROMPT_ABORT_RC, source_text
+        aborted = review_file(
+            file_path,
+            refresh=lambda text: transform_vsa_source(text).text,
+            find=find,
+            apply=apply_replacements_to_source,
+        )
+        source_text = file_path.read_text(encoding="utf-8-sig")
+        if aborted:
+            return _abort_review(file_path), source_text
+        findings = find(source_text)
 
     hard = [f for f in findings if f.code in {CODE_MISMATCH, CODE_UNKNOWN}]
     if not hard:
@@ -409,8 +407,10 @@ def _cmd_mvsa_syllabify(args) -> int:
             continue
 
         if not args.unsyllabify:
+            if not dry_run and (result.changed or target != file_path):
+                target.write_text(result.text, encoding="utf-8", newline="\n")
             dict_rc, gated_text = _mvsa_syllabify_dictionary_gate(
-                file_path, result.text
+                file_path if dry_run else target, result.text, dry_run=dry_run
             )
             if gated_text != result.text:
                 from .mvsa_syllabify import MvsaSyllabifyResult
@@ -487,11 +487,13 @@ def _cmd_mvsa_syllabify(args) -> int:
 
 
 def _mvsa_syllabify_dictionary_gate(
-    file_path: Path, source_text: str
+    file_path: Path, source_text: str, *, dry_run: bool = False
 ) -> tuple[int, str]:
     """Dictionary-check op .mvsa L-lyrics; op TTY corrigeren.
 
-    Bij Esc/Ctrl+C: rc=2 en de tekst van vóór de gate (geen partial write).
+    Op een TTY (zonder ``dry_run``) moet ``file_path`` al ``source_text``
+    bevatten: elke keuze wordt meteen in dat bestand geschreven.
+    Bij Esc/Ctrl+C: rc=2; eerdere keuzes blijven bewaard.
     """
     from .syllable_dict_check import (
         CODE_MISMATCH,
@@ -499,39 +501,23 @@ def _mvsa_syllabify_dictionary_gate(
         apply_replacements_to_source,
         find_mvsa_dictionary_syllable_issues,
         is_interactive_stdin,
-        prompt_dictionary_fixes,
     )
 
-    findings = find_mvsa_dictionary_syllable_issues(source_text)
     text = source_text
-    if is_interactive_stdin():
-        actionable = [
-            f for f in findings if f.code in {CODE_MISMATCH, CODE_UNKNOWN}
-        ]
-        if actionable:
-            from .input_paths import source_id_for_prompt
+    if is_interactive_stdin() and not dry_run:
+        from .mvsa_syllabify import resync_mvsa_voices_to_lyrics, syllabify_mvsa_text
+        from .syllabify_review import review_file
 
-            prompt = prompt_dictionary_fixes(
-                actionable,
-                source_id=source_id_for_prompt(file_path),
-                source_path=file_path,
-            )
-            if prompt.aborted:
-                from .syllable_dict_check import DICT_PROMPT_ABORT_RC
-
-                emit_cli_error(
-                    "Interactieve syllable-dictionary-check afgebroken "
-                    "(Esc/Ctrl+C).",
-                    path=file_path,
-                    hint="Herstart syllabify/validate om verder te gaan.",
-                )
-                # Geen partial L/stem-wijzigingen teruggeven.
-                return DICT_PROMPT_ABORT_RC, source_text
-            if prompt.replacements:
-                text = apply_replacements_to_source(text, prompt.replacements)
-            # Altijd her-scannen: ``=``/``+`` wijzigt de lijst zonder replacements
-            # (zelfde als ``vsa syllabify``).
-            findings = find_mvsa_dictionary_syllable_issues(text)
+        aborted = review_file(
+            file_path,
+            refresh=lambda t: resync_mvsa_voices_to_lyrics(syllabify_mvsa_text(t).text),
+            find=find_mvsa_dictionary_syllable_issues,
+            apply=apply_replacements_to_source,
+        )
+        text = file_path.read_text(encoding="utf-8-sig")
+        if aborted:
+            return _abort_review(file_path), text
+    findings = find_mvsa_dictionary_syllable_issues(text)
 
     # Na TTY: her-scan toont alleen nog openstaande findings (geen echo van
     # net met ``=``/Enter afgehandelde vragen). Zonder TTY: zelfde lijst.

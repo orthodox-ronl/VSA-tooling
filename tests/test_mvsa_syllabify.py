@@ -374,7 +374,7 @@ def test_cli_writes_tty_fixes_even_when_dictionary_still_errors(
     path.write_text(original, encoding="utf-8")
     fixed = original.replace("Leerlingen", "Leer-lin-gen")
 
-    def fake_gate(_file_path: Path, source_text: str):
+    def fake_gate(_file_path: Path, source_text: str, **_kwargs):
         assert "Leerlingen" in source_text or "Leer-lin-gen" in source_text
         return 1, fixed
 
@@ -443,7 +443,7 @@ def test_cli_gate_equals_does_not_echo_stale_mismatch(
     try:
         rc, _ = _mvsa_syllabify_dictionary_gate(path, src)
         assert rc == 0
-        assert calls["n"] == 2  # vóór én ná TTY
+        assert calls["n"] >= 2  # vóór én ná de vraag
         err = capsys.readouterr().err
         assert "VSA-SYLLABLE-DICT-MISMATCH" not in err
     finally:
@@ -451,10 +451,10 @@ def test_cli_gate_equals_does_not_echo_stale_mismatch(
         clear_syllable_dictionary_cache()
 
 
-def test_mvsa_dictionary_gate_abort_returns_original_text(
+def test_mvsa_dictionary_gate_abort_keeps_earlier_choices(
     tmp_path: Path, monkeypatch, capsys
 ) -> None:
-    """Esc/Ctrl+C: rc=2 en tekst van vóór de gate (geen partial replace)."""
+    """Esc/Ctrl+C: rc=2; wat al gekozen was, staat in het bestand."""
     from vsa.cli import _mvsa_syllabify_dictionary_gate
     from vsa.syllable_dict_check import (
         CODE_UNKNOWN,
@@ -464,43 +464,48 @@ def test_mvsa_dictionary_gate_abort_returns_original_text(
     )
 
     path = tmp_path / "lied.mvsa"
-    src = (
-        "@oct S=0\n"
-        "L: ge_-nee_-st_ |\n"
-        "S: /   -    /   |\n"
-    )
+    src = "L: ge_-nee_-st_ vre_-de_ |\nS: /   -    /   /    -   |\n"
     path.write_text(src, encoding="utf-8")
-    before = path.read_bytes()
 
+    def find(text):
+        return [
+            DictSyllableFinding(
+                code=CODE_UNKNOWN,
+                surface=word,
+                expected=None,
+                line=1,
+                column=column,
+                message_nl="onbekend",
+                hint_nl="",
+            )
+            for column, word, present in (
+                (4, "ge-nee-st", "nee_-st" in text),
+                (17, "vre-de", "vre_-de" in text),
+            )
+            if present
+        ]
+
+    answers = iter(
+        [
+            DictionaryPromptResult(replacements=[("ge-nee-st", "ge-neest")]),
+            DictionaryPromptResult(aborted=True),
+        ]
+    )
     monkeypatch.setattr(
         "vsa.syllable_dict_check.is_interactive_stdin", lambda stdin=None: True
     )
     monkeypatch.setattr(
-        "vsa.syllable_dict_check.find_mvsa_dictionary_syllable_issues",
-        lambda _t: [
-            DictSyllableFinding(
-                code=CODE_UNKNOWN,
-                surface="ge-nee-st",
-                expected=None,
-                line=2,
-                column=4,
-                message_nl="onbekend",
-                hint_nl="",
-            )
-        ],
+        "vsa.syllable_dict_check.find_mvsa_dictionary_syllable_issues", find
     )
     monkeypatch.setattr(
         "vsa.syllable_dict_check.prompt_dictionary_fixes",
-        lambda *_a, **_k: DictionaryPromptResult(
-            replacements=[("ge-nee-st", "ge-neest")],
-            aborted=True,
-        ),
+        lambda *_a, **_k: next(answers),
     )
 
     rc, text = _mvsa_syllabify_dictionary_gate(path, src)
     assert rc == DICT_PROMPT_ABORT_RC
-    assert text == src
-    assert path.read_bytes() == before
+    assert "nee_-st" not in path.read_text(encoding="utf-8")
+    assert text == path.read_text(encoding="utf-8")
     capsys.readouterr()
 
 

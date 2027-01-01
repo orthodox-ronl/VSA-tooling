@@ -202,7 +202,17 @@ Na schrijven geldt dezelfde interactieve gate. Vervangingen en syllabify
 raken **niet** het YAML-veld `zoektekst` — dat blijft platte tekst zonder
 soft `-` (hard `=` → zichtbaar `-` via [zoektekst](zoektekst.md)).
 
-Implementatie: `vsa.syllable_dict_check` + `vsa.syllable_dictionary`.
+**Interactief syllabify** (`vsa syllabify`, ook op Markdown, en
+`mvsa syllabify`) stelt één vraag tegelijk. Elke keuze wordt **meteen** in het
+bestand en in de lijst geschreven; daarna wordt het bestand opnieuw gelezen en
+gesyllabificeerd. Je kunt dus tijdens een vraag het bestand zelf aanpassen
+(opslaan) en dan **Tab** drukken: je wijziging blijft staan en wordt direct
+meegecontroleerd. **Tab** zonder wijziging slaat het woord over. **Esc** stopt;
+alles wat al gekozen of zelf aangepast is, blijft bewaard. Met `--dry-run`
+worden geen vragen gesteld.
+
+Implementatie: `vsa.syllable_dict_check` + `vsa.syllable_dictionary` +
+`vsa.syllabify_review`.
 
 ## Stappenplan (implementatie)
 
