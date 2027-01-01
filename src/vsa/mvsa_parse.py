@@ -264,7 +264,7 @@ def tuplet_problems(measure: str) -> list[tuple[int, str]]:
     """Fouten in de triolen van één L-maat (leeg = in orde)."""
     from .duration_model import elm_to_duration
 
-    stripped, groups, errors = split_tuplet_braces(measure)
+    stripped, groups, errors = split_tuplet_braces(measure.strip())
     problems = list(errors)
     if not groups:
         return problems

@@ -5,6 +5,10 @@
 - **Fix (`mscz mvsa`):** staan er meer dan twee stemmen op een notenbalk (akkoordnoten), dan komen ze nu allemaal mee (bijv. `S`, `A`, `A2`, `B`); voorheen viel een stem weg.
 - **Fix (`mscz mvsa`):** het streepje van een woord dat in een recitatief over een maatstreep loopt, blijft staan (`(… sol-da) | (-ten …)`). `mvsa mscz` en de uitlijning lieten zo'n streepje ook vallen.
 - **Wijziging (`mscz mvsa`):** `@tempo` is het tempo van de `.mscz` (zonder tempo-aanduiding: 120, zoals MuseScore afspeelt) in plaats van 131 of 181.
+- **Fix (`mvsa mscz`):** tempo-woorden (`@tempo 72 "Andante"`, `[atempo]`) staan nu zichtbaar op het blad; `a tempo` speelde op 120 in plaats van het geldende `@tempo`. De metronoom (`= 72`) blijft onzichtbaar.
+- **Fix (`mvsa mscz`):** bij `:|3x` en hoger staat het aantal (`3×`) boven de herhaling.
+- **Fix (`mvsa mscz`):** titel en ondertitel stonden over elkaar; `@arrangeur` en `@vertaler` staan nu ook op het blad (onder componist en tekstdichter).
+- **Fix (`.mvsa`):** een triool `3{…}` aan het begin van een latere maat gaf ten onrechte `MVSA-TRIOOL`.
 - **Fix (`vsa syllabify`, en de automatische streepjes in `vsa validate`):** HTML-commentaar over meerdere regels werd als zangtekst behandeld, waardoor `-->` kon veranderen in `>` en alle tekst erna wegviel. Commentaar blijft nu ongemoeid.
 - **Nieuw (`vsa validate`):** een commentaar zonder `-->` geeft `VSA-COMMENT-NOT-CLOSED` met het regelnummer. `VSA-TEMPLATE-TEXT-MAPPING` zegt nu in gewone taal of er geen zangtekst is, of hoeveel frasen er zijn en op welke regel elke frase begint.
 - **Fix (`mvsa mscz|pdf|svg`, gesplitste stemmen):** waar een extra stem (`B2`) precies hetzelfde zingt als een andere stem op die balk, staat er nu één nootkop in plaats van twee.

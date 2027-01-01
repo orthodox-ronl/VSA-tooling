@@ -379,6 +379,7 @@ def apply_partituur_mscz_conventions(
 
     mscx = _clear_instrument_names(mscx)
     mscx = _hide_tempo_marks(mscx)
+    mscx = _label_repeat_counts(mscx)
     mscx = _fix_ds_al_fine_play_until(mscx)
     mscx = _reposition_left_nav_markers(mscx)
     merged_style = dict(_STYLE_OVERRIDES)
@@ -422,8 +423,15 @@ def apply_partituur_mscz_conventions(
         ):
             if value:
                 mscx = _set_meta(mscx, meta_name, value)
-        if sheet_lyricist:
-            mscx = _ensure_header_text(mscx, style="lyricist", text=sheet_lyricist)
+        mscx = _set_header(
+            mscx,
+            {
+                "title": (title or "").strip(),
+                "subtitle": (ondertitel or "").strip(),
+                "composer": "\n".join(v.strip() for v in (composer, arrangeur) if v),
+                "lyricist": "\n".join(v.strip() for v in (tekstdichter, vertaler) if v),
+            },
+        )
         short, full = _format_copyright_notices(
             copyright, bibliotheek_id, bron=bron
         )
@@ -735,25 +743,117 @@ def _reposition_left_nav_markers(mscx: str) -> str:
     return _LEFT_NAV_MARKER_RE.sub(_fix, mscx)
 
 
+def _is_metronome_tempo(block: str) -> bool:
+    return (
+        "<followText>1</followText>" in block
+        or "metNote" in block
+        or re.search(r"=\s*\d", block) is not None
+    )
+
+
 def _hide_tempo_marks(mscx: str) -> str:
-    """Zet MuseScore-``Tempo`` op ``visible=0`` (blad/PDF); playback blijft.
+    """Verberg de metronoom (``= 72``), toon tempo-woorden (``Andante``).
 
-    MusicXML zet al ``print-object="no"``; MuseScore-import maakt soms toch
-    een zichtbare Tempo-tekst. PDF gaat via deze partituur, dus hier forceren.
+    MusicXML zet de metronoom al op ``print-object="no"``; MuseScore-import maakt
+    soms toch een zichtbare tekst. Van een tempo-woord maakt de import een
+    ``Tempo`` met een eigen snelheid (120): die krijgt het ``@tempo`` van die
+    plek, zodat bijv. ``a tempo`` weer op het geldende tempo speelt.
     """
-
-    def hide(match: re.Match[str]) -> str:
+    blocks = list(_TEMPO_BLOCK_RE.finditer(mscx))
+    out: list[str] = []
+    pos = 0
+    current: str | None = None
+    for i, match in enumerate(blocks):
         block = match.group(0)
-        if re.search(r"<visible>\s*0\s*</visible>", block):
-            return block
-        return re.sub(
-            r"(<Tempo\b[^>]*>)",
-            r"\1\n            <visible>0</visible>",
-            block,
-            count=1,
+        if _is_metronome_tempo(block):
+            current = re.search(r"<tempo>([^<]*)</tempo>", block).group(1)
+            if not re.search(r"<visible>\s*0\s*</visible>", block):
+                block = re.sub(
+                    r"(<Tempo\b[^>]*>)",
+                    r"\1\n            <visible>0</visible>",
+                    block,
+                    count=1,
+                )
+        else:
+            # Hoort er direct een metronoom bij (``@tempo 72 "Andante"``)?
+            speed = current
+            following = blocks[i + 1] if i + 1 < len(blocks) else None
+            if (
+                following is not None
+                and not mscx[match.end() : following.start()].strip()
+                and _is_metronome_tempo(following.group(0))
+            ):
+                speed = re.search(r"<tempo>([^<]*)</tempo>", following.group(0)).group(1)
+            block = re.sub(r"[ \t]*<visible>\s*0\s*</visible>\n?", "", block)
+            if speed is not None:
+                block = re.sub(r"<tempo>[^<]*</tempo>", f"<tempo>{speed}</tempo>", block)
+        out.append(mscx[pos : match.start()] + block)
+        pos = match.end()
+    return "".join(out) + mscx[pos:]
+
+
+_END_REPEAT_MEASURE_RE = re.compile(
+    r"<endRepeat>(\d+)</endRepeat>\s*(?:(?!<voice>)[\s\S])*?<voice>"
+)
+
+
+def _label_repeat_counts(mscx: str) -> str:
+    """Zet ``3×`` enz. boven een herhaling die vaker dan twee keer klinkt."""
+
+    def add(match: re.Match[str]) -> str:
+        times = int(match.group(1))
+        if times <= 2:
+            return match.group(0)
+        return (
+            f"{match.group(0)}\n          <StaffText>\n"
+            f"            <text><b>{times}\u00d7</b></text>\n"
+            "            </StaffText>"
         )
 
-    return _TEMPO_BLOCK_RE.sub(hide, mscx)
+    # Alleen de bovenste balk krijgt de tekst.
+    staff_end = mscx.find("</Staff>", mscx.find("<Measure"))
+    if staff_end < 0:
+        return mscx
+    return _END_REPEAT_MEASURE_RE.sub(add, mscx[:staff_end]) + mscx[staff_end:]
+
+
+_HEADER_TEXT_BLOCK_RE = re.compile(r"[ \t]*<Text>[\s\S]*?</Text>\n?")
+
+
+def _set_header(mscx: str, fields: dict[str, str]) -> str:
+    """Vervang de kopteksten die MusicXML-import neerzette door eigen blokken.
+
+    De import zet de ondertitel soms als titel en laat blokken over elkaar
+    vallen. *fields*: stijl → tekst (``title``, ``subtitle``, ``composer``,
+    ``lyricist``); alleen die stijlen (en gelijke teksten) worden vervangen.
+    """
+    fields = {k: v for k, v in fields.items() if v}
+    if not fields:
+        return mscx
+    styles = set(fields)
+    if "lyricist" in styles:
+        styles |= {"poet", "translator"}
+    values = {_xml_text(v) for v in fields.values()}
+    missing = {style: _xml_text(v) for style, v in fields.items()}
+
+    def drop(m: re.Match[str]) -> str:
+        block = m.group(0)
+        style_m = re.search(r"<style>\s*(\w+)\s*</style>", block)
+        text_m = re.search(r"<text>([\s\S]*?)</text>", block)
+        style = style_m.group(1) if style_m else None
+        text = text_m.group(1) if text_m else None
+        if text is not None and missing.get(style) == text:
+            del missing[style]  # staat al goed
+            return block
+        return "" if style in styles or text in values else block
+
+    header = _HEADER_VBOX_RE.search(mscx)
+    if header:
+        body = _HEADER_TEXT_BLOCK_RE.sub(drop, header.group(3))
+        mscx = mscx[: header.start(3)] + body + mscx[header.end(3) :]
+    for style in missing:
+        mscx = _ensure_header_text(mscx, style=style, text=fields[style])
+    return mscx
 
 
 def _clear_instrument_names(mscx: str) -> str:
