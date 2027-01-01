@@ -325,6 +325,7 @@ def import_score_to_mvsa(
     tmp_mxl: Path | None = None
     mscz_fifths: int | None = None
     mscz_tempo: int | None = None
+    mscz_choir = False
     try:
         if suffix == ".mscz":
             mscz_fifths = read_mscz_key_fifths(path)
@@ -338,6 +339,7 @@ def import_score_to_mvsa(
             xml = read_musicxml_file(tmp_mxl)
             _reject_split_stems(xml)
             mscz_tempo = _start_tempo(xml)
+            mscz_choir = _is_choir(xml)
             # MuseScore partituur is often SA/TB; explode to P1–P4 like mscz mxl.
             # Recite uitvouwen (veervormige ``||O||`` uit de partituur).
             from .musicxml_playback_normalize import normalize_playback_musicxml
@@ -391,6 +393,8 @@ def import_score_to_mvsa(
             text = align_mvsa_text(text)
         if mscz_tempo is not None:
             text = _set_tempo(text, mscz_tempo)
+        if mscz_choir:
+            text = re.sub(r"(?m)^(?=@do\b)", "@klank koor\n", text, count=1)
         return text
     finally:
         if tmp_mxl is not None:
@@ -414,6 +418,12 @@ def _set_tempo(text: str, bpm: int) -> str:
     if not n:
         text = re.sub(r"(?m)^(?=@do\b)", f"@tempo {bpm}\n", text, count=1)
     return text
+
+
+def _is_choir(xml: str) -> bool:
+    """Klinken alle partijen in de partituur met een koorstem?"""
+    sounds = re.findall(r"<instrument-sound>([^<]*)</instrument-sound>", xml)
+    return bool(sounds) and all(s.startswith(("voice.", "choir")) for s in sounds)
 
 
 def import_score_path(

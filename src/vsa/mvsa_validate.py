@@ -66,6 +66,7 @@ ALLOWED_DIRECTIVES = frozenset(
         "arrangeur",
         "vertaler",
         "tempo",
+        "klank",
         # Gereserveerd: geaccepteerd, nog niet in export/praktijk.
         "toon",
         "genre",
@@ -108,6 +109,7 @@ RESERVED_META_DIRECTIVES = frozenset({"genre", "opmerkingen"})
 # Sticky context (geldig vanaf eerstvolgend LSATB-systeem tot herzetting).
 STICKY_DIRECTIVES = frozenset({"do", "mode", "oct", "start", "taal"})
 ALLOWED_MODES = frozenset({"major", "minor"})
+ALLOWED_KLANKEN = frozenset({"piano", "koor"})
 ALLOWED_TALEN = frozenset({"nl", "ksl"})
 ALLOWED_TAAL_ARGS = frozenset({"nl", "ksl", "auto"})
 # Overige taalcodes (``@taal ro``, ``@taal el``): geen woordenlijst, dus geen controle.
@@ -909,6 +911,15 @@ def _validate_directive_value(
                     f"ongeldige @tekst-waarde {rest!r} "
                     f'(verwacht een string tussen dubbele aanhalingstekens, '
                     f'bv. @tekst "P: …")',
+                    line_no,
+                )
+            )
+    elif name == "klank":
+        if rest not in ALLOWED_KLANKEN:
+            diagnostics.append(
+                MvsaDiagnostic(
+                    "MVSA-KLANK",
+                    f"onbekende @klank {rest!r}; kies @klank koor of @klank piano",
                     line_no,
                 )
             )

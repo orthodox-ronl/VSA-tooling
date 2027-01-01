@@ -531,6 +531,23 @@ zodra tooling die gaat tonen.
 
 ---
 
+## `@klank`
+
+**Wat het is.** De klank waarmee `mvsa mscz` de stemmen in MuseScore laat
+klinken: `@klank koor` (koorstemmen) of `@klank piano`. **Default** zonder
+`@klank`: piano. Geldt voor het hele bestand.
+
+**Wel gebruiken** als de `.mscz` als koor moet afspelen. `mscz mvsa` zet
+`@klank koor` zelf als alle partijen van de bron een koorstem hebben.
+
+**Niet nodig** voor de oefenspeler of de mp3: die gebruiken `@klank` niet.
+
+```text
+@klank koor
+```
+
+---
+
 ## `@taal`
 
 **Wat het is.** Sticky **passage-taal / laag-label** voor hulptekst-export en

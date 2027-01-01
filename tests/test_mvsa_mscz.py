@@ -1129,3 +1129,17 @@ def test_header_replaces_imported_blocks() -> None:
     )
     assert out.count("Onder") == 1 and out.count("Dichter") == 1
     assert "<style>subtitle</style>" in out and "<style>poet</style>" not in out
+
+
+def test_klank_koor_gives_choir_sound() -> None:
+    from vsa.mvsa_import import _is_choir
+    from vsa.mvsa_musicxml import export_mvsa_to_musicxml
+    from vsa.mvsa_validate import validate_mvsa_text
+
+    body = "@do F4\nL: a_ ||\nS: do_ ||\nB: do_ ||\n"
+    assert "voice.female" not in export_mvsa_to_musicxml(body)
+    choir = export_mvsa_to_musicxml("@klank koor\n" + body)
+    assert "voice.female" in choir and "voice.male" in choir
+    assert _is_choir(choir)
+    codes = [d.code for d in validate_mvsa_text("@klank orgel\n" + body)]
+    assert "MVSA-KLANK" in codes

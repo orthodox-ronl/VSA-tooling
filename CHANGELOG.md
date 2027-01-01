@@ -2,6 +2,7 @@
 
 ## Onuitgebracht
 
+- **Nieuw (`.mvsa`):** `@klank koor` laat `mvsa mscz` koorstemmen gebruiken in plaats van piano; `mscz mvsa` zet de regel zelf als de bron als koor klinkt.
 - **Fix (`mscz mvsa`):** staan er meer dan twee stemmen op een notenbalk (akkoordnoten), dan komen ze nu allemaal mee (bijv. `S`, `A`, `A2`, `B`); voorheen viel een stem weg.
 - **Fix (`mscz mvsa`):** het streepje van een woord dat in een recitatief over een maatstreep loopt, blijft staan (`(… sol-da) | (-ten …)`). `mvsa mscz` en de uitlijning lieten zo'n streepje ook vallen.
 - **Wijziging (`mscz mvsa`):** `@tempo` is het tempo van de `.mscz` (zonder tempo-aanduiding: 120, zoals MuseScore afspeelt) in plaats van 131 of 181.
