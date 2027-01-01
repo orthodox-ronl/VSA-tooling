@@ -474,6 +474,7 @@ def export_mvsa_to_musicxml(
         "arrangeur": getattr(doc, "arrangeur", None),
         "vertaler": getattr(doc, "vertaler", None),
         "toon": getattr(doc, "toon", None),
+        "klank": getattr(doc, "klank", None),
         "tempo": str(tempo) if tempo is not None else None,
         "bibliotheek_id": resolve_bibliotheek_id(bibliotheek_id, source_path),
     }
@@ -1528,6 +1529,25 @@ def _emit_cue_gap_rest(out: list[str], *, voice: int | None = None) -> None:
 
 
 
+# Bovenbalk vrouwen, onderbalk mannen; 53 = General MIDI "Choir Aahs".
+_CHOIR_SOUNDS = {"P1": "voice.female", "P2": "voice.male"}
+_CHOIR_MIDI_PROGRAM = "53"
+
+
+def _emit_choir_sound(out: list[str], part_id: str) -> None:
+    """Koorklank (``@klank koor``) voor een balk van de partituur."""
+    instrument_id = f"{part_id}-I1"
+    sound = _CHOIR_SOUNDS.get(part_id, "voice.female")
+    out.append(
+        f'<score-instrument id="{instrument_id}"><instrument-name></instrument-name>'
+        f"<instrument-sound>{sound}</instrument-sound></score-instrument>"
+    )
+    out.append(
+        f'<midi-instrument id="{instrument_id}">'
+        f"<midi-program>{_CHOIR_MIDI_PROGRAM}</midi-program></midi-instrument>"
+    )
+
+
 def _emit_identification(out: list[str], meta: dict[str, str | None] | None) -> None:
     """MusicXML ``<identification>``: creators, rights, source, toon."""
     if not meta:
@@ -1675,6 +1695,8 @@ def _emit_score_partituur(
         out.append(f'<score-part id="{part["id"]}">')
         out.append("<part-name></part-name>")
         out.append("<part-abbreviation></part-abbreviation>")
+        if (meta or {}).get("klank") == "koor":
+            _emit_choir_sound(out, part["id"])
         out.append("</score-part>")
     out.append('<part-group type="stop" number="1"/>')
     out.append("</part-list>")

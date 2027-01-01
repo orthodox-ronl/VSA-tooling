@@ -1089,3 +1089,57 @@ def test_collapse_does_not_merge_untied_same_pitch(tmp_path: Path):
     with zipfile.ZipFile(path) as zf:
         out = zf.read("t.mscx").decode("utf-8")
     assert out.count("<Chord>") == 3
+
+
+def test_tempo_words_stay_visible_and_follow_tempo() -> None:
+    """Metronoom onzichtbaar; tempo-woord zichtbaar op het geldende tempo."""
+    from vsa.mscz_partituur import _hide_tempo_marks
+
+    mscx = (
+        "<Tempo><tempo>1.2</tempo><followText>1</followText></Tempo>\n<Chord/>\n"
+        "<Tempo><visible>0</visible><tempo>2</tempo><text>a tempo</text></Tempo>"
+    )
+    out = _hide_tempo_marks(mscx)
+    metronome, word = out.split("<Chord/>")
+    assert "<visible>0</visible>" in metronome
+    assert "<visible>" not in word
+    assert "<tempo>1.2</tempo>" in word
+
+
+def test_repeat_count_is_printed_above_upper_staff() -> None:
+    from vsa.mscz_partituur import _label_repeat_counts
+
+    measure = "<Measure><endRepeat>3</endRepeat><voice></voice></Measure>"
+    mscx = f'<Staff id="1">{measure}</Staff><Staff id="2">{measure}</Staff>'
+    out = _label_repeat_counts(mscx)
+    assert out.count("3\u00d7") == 1
+    assert out.index("3\u00d7") < out.index('<Staff id="2">')
+
+
+def test_header_replaces_imported_blocks() -> None:
+    from vsa.mscz_partituur import _set_header
+
+    mscx = (
+        '<Staff id="1"><VBox><Text><eid>a</eid><style>title</style>'
+        "<text>Onder</text></Text><Text><eid>b</eid><style>poet</style>"
+        "<text>Dichter</text></Text></VBox><Measure/></Staff>"
+    )
+    out = _set_header(
+        mscx, {"title": "Titel", "subtitle": "Onder", "lyricist": "Dichter"}
+    )
+    assert out.count("Onder") == 1 and out.count("Dichter") == 1
+    assert "<style>subtitle</style>" in out and "<style>poet</style>" not in out
+
+
+def test_klank_koor_gives_choir_sound() -> None:
+    from vsa.mvsa_import import _is_choir
+    from vsa.mvsa_musicxml import export_mvsa_to_musicxml
+    from vsa.mvsa_validate import validate_mvsa_text
+
+    body = "@do F4\nL: a_ ||\nS: do_ ||\nB: do_ ||\n"
+    assert "voice.female" not in export_mvsa_to_musicxml(body)
+    choir = export_mvsa_to_musicxml("@klank koor\n" + body)
+    assert "voice.female" in choir and "voice.male" in choir
+    assert _is_choir(choir)
+    codes = [d.code for d in validate_mvsa_text("@klank orgel\n" + body)]
+    assert "MVSA-KLANK" in codes

@@ -151,3 +151,10 @@ def test_word_over_barline_gets_begin_and_hyphen() -> None:
     assert "<syllabic>begin</syllabic><text>Al</text>" in xml
     svg = render_score_ir_svg(doc, view="notes")
     assert svg.count('class="hyphen"') == 3
+
+
+def test_triplet_at_start_of_later_bar_is_accepted() -> None:
+    """Spatie na een maatstreep verschoof de posities (onterechte MVSA-TRIOOL)."""
+    from vsa.mvsa_parse import tuplet_problems
+
+    assert tuplet_problems(" 3{a~ a~ a~} a_ ") == []

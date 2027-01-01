@@ -264,7 +264,7 @@ def tuplet_problems(measure: str) -> list[tuple[int, str]]:
     """Fouten in de triolen van één L-maat (leeg = in orde)."""
     from .duration_model import elm_to_duration
 
-    stripped, groups, errors = split_tuplet_braces(measure)
+    stripped, groups, errors = split_tuplet_braces(measure.strip())
     problems = list(errors)
     if not groups:
         return problems
@@ -404,6 +404,8 @@ class ParsedDocument:
     arrangeur: str | None = None
     vertaler: str | None = None
     tempo: int | None = None
+    # ``@klank koor``: koorstemmen in de .mscz; None = piano.
+    klank: str | None = None
     # Gereserveerd (nog niet in export).
     toon: str | None = None
     taal: str | None = None
@@ -558,6 +560,8 @@ def parse_mvsa(text: str) -> ParsedDocument:
                 elif name in SYSTEM_BREAK_DIRECTIVES:
                     if not rest:
                         pending_mscz_newline.append((line_no, name))
+                elif name == "klank":
+                    doc_meta["klank"] = rest
                 elif name == "tempo":
                     parsed_tempo = parse_tempo_argument(rest)
                     if parsed_tempo is not None:
@@ -747,6 +751,7 @@ def parse_mvsa(text: str) -> ParsedDocument:
         vertaler=doc_meta.get("vertaler"),
         tempo=int(doc_meta["tempo"]) if "tempo" in doc_meta else None,
         toon=doc_meta.get("toon"),
+        klank=doc_meta.get("klank"),
         taal=doc_meta.get("taal"),
         genre=doc_meta.get("genre"),
         opmerkingen=doc_meta.get("opmerkingen"),
