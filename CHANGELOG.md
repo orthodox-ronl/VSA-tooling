@@ -2,6 +2,7 @@
 
 ## Onuitgebracht
 
+- **Wijziging (`vsa syllabify`, `mvsa syllabify`):** elke keuze wordt meteen in het bestand geschreven, dus na Esc blijft alles bewaard. Na elke vraag wordt het bestand opnieuw gelezen: pas je het zelf aan en druk je Tab, dan blijft je wijziging staan en wordt die meteen gecontroleerd. Met `--dry-run` worden geen vragen meer gesteld.
 - **Nieuw (`.mvsa`):** `@klank koor` laat `mvsa mscz` koorstemmen gebruiken in plaats van piano; `mscz mvsa` zet de regel zelf als de bron als koor klinkt.
 - **Fix (`mscz mvsa`):** staan er meer dan twee stemmen op een notenbalk (akkoordnoten), dan komen ze nu allemaal mee (bijv. `S`, `A`, `A2`, `B`); voorheen viel een stem weg.
 - **Fix (`mscz mvsa`):** het streepje van een woord dat in een recitatief over een maatstreep loopt, blijft staan (`(… sol-da) | (-ten …)`). `mvsa mscz` en de uitlijning lieten zo'n streepje ook vallen.

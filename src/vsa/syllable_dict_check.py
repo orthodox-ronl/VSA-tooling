@@ -1491,6 +1491,8 @@ def prompt_dictionary_fixes(
     stdout=None,
     source_id: str | None = None,
     source_path: Path | str | None = None,
+    header: bool = True,
+    tab_hint: str = "overslaan",
 ) -> DictionaryPromptResult:
     """Interactieve correctie voor MISMATCH en UNKNOWN op een TTY.
 
@@ -1521,7 +1523,7 @@ def prompt_dictionary_fixes(
     if not label and source_path is not None and str(source_path).strip():
         p = Path(source_path)
         label = p.name or str(p)
-    if label:
+    if label and header:
         print(f"--- {label} ---", file=stdout)
 
     try:
@@ -1539,6 +1541,7 @@ def prompt_dictionary_fixes(
                     stdin=stdin,
                     stdout=stdout,
                     location=loc,
+                    tab_hint=tab_hint,
                 )
             elif finding.code == CODE_UNKNOWN:
                 aborted = _prompt_unknown(
@@ -1547,6 +1550,7 @@ def prompt_dictionary_fixes(
                     stdin=stdin,
                     stdout=stdout,
                     location=loc,
+                    tab_hint=tab_hint,
                 )
             else:
                 aborted = False
@@ -1592,6 +1596,7 @@ def _prompt_mismatch(
     stdin,
     stdout,
     location: str = "",
+    tab_hint: str = "overslaan",
 ) -> bool:
     """True als de gebruiker de hele check afbreekt."""
     expected = finding.expected or ""
@@ -1609,7 +1614,7 @@ def _prompt_mismatch(
         file=stdout,
     )
     print(
-        "[+/=]: huidige vorm in lijst, [Tab]: overslaan, [Esc]: stoppen",
+        f"[+/=]: huidige vorm in lijst, [Tab]: {tab_hint}, [Esc]: stoppen",
         file=stdout,
     )
     print(
@@ -1659,6 +1664,7 @@ def _prompt_unknown(
     stdin,
     stdout,
     location: str = "",
+    tab_hint: str = "overslaan",
 ) -> bool:
     """True als de gebruiker de hele check afbreekt."""
     surface_norm = _normalize_form(finding.surface)
@@ -1690,7 +1696,7 @@ def _prompt_unknown(
         default_hint = f"voeg `{suggestion}` toe (bron → `{cased}` met v)"
     print(f"[Enter/Spatie]: {default_hint}", file=stdout)
     print(
-        "[+/=]: huidige vorm in lijst, [Tab]: overslaan, [Esc]: stoppen",
+        f"[+/=]: huidige vorm in lijst, [Tab]: {tab_hint}, [Esc]: stoppen",
         file=stdout,
     )
     print(
