@@ -97,8 +97,8 @@
             
   
   <strong>Preview</strong>
-   — branch <code>development</code>
-  , gebouwd 2027-01-01 09:13 CET.
+   — branch <code>feat/syllabify-direct-bewaren</code>
+  , gebouwd 2027-01-01 22:35 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -6188,7 +6188,16 @@ geldig (extra lettergrepen in cadens krijgen <code>-</code>-holds op de stemmen)
 Na schrijven geldt dezelfde interactieve gate. Vervangingen en syllabify
 raken <strong>niet</strong> het YAML-veld <code>zoektekst</code> — dat blijft platte tekst zonder
 soft <code>-</code> (hard <code>=</code> → zichtbaar <code>-</code> via <a href="../zoektekst/">zoektekst</a>).</p>
-<p>Implementatie: <code>vsa.syllable_dict_check</code> + <code>vsa.syllable_dictionary</code>.</p>
+<p><strong>Interactief syllabify</strong> (<code>vsa syllabify</code>, ook op Markdown, en
+<code>mvsa syllabify</code>) stelt één vraag tegelijk. Elke keuze wordt <strong>meteen</strong> in het
+bestand en in de lijst geschreven; daarna wordt het bestand opnieuw gelezen en
+gesyllabificeerd. Je kunt dus tijdens een vraag het bestand zelf aanpassen
+(opslaan) en dan <strong>Tab</strong> drukken: je wijziging blijft staan en wordt direct
+meegecontroleerd. <strong>Tab</strong> zonder wijziging slaat het woord over. <strong>Esc</strong> stopt;
+alles wat al gekozen of zelf aangepast is, blijft bewaard. Met <code>--dry-run</code>
+worden geen vragen gesteld.</p>
+<p>Implementatie: <code>vsa.syllable_dict_check</code> + <code>vsa.syllable_dictionary</code> +
+<code>vsa.syllabify_review</code>.</p>
 <h2 id="stappenplan-implementatie">Stappenplan (implementatie)<a class="headerlink" href="#stappenplan-implementatie" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -6390,7 +6399,7 @@ geven dan te weinig recite-noten — gebruik validate-waarschuwing
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2026-12-15
+        Bijgewerkt: 2027-01-01
         
       </p>
       
