@@ -98,7 +98,7 @@
   
   <strong>Preview</strong>
    — branch <code>feat/at-argumenten-quootjes</code>
-  , gebouwd 2027-01-02 08:14 CET.
+  , gebouwd 2027-01-02 08:20 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -6196,6 +6196,9 @@ gesyllabificeerd. Je kunt dus tijdens een vraag het bestand zelf aanpassen
 meegecontroleerd. <strong>Tab</strong> zonder wijziging slaat het woord over. <strong>Esc</strong> stopt;
 alles wat al gekozen of zelf aangepast is, blijft bewaard. Met <code>--dry-run</code>
 worden geen vragen gesteld.</p>
+<p>Bij <code>.mvsa</code> komt eerst de vraag over woorden die door een melisma in tweeën
+staan (<code>ne~&amp;~ der-ge-daald</code> → <code>ne~&amp;~ -der-ge-daald</code>). Die vraag komt alleen als
+het hele woord al in de lijst staat; anders zet je het streepje zelf.</p>
 <p>Implementatie: <code>vsa.syllable_dict_check</code> + <code>vsa.syllable_dictionary</code> +
 <code>vsa.syllabify_review</code>.</p>
 <h2 id="stappenplan-implementatie">Stappenplan (implementatie)<a class="headerlink" href="#stappenplan-implementatie" title="Permanent link">&para;</a></h2>
@@ -6399,7 +6402,7 @@ geven dan te weinig recite-noten — gebruik validate-waarschuwing
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2027-01-01
+        Bijgewerkt: 2027-01-02
         
       </p>
       
