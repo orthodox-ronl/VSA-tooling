@@ -506,10 +506,11 @@ def _mvsa_syllabify_dictionary_gate(
     text = source_text
     if is_interactive_stdin() and not dry_run:
         from .mvsa_syllabify import resync_mvsa_voices_to_lyrics, syllabify_mvsa_text
-        from .syllabify_review import review_file
+        from .syllabify_review import find_split_words, review_file
 
         aborted = review_file(
             file_path,
+            joins=find_split_words,
             refresh=lambda t: resync_mvsa_voices_to_lyrics(syllabify_mvsa_text(t).text),
             find=find_mvsa_dictionary_syllable_issues,
             apply=apply_replacements_to_source,
