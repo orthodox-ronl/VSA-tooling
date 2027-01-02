@@ -3,6 +3,8 @@
 ## Onuitgebracht
 
 - **Wijziging (`.mvsa`, `@`-regels):** elk argument mag tussen `"` of `'` staan (daarna is de rest commentaar) of zonder. `@sectie`- en `@blok`-ids mogen vrije tekst zijn, zoals `"1e Megalinarion"`. `@title` en `@tekst` zonder quootjes zijn geen fout meer.
+- **Fix (`mscz mvsa`):** een lettergreep die op meer noten doorloopt, komt niet meer in een recitatief terecht; er staat `ne~&~` in plaats van `ne) ()`, en `mvsa mscz` zet er weer een boog boven.
+- **Nieuw (`mvsa syllabify`):** staat een woord door zo'n melisma zonder koppelstreep in tweeën (`ne~&~ der-ge-daald`) en kent de woordenlijst het hele woord, dan vraagt syllabify of het streepje erbij moet.
 - **Wijziging (`vsa syllabify`, `mvsa syllabify`):** elke keuze wordt meteen in het bestand geschreven, dus na Esc blijft alles bewaard. Na elke vraag wordt het bestand opnieuw gelezen: pas je het zelf aan en druk je Tab, dan blijft je wijziging staan en wordt die meteen gecontroleerd. Met `--dry-run` worden geen vragen meer gesteld.
 - **Nieuw (`.mvsa`):** `@klank koor` laat `mvsa mscz` koorstemmen gebruiken in plaats van piano; `mscz mvsa` zet de regel zelf als de bron als koor klinkt.
 - **Fix (`mscz mvsa`):** staan er meer dan twee stemmen op een notenbalk (akkoordnoten), dan komen ze nu allemaal mee (bijv. `S`, `A`, `A2`, `B`); voorheen viel een stem weg.

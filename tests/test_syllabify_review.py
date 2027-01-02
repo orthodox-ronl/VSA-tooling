@@ -84,3 +84,61 @@ def test_tab_without_edit_skips_once(tmp_path, monkeypatch):
     aborted, asked = _run(path, monkeypatch, lambda _w: DictionaryPromptResult())
     assert not aborted
     assert asked == ["fout1", "fout2"]
+
+
+def test_split_word_after_melisma_is_offered_and_joined(tmp_path, monkeypatch):
+    from vsa import syllable_dict_check as check
+    from vsa.syllabify_review import find_split_words
+
+    monkeypatch.setattr(
+        check,
+        "canonical_syllable_form",
+        lambda word: word if word.replace("-", "") in {"nedergedaald", "over"} else None,
+    )
+    path = tmp_path / "lied.mvsa"
+    path.write_text(
+        "L: Hij ne~&~ der-ge-daald,_ | die o~&~ (ver ons) Hem~&~  te-gen\n",
+        encoding="utf-8",
+    )
+
+    aborted = review_file(
+        path,
+        refresh=lambda t: t,
+        find=lambda _t: [],
+        apply=lambda t, _p: t,
+        joins=find_split_words,
+        stdin=io.StringIO("\n\n"),
+        stdout=io.StringIO(),
+    )
+
+    assert not aborted
+    assert path.read_text(encoding="utf-8") == (
+        "L: Hij ne~&~ -der-ge-daald,_ | die o~&~ (-ver ons) Hem~&~  te-gen\n"
+    )
+
+
+def test_import_keeps_melisma_out_of_recitative(tmp_path):
+    from vsa.mvsa_import import import_score_to_mvsa
+
+    def note(step: str, text: str | None) -> str:
+        lyric = f"<lyric><syllabic>single</syllabic><text>{text}</text></lyric>"
+        return (
+            f"<note><pitch><step>{step}</step><octave>4</octave></pitch>"
+            f"<duration>1</duration><type>quarter</type>{lyric if text else ''}</note>"
+        )
+
+    notes = note("A", "uit") + note("A", "de") + note("A", "Hij")
+    notes += note("A", "ne") + note("B", None) + note("C", "der")
+    xml = (
+        '<score-partwise><part-list><score-part id="P1"><part-name>S</part-name>'
+        '</score-part></part-list><part id="P1"><measure number="1">'
+        f"<attributes><divisions>1</divisions></attributes>{notes}"
+        "</measure></part></score-partwise>"
+    )
+
+    path = tmp_path / "lied.musicxml"
+    path.write_text(xml, encoding="utf-8")
+    text = import_score_to_mvsa(path)
+
+    assert "ne~&~" in text
+    assert "()" not in text

@@ -211,6 +211,10 @@ meegecontroleerd. **Tab** zonder wijziging slaat het woord over. **Esc** stopt;
 alles wat al gekozen of zelf aangepast is, blijft bewaard. Met `--dry-run`
 worden geen vragen gesteld.
 
+Bij `.mvsa` komt eerst de vraag over woorden die door een melisma in tweeën
+staan (`ne~&~ der-ge-daald` → `ne~&~ -der-ge-daald`). Die vraag komt alleen als
+het hele woord al in de lijst staat; anders zet je het streepje zelf.
+
 Implementatie: `vsa.syllable_dict_check` + `vsa.syllable_dictionary` +
 `vsa.syllabify_review`.
 

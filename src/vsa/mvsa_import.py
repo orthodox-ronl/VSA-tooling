@@ -1755,7 +1755,7 @@ def _coalesce_same_pitch_lyric_positions(
         pitch = _position_pitch(positions[i])
         dur = _position_duration(positions[i])
         frag0 = _position_lyric_fragment(positions[i])
-        if pitch is None or dur is None or not frag0:
+        if pitch is None or dur is None or not frag0 or _changes_pitch(positions[i]):
             out.append(positions[i])
             i += 1
             continue
@@ -1767,6 +1767,7 @@ def _coalesce_same_pitch_lyric_positions(
                 _position_pitch(pj) != pitch
                 or _position_duration(pj) != dur
                 or not _position_lyric_fragment(pj)
+                or _changes_pitch(pj)
             ):
                 break
             run.append(pj)
@@ -1816,7 +1817,18 @@ def _same_pitch_simple_lyric_run(notes: list[_Note], start: int) -> list[_Note]:
             break
         run.append(nj)
         j += 1
+    # Een lettergreep die op een volgende (andere) noot doorloopt, is een
+    # melisma en hoort niet in het recitatief.
+    while j < len(notes) and not notes[j].lyrics and notes[j].pitch == pitch:
+        j += 1
+    if j < len(notes) and not notes[j].lyrics:
+        run.pop()
     return run
+
+
+def _changes_pitch(pos: _Position) -> bool:
+    """True voor een melisma: de positie heeft meer dan één toonhoogte."""
+    return any(n.pitch != pos.notes[0].pitch for n in pos.notes[1:])
 
 
 _SYLL_PUNCT_RE = re.compile(r"^(.*?)([.,;:!?]*)$", re.UNICODE)
