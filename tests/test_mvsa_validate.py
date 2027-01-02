@@ -240,7 +240,7 @@ B: do ||
     assert validate_mvsa_text(ok) == []
 
     bad = """\
-@tekst zonder-quotes
+@tekst "niet gesloten
 @sectie demo
 L: a_ ||
 S: do ||
@@ -251,7 +251,7 @@ S: do ||
 
 def test_validate_title_bad():
     text = """\
-@title zonder-quotes
+@title "niet gesloten
 @sectie demo
 L: a_ ||
 S: do ||

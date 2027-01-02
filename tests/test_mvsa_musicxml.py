@@ -758,7 +758,7 @@ def test_parse_tekst_escapes():
 
     assert parse_tekst_argument(r'"zeg \"hallo\""') == 'zeg "hallo"'
     assert parse_tekst_argument(r'"a\\b"') == "a\\b"
-    assert parse_tekst_argument("niet-quoted") is None
+    assert parse_tekst_argument("niet-quoted") == "niet-quoted"
     assert parse_tekst_argument('"open') is None
 
 

@@ -16,7 +16,7 @@ from .mvsa_validate import is_lyrics_stem, is_lyrics_lang_code
 from .transliterate import has_cyrillic, _is_cyrillic_char
 from .yaml_frontmatter import parse_vsa_frontmatter
 
-_TAAL_LINE_RE = re.compile(r"^[ \t]*@taal[ \t]+([A-Za-z]{2,4})[ \t]*\r?$", re.M)
+_TAAL_LINE_RE = re.compile(r"""^[ \t]*@taal[ \t]+["']?([A-Za-z]{2,4})(?:["'][^\r\n]*|[ \t]*)\r?$""", re.M)
 _VOLGORDE = ("nl", "ksl")
 
 

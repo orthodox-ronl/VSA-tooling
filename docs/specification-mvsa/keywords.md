@@ -24,6 +24,17 @@ horen:
 Het keyword zelf volgt: eerste teken een letter, daarna letters, `-` of `_`
 (`[A-Za-z][A-Za-z-_]*`). Voorbeelden: `@do`, `@oct`, `@tekst`.
 
+**Quootjes.** Elk argument mag tussen `"` of `'` staan, en mag ook zonder als
+dat kan. Staat het tussen quootjes, dan is alles na de sluitquote commentaar:
+
+```text
+@sectie "1e Megalinarion" nog nakijken
+@do 'F4'
+@title Mijn lied
+```
+
+In `@speelplan` mag elk id apart tussen quootjes (`@speelplan "vers 1", 2`).
+
 | Soort                          | Gedrag                                                                                         |
 | ------------------------------ | ---------------------------------------------------------------------------------------------- |
 | **Gedefinieerd** (deze pagina) | Tooling kent de betekenis; foute argumenten → **error**                                        |
@@ -188,7 +199,9 @@ beide voorkomen.
 een of meer LSATB-systemen die je los kunt exporteren of (in de bibliotheek)
 los kunt insluiten. Een sectie is **geen** speelblok.
 
-**Vorm.** `@sectie` + spatie + id: `[a-z][a-z0-9_-]*` (kleine letters).
+**Vorm.** `@sectie` + spatie + id. Het id is vrije tekst, ook met spaties en
+hoofdletters (`1e Megalinarion`), maar zonder `@ / \ : * ? " < > | #`, en niet
+beginnend of eindigend met een punt.
 
 **Impliciete sectie.** Staat er **geen** `@sectie` in het bestand, dan is het
 hele muzikale deel **één** sectie (anoniem). Die ene sectie exporteer je door
@@ -227,7 +240,7 @@ een `@speelplan`. Geen adresseerbare sectie: geen `--section`, geen
 `bieb …@blok-id`. Tussen blokken is `||` niet verplicht (wel toegestaan als
 dubbele maatstreep).
 
-**Vorm.** `@blok` + spatie + id: `[1-9][0-9]*` **of** `[a-z][a-z0-9_-]*`.
+**Vorm.** `@blok` + spatie + id: als een sectie-id (zie `@sectie`), maar zonder komma.
 
 **Wel gebruiken** wanneer je een speelplan hebt: elk blok één keer, volgorde in
 `@speelplan`.

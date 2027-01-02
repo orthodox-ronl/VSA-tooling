@@ -338,7 +338,7 @@ def _transform_vsa_source(text: str, body_fn) -> SyllabifyResult:
     )
 
 
-_TAAL_DIRECTIVE_RE = re.compile(r"^[ \t]*@taal[ \t]+([A-Za-z]{2,4})[ \t]*\r?$")
+_TAAL_DIRECTIVE_RE = re.compile(r"""^[ \t]*@taal[ \t]+["']?([A-Za-z]{2,4})(?:["'][^\r\n]*|[ \t]*)\r?$""")
 _CHECKED_LANGS = frozenset({"nl", "ksl", "auto"})
 
 

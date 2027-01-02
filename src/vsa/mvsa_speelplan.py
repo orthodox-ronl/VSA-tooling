@@ -9,7 +9,12 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Literal
 
 from .mvsa_barlines import split_repeat_count
-from .mvsa_validate import BLOK_ID_RE, MvsaDiagnostic
+from .mvsa_validate import (
+    BLOK_ID_RE,
+    QUOTED_ARG_RE,
+    MvsaDiagnostic,
+    quoted_argument,
+)
 
 if TYPE_CHECKING:
     from .mvsa_parse import ParsedDocument, ParsedSection
@@ -29,9 +34,31 @@ NavKind = Literal[
 
 def parse_speelplan_argument(rest: str) -> tuple[list[str] | None, str | None]:
     """Parse ``1, 2, 1, 3`` → ids, or (None, error_message)."""
-    if not rest.strip():
+    text = rest.strip()
+    if not text:
         return None, "leeg speelplan"
-    parts = [p.strip() for p in rest.split(",")]
+    # Hele lijst tussen quootjes: ``"1, 2, 1"`` (daarna commentaar).
+    whole = QUOTED_ARG_RE.match(text)
+    if whole and "," in whole.group(0) and not text[whole.end() :].startswith(","):
+        text = quoted_argument(text)
+    parts: list[str] = []
+    while True:
+        quoted = QUOTED_ARG_RE.match(text)
+        if quoted:
+            parts.append(quoted_argument(text).strip())
+            text = text[quoted.end() :].lstrip()
+            if not text.startswith(","):
+                break  # wat na de sluitquote staat is commentaar
+            text = text[1:].lstrip()
+        else:
+            item, comma, text = text.partition(",")
+            parts.append(item.strip())
+            if not comma:
+                break
+            text = text.lstrip()
+        if not text:
+            parts.append("")
+            break
     if any(not p for p in parts):
         return None, "leeg id in speelplan (dubbele komma of trailing komma?)"
     for p in parts:

@@ -43,7 +43,7 @@ from .pitch_resolver import (
 )
 
 _DO_LINE_RE = re.compile(
-    r"^([ \t]*@do[ \t]+)(\S+)(.*)$",
+    r"""^([ \t]*@do[ \t]+["']?)([^\s"']+)(.*)$""",
     re.IGNORECASE,
 )
 

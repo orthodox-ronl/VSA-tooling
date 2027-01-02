@@ -47,7 +47,7 @@ errors heeft. Alleen primaire `L` als lyric-laag; geen blokhergebruik.
    (wel dubbele maatstreep / pauze). Geen warning
    `MVSA-SECTIE-IMPLICIT`. Speelblokken (`@blok`): idem tot volgend `@blok`
    of EOF (zie [Speelplan](speelplan.md)).
-5. `@sectie` *id* voldoet aan `[a-z][a-z0-9_-]*`.
+5. `@sectie` *id* is niet leeg en bevat geen `@ / \ : * ? " < > | #`.
 5a. `@blok` / `@speelplan`: zie [Speelplan](speelplan.md). Eén `@speelplan` per
     bestand; **nu** geen `@sectie`/anonieme muziek naast een speelplan
     (later: plan binnen één sectie); geen herhaalstrepen in speelplan-blokken.

@@ -168,7 +168,7 @@ def strip_vsa_html_comments_with_offset_map(text: str) -> tuple[str, list[int]]:
 
 # ``@taal xx`` op een eigen regel: taal van de tekst erna (geen gezongen tekst).
 TAAL_DIRECTIVE_LINE_RE = re.compile(
-    r"^[ \t]*@taal[ \t]+([A-Za-z]{2,4})[ \t]*(?:\r\n|\n|\r|(?![\s\S]))",
+    r"""^[ \t]*@taal[ \t]+["']?([A-Za-z]{2,4})(?:["'][^\r\n]*|[ \t]*)(?:\r\n|\n|\r|(?![\s\S]))""",
     re.MULTILINE,
 )
 
