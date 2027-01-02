@@ -13,12 +13,25 @@ from .mvsa_barlines import split_repeat_count
 
 # Legacy: single-letter SATB+digits only. Prefer :func:`parse_regelidentifier`.
 MARKER_RE = re.compile(r"^([LSATB])(\d*):")
-SECTIE_ID_RE = re.compile(r"^[a-z][a-z0-9_-]*$")
-# Speelblok-id: cijfers of sectie-vorm (zie speelplan.md).
-BLOK_ID_RE = re.compile(r"^(?:[1-9][0-9]*|[a-z][a-z0-9_-]*)$")
+# Sectie-id: vrije tekst (ook met spaties). Niet toegestaan zijn tekens die in
+# een bestandsnaam of verwijzing niet kunnen, en ``#``; niet beginnen of
+# eindigen met een punt of spatie.
+SECTIE_ID_RE = re.compile(
+    r"""^(?![.\s])[^@/\\:*?"<>|#]*[^@/\\:*?"<>|#\s.]$"""
+)
+# Speelblok-id: als sectie-id, maar zonder komma (die scheidt ids in @speelplan).
+BLOK_ID_RE = re.compile(
+    r"""^(?![.\s])[^@/\\:*?"<>|#,]*[^@/\\:*?"<>|#,\s.]$"""
+)
+# Argument tussen ``"`` of ``'``; wat na de sluitquote staat is commentaar.
+QUOTED_ARG_RE = re.compile(
+    r"""(?:"((?:\\.|[^"\\])*)"|'((?:\\.|[^'\\])*)')(?=[\s,]|$)"""
+)
 DO_RE = re.compile(r"^[A-Ga-g](#|b)?[0-9]$")
 # Document-tempo: BPM 1–999, optioneel woord: ``@tempo 72`` of ``@tempo 72 "Andante"``.
-TEMPO_RE = re.compile(r'^([1-9]\d{0,2})(?:\s+"([^"]*)")?$')
+TEMPO_RE = re.compile(
+    r"""^([1-9]\d{0,2})(?:\s+(?:"([^"]*)"(?:\s.*)?|'([^']*)'(?:\s.*)?|([^"'].*)))?$"""
+)
 OCT_ASSIGN_RE = re.compile(r"^([A-Za-z0-9_-]+)=(-?\d+)$")
 # Per lyrics-laag: ``Lap=nl``, ``Lus=noot``, ``L'=ksl`` (``L'`` ≡ ``L1``).
 TAAL_ASSIGN_RE = re.compile(
@@ -104,6 +117,14 @@ STRING_META_DIRECTIVES = frozenset(
         "opmerkingen",
     }
 )
+# Lezen hun argument zelf (tekst, lijst of label); de rest gaat door
+# ``directive_argument``.
+_OWN_ARGUMENT_DIRECTIVES = STRING_META_DIRECTIVES | {
+    "tekst",
+    "tempo",
+    "speelplan",
+    "taal",
+}
 # Nog geen MuseScore/MusicXML-invulling; wel parse + validate.
 RESERVED_META_DIRECTIVES = frozenset({"genre", "opmerkingen"})
 # Sticky context (geldig vanaf eerstvolgend LSATB-systeem tot herzetting).
@@ -570,6 +591,8 @@ def _parse_document(text: str, diagnostics: list[MvsaDiagnostic]) -> list[_Secti
             name, _, rest = stripped[1:].partition(" ")
             name = normalize_directive_name(name.strip())
             rest = rest.strip()
+            if name not in _OWN_ARGUMENT_DIRECTIVES:
+                rest = directive_argument(rest)
             if is_noop_separator_directive(name, rest):
                 pass  # optionele no-op; lege regel scheidt systemen al
             elif not name or not DIRECTIVE_NAME_RE.fullmatch(name):
@@ -588,7 +611,7 @@ def _parse_document(text: str, diagnostics: list[MvsaDiagnostic]) -> list[_Secti
                         MvsaDiagnostic(
                             "MVSA-SECTIE-ID",
                             f"ongeldige @sectie-id {rest!r} "
-                            f"(verwacht [a-z][a-z0-9_-]*)",
+                            "(niet leeg; zonder @ / \\ : * ? \" < > | #)",
                             line_no,
                         )
                     )
@@ -603,7 +626,7 @@ def _parse_document(text: str, diagnostics: list[MvsaDiagnostic]) -> list[_Secti
                         MvsaDiagnostic(
                             "MVSA-BLOK-ID",
                             f"ongeldige @blok-id {rest!r} "
-                            f"(verwacht [1-9][0-9]* of [a-z][a-z0-9_-]*)",
+                            "(niet leeg; zonder , @ / \\ : * ? \" < > | #)",
                             line_no,
                         )
                     )
@@ -762,52 +785,49 @@ def _parse_document(text: str, diagnostics: list[MvsaDiagnostic]) -> list[_Secti
 # ---------------------------------------------------------------------------
 
 
+def quoted_argument(rest: str) -> str | None:
+    """De inhoud van een argument tussen quootjes, anders None."""
+    m = QUOTED_ARG_RE.match(rest.strip())
+    if not m:
+        return None
+    body = m.group(1) if m.group(1) is not None else m.group(2)
+    return re.sub(r"\\(.)", r"\1", body)
+
+
+def directive_argument(rest: str) -> str:
+    """Argument van een ``@``-regel, met of zonder quootjes."""
+    value = quoted_argument(rest)
+    return rest.strip() if value is None else value.strip()
+
+
 def parse_tempo_argument(rest: str) -> tuple[int, str | None] | None:
-    """Parse ``@tempo``: BPM (1–999), optioneel quoted tempo-woord.
+    """Parse ``@tempo``: BPM (1–999), optioneel een tempo-woord.
 
     Returns ``(bpm, label_or_none)`` or ``None`` if *rest* is ongeldig.
     Lege ``""`` telt als geen label.
     """
-    m = TEMPO_RE.fullmatch(rest.strip())
+    value = quoted_argument(rest)
+    m = TEMPO_RE.fullmatch((rest if value is None else value).strip())
     if not m:
         return None
-    bpm = int(m.group(1))
-    label = m.group(2)
+    label = next((g for g in m.groups()[1:] if g is not None), None)
     if label is not None and not label.strip():
         label = None
-    return bpm, label
+    return int(m.group(1)), label
 
 
 def parse_tekst_argument(rest: str) -> str | None:
-    """Parse ``@tekst`` argument: a double-quoted string.
+    """Tekstargument (``@tekst``, ``@title``, …), met of zonder quootjes.
 
-    Supports ``\\\\`` and ``\\"`` escapes. Returns ``None`` if *rest* is not a
-    single well-formed quoted string (optional trailing whitespace only).
+    Returns ``None`` bij een leeg argument of een ``"`` die niet gesloten is.
     """
-    s = rest.strip()
-    if len(s) < 2 or s[0] != '"':
+    value = quoted_argument(rest)
+    if value is not None:
+        return value
+    raw = rest.strip()
+    if not raw or raw.startswith('"'):
         return None
-    out: list[str] = []
-    i = 1
-    while i < len(s):
-        ch = s[i]
-        if ch == "\\":
-            if i + 1 >= len(s):
-                return None
-            nxt = s[i + 1]
-            if nxt in '"\\':
-                out.append(nxt)
-            else:
-                out.append(nxt)
-            i += 2
-            continue
-        if ch == '"':
-            if s[i + 1 :].strip():
-                return None
-            return "".join(out)
-        out.append(ch)
-        i += 1
-    return None
+    return raw
 
 
 def _validate_directive_value(
@@ -862,6 +882,13 @@ def _validate_directive_value(
                 MvsaDiagnostic("MVSA-START", "leeg @start", line_no)
             )
     elif name == "taal":
+        unquoted = directive_argument(rest)
+        if (
+            unquoted in ALLOWED_TAAL_ARGS
+            or is_lyrics_lang_code(unquoted)
+            or looks_like_taal_assignments(unquoted)
+        ):
+            rest = unquoted
         if rest in ALLOWED_TAAL_ARGS or is_lyrics_lang_code(rest):
             return
         if looks_like_taal_assignments(rest):
@@ -894,7 +921,7 @@ def _validate_directive_value(
                         )
                     )
             return
-        if parse_tekst_argument(rest) is None:
+        if quoted_argument(rest) is None:
             diagnostics.append(
                 MvsaDiagnostic(
                     "MVSA-TAAL",
@@ -909,7 +936,7 @@ def _validate_directive_value(
                 MvsaDiagnostic(
                     "MVSA-TEKST",
                     f"ongeldige @tekst-waarde {rest!r} "
-                    f'(verwacht een string tussen dubbele aanhalingstekens, '
+                    f'(verwacht tekst, liefst tussen aanhalingstekens, '
                     f'bv. @tekst "P: …")',
                     line_no,
                 )
@@ -940,7 +967,7 @@ def _validate_directive_value(
                 MvsaDiagnostic(
                     "MVSA-META",
                     f"ongeldige @{name}-waarde {rest!r} "
-                    f'(verwacht een string tussen dubbele aanhalingstekens, '
+                    f'(verwacht tekst, liefst tussen aanhalingstekens, '
                     f'bv. @{name} "…")',
                     line_no,
                 )

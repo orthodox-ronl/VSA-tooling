@@ -314,7 +314,8 @@ L: …
 S: …
 ```
 
-**Sectie-id:** `[a-z][a-z0-9_-]*` (bijvoorbeeld `nl1`, `slav1`, `doxologie`).
+**Sectie-id:** vrije tekst (bijvoorbeeld `nl1`, `doxologie`, `"1e Megalinarion"`);
+zie [keywords](keywords.md#sectie).
 Alleen deze ids zijn geldig voor `--section` en voor een fragment achter `@`
 in een catalogus-verwijzing. Een `@blok`-id (ook cijfer-ids zoals `1`) hoort
 daar **niet**.

@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from .mvsa_validate import directive_argument
 from .mvsa_validate import (
     _split_bars,
     is_lyrics_stem,
@@ -97,7 +98,7 @@ def _collect_doc_meta(
         if not m:
             continue
         name = m.group("name").lower()
-        rest = m.group("rest").strip()
+        rest = directive_argument(m.group("rest").strip())
         if name in {"title", "do", "mode", "tempo", "oct"}:
             found[name] = rest
 

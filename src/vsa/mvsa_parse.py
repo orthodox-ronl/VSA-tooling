@@ -26,6 +26,9 @@ from .mvsa_validate import (
     SECTIE_ID_RE,
     STICKY_DIRECTIVES,
     STRING_META_DIRECTIVES,
+    _OWN_ARGUMENT_DIRECTIVES,
+    directive_argument,
+    quoted_argument,
     SYSTEM_BREAK_DIRECTIVES,
     TAAL_ASSIGN_RE,
     MvsaDiagnostic,
@@ -458,6 +461,8 @@ def parse_mvsa(text: str) -> ParsedDocument:
             name, _, rest = stripped[1:].partition(" ")
             name = normalize_directive_name(name.strip())
             rest = rest.strip()
+            if name not in _OWN_ARGUMENT_DIRECTIVES:
+                rest = directive_argument(rest)
             if is_noop_separator_directive(name, rest):
                 pass  # optionele no-op; lege regel scheidt systemen al
             elif not name or not DIRECTIVE_NAME_RE.fullmatch(name):
@@ -489,7 +494,7 @@ def parse_mvsa(text: str) -> ParsedDocument:
                         MvsaDiagnostic(
                             "MVSA-BLOK-ID",
                             f"ongeldige @blok-id {rest!r} "
-                            f"(verwacht [1-9][0-9]* of [a-z][a-z0-9_-]*)",
+                            "(niet leeg; zonder , @ / \\ : * ? \" < > | #)",
                             line_no,
                         )
                     )
@@ -536,6 +541,20 @@ def parse_mvsa(text: str) -> ParsedDocument:
             elif name in ALLOWED_DIRECTIVES:
                 _validate_directive_value(name, rest, line_no, diagnostics)
                 if name == "taal":
+                    unquoted = directive_argument(rest)
+                    if (
+                        unquoted in ALLOWED_TAAL_ARGS
+                        or is_lyrics_lang_code(unquoted)
+                        or looks_like_taal_assignments(unquoted)
+                    ):
+                        rest = unquoted
+                    unquoted = directive_argument(rest)
+                    if (
+                        unquoted in ALLOWED_TAAL_ARGS
+                        or is_lyrics_lang_code(unquoted)
+                        or looks_like_taal_assignments(unquoted)
+                    ):
+                        rest = unquoted
                     # Sticky: ``@taal nl|ksl|auto`` of ``@taal L=nl L1=ksl``.
                     # Quoted: document-meta (en sticky als de string ``nl``/``ksl`` is).
                     if (
@@ -545,7 +564,7 @@ def parse_mvsa(text: str) -> ParsedDocument:
                     ):
                         _apply_directive(ctx, name, rest)
                     else:
-                        value = parse_tekst_argument(rest)
+                        value = quoted_argument(rest)
                         if value is not None:
                             doc_meta["taal"] = value
                             if value in ALLOWED_TALEN:

@@ -12,6 +12,7 @@ from typing import Any
 
 import yaml
 
+from .mvsa_validate import directive_argument
 from .mvsa_vsa import _soort_toon_from_source_name
 from .yaml_frontmatter import strip_yaml_frontmatter
 from .zoektekst import (
@@ -185,7 +186,7 @@ def _parse_doc_at_block(body: str) -> dict[str, Any]:
         if not m:
             continue
         name = m.group("name").lower()
-        rest = m.group("rest").strip()
+        rest = directive_argument(m.group("rest").strip())
         if name == "title":
             qm = _TITLE_QUOTED.match(rest)
             found["title"] = qm.group(1) if qm else rest
@@ -236,7 +237,7 @@ def _resolve_taal(
     for raw in body.splitlines():
         m = _AT_LINE.match(raw.strip())
         if m and m.group("name").lower() == "taal":
-            rest = m.group("rest").strip()
+            rest = directive_argument(m.group("rest").strip())
             qm = _TITLE_QUOTED.match(rest)
             return (qm.group(1) if qm else rest).strip() or "nl"
     return "nl"

@@ -90,7 +90,7 @@ L: … ||
 
 - Opent een **speelblok** (genoemd LSATB-segment voor `@speelplan`). In de
   parser is dat een eigen segment (`origin=blok`), **geen** `@sectie`.
-- Id: cijferreeks `[1-9][0-9]*` **of** `[a-z][a-z0-9_-]*`.
+- Id: vrije tekst als een sectie-id, zonder komma (bijv. `1`, `refrein`, `"vers 1"`).
 - Elk speelblok-id komt hoogstens één keer voor.
 - Tussen blokken is **`||` niet verplicht** (en vaak ongewenst: `||` triggert
   in Coria een pauze). Geen `||`-eis tussen blokken (in tegenstelling tot
