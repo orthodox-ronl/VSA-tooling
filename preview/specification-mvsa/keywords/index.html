@@ -97,8 +97,8 @@
             
   
   <strong>Preview</strong>
-   — branch <code>development</code>
-  , gebouwd 2027-01-02 08:12 CET.
+   — branch <code>feat/at-argumenten-quootjes</code>
+  , gebouwd 2027-01-02 08:14 CET.
   <a href="https://orthodox-ronl.github.io/VSA-tooling/">Live documentatie (main)</a>.
   
 
@@ -6040,6 +6040,13 @@ horen:</p>
 </code></pre></div>
 <p>Het keyword zelf volgt: eerste teken een letter, daarna letters, <code>-</code> of <code>_</code>
 (<code>[A-Za-z][A-Za-z-_]*</code>). Voorbeelden: <code>@do</code>, <code>@oct</code>, <code>@tekst</code>.</p>
+<p><strong>Quootjes.</strong> Elk argument mag tussen <code>"</code> of <code>'</code> staan, en mag ook zonder als
+dat kan. Staat het tussen quootjes, dan is alles na de sluitquote commentaar:</p>
+<div class="highlight"><pre><span></span><code>@sectie "1e Megalinarion" nog nakijken
+@do 'F4'
+@title Mijn lied
+</code></pre></div>
+<p>In <code>@speelplan</code> mag elk id apart tussen quootjes (<code>@speelplan "vers 1", 2</code>).</p>
 <table>
 <thead>
 <tr>
@@ -6188,7 +6195,9 @@ beide voorkomen.</p>
 <p><strong>Wat het is.</strong> Opent een <strong>adresseerbare sectie</strong>: een muzikale eenheid van
 een of meer LSATB-systemen die je los kunt exporteren of (in de bibliotheek)
 los kunt insluiten. Een sectie is <strong>geen</strong> speelblok.</p>
-<p><strong>Vorm.</strong> <code>@sectie</code> + spatie + id: <code>[a-z][a-z0-9_-]*</code> (kleine letters).</p>
+<p><strong>Vorm.</strong> <code>@sectie</code> + spatie + id. Het id is vrije tekst, ook met spaties en
+hoofdletters (<code>1e Megalinarion</code>), maar zonder <code>@ / \ : * ? " &lt; &gt; | #</code>, en niet
+beginnend of eindigend met een punt.</p>
 <p><strong>Impliciete sectie.</strong> Staat er <strong>geen</strong> <code>@sectie</code> in het bestand, dan is het
 hele muzikale deel <strong>één</strong> sectie (anoniem). Die ene sectie exporteer je door
 het bestand zelf; er is geen <code>--section</code>-id. Met één of meer <code>@sectie</code>-koppen
@@ -6216,7 +6225,7 @@ Zie <a href="../speelplan/">Speelplan</a> en <a href="../open-points/">Open punt
 een <code>@speelplan</code>. Geen adresseerbare sectie: geen <code>--section</code>, geen
 <code>bieb …@blok-id</code>. Tussen blokken is <code>||</code> niet verplicht (wel toegestaan als
 dubbele maatstreep).</p>
-<p><strong>Vorm.</strong> <code>@blok</code> + spatie + id: <code>[1-9][0-9]*</code> <strong>of</strong> <code>[a-z][a-z0-9_-]*</code>.</p>
+<p><strong>Vorm.</strong> <code>@blok</code> + spatie + id: als een sectie-id (zie <code>@sectie</code>), maar zonder komma.</p>
 <p><strong>Wel gebruiken</strong> wanneer je een speelplan hebt: elk blok één keer, volgorde in
 <code>@speelplan</code>.</p>
 <p><strong>Niet gebruiken</strong> i.p.v. <code>@sectie</code> (export-/fragment-id); niet i.p.v. <code>@tekst</code>
@@ -6686,7 +6695,7 @@ komt het op deze pagina met vaste argumenten en gedrag.</p>
       
       
       <p class="og-footer-stamps">
-        Bijgewerkt: 2027-01-01
+        Bijgewerkt: 2027-01-02
         
       </p>
       
